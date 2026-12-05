@@ -107,6 +107,10 @@ def load_execution(work, release_file=Path('deploy/37.2-v1.3.json')):
     config = deepcopy(prior)
     config.update(source=arena['engine'], placement_utility=list(trainer.UTILITY))
     config['branch']['arena_plan'] = fields.identity
+    exploration = training_spec.get('recruit_order_exploration')
+    if exploration is not None:
+        assert main_model_only and sha(work / 'recruit_order_exploration.py') == exploration['sha256']
+        config['branch']['recruit_order_exploration'] = exploration
     boundary_file = work / 'economy-boundary.json'
     boundary_width = read(boundary_file)['width'] if boundary_file.is_file() else None
     if main_model_only:
@@ -185,6 +189,11 @@ def load_execution(work, release_file=Path('deploy/37.2-v1.3.json')):
 def prepare_resume(ctx, saved, receipt):
     if saved['meta'] == ctx.config:
         return saved
+    if 'recruit_order_exploration' in ctx.config['branch']:
+        expected = deepcopy(ctx.config)
+        expected['branch'].pop('recruit_order_exploration')
+        assert saved['iteration'] == receipt['iteration'] and saved['meta'] == expected
+        return dict(saved, meta=ctx.config)
     # A new inference boundary changes the policy distribution used for the
     # first rollout. Model, optimizer, seeds and RNGs still come from the parent.
     assert saved['iteration'] == receipt['iteration']
@@ -228,6 +237,10 @@ def configure_execution(ctx, execution):
 
             enable_microbatch_graph(ctx)
             receipt['microbatch_sha256'] = sha(Path(__file__).with_name('ppo_microbatch_graph.py'))
+    if settings := ctx.config['branch'].get('recruit_order_exploration'):
+        from recruit_order_exploration import install
+        install(ctx, settings)
+        receipt['recruit_order_exploration'] = settings
     return receipt
 
 

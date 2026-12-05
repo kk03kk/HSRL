@@ -78,10 +78,10 @@ def observed(states, n):
     return results
 
 
-def donor_panel(states, bank, n):
+def donor_panel(states, bank, n, *, expected_sha256=TRAIN_SHA256):
     with bank.open("rb") as stream:
-        if hashlib.file_digest(stream, "sha256").hexdigest() != TRAIN_SHA256:
-            raise ValueError("Expected the registered V2.1 training bank")
+        if hashlib.file_digest(stream, "sha256").hexdigest() != expected_sha256:
+            raise ValueError("Opponent bank does not match its registered digest")
     with bank.open(encoding="utf8") as stream:
         header = json.loads(next(stream))
         assert header["schema"] == 5 and header["patch"] == "37.2-hsrl"
@@ -119,6 +119,7 @@ def donor_panel(states, bank, n):
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--bank", type=Path, help="Registered train.jsonl for opponent-blind target selection")
+    parser.add_argument("--bank-sha256", default=TRAIN_SHA256, help="Expected digest for the selected opponent bank")
     parser.add_argument("--trials", type=int, default=4000, help="Per target and opening side on the observed boards")
     parser.add_argument("--donor-trials", type=int, default=64)
     args = parser.parse_args()
@@ -128,7 +129,8 @@ def main():
     result = dict(engine=tg.build_info()["source_hash"], own=OWN, observed=observed(states, args.trials),
                   trials_per_first_attacker=args.trials)
     if args.bank:
-        result["development_opponents"] = donor_panel(states, args.bank, args.donor_trials)
+        result["development_opponents"] = donor_panel(states, args.bank, args.donor_trials,
+                                                      expected_sha256=args.bank_sha256)
     print(json.dumps(result, indent=2))
 
 

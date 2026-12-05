@@ -22,6 +22,18 @@ def read(path):
     return json.loads(path.read_bytes())
 
 
+def verified_policy_module(root, filename, expected, module_name):
+    if Path(filename).name != filename or not filename.endswith(".py"):
+        raise ValueError("策略头加载器须位于本机发布目录内")
+    path = (root / filename).resolve()
+    if path.parent != root.resolve() or digest(path) != expected:
+        raise ValueError("策略头加载器指纹不一致")
+    spec = importlib.util.spec_from_file_location(module_name, path)
+    module = importlib.util.module_from_spec(spec)
+    spec.loader.exec_module(module)
+    return module
+
+
 @dataclass(frozen=True)
 class OfficialDeployment:
     root: Path
@@ -139,9 +151,9 @@ class ReleasePolicy(B24):
             if (policy["schema"] != schema or state["iteration"] != spec["iteration"]
                     or state["meta"]["source"] != spec["training_engine"]):
                 raise ValueError(f"{name} 权重与训练登记不一致")
-            if schema == "main-model-only":
+            if schema in ("main-model-only", "main-with-shield-order"):
                 if policy != spec.get("policy_lineage"):
-                    raise ValueError(f"{name} 纯主模型来源与登记不一致")
+                    raise ValueError(f"{name} 模型来源与登记不一致")
             elif policy["source_sha256"] != spec["snapshot_sha256"]:
                 raise ValueError(f"{name} 训练断点与策略头合同不一致")
             state = state["model"]
@@ -149,16 +161,18 @@ class ReleasePolicy(B24):
             if not torch.equal(state[key], getattr(model, key)):
                 raise ValueError(f"{name} 的静态特征与正式引擎不一致")
         model.load_state_dict(state, strict=True)
-        if schema and schema != "main-model-only":
-            filename = spec["economy_module"]
-            if Path(filename).name != filename or not filename.endswith(".py"):
-                raise ValueError(f"{name} 经济头加载器须位于本机发布目录内")
-            path = (deployment.root / filename).resolve()
-            if path.parent != deployment.root.resolve() or digest(path) != spec["economy_module_sha256"]:
-                raise ValueError(f"{name} 经济头加载器指纹不一致")
-            module_spec = importlib.util.spec_from_file_location("hsrl_desktop_economy", path)
-            module = importlib.util.module_from_spec(module_spec)
-            module_spec.loader.exec_module(module)
+        self.shield_order = None
+        if schema == "main-with-shield-order":
+            module = verified_policy_module(deployment.root, spec["order_module"], policy["module_sha256"],
+                                            "hsrl_desktop_shield_order")
+            weights = np.asarray(policy["order_weights"], dtype=np.float64)
+            if weights.shape != (3,) or not np.isfinite(weights).all() or (weights < 0).any():
+                raise ValueError(f"{name} 圣盾顺序参数不符合推理合同")
+            spell = next(c["cid"] + 1 for c in json.loads(engine.catalog_json()) if c["id"] == "BG33_817")
+            self.shield_order = (module, weights, spell)
+        elif schema and schema != "main-model-only":
+            module = verified_policy_module(deployment.root, spec["economy_module"], spec["economy_module_sha256"],
+                                            "hsrl_desktop_economy")
             model = module.UnifiedPolicy(model, module.load_head(model, policy)).eval()
         self.name = name
         self.policy_schema = spec.get("policy_schema")
@@ -166,3 +180,23 @@ class ReleasePolicy(B24):
         self.engine = engine
         self.torch = torch
         self.np = np
+
+    def scores(self, features, cards, mask):
+        scores = super().scores(features, cards, mask)
+        if self.shield_order is None:
+            return scores
+        module, weights, spell = self.shield_order
+        hand_cards = self.model.groups["hand"][1]
+        if spell not in cards[hand_cards]:
+            return scores
+        groups = [self.model.groups[g] for g in ("hand", "board", "shop")]
+        descriptors, cast = module.action_features(features[None], cards[None], mask[None],
+                                                    self.model.layout, *groups, spell)
+        selected = int(module.greedy(scores.numpy()[None], descriptors, cast, weights)[0])
+        if selected == int(scores.argmax()):
+            return scores
+        adjusted = scores + self.torch.as_tensor(descriptors[0] @ weights, dtype=scores.dtype)
+        # A float32 conversion can round two distinct readout scores to the same value.
+        if int(adjusted.argmax()) != selected:
+            adjusted[selected] = self.torch.nextafter(adjusted.max(), adjusted.new_tensor(self.torch.inf))
+        return adjusted

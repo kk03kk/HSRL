@@ -18,6 +18,8 @@ ssh hsai-nus 'cd ~/projects/HSRL && git status --short --branch && git rev-parse
 
 ## 常用入口和资产
 
+从完整 8099 恢复的正式研究在同一审计根的 `order-8099-s1/`。先读 `research-plan.json` 核对主要比较对象和原始面板，再依次读取 `nomination.json`、`independent-results.json`、`fixed-order-results.json` 和 `transfer-evidence.json`。同级 `order-8099-ops/` 保存冻结的提交与后处理脚本。专项教学回执在 `order-readout.json`，可选 Windows 中点的另两个面板在 `probes/windows-readout/`。Windows 离线复现、安装、回滚清单在 `runs/research/37.2-recruit-order-8099/receipts/`。运行 `python tools/hsrl_score/fit_shield_order.py --help` 可重用整局切分的拟合入口。[招募顺序研究及证据](docs/reports/37.2-recruit-order-ppo.md)
+
 当前最值得接续的工作在 NUS 的 `artifacts/audits/37.2-v21-system-audit/`。其 `midpoint/receipt.json` 登记研究候选；`next-7729/research-plan.json` 登记已完成的 90 分钟训练与两个面板。读取同目录 `nomination.json`、`independent-results.json`、`decision-results.json` 和 `revisit-results.json` 核对提名、棋力和错误复测。实机法术时机资料位于审计目录下的 `windows-selection/spell-timing-verified/`。参见[追加段回执](docs/reports/37.2-v21-7729-90m.md)和[法术时机研究](docs/reports/37.2-v21-spell-timing.md)。追查此前发现的目标错误、失败教学实验和冻结教师见[审计回执](docs/reports/37.2-v21-system-audit.md)。
 
 | 场景 | 文件或目录 | 使用方法 |

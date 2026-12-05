@@ -1,11 +1,17 @@
+from collections import Counter
 import json
 from pathlib import Path
 import sys
 
+import numpy as np
 import taverngym as tg
+from taverngym.entity_policy import EntityPolicy
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "tools" / "hsrl_score"))
 from audit_spell_timing import ACTIONS, END, audit
+from audit_shield_order import mine
+from shield_order_preference import action_features, greedy
+from unified_economy_data import obs
 
 
 def recruit_game():
@@ -57,6 +63,28 @@ def test_sanctify_after_magnetization_reaches_hammer_hero():
     hammer = json.loads(game.state_json())["players"][0]["board"][-1]["eid"]
     assert row["relation"] == "later_strict_gain" and row["gain"] == {hammer: [9, 4]}
     assert row["preferred_first"] == ACTIONS["Magnetize { hand: 0, board: 6 }"]
+    state = json.loads(game.state_json())
+    state["players"][0]["stats"].update(spell_atk=5, spell_hp=4)
+    cast = ACTIONS["Play { hand: 1, pos: 0 }"]
+    magnetize = ACTIONS["Magnetize { hand: 0, board: 6 }"]
+    counters = Counter()
+    pairs = mine(dict(state=state, seat=0, ranked=[cast, magnetize]), counters)
+    assert pairs == [(magnetize, cast, {hammer: [9, 4]})] and counters["later"] == 1
+    f, c, m = (v[None, :] for v in obs(game, 0))
+    model = EntityPolicy(width=32, layers=1, heads=4, feedforward=64)
+    spell = next(r["cid"] + 1 for r in json.loads(tg.catalog_json()) if r["id"] == "BG33_817")
+    descriptors, casting = action_features(f, c, m, model.layout,
+        *(model.groups[g] for g in ("hand", "board", "shop")), spell)
+    assert casting[0, cast] and not casting[0, magnetize]
+    assert descriptors[0, magnetize].tolist() == [0, 1, 0]
+    already_shielded = ACTIONS["Magnetize { hand: 0, board: 0 }"]
+    assert not descriptors[0, already_shielded].any()
+    logits = np.full(m.shape, -100.)
+    logits[0, [cast, magnetize]] = [2., 1.]
+    weights = np.array([0., 2., 0.])
+    assert greedy(logits, descriptors, casting, weights)[0] == magnetize
+    logits[0, END] = 3.
+    assert greedy(logits, descriptors, casting, weights)[0] == END
 
 
 def test_coin_needed_to_buy_or_still_available_after_purchase():
