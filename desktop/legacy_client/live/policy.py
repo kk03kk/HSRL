@@ -19,6 +19,31 @@ def require_peer_lobby(view):
         raise Blocked("waiting for five visible lobby tribes")
 
 
+def primary_hymn_uses(reader, view, owner, player_tags):
+    forms = ("BG26_HERO_102p", "BG26_HERO_102p2")
+    if (not reader.history_complete or view.get("hero") != "BG26_HERO_102"
+            or view.get("power0") not in forms or view.get("power1") in forms):
+        return None
+    total = player_tags.get("NUM_TIMES_HERO_POWER_USED_THIS_GAME")
+    if total is None or not str(total).isdigit():
+        return None
+    # The game changes the client entity at each form switch. Training keeps
+    # uses_game on the same PowerInstance. Reconcile our receipts against the
+    # player's total, including other powers, before returning this slot's count.
+    all_uses = hymns = 0
+    for eid, uses in reader.power_uses.items():
+        entity = reader.state.entities.get(eid)
+        if entity is None:
+            continue
+        card = entity.card()
+        if card.controller != owner or card.card_type != "HERO_POWER":
+            continue
+        all_uses += uses
+        if card.card_id in forms and card.tags.get("ADDITIONAL_HERO_POWER_INDEX", "0") == "0":
+            hymns += uses
+    return hymns if all_uses == int(total) else None
+
+
 class DesktopPolicy:
     peer_round = True
     action_profile = "37.2-hsrl"
@@ -74,6 +99,10 @@ class DesktopPolicy:
         player = reader.state.entities.get(reader.state.players.get(data["local_player_id"]))
         tags = player.tags if player else {}
         fields = view["global"]
+        hymns = primary_hymn_uses(reader, view, data["local_player_id"], tags)
+        if hymns is not None:
+            fields["power0_uses_game"] = hymns
+            estimates.pop("global.power0_uses_game", None)
         if data.get("turn") == 1:
             fields["summoned_last_combat"] = 0
             estimates.pop("global.summoned_last_combat", None)

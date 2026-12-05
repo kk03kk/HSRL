@@ -145,6 +145,18 @@ class AdaptiveProjector(Projector):
         return result
 
 
+def direct_target_choice(snapshot, binding, *, hero_powers):
+    """Recognize actions whose legal target list is available before the gesture."""
+    if not binding.targets or binding.target is not None:
+        return False
+    if binding.kind == 'hero_power':
+        return hero_powers and not binding.branches
+    if binding.kind == 'play':
+        return any(c['entity_id'] == binding.source and c['card_type'] in ('SPELL','BATTLEGROUND_SPELL')
+                   for c in snapshot['client']['hand'])
+    return False
+
+
 def prospective_target(snapshot,decision):
     """Model target decision before server commit; explicitly prospective."""
     from .interactions import target_snapshot

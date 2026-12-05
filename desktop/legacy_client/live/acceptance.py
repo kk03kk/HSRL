@@ -111,6 +111,13 @@ def replay_power(folder, archive, receipts, market_requests):
                        and r.submission.get("target") == event["source"]
                        and r.submission.get("option_id") == event["option_id"]
                        and r.submission["log_position"] < r.log_position]
+        if kind == "hero_power" and event["target"] is not None:
+            matches = [r for r in matches if r.submission
+                       and r.submission.get("owner") == reader.state.local_player_id
+                       and r.submission.get("source") == event["source"]
+                       and r.submission.get("option_id") == event["option_id"]
+                       and r.submission.get("target") == event["target"]
+                       and r.submission["log_position"] < r.log_position]
         if kind=="play":
             slot=event.get("model_position")
             positions={0} if slot is None else {slot+1}

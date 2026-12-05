@@ -157,11 +157,15 @@ def test_targeted_activation_recovers_after_two_proven_missed_clicks(monkeypatch
 @pytest.mark.parametrize('zone', ['board', 'shop'])
 def test_targeted_hero_power_scores_legal_entities_then_dispatches(monkeypatch, tmp_path, zone):
     pytest.importorskip('cv2')
+    from dataclasses import replace
     from types import SimpleNamespace
     from PIL import Image, ImageDraw
     monkeypatch.syspath_prepend(str(Path(__file__).resolve().parents[1] / 'desktop'))
+    monkeypatch.syspath_prepend(str(Path(__file__).resolve().parents[1] / 'tools/live_replay'))
     from legacy_client.live.contracts import Binding, Blocked, Decision
     from legacy_client.live.controller import Controller
+    from legacy_client.live.adaptive import direct_target_choice, prospective_target
+    from legacy_client.live.actions import bind_actions
     from legacy_client.live.frame_gate import FrameGate
     from legacy_client.live.interactions import target_snapshot
     from legacy_client.live.pipeline import require_playback_objects
@@ -184,6 +188,18 @@ def test_targeted_hero_power_scores_legal_entities_then_dispatches(monkeypatch, 
     geometry_points = {'control:hero_power': (.606, .77), 'entity:29': (.54, .30)}
     geometry = PracticalGeometry.__new__(PracticalGeometry)
     monkeypatch.setattr(geometry, 'locations', lambda _: (geometry_points, {}))
+    assert direct_target_choice(before, source, hero_powers=True)
+    assert not direct_target_choice(before, source, hero_powers=False)
+    context = prospective_target(before, root)
+    assert [b.target for b in bind_actions(context)] == [27, 29]
+    selected = replace(root, binding=replace(source, target=29))
+    assert geometry.plan(selected, before) == [('drag', [.606, .77], [.54, .30])]
+    assert Controller._transaction_steps(selected.binding, False, False) == 2
+    require_playback_objects({**before, 'playback_objects': {zone: {'ready': True}}}, selected.binding, direct=True)
+    with pytest.raises(Blocked, match='not in the authorized option'):
+        geometry.plan(replace(root, binding=replace(source, target=30)), before)
+    with pytest.raises(Blocked, match='authorization changed'):
+        prospective_target({**before, 'options': []}, root)
     assert geometry.plan(root, before)[-1] == ('move_pointer', [.84, .42])
     image = Image.new('RGB', (1000, 625))
     draw = ImageDraw.Draw(image)
@@ -226,6 +242,31 @@ def test_targeted_hero_power_scores_legal_entities_then_dispatches(monkeypatch, 
     assert worker.pending[0].binding.target == 29
     with pytest.raises(Blocked, match='authorization changed'):
         target_snapshot({**before, 'options': []}, pending, visual)
+
+
+def test_inges_native_power_count_survives_form_changes(monkeypatch):
+    from types import SimpleNamespace
+    project = Path(__file__).resolve().parents[1]
+    monkeypatch.syspath_prepend(str(project / 'desktop'))
+    monkeypatch.syspath_prepend(str(project / 'tools/live_replay'))
+    from legacy_client.live.policy import primary_hymn_uses
+    from legacy_protocol.power import Entity
+
+    def entity(eid, cid, owner, kind='HERO_POWER'):
+        return Entity(eid, cid, tags={'CONTROLLER': str(owner), 'CARDTYPE': kind})
+
+    entities = {1: entity(1, 'BG26_HERO_102p', 7), 2: entity(2, 'BG26_HERO_102p2', 7),
+                3: entity(3, 'other_power', 7), 4: entity(4, 'BG26_HERO_102p', 5),
+                5: entity(5, 'minion_activation', 7, 'MINION')}
+    reader = SimpleNamespace(history_complete=True, state=SimpleNamespace(entities=entities),
+                             power_uses={1: 2, 2: 1, 3: 1, 4: 2, 5: 3})
+    view = {'hero': 'BG26_HERO_102', 'power0': 'BG26_HERO_102p2', 'power1': 'other_power'}
+    tags = {'NUM_TIMES_HERO_POWER_USED_THIS_GAME': '4'}
+    assert primary_hymn_uses(reader, view, 7, tags) == 3
+    assert primary_hymn_uses(reader, view, 7, {'NUM_TIMES_HERO_POWER_USED_THIS_GAME': '5'}) is None
+    assert primary_hymn_uses(reader, dict(view, power0='other_power'), 7, tags) is None
+    reader.history_complete = False
+    assert primary_hymn_uses(reader, view, 7, tags) is None
 
 
 def test_normal_purchase_checks_the_shop_source_instead_of_hand_animation(monkeypatch):

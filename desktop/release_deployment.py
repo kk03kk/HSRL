@@ -133,19 +133,23 @@ class ReleasePolicy(B24):
         torch.set_num_threads(4)
         model = EntityPolicy(**spec["model"]).eval()
         state = torch.load(checkpoint, map_location="cpu", weights_only=True)
-        policy = None
-        if spec.get("policy_schema"):
+        schema = spec.get("policy_schema")
+        if schema:
             policy = state["policy"]
-            if (policy["schema"] != spec["policy_schema"] or state["iteration"] != spec["iteration"]
-                    or state["meta"]["source"] != spec["training_engine"]
-                    or policy["source_sha256"] != spec["snapshot_sha256"]):
+            if (policy["schema"] != schema or state["iteration"] != spec["iteration"]
+                    or state["meta"]["source"] != spec["training_engine"]):
+                raise ValueError(f"{name} 权重与训练登记不一致")
+            if schema == "main-model-only":
+                if policy != spec.get("policy_lineage"):
+                    raise ValueError(f"{name} 纯主模型来源与登记不一致")
+            elif policy["source_sha256"] != spec["snapshot_sha256"]:
                 raise ValueError(f"{name} 训练断点与策略头合同不一致")
             state = state["model"]
         for key in ("static_cards", "rule_cards"):
             if not torch.equal(state[key], getattr(model, key)):
                 raise ValueError(f"{name} 的静态特征与正式引擎不一致")
         model.load_state_dict(state, strict=True)
-        if policy is not None:
+        if schema and schema != "main-model-only":
             filename = spec["economy_module"]
             if Path(filename).name != filename or not filename.endswith(".py"):
                 raise ValueError(f"{name} 经济头加载器须位于本机发布目录内")

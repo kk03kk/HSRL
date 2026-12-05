@@ -20,6 +20,9 @@ def direct_layout_zones(snapshot,binding):
     if binding.kind=='target':
         return tuple(zone for zone in ('board','shop') if any(
             c['entity_id']==binding.target for c in data[zone]))
+    if binding.kind=='hero_power' and binding.target is not None:
+        return tuple(zone for zone in ('board','shop','hand') if any(
+            c['entity_id']==binding.target for c in data.get(zone,())))
     if binding.kind=='play':
         if minion_insertion(data,binding):
             return ('hand','board')

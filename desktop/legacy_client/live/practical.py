@@ -132,6 +132,15 @@ class PracticalGeometry(Geometry):
         if b.kind == 'choose' and snapshot['client'].get('timewarp_menu'):
             points,_ = self.locations(snapshot)
             return [('drag',list(points['entity:'+str(b.source)]),[.445,.943]),('move_pointer',[.96,.91])]
+        if b.kind == 'hero_power' and b.target is not None:
+            if b.target not in b.targets:
+                raise Blocked('hero power target is not in the authorized option')
+            source = super().plan(decision,snapshot)[0][1]
+            points,_ = self.locations(snapshot)
+            hit = points.get('entity:'+str(b.target))
+            if hit is None or not all(0 < v < 1 for v in hit):
+                raise Blocked('hero power target is outside the current client layout')
+            return [('drag',source,list(hit))]
         if b.kind == 'hero_power' and b.targets and b.target is None:
             # Keep the targeting arrow in the frame, with the pointer clear
             # of the hand and the calibrated target slots.

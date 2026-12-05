@@ -12,7 +12,7 @@ sys.path[:0] = [str(PROJECT / "desktop"), str(PROJECT / "tools/live_replay")]
 from live_session import LiveLog
 from release_deployment import OfficialDeployment, ReleasePolicy, digest, read
 from legacy_client.live.actions import bind_actions
-from legacy_client.live.adaptive import AdaptiveProjector, prospective_target
+from legacy_client.live.adaptive import AdaptiveProjector, direct_target_choice, prospective_target
 from legacy_client.live.contracts import Binding
 from legacy_client.live.logs import LogReader
 from legacy_client.live.policy import DesktopPolicy
@@ -45,12 +45,8 @@ def raw_cursor_client(public, recorded):
     return dict(recorded, revision=public.revision)
 
 
-def replay_spell_target(policy, snapshot, decision):
-    binding = decision.binding
-    if binding.kind != "play" or not binding.targets:
-        return None
-    source = next((card for card in snapshot["client"]["hand"] if card["entity_id"] == binding.source), None)
-    if source is None or source["card_type"] not in ("SPELL", "BATTLEGROUND_SPELL"):
+def replay_gesture_target(policy, snapshot, decision, *, hero_powers):
+    if not direct_target_choice(snapshot, decision.binding, hero_powers=hero_powers):
         return None
     context = prospective_target(snapshot, decision)
     context["remaining_actions"] = max(0, snapshot["remaining_actions"] - 1)
@@ -59,7 +55,7 @@ def replay_spell_target(policy, snapshot, decision):
 
 def replay(folder, deployment, label, *, compare_head=False):
     policy = DesktopPolicy(ReleasePolicy(label, deployment), deployment, LiveLog(folder, deployment=deployment))
-    if compare_head and not policy.network.policy_schema:
+    if compare_head and not hasattr(policy.network.model, "head"):
         raise ValueError("Economic-head comparison requires a unified policy")
     acceptance = folder / "acceptance.json"
     diagnostic = folder / "post-stop" / "diagnostic.json"
@@ -82,7 +78,8 @@ def replay(folder, deployment, label, *, compare_head=False):
     lobby = read(folder / "lobby-observation.json")
     projector = AdaptiveProjector(read(PROJECT / "desktop/legacy_client/258741.json"), policy.card_info)
     projector.observe_lobby(lobby["game_id"], lobby["races"])
-    count, same, identical, regenerated, changed_logits, spell_targets = 0, 0, 0, 0, 0, 0
+    count, same, identical, regenerated, changed_logits = 0, 0, 0, 0, 0
+    verified_targets = Counter()
     head_changes = Counter()
     kinds = Counter()
     public_coverage = Counter()
@@ -148,18 +145,20 @@ def replay(folder, deployment, label, *, compare_head=False):
                         or decision.logits_sha256 != original["logits_sha256"]):
                 raise ValueError(f"Original policy output not reproducible at {position}")
             if own:
-                target = replay_spell_target(policy, snap, decision)
+                # Older clients recorded a hero-power target in a separate decision.
+                target = replay_gesture_target(policy, snap, decision, hero_powers=original["binding"]["target"] is not None)
                 if target is not None:
                     if target.binding.target != original["binding"]["target"]:
-                        raise ValueError(f"Original pre-drag spell target not reproducible at {position}")
-                    spell_targets += 1
+                        raise ValueError(f"Original pre-drag target not reproducible at {position}")
+                    verified_targets[decision.binding.kind] += 1
             count += 1
             kinds[decision.binding.kind] += 1
             seen_turns.add(data["turn"])
     result = dict(model=label, checkpoint_sha256=policy.sha, engine=policy.network.engine.build_info()["source_hash"],
                 mode="original-policy-replay" if own else "counterfactual-on-recorded-trajectory",
                 real_source_sha256=source_sha, final_placement=archived.get("placement"), archived_match_passed=receipt.get("passed",False), decisions=count,
-                rebuilt_public_views=regenerated, same_actions=same, identical_inputs=identical, verified_spell_targets=spell_targets,
+                rebuilt_public_views=regenerated, same_actions=same, identical_inputs=identical,
+                verified_spell_targets=verified_targets["play"], verified_power_targets=verified_targets["hero_power"],
                 changed_logits=changed_logits, public_coverage=dict(public_coverage), turns=sorted(seen_turns,key=lambda x:x or 0), predicted_kinds=kinds)
     if compare_head:
         result["economic_head_changed_actions"] = sum(head_changes.values())

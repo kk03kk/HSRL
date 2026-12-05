@@ -266,7 +266,7 @@ class Controller:
 
     @staticmethod
     def _transaction_steps(binding,target_sent,branch_sent):
-        # A spell's prospective model target is decided before a single drag.
+        # A prospective target costs one model decision even with a single gesture.
         # Native training counts that policy choice separately from Play.
         prospective=bool(binding.targets and binding.target is not None and not target_sent)
         return 1+int(bool(branch_sent))+int(bool(target_sent) or prospective)
@@ -1597,8 +1597,8 @@ class Controller:
         elif self.player150 and snapshot['remaining_actions']==1:
             targeted_spells={c['entity_id'] for c in snapshot['client'].get('hand',[])
                              if c['card_type'] in ('SPELL','BATTLEGROUND_SPELL')}
-            bindings=tuple(b for b in bindings if not
-                           (b.kind=='play' and b.targets and b.source in targeted_spells))
+            bindings=tuple(b for b in bindings if not (b.targets and (
+                b.kind=='play' and b.source in targeted_spells or self.direct_dispatch and b.kind=='hero_power')))
         budget_end = (self.peer_round and self.turn_counts.get(turn, {}).get('actions', 0) >= self.rules.actions
                       and bool(bindings) and all(b.kind == 'end' for b in bindings))
         cache_key=(state_stamp(snapshot),tuple(bindings))
@@ -1609,12 +1609,13 @@ class Controller:
         infer_start=time.perf_counter()
         decision=self.candidate[1] if reused else self.policy.decide(snapshot,bindings)
         model_inputs=self.candidate[2] if reused else getattr(self.policy,'last_inputs',None)
-        if not reused and self.practical and decision.binding.targets and decision.binding.kind=='play':
-            source=next((c for c in snapshot['client']['hand'] if c['entity_id']==decision.binding.source),None)
-            if source and source['card_type'] in ('SPELL','BATTLEGROUND_SPELL'):
-                from .adaptive import prospective_target
+        if not reused and self.practical and decision.binding.targets:
+            from .adaptive import direct_target_choice, prospective_target
+            if direct_target_choice(snapshot, decision.binding, hero_powers=self.direct_dispatch):
                 context=self._policy_snapshot(prospective_target(snapshot,decision),reserved=1)
                 target=self.policy.decide(context,bind_actions(context))
+                if target.binding.target not in decision.binding.targets:
+                    raise Blocked('model selected an unauthorized gesture target')
                 decision=replace(decision,binding=replace(decision.binding,target=target.binding.target))
                 self.event('model_prospective_target',decision=asdict(target),approximation=context.get('approximation'))
         policy_ms=(time.perf_counter()-infer_start)*1000
