@@ -596,6 +596,57 @@
         "promoted": false
       },
       "report": "docs/reports/37.2-systematic-correction.md"
+    },
+    {
+      "directory": "artifacts/audits/37.2-v21-system-audit/priority-power-05",
+      "from_iteration": 8455,
+      "iteration": 8512,
+      "train_job": 1267525,
+      "minutes_allocated": 27,
+      "checkpoint": "artifacts/audits/37.2-v21-system-audit/priority-power-05/training/latest.pt",
+      "checkpoint_sha256": "63b0cbeadb41c3b16c55a5ffd2505cb9c2d7d0a441cdba19824a9ee777638e26",
+      "policy": "artifacts/audits/37.2-v21-system-audit/priority-power-05/final-policy.pt",
+      "policy_sha256": "3e6df83439c54627da2979c498b76d3e828f506c3496bd1675b09992ac95920c",
+      "games": 14592,
+      "updated_decisions": 3902396,
+      "optimizer_steps": 1935,
+      "preference_rehearsals": 57,
+      "independent": {
+        "panel_sha256": "4c1fa1771a8f7597df96e73e87eed493da384dd7655aba5d58535a0b0cc4c15d",
+        "games": 2016,
+        "selected": "power-final",
+        "scores": {
+          "6240": 0.16889880952380953,
+          "deployed": 0.2003968253968254,
+          "verified-final": 0.19052579365079367,
+          "power-final": 0.16245039682539683
+        },
+        "comparisons": {
+          "6240": {
+            "delta": -0.006448412698412699,
+            "ci95": [
+              -0.03804563492063492,
+              0.025892857142857145
+            ]
+          },
+          "deployed": {
+            "delta": -0.03794642857142857,
+            "ci95": [
+              -0.07113095238095238,
+              -0.004315476190476191
+            ]
+          },
+          "verified-final": {
+            "delta": -0.028075396825396826,
+            "ci95": [
+              -0.059474206349206346,
+              0.003720238095238095
+            ]
+          }
+        },
+        "promoted": false
+      },
+      "report": "docs/reports/37.2-george-sanctify-8455.md"
     }
   ]
 }

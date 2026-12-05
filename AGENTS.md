@@ -20,6 +20,8 @@ ssh hsai-nus 'cd ~/projects/HSRL && git status --short --branch && git rev-parse
 
 从完整 8267 接续的纠错段依次为审计根的 `priority-8267-ppo-01/`、`priority-joint-02-partition/`、`priority-resources-03-id/` 和 `priority-verified-04/`。每段的 `resume-entry.json` 可核对权重来源、优化器及种子游标，正式端点以 `endpoint.json` 为准。第三段实体编号修正见 `priority-search-s1/stage3/id-overlap-all.json`。第四段直接继承完整 8419，复习数据的规则、种子切分及摘要在 `priority-search-s1/verified-strict/data.json`，整局配对和可见顺序的迁移结果分别在 `stage4/research-results.json` 和 `stage4/strict-transfer.json`。
 
+从完整 8455 接续的端点 8512 保存在审计根的 `priority-power-05/`。回放同级 `priority-search-s1/stage5/` 下的 `design.json`、`data.json`、`fit.json`、`power-final-acceptance.json`、`retention.json`、`research-results.json`、`mechanic-results.json` 和 `george-same-states.json`，分别核对分组、纠错样本、暖启动、三个原回合、反例、配对棋力及自然局迁移。正式续训保留 8512 优化器和种子游标。优先对照目标区位和冻结后漏买的新反例，所有独立验收种子继续留出。[8512 研究回执](docs/reports/37.2-george-sanctify-8455.md)
+
 跨代纠错审计在 NUS 审计根的 `priority-search-s1/`。查历史策略逐动作证据读 `grade-*.json`，查实际出现频率读 `natural-result-*.json`。护甲高低成对复测、同种子整局分差及后续完整断点见[系统性纠错研究](docs/reports/37.2-systematic-correction.md)。其中同一张牌的使用方向和整局表现需要分别验收。
 
 从完整 8099 恢复的正式研究在同一审计根的 `order-8099-s1/`。先读 `research-plan.json` 核对主要比较对象和原始面板，再依次读取 `nomination.json`、`independent-results.json`、`fixed-order-results.json` 和 `transfer-evidence.json`。同级 `order-8099-ops/` 保存冻结的提交与后处理脚本。专项教学回执在 `order-readout.json`，可选 Windows 中点的另两个面板在 `probes/windows-readout/`。Windows 离线复现、安装、回滚清单在 `runs/research/37.2-recruit-order-8099/receipts/`。运行 `python tools/hsrl_score/fit_shield_order.py --help` 可重用整局切分的拟合入口。[招募顺序研究及证据](docs/reports/37.2-recruit-order-ppo.md)

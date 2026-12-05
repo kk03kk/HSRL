@@ -4,6 +4,7 @@ from pathlib import Path
 import sys
 
 import numpy as np
+import pytest
 import taverngym as tg
 from taverngym.entity_policy import EntityPolicy
 
@@ -171,3 +172,44 @@ def test_coin_needed_to_buy_or_still_available_after_purchase():
     debug("set_player", gold=3)
     can_wait = record(game, actions)
     assert can_wait["could_hold_to_end"] and can_wait["wallet_without_cast"] == 0
+
+
+@pytest.mark.parametrize("natural", [True, False])
+def test_sanctify_order_depends_on_the_target_receiving_divine_shield(natural):
+    from build_power_order_pairs import evidence
+    from unified_economy_data import NAMES
+
+    sim = recruit_game()
+    for cmd in [
+        dict(cmd="set_hero", p=0, hero="TB_BaconShop_HERO_15"),
+        dict(cmd="set_hero_power", p=0, slot=0, card="TB_BaconShop_HP_010"),
+        dict(cmd="set_player", p=0, gold=8),
+        dict(cmd="add_minion", p=0, zone="board", card="BG24_715"),
+        dict(cmd="add_minion", p=0, zone="shop", card="BG24_715"),
+    ]:
+        sim.debug(json.dumps(cmd))
+    if natural:
+        sim.debug(json.dumps(dict(cmd="add_spell", p=0, zone="hand", card="BG33_817")))
+    start = json.loads(sim.state_json())
+    hp = ACTIONS["HeroPower(0)"]
+    assert sim.legal_mask(0)[hp]
+    sim.step(0, hp)
+    target_state = json.loads(sim.state_json())
+    targets = target_state["players"][0]["pending"][-1]["Target"]["options"]
+    assert set(targets) == {
+        start["players"][0]["board"][0]["eid"],
+        start["players"][0]["shop"][0]["sid"],
+    }
+    for i, target in enumerate(targets):
+        choose = ACTIONS[f"Choose({i})"]
+        alt = load_game(target_state)
+        alt.step(0, choose)
+        frames = [start, target_state, json.loads(alt.state_json())]
+        found = evidence(0, frames, [hp, choose, END], 0, 2, 0)
+        if target == start["players"][0]["board"][0]["eid"]:
+            assert found is not None
+            _, (good, bad), first, original, gain = found
+            assert good == hp and NAMES[bad].startswith("Play {")
+            assert first and original == natural and list(gain.values()) == [[4, 0]]
+        else:
+            assert found is None
