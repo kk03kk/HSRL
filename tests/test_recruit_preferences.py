@@ -56,6 +56,15 @@ def test_anchor_cannot_teach_a_held_game_even_without_a_label(tmp_path):
         PreferenceReplay(path, path, "cpu")
 
 
+def test_outcomes_dependent_on_unseen_draws_remain_diagnostic(tmp_path):
+    names = np.array(["realized_sequence_gain", "realized_sequence_control", "verified"] * 4)
+    replay = corpus(tmp_path, family=names)
+    rows = replay.sample(np.random.default_rng(5), 12).tolist()
+    assert rows and set(names[rows]) == {"verified"}
+    with pytest.raises(ValueError, match="No verified directional"):
+        corpus(tmp_path, family=np.repeat("realized_sequence_control", 12))
+
+
 def test_rehearsal_learns_the_right_direction_and_excludes_held_games(tmp_path):
     replay = corpus(tmp_path)
     model = Policy()

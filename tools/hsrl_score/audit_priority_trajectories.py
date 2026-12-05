@@ -158,19 +158,27 @@ def scan(source, output, part, parts, distance=1):
                     worse = strict_gain(v, frames[-1], seat)
                     if better or worse:
                         good, bad = (first, action) if better else (action, first)
+                        same_direction = bool(gain) == bool(better)
+                        random_prefix = frames[a]["rng"] != frames[n1]["rng"]
+                        family = "sequence_gain" if better else "sequence_control"
+                        if random_prefix or not same_direction:
+                            # A difference on one realized roll can depend on an unseen shop.
+                            family = "realized_" + family
                         add(
                             state,
                             seat,
                             seed,
                             t,
                             a,
-                            "sequence_gain" if better else "sequence_control",
+                            family,
                             good,
                             bad,
                             {
                                 "first": entries[a],
                                 "second": entries[n0],
                                 "distance": distance,
+                                "random_prefix": random_prefix,
+                                "prefix_agrees_with_turn_end": same_direction,
                                 "gain": better or worse,
                             },
                         )

@@ -35,7 +35,11 @@ class PreferenceReplay:
             raise ValueError("A directional preference needs a legal alternative")
         # Held-out games never participate in gradient updates.
         self.groups = {}
-        for family in np.unique(self.family[~self.held]):
+        diagnostic = np.isin(self.family, ("realized_sequence_gain", "realized_sequence_control"))
+        train = ~self.held & ~diagnostic
+        if not ((self.good[train] >= 0) | (self.bad[train] >= 0)).any():
+            raise ValueError("No verified directional training preferences")
+        for family in np.unique(self.family[train]):
             by_game = {}
             for row in np.flatnonzero((self.family == family) & ~self.held):
                 by_game.setdefault(self.seed[row], []).append(row)
@@ -98,7 +102,8 @@ class PreferenceReplay:
         preferred = torch.where(g >= 0, g, other)
         disfavored = torch.where(b >= 0, b, other)
         margin = z[idx, preferred] - z[idx, disfavored]
-        return F.softplus((2.0 - margin) / 2).mean() + 1.5 * kl
+        pair_loss = F.softplus((2.0 - margin) / 2).sum() / max(len(margin), 1)
+        return pair_loss + 1.5 * kl
 
     @torch.no_grad()
     def metrics(self, model):
