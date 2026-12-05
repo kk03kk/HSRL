@@ -14,6 +14,7 @@ from torch.nn import functional as F
 from taverngym.ppo_train import MODEL, EntityPolicy
 
 from armor_capture import CHAMPION_SHA
+from fixture_entities import allocate_entity
 from score import publish, sha
 
 
@@ -63,13 +64,11 @@ def examples(folder, split, anchor):
                 slot = 0
             else:
                 slot = len(p['hand'])
-                p['hand'].append(dict(hid=current['next_eid'], item={'Spell': {'card': armor_card, 'data': 0}},
+                p['hand'].append(dict(hid=allocate_entity(current), item={'Spell': {'card': armor_card, 'data': 0}},
                                       locked=0, link=0, group=0, group_left=0, temporary=False,
                                       src=0, combined=False, held=False, held_gold=0))
-                current['next_eid'] += 1
             if synergy and len(p['board']) >= 2:
-                minion = dict(template, eid=current['next_eid'], pool_copies=0)
-                current['next_eid'] += 1
+                minion = dict(template, eid=allocate_entity(current), pool_copies=0)
                 if len(p['board']) == 7:
                     p['board'][-1] = minion
                 else:

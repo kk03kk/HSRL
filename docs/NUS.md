@@ -88,7 +88,9 @@ for panel in mirror warband; do
 done
 ```
 
-正式续训申请 `gpu:h100-96:1`。检查点记录完整的 NVIDIA H100 NVL 环境，分区 GPU 的硬件名不同；实际试验确认这种差异会在载入优化器前被拒绝。开发评测可以使用 H100 分区 GPU。原节点 `xgpi0` 在合法卡牌索引上重复触发 CUDA embedding 断言，正式 Slurm 入口已排除该节点。完整 H100 的 `xgpi10` 和分区 GPU 的 `xgpi14` 均对捕获的同一输入通过了 32 次与 CPU 逐值相同的查表。
+原始正式配方申请 `gpu:h100-96:1`，按完整 NVIDIA H100 NVL 验收。纠错研究另有显式登记的 `H100-NVL-full-or-3g.47gb` 配方，允许完整 H100 NVL 或 H100 NVL MIG 3g.47gb。从原断点恢复时保留采样、Adam 及随机状态，在预检回执中记录本次实际设备。先在同一分配内核对真实可用显存、完整终局及旧策略概率复算，再用该断点训练。第二段纠错在这个分区配置下完成了 52 轮。[纠错研究](reports/37.2-systematic-correction.md)
+
+开发评测也可使用 H100 分区 GPU。原节点 `xgpi0` 在合法卡牌索引上重复触发 CUDA embedding 断言，正式 Slurm 入口已排除该节点。完整 H100 的 `xgpi10` 和分区 GPU 的 `xgpi14` 均对捕获的同一输入通过了 32 次与 CPU 逐值相同的查表。
 
 冻结目录中的 `public-confirmation.json` 登记配对大厅、座位和独立整局种子。`banks.sha256` 固定重新核验的训练与留出战团，每种大厅前 14 回合有七条以上自然来源，第 15 至 100 回合有独立的同回合后备来源，`release/` 保存晋级清单及推理权重。
 

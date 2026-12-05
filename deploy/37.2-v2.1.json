@@ -315,6 +315,185 @@
         "promoted": false
       },
       "report": "docs/reports/37.2-v21-7729-90m.md"
+    },
+    {
+      "directory": "artifacts/audits/37.2-v21-system-audit/order-8099-s1",
+      "from_iteration": 8099,
+      "iteration": 8267,
+      "train_job": 1266283,
+      "minutes_allocated": 45,
+      "checkpoint": "artifacts/audits/37.2-v21-system-audit/order-8099-s1/training/latest.pt",
+      "checkpoint_sha256": "0a661d62faee1232c900751886b27f78754d88494a09ff6181643736b48c47fc",
+      "policy": "artifacts/audits/37.2-v21-system-audit/order-8099-s1/final-policy.pt",
+      "policy_sha256": "0a419a4392793802717726bb5a57d865f7a52786472ed2c84b151fe28b685f2e",
+      "games": 43008,
+      "updated_decisions": 12009191,
+      "development": {
+        "panel_sha256": "44f174fa96453772e1b88da61e4b702c5da646eb10bf508a966dd2a81651796f",
+        "scores": {
+          "endpoint": 0.19419642857142858,
+          "new-midpoint": 0.20887896825396826
+        },
+        "selected": "new-midpoint"
+      },
+      "nominee": {
+        "variant": "V2.1-midpoint-8099-8267",
+        "policy": "artifacts/audits/37.2-v21-system-audit/order-8099-s1/midpoint/V2.1-midpoint-8099-8267.pt",
+        "policy_sha256": "71a2c5a184ea2991c57d6c5023b893c53f217327e34cdb39cf6c12c7712434ae"
+      },
+      "independent": {
+        "panel_sha256": "1f28e7ae66a11a4550bb17b7836b42f3f588d85d7ec29866891e02ae98b52e16",
+        "games": 2016,
+        "scores": {
+          "candidate": 0.19712301587301587,
+          "old-midpoint": 0.2025297619047619,
+          "previous-midpoint": 0.19871031746031745,
+          "6240": 0.17028769841269842,
+          "7729": 0.1748015873015873,
+          "parent": 0.18249007936507936
+        },
+        "comparisons": {
+          "old-midpoint": {
+            "delta": -0.005406746031746032,
+            "ci95": [
+              -0.03998015873015873,
+              0.02738095238095238
+            ]
+          },
+          "previous-midpoint": {
+            "delta": -0.0015873015873015873,
+            "ci95": [
+              -0.03288690476190476,
+              0.030009920634920636
+            ]
+          },
+          "6240": {
+            "delta": 0.02683531746031746,
+            "ci95": [
+              -0.005406746031746032,
+              0.060168650793650795
+            ]
+          },
+          "7729": {
+            "delta": 0.022321428571428572,
+            "ci95": [
+              -0.00992063492063492,
+              0.05441468253968254
+            ]
+          },
+          "parent": {
+            "delta": 0.014632936507936508,
+            "ci95": [
+              -0.015773809523809523,
+              0.0443452380952381
+            ]
+          }
+        },
+        "promoted": false
+      },
+      "report": "docs/reports/37.2-recruit-order-ppo.md"
+    },
+    {
+      "directory": "artifacts/audits/37.2-v21-system-audit/priority-8267-ppo-01",
+      "from_iteration": 8267,
+      "iteration": 8320,
+      "train_job": 1266945,
+      "minutes_allocated": 17,
+      "checkpoint": "artifacts/audits/37.2-v21-system-audit/priority-8267-ppo-01/training/latest.pt",
+      "checkpoint_sha256": "fdc198254810fceac7e76da7cca5de53344e1fcc43b078d40c547779979dc526",
+      "policy": "artifacts/audits/37.2-v21-system-audit/priority-8267-ppo-01/final-policy.pt",
+      "policy_sha256": "b7758b88ad3dd9f5488e9b5f33c45e64e6cf461f31f0a31caadf8b2eefbb7ebf",
+      "games": 13568,
+      "updated_decisions": 3640541,
+      "optimizer_steps": 1808,
+      "preference_rehearsals": 14,
+      "independent": {
+        "panel_sha256": "3bf4b413735e77333ae81c5121f72c6c5aab0f9d71bb6ec989e4cb4ed1559c05",
+        "games": 2016,
+        "selected": "trained",
+        "scores": {
+          "8267": 0.2021329365079365,
+          "deployed": 0.19156746031746033,
+          "warm": -0.02867063492063492,
+          "trained": 0.20357142857142857
+        },
+        "comparisons": {
+          "8267": {
+            "delta": 0.0014384920634920634,
+            "ci95": [
+              -0.030011160714285712,
+              0.03333333333333333
+            ]
+          },
+          "deployed": {
+            "delta": 0.012003968253968255,
+            "ci95": [
+              -0.01954489087301587,
+              0.043601190476190474
+            ]
+          },
+          "warm": {
+            "delta": 0.2322420634920635,
+            "ci95": [
+              0.2001984126984127,
+              0.2634920634920635
+            ]
+          }
+        },
+        "promoted": false
+      },
+      "report": "docs/reports/37.2-systematic-correction.md"
+    },
+    {
+      "directory": "artifacts/audits/37.2-v21-system-audit/priority-joint-02-partition",
+      "from_iteration": 8320,
+      "iteration": 8372,
+      "train_job": 1267070,
+      "minutes_allocated": 21,
+      "checkpoint": "artifacts/audits/37.2-v21-system-audit/priority-joint-02-partition/training/latest.pt",
+      "checkpoint_sha256": "e6d0cb6d6dafb7124fe54b71380d8a974e9913032a335fe420d8dd0fbce3e81d",
+      "policy": "artifacts/audits/37.2-v21-system-audit/priority-joint-02-partition/final-policy.pt",
+      "policy_sha256": "5e1c295cd695e03053a20c07ac499ed58cd3582db8f2b87fcb445e6f0f2f0853",
+      "games": 13312,
+      "updated_decisions": 3658556,
+      "optimizer_steps": 1814,
+      "preference_rehearsals": 17,
+      "independent": {
+        "panel_sha256": "345984cd127bc79e8cc7aa79864e0dd831c8ef41beb6fc98c477fef88cbfcc1d",
+        "games": 2016,
+        "selected": "joint-final",
+        "scores": {
+          "8267": 0.16979166666666665,
+          "deployed": 0.19766865079365079,
+          "trained": 0.16408730158730156,
+          "joint-final": 0.17018849206349207
+        },
+        "comparisons": {
+          "8267": {
+            "delta": 0.0003968253968253968,
+            "ci95": [
+              -0.03303695436507936,
+              0.03313616071428561
+            ]
+          },
+          "deployed": {
+            "delta": -0.027480158730158733,
+            "ci95": [
+              -0.0597718253968254,
+              0.004117063492063492
+            ]
+          },
+          "trained": {
+            "delta": 0.006101190476190476,
+            "ci95": [
+              -0.026587301587301587,
+              0.03874131944444434
+            ]
+          }
+        },
+        "promoted": false
+      },
+      "report": "docs/reports/37.2-systematic-correction.md"
     }
   ]
 }

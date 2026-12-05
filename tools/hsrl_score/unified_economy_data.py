@@ -149,7 +149,14 @@ def naturally_dominated(row, trace, g, p, current, card):
             return None
         if kind == "brann" and a["stats"]["battlecries_triggered"] != p["stats"]["battlecries_triggered"]:
             return None
-        if effect_signature(a, ignore_brann=kind == "brann") != effect_signature(b, ignore_brann=kind == "brann"):
+        # Armor is the benefit being measured for this lesson. Require the
+        # alternative to keep at least as much, then match other effects.
+        comparable = a
+        if kind in {"armor_play", "armor_buy"}:
+            if b["armor"] < a["armor"]:
+                return None
+            comparable = dict(a, armor=b["armor"])
+        if effect_signature(comparable, ignore_brann=kind == "brann") != effect_signature(b, ignore_brann=kind == "brann"):
             return None
         if any(s.get("frozen") for s in a["shop"] + b["shop"]) and shop_signature(a) != shop_signature(b):
             return None

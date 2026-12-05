@@ -24,6 +24,20 @@ class FocalFields(Fields):
                                     stop_at_focal_placement=True)
 
 
+def check_accelerator(properties, recipe):
+    full = properties.name == 'NVIDIA H100 NVL' and properties.total_memory >= 90 * 1024**3
+    if recipe.get('full_h100', True):
+        if not full:
+            raise ValueError(f"Full H100 NVL required by the registered recipe: {properties}")
+    elif recipe.get('accelerator_profile') == 'H100-NVL-full-or-3g.47gb':
+        partition = (properties.name == 'NVIDIA H100 NVL MIG 3g.47gb'
+                     and properties.total_memory >= 44 * 1024**3)
+        if not (full or partition):
+            raise ValueError(f"Device outside the registered H100 NVL profile: {properties}")
+    else:
+        raise ValueError("Unrecognized accelerator profile")
+
+
 def load_execution(work, release_file=Path('deploy/37.2-v1.3.json')):
     project = work / 'project'
     release = read(project / release_file)
@@ -54,7 +68,7 @@ def load_execution(work, release_file=Path('deploy/37.2-v1.3.json')):
     assert (tg.OBS_FLOATS, tg.OBS_CARDS, tg.N_ACTIONS) == (4131, 130, 335)
     assert torch.cuda.device_count() == 1
     gpu = torch.cuda.get_device_properties(0)
-    assert gpu.name == 'NVIDIA H100 NVL' and gpu.total_memory >= 90 * 1024**3, gpu
+    check_accelerator(gpu, recipe)
 
     fields = FocalFields(plan_path)
     assert list(fields.spec) == ['seven'] and release['training']['train_pool_fraction'] == 1.0
@@ -81,7 +95,7 @@ def load_execution(work, release_file=Path('deploy/37.2-v1.3.json')):
     parent = torch.load(parent_path, map_location='cpu', weights_only=False)
     bundle = torch.load(policy_path, map_location='cpu', weights_only=True)
     prior = parent['meta']
-    assert prior['torch'] == str(torch.__version__) and prior['gpu'] == [gpu.name]
+    assert prior['torch'] == str(torch.__version__) and prior['gpu'] == ['NVIDIA H100 NVL']
     assert prior['recipe'] == trainer.RECIPE and prior['model'] == trainer.MODEL
     if 'inherit_placement_utility' in recipe:
         assert prior['placement_utility'] == recipe['inherit_placement_utility']
@@ -111,6 +125,16 @@ def load_execution(work, release_file=Path('deploy/37.2-v1.3.json')):
     if exploration is not None:
         assert main_model_only and sha(work / 'recruit_order_exploration.py') == exploration['sha256']
         config['branch']['recruit_order_exploration'] = exploration
+    else:
+        config['branch'].pop('recruit_order_exploration', None)
+    preference = training_spec.get('preference_replay')
+    if preference is not None:
+        assert main_model_only
+        for file, digest in preference['files'].items():
+            assert sha(work / file) == digest
+        config['branch']['preference_replay'] = deepcopy(preference)
+    else:
+        config['branch'].pop('preference_replay', None)
     boundary_file = work / 'economy-boundary.json'
     boundary_width = read(boundary_file)['width'] if boundary_file.is_file() else None
     if main_model_only:
@@ -189,9 +213,15 @@ def load_execution(work, release_file=Path('deploy/37.2-v1.3.json')):
 def prepare_resume(ctx, saved, receipt):
     if saved['meta'] == ctx.config:
         return saved
-    if 'recruit_order_exploration' in ctx.config['branch']:
+    research_settings = ('recruit_order_exploration', 'preference_replay')
+    old_branch = saved['meta']['branch']
+    if any(old_branch.get(key) != ctx.config['branch'].get(key) for key in research_settings):
         expected = deepcopy(ctx.config)
-        expected['branch'].pop('recruit_order_exploration')
+        for key in research_settings:
+            if key in old_branch:
+                expected['branch'][key] = old_branch[key]
+            else:
+                expected['branch'].pop(key, None)
         assert saved['iteration'] == receipt['iteration'] and saved['meta'] == expected
         return dict(saved, meta=ctx.config)
     # A new inference boundary changes the policy distribution used for the
@@ -223,6 +253,9 @@ def restore(ctx, saved):
 
 def configure_execution(ctx, execution):
     receipt = dict(mode=execution)
+    if ctx.recipe.get('accelerator_profile'):
+        receipt['accelerator'] = dict(profile=ctx.recipe['accelerator_profile'], name=ctx.gpu.name,
+                                      memory_bytes=ctx.gpu.total_memory, sm_count=ctx.gpu.multi_processor_count)
     if execution != 'baseline':
         from v13_performance import (enable, enable_core_cache, enable_core_graph,
                                      enable_core_packed, enable_head_graph)
@@ -241,6 +274,10 @@ def configure_execution(ctx, execution):
         from recruit_order_exploration import install
         install(ctx, settings)
         receipt['recruit_order_exploration'] = settings
+    if settings := ctx.config['branch'].get('preference_replay'):
+        from recruit_preferences import make_rehearsal
+        ctx.rehearse = make_rehearsal(ctx.work, ctx.model, settings)
+        receipt['preference_replay'] = settings
     return receipt
 
 
@@ -316,6 +353,8 @@ def main(work, stage, deadline, execution="baseline", release_file=Path('deploy/
         assert counts['frames'] > 0 and counts['repeats'] == counts['live_tail_turns'] == 0
         update_start = time.monotonic()
         stats = trainer.update(ctx.model, None, ctx.optimizer, batch, ctx.arguments, i)
+        if hasattr(ctx, 'rehearse'):
+            stats['preference_rehearsal'] = ctx.rehearse(i + 1, batch)
         metrics['update_seconds'] = time.monotonic() - update_start
         metrics['gpu_peak_allocated_bytes'] = torch.cuda.max_memory_allocated()
         del batch

@@ -1,6 +1,8 @@
 import sys
 from pathlib import Path
+from types import SimpleNamespace
 
+import pytest
 import torch
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "tools/high_pressure"))
@@ -40,3 +42,22 @@ def test_local_exploration_mass_and_gradient():
     (-new_p[0, 11].log()).backward()
     assert raw.grad.isfinite().all() and raw.grad[0, 11] < -.01
     assert not raw.grad[~legal].any() and not raw.grad[1:].any()
+
+
+def test_switch_exploration_only_on_the_registered_full_checkpoint():
+    from train_v13 import prepare_resume
+
+    key = "recruit_order_exploration"
+    natural = {"branch": {"policy_mode": "main-model-only"}, "lr_scale": 1}
+    widened = {"branch": {**natural["branch"], key: {"mixture": .25}}, "lr_scale": 1}
+    revised = {"branch": {**natural["branch"], key: {"mixture": .125}}, "lr_scale": 1}
+    for old, new in ((natural, widened), (widened, natural), (widened, revised)):
+        optimizer = object()
+        saved = {"meta": old, "iteration": 8267, "optimizer": optimizer}
+        ctx = SimpleNamespace(config=new)
+        restored = prepare_resume(ctx, saved, {"iteration": 8267})
+        assert restored["meta"] == new and restored["optimizer"] is optimizer and saved["meta"] == old
+        with pytest.raises(AssertionError):
+            prepare_resume(ctx, saved, {"iteration": 8099})
+        with pytest.raises(AssertionError):
+            prepare_resume(SimpleNamespace(config=dict(new, lr_scale=2)), saved, {"iteration": 8267})

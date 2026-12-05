@@ -12,6 +12,8 @@ from audit_spell_timing import ACTIONS, END, audit
 from audit_shield_order import mine
 from shield_order_preference import action_features, greedy
 from unified_economy_data import obs
+from priority_transactions import redundant_freeze
+from unified_economy_data import CARDS, game as load_game, naturally_dominated
 
 
 def recruit_game():
@@ -29,6 +31,75 @@ def recruit_game():
     game.debug(json.dumps(dict(cmd="set_turn", turn=11)))
     game.debug(json.dumps(dict(cmd="set_hero", p=0, hero="BG22_HERO_003")))
     return game
+
+
+def test_freeze_before_paid_refresh_uses_two_budgets_for_the_same_shop():
+    sim = recruit_game()
+    sim.debug(json.dumps(dict(cmd="add_minion", p=0, zone="shop", card="BG33_809")))
+    sim.debug(json.dumps(dict(cmd="set_player", p=0, gold=1)))
+    assert redundant_freeze(json.loads(sim.state_json()), 0)
+    sim.debug(json.dumps(dict(cmd="set_player", p=0, gold=0)))
+    assert not redundant_freeze(json.loads(sim.state_json()), 0)
+
+
+def test_banked_roll_witness_requires_a_resource_gain_and_no_kept_shop():
+    from audit_banked_resources import classify_suffix
+
+    sim = recruit_game()
+    sim.debug(json.dumps(dict(cmd="set_turn", turn=4)))
+    sim.debug(json.dumps(dict(cmd="set_player", p=0, gold=0, free_refreshes=1)))
+    state = json.loads(sim.state_json())
+    refresh, freeze = ACTIONS["Refresh"], ACTIONS["Freeze"]
+    assert classify_suffix(state, 0, 4, [refresh, END], -1) == ("refresh", END)
+    assert classify_suffix(state, 0, 4, [refresh, freeze, END], -1) is None
+
+
+def test_apple_changes_direction_with_a_purchase_and_an_expiring_shop():
+    from build_resource_timing_pairs import apple_example
+
+    sim = recruit_game()
+    for cmd, values in (
+        ("add_minion", dict(zone="shop", card="BG33_809")),
+        ("add_spell", dict(zone="hand", card="BG28_810")),
+        ("set_player", dict(gold=3)),
+    ):
+        sim.debug(json.dumps(dict(cmd=cmd, p=0, **values)))
+    state = json.loads(sim.state_json())
+    for slot in (0, 1):
+        _, family, good, bad = apple_example(state, 0, ACTIONS["Buy(0)"], slot)
+        cast = ACTIONS[f"Play {{ hand: {slot}, pos: 0 }}"]
+        assert (family, good, bad) == ("apple_before_purchase", cast, ACTIONS["Buy(0)"])
+        zero = json.loads(sim.state_json())
+        zero["players"][0]["gold"] = 0
+        assert apple_example(zero, 0, END, slot)[1:] == ("apple_unkept_terminal", END, cast)
+        zero["players"][0]["shop"][0]["frozen"] = True
+        assert apple_example(zero, 0, END, slot) is None
+
+
+def test_counterfactual_armor_changes_one_observed_feature_and_keeps_legal_actions():
+    from build_armor_timing_pairs import matched_pair
+
+    sim = recruit_game()
+    sim.debug(json.dumps(dict(cmd="set_player", p=0, gold=0)))
+    state = json.loads(sim.state_json())
+    low, high, _, mask, _, _, play, feature = matched_pair(state, 0, 10, 7, False)
+    assert np.flatnonzero(low != high).tolist() == [feature]
+    assert low[feature] < 5 / 20 < high[feature]
+    assert mask[play] and mask[END]
+
+
+def test_resource_comparison_retains_the_benefit_of_avoiding_armor_loss():
+    sim = recruit_game()
+    sim.debug(json.dumps(dict(cmd="add_spell", p=0, zone="hand", card="BG28_500")))
+    state = json.loads(sim.state_json())
+    p = state["players"][0]
+    p["armor"] = 10
+    name = "Play { hand: 0, pos: 0 }"
+    trace = [dict(action=name, card="BG28_500"), dict(action="EndTurn")]
+    row = dict(turn=state["turn"], seat=0, state=state, act=name)
+    assert naturally_dominated(row, trace, load_game(state), p, ACTIONS[name], CARDS["armor"]) == ("armor_play", END)
+    p["armor"] = 2
+    assert naturally_dominated(row, trace, load_game(state), p, ACTIONS[name], CARDS["armor"]) is None
 
 
 def record(game, actions, **stats):

@@ -9,6 +9,7 @@ import numpy as np
 import taverngym as tg
 
 from armor_teaching import observation
+from fixture_entities import allocate_entity
 
 
 IDS = {'apple': 'BG28_966', 'crew': 'PRE15_136260', 'whelp': 'PRE15_105523',
@@ -21,10 +22,9 @@ def items(player, zone):
 
 
 def append_spell(state, player, cid):
-    player['hand'].append(dict(hid=state['next_eid'], item={'Spell': {'card': cid, 'data': 0}},
+    player['hand'].append(dict(hid=allocate_entity(state), item={'Spell': {'card': cid, 'data': 0}},
                               locked=0, link=0, group=0, group_left=0, temporary=False,
                               src=0, combined=False, held=False, held_gold=0))
-    state['next_eid'] += 1
 
 
 def game(state):
@@ -189,13 +189,11 @@ def pair_sources(captures, late_anchor, rng):
         for field in ('board','shop','hand','free_refreshes','gold','tier'):
             player[field] = deepcopy(late_anchor[field])
         for card in player['board']:
-            card['eid'] = state['next_eid']
-            state['next_eid'] += 1
+            card['eid'] = allocate_entity(state)
         for entry in player['shop']:
-            entry['sid'] = state['next_eid']
+            entry['sid'] = allocate_entity(state)
             if 'Minion' in entry['item']:
                 entry['item']['Minion']['eid'] = entry['sid']
-            state['next_eid'] += 1
         rng.shuffle(player['shop'])
         yield state, seat
 
