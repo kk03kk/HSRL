@@ -549,11 +549,17 @@ class LivePipeline:
                 self.last_pressed_layout=self.pressed_layout(new)
                 return
             require_playback_objects(new,self.gate.admitted_binding)
+            if old['visual'].get('hero_choice_hit') is not None:
+                request=str(self.gate.admitted_binding.choice_id)
+                if request in new['client'].get('choice_sends',{}):
+                    raise Blocked('this hero choice already has a client submission')
+                if self.gate.clock()-self.admission[2]>self.gate.max_age:
+                    raise Blocked('hero screen expired before press')
+                return
         # Each recheck captures a fresh frame and validates the same admitted
         # decision, so the final budget is measured from that fresh evidence.
         choice_key=self.choice_hover_key(old,self.gate.admitted_binding)
         try:
-            if old['visual'].get('phase')=='hero':self.gate.recheck_hero(old,self.admission[1])
             self.gate.recheck_choice(old)
         except Blocked:
             if choice_key is not None:

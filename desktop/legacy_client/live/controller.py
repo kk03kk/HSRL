@@ -62,7 +62,7 @@ class Controller:
         self.target_sent=False
         self.confirm_sent=False
         self.branch_sent=False
-        self.hero_reselected=False;self.hero_unselected_since=None;self.hero_unselected_last=None;self.hero_unselected_key=None
+        self.hero_reselected=False
         self.parents=[]
         self.unsent_retries=set()
         self.last_unsent_authorization=None
@@ -184,7 +184,7 @@ class Controller:
         self.stage_candidate=None
         self.pending_gesture_key=None
         self.pending=None;self.target_sent=False;self.confirm_sent=False;self.branch_sent=False
-        self.hero_reselected=False;self.hero_unselected_since=None;self.hero_unselected_last=None;self.hero_unselected_key=None
+        self.hero_reselected=False
         if self.parents:
             raw=self.parents.pop();decision=raw['decision'];b=decision['binding']
             self.current_decision_id=raw.get('trace_id')
@@ -1282,33 +1282,24 @@ class Controller:
                          [(c['entity_id'],c['card_id']) for c in before['client'].get('choices',[])])
         own_unselected_hero=(d.binding.kind=='choose' and not self.confirm_sent and not self.hero_reselected
             and snapshot.get('view',{}).get('pending')==1 and hero.get('visible') and hero.get('selected_index') is None
-            and hero.get('button_neutral') and not hero.get('button_enabled') and same_candidates
+            and not hero.get('button_enabled') and same_candidates and self.clock()-started>=.6
             and interaction.get('request_id')==d.binding.choice_id and interaction.get('owner')==snapshot['client']['local_player_id']
+            and str(d.binding.choice_id) not in snapshot['client'].get('choice_sends',{})
             and all(old_choice.get(k)==interaction.get(k) for k in ('request_id','source_entity','owner','choice_type','task_list'))
             and snapshot['client']['turn']==before['client']['turn']
             and (snapshot['client'].get('client_submission_position') or 0)<=(before['client'].get('log_position') or 0))
         if own_unselected_hero:
-            now=self.clock();proof_key=(snapshot['visual'].get('window_token'),digest(interaction))
-            if (self.hero_unselected_since is None or self.hero_unselected_key!=proof_key
-                    or self.hero_unselected_last is None or now-self.hero_unselected_last>.75):
-                self.hero_unselected_since=now
-            self.hero_unselected_key=proof_key;self.hero_unselected_last=now
-            if now-self.hero_unselected_since>=.6:
-                snapshot=self._fresh(snapshot,before_send,d.binding)
-                fresh_hero=snapshot.get('visual',{}).get('hero_ui') or {}
-                if (not fresh_hero.get('visible') or fresh_hero.get('selected_index') is not None
-                        or not fresh_hero.get('button_neutral') or fresh_hero.get('button_enabled')):
-                    raise Blocked('hero unselected evidence changed before one bounded reselect')
-                self.hero_reselected=True;self.pending=(d,before,self.clock());self.persist()
-                self.event('reselect_unsubmitted_hero',source=d.binding.source,request_id=d.binding.choice_id)
-                try:self._execute(self.geometry.plan(d,snapshot),snapshot,rollback=rollback,flags=flags)
-                except InputNotSent:
-                    self.hero_reselected=False;self.persist();raise
-                return 'hero_reselected'
-        elif 'visual' in snapshot:
-            # The production loop first polls raw receipts, then pixels. A raw
-            # receipt poll must not erase continuously observed UI evidence.
-            self.hero_unselected_since=None;self.hero_unselected_last=None;self.hero_unselected_key=None
+            snapshot=self._fresh(snapshot,before_send,d.binding)
+            fresh_hero=snapshot.get('visual',{}).get('hero_ui') or {}
+            if (not fresh_hero.get('visible') or fresh_hero.get('selected_index') is not None
+                    or fresh_hero.get('button_enabled')):
+                raise Blocked('hero selection changed before retry')
+            self.hero_reselected=True;self.pending=(d,before,self.clock());self.persist()
+            self.event('reselect_unsubmitted_hero',source=d.binding.source,request_id=d.binding.choice_id)
+            try:self._execute(self.geometry.plan(d,snapshot),snapshot,rollback=rollback,flags=flags)
+            except InputNotSent:
+                self.hero_reselected=False;self.persist();raise
+            return 'hero_reselected'
         if (d.binding.kind=='choose' and not self.confirm_sent
                 and snapshot.get('visual',{}).get('confirm_enabled')
                 and interaction.get('request_id')==d.binding.choice_id

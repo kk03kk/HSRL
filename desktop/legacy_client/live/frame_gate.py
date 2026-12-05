@@ -455,7 +455,7 @@ class FrameGate:
     def _observe(self,snapshot,pending=None,binding=None,*,revalidate=False):
         from .choice_ui import plain_discovery
         ordinary=self.action_local and snapshot['view'].get('pending') in (2,5) and plain_discovery(snapshot['client'])
-        if revalidate and self.previous and not ordinary:
+        if revalidate and self.previous and not ordinary and snapshot['view'].get('pending')!=1:
             # Model computation overlaps this minimum frame interval. There is
             # only one bounded residual wait, rather than two full settle loops.
             self.sleep(max(0,self.min_interval-(self.clock()-self.previous[3])))
@@ -543,6 +543,21 @@ class FrameGate:
                 raise Blocked('branch row changed during interruption recognition')
             self.check_branch_occlusion(image,snapshot,pending,binding)
         key=layout_key(snapshot);old=self.previous
+        if visual['phase']=='hero' and binding and binding.kind=='choose':
+            choices=data['choices']
+            if (interaction.get('mode')!='choice' or interaction.get('owner')!=data.get('local_player_id')
+                    or interaction.get('request_id')!=binding.choice_id
+                    or binding.source not in {card['entity_id'] for card in choices}
+                    or str(binding.choice_id) in data.get('choice_sends',{})):
+                raise Blocked('hero offer is no longer authorized')
+            # The four fixed slots are mapped on the undisturbed hero screen.
+            # Hover enlarges the portrait and hides the adjacent rails.
+            name='control:confirm' if visual['confirm_enabled'] else 'entity:'+str(binding.source)
+            visual.update(hero_choice_hit=self.geometry.locations(snapshot)[0][name],
+                          admitted=True,observed_at=now,evidence='owned hero offer and visible calibrated row')
+            self.admitted=(key,window.token(),now)
+            self.evidence_at=now
+            return visual,image
         proof=visual.get('choice_ui') or {}
         if (ordinary and binding and binding.kind=='choose' and proof.get('visible') and proof.get('discover_banner')
                 and binding.source in proof['entities'] and proof.get('dim_entity')!=binding.source
@@ -566,20 +581,6 @@ class FrameGate:
                 self.previous=(key,image,window.token(),now,visual.get('choice_ui'));self.admitted=None
             visual.update(observed_at=now,admitted=False,evidence='model candidate only; input admission pending')
             return visual,image
-        if (snapshot.get('action_profile')=='v24-native' and visual['phase']=='hero'
-                and (old is None or old[0]!=key or old[2]!=window.token() or now-old[3]>self.max_age)):
-            # Analysis of a frame can take longer than its input lifetime.
-            # Complete a fresh pair here so the main loop cannot repeatedly
-            # expire its baseline before it reaches dispatch.
-            old=(key,image,window.token(),now,visual.get('choice_ui'))
-            self.sleep(self.min_interval+.005)
-            image,window=self.backend.capture();self.captures+=1;now=self.clock();self.last_frame=image
-            if list(image.size)!=self.profile['client_size'] or window.dpi!=self.profile['dpi'] or old[2]!=window.token():
-                raise Blocked('hero window changed during stability capture')
-            visual=interpret(image,window)
-            check(image)
-            if self.clock()-old[3]>self.max_age:
-                raise Blocked('hero stability pair expired before admission')
         self.previous=(key,image,window.token(),now,visual.get('choice_ui'))
         if old is None or old[0]!=key or old[2]!=window.token() or now-old[3]>self.max_age:
             self.admitted=None;raise Blocked('collecting fresh layout stability evidence')
@@ -892,42 +893,6 @@ class FrameGate:
                 self.saved_dispatch_layouts.add(sample)
         raise Blocked('lifted hand card title or ordinal unverified; no mouse down sent')
 
-    def recheck_hero(self,snapshot,pending=None):
-        """Hero UI has no semantic log for local selection; check it at press.
-
-        Hovering a portrait can itself add the outer halo. That is the intended
-        hero becoming selected, not a lost row. Only a different hero (or a lost
-        row/confirmation) cancels the press. The portrait also animates for a
-        moment after the pointer lands, so bounded fresh retries are allowed
-        before the press is cancelled.
-        """
-        intended=None
-        if pending is not None:
-            source=pending[0].binding.source
-            intended=next((i for i,c in enumerate(snapshot['client'].get('choices',[]))
-                           if c['entity_id']==source),None)
-            if intended is None:
-                raise Blocked('model hero is absent from the visible row; no button down sent')
-        old=snapshot['visual'].get('hero_ui') or {}
-        error='hero row disappeared during hover; no button down sent'
-        for attempt in range(self.recheck_attempts):
-            image,window=self._recheck_capture(snapshot,'hero window/geometry changed during hover')
-            visual=interpret_frame(image,window,self.profile,snapshot['client'],pending)
-            new=visual.get('hero_ui') or {}
-            selected=new.get('selected_index')
-            if not new.get('visible'):
-                error='hero row disappeared during hover; no button down sent'
-            elif pending is not None and selected is not None and selected!=intended:
-                error='a different hero is selected during hover; no button down sent'
-            elif pending is None and selected!=old.get('selected_index'):
-                error='hero row/selection changed during hover; no button down sent'
-            elif snapshot['visual'].get('confirm_enabled') and not visual.get('confirm_enabled'):
-                error='hero confirmation proof lost during hover'
-            else:
-                if attempt:print('Press: hero row confirmed after hover settle retry %d.'%(attempt+1),flush=True)
-                return
-            if attempt+1<self.recheck_attempts:self.sleep(self.recheck_settle)
-        raise Blocked(error)
     def highlight_moved(self,snapshot,image,proof=None):
         """True when a slot that was *not* gold-only at admission is gold-only now.
 

@@ -376,6 +376,22 @@ def _paid_activation_exhausted(binding, old, post, changes):
                     for eid, tag, prior, value in changes))
 
 
+def _free_activation_consumed(binding, old, post, changes):
+    # A single-use activation is consumed even if its guess gives no reward.
+    if binding.kind!='activate' or binding.target is not None or binding.sub_option_id is not None:
+        return False
+    owner=old['local_player_id']
+    source=next((c for c in old.get('board',()) if c['entity_id']==binding.source and c.get('controller')==owner),None)
+    return (source is not None and source.get('tags',{}).get('INTERACTABLE_OBJECT')=='1'
+            and str(source['tags'].get('INTERACTABLE_OBJECT_COST','0'))=='0'
+            and isinstance(old.get('gold'),int) and post.get('gold')==old['gold']
+            and any(c['entity_id']==binding.source and c.get('card_id')==source['card_id']
+                    and c.get('controller')==owner and c.get('tags',{}).get('INTERACTABLE_OBJECT')=='0'
+                    for c in post.get('board',()))
+            and any(eid==binding.source and tag=='INTERACTABLE_OBJECT' and prior=='1' and value=='0'
+                    for eid,tag,prior,value in changes))
+
+
 def settled_activation(decision,old,new,receipt,previous_options=()):
     """A click-driven activation whose root was closed by the next Options.
 
@@ -434,8 +450,11 @@ def settled_activation(decision,old,new,receipt,previous_options=()):
                 or not {b.option_id,s.get('option_id')}<=legal
                 or s.get('position')!=0):
             return False
-        return _paid_activation_exhausted(b,old,post,changes) or _paid_activation_reward(b,old,post,r)
-    if b.kind=='activate' and s.get('position')==0 and _paid_activation_exhausted(b,old,post,changes):return True
+        return (_free_activation_consumed(b,old,post,changes) or _paid_activation_exhausted(b,old,post,changes)
+                or _paid_activation_reward(b,old,post,r))
+    if b.kind=='activate' and s.get('position')==0 and (
+            _free_activation_consumed(b,old,post,changes) or _paid_activation_exhausted(b,old,post,changes)):
+        return True
     if _engineer_progress(b,old,post,changes):return True
     # The effect must be bound to this root: a zone/controller/tag change, or
     # (hero power) the power becoming exhausted/activated for this turn.
