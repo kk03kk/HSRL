@@ -180,7 +180,7 @@ def fit(args):
         act = a[ix]
         od = rng.choice(len(protect), 96, replace=False)
         opt.zero_grad(set_to_none=True)
-        with torch.autocast(device, dtype=torch.bfloat16):
+        with torch.autocast(device, dtype=torch.bfloat16, enabled=device == "cuda"):
             inp = [torch.cat([u, v[od]]) for u, v in zip(inputs(ix), ordinary)]
             z = net(*inp).logits.float()
             lo, hi = z[: 2 * len(ix)].chunk(2)
