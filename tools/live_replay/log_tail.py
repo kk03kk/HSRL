@@ -28,6 +28,7 @@ class Tail:
         self.offset = 0
         self.pending = b""
         self.anchor = b""
+        self.prefix = b""
         self.mtime_ns = None
 
     def poll(self, read_bytes):
@@ -36,6 +37,8 @@ class Tail:
             identity = (start.st_dev, start.st_ino)
             reset = (self.identity != identity or start.st_size < self.offset
                      or (start.st_size == self.offset and start.st_mtime_ns != self.mtime_ns))
+            if not reset and self.prefix:
+                reset = stream.read(len(self.prefix)) != self.prefix
             if not reset and self.anchor:
                 stream.seek(self.offset - len(self.anchor))
                 reset = stream.read(len(self.anchor)) != self.anchor
@@ -51,6 +54,8 @@ class Tail:
         self.identity = identity
         self.offset = offset + len(chunk)
         self.pending = pending
+        prefix = b"" if reset else self.prefix
+        self.prefix = prefix + chunk[:1024 - len(prefix)]
         self.anchor = ((b"" if reset else self.anchor) + chunk)[-64:]
         self.mtime_ns = stop.st_mtime_ns
         same_file = ((latest.st_dev, latest.st_ino) == identity and latest.st_size == stop.st_size

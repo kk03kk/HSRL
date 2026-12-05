@@ -1,5 +1,6 @@
 import hashlib
 import json
+import os
 from pathlib import Path
 
 import pytest
@@ -763,7 +764,9 @@ def test_live_log_uses_newest_session_and_only_complete_lines(monkeypatch, tmp_p
     prior = current.read_bytes()
     new = prior.replace(b"BuildNumber=258741", b"BuildNumber=255790")
     assert len(new) == len(prior)
+    stamp = current.stat()
     current.write_bytes(new)
+    os.utime(current, ns=(stamp.st_atime_ns, stamp.st_mtime_ns))
     rewritten = observer.poll()
     assert rewritten["build"] == "255790" and "phase" not in rewritten
 
