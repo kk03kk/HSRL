@@ -7,6 +7,7 @@
 | 文档 | 用途 |
 | --- | --- |
 | [V2.1 四断点系统审计](reports/37.2-v21-system-audit.md) | 九小时复验、决策分叉、已封存的权重中点和下一轮训练准备 |
+| [V2.1 实机技能与目标选择](reports/37.2-v21-live-targets.md) | 指向技能的提交与结算、第三回合资源账、复生目标的同局面断点对比与战斗分叉 |
 | [正式 37.2 交付回执](reports/37.2-launch-qualification.md) | 当前规则与引擎、可续训断点、独立棋力和真实客户端验收 |
 | [研究流程与迁移手册](WORKFLOW.md) | 阶段输入、产物、晋级条件、踩坑和下一补丁迁移 |
 | [37.2 工程整理报告](reports/37.2-project-organization.md) | Windows、NUS、存储、连接与归档回执 |
