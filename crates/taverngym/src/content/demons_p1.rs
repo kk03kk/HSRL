@@ -111,7 +111,7 @@ pub fn scripts() -> Vec<(&'static str, Script)> {
             },
         ),
         // Ashen Corruptor: after your hero takes damage, rewind it and give minions in the Tavern
-        // +2/+2 (+4/+4) this turn. Like "this game" with a shorter life: the minions in the Tavern
+        // +1/+2 (+2/+4) this turn. Like "this game" with a shorter life: the minions in the Tavern
         // get it now, and the ones that enter it later in the turn get it on arrival
         // (`apply_tavern_buffs`).
         (
@@ -165,18 +165,41 @@ pub fn scripts() -> Vec<(&'static str, Script)> {
                 ..E
             },
         ),
-        // Tichondrius: after your hero takes damage, give your Demons +4/+4 (+8/+8).
+        // Season 15: each improvement adds Tichondrius's printed bonus to future damage triggers.
+        // Counter units are kept in ordinary-card steps so that triples can sum their progress.
         (
             "BG26_523",
             Script {
                 on_event: Some(|c, me, e| {
                     if hero_hit(me, e).is_some() {
+                        let bonus = if crate::config::SEASON15 {
+                            let progress = c.minion(me.eid).map_or(0, |m| m.counter);
+                            me.g().saturating_add(progress).saturating_mul(2)
+                        } else {
+                            4 * me.g()
+                        };
                         for t in c.friendly_where(me.side, |m| m.is(Races::DEMON)) {
-                            c.buff(t, 4 * me.g(), 4 * me.g());
+                            c.buff(t, bonus, bonus);
                         }
                     }
                 }),
+                end_of_turn: if crate::config::SEASON15 {
+                    Some(|c, me| {
+                        c.counter_perm(me.side, me.eid, me.g());
+                    })
+                } else {
+                    None
+                },
                 listens: ev::HERO_DAMAGED,
+                flags: if crate::config::SEASON15 { flag::IMPROVES } else { 0 },
+                shown: if crate::config::SEASON15 {
+                    Some(|_, sh| {
+                        let amount = sh.g().saturating_add(sh.counter()).saturating_mul(2);
+                        vec![amount, amount]
+                    })
+                } else {
+                    None
+                },
                 ..E
             },
         ),
@@ -202,7 +225,8 @@ pub fn scripts() -> Vec<(&'static str, Script)> {
             Script {
                 on_event: Some(|c, me, e| {
                     if aimed_at_me(c, me, e) {
-                        tavern_this_game(c, me.side, me.g(), 2 * me.g());
+                        let h = if crate::config::SEASON15 { me.g() } else { 2 * me.g() };
+                        tavern_this_game(c, me.side, me.g(), h);
                     }
                 }),
                 listens: ev::SPELL_CAST,

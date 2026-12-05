@@ -6,6 +6,13 @@
 
 use serde::{Deserialize, Serialize};
 
+/// The card table and mechanics are selected together at compile time.
+pub const SEASON15: bool = cfg!(feature = "season15");
+
+pub(crate) fn season15_disabled_card(id: &str) -> bool {
+    SEASON15 && matches!(id, "BG34_Treasure_902" | "BG34_Treasure_966")
+}
+
 /// 暴雪 2026-11-04 在线禁用项；不修改固定上游卡表和卡牌下标。
 /// 官方来源：https://us.forums.blizzard.com/en/hearthstone/t/bans-what-and-where/151289
 /// 历史实验可显式传 excluded_cards=[] 恢复当时的候选池。
@@ -15,6 +22,12 @@ pub const LIVE_BANNED_CARDS: &[&str] = &[
     "BG32_MagicItem_300",   // Putricide Sticker（固定卡表中已经不在池）。
     "BG34_320",             // The Last One Standing, disabled Nov 16, 2026.
     "BGS_121",              // Gentle Djinni（固定卡表中已经不在池）。
+];
+
+/// December 1 launch bans, as published in Blizzard forum topic 151289.
+pub const LAUNCH_BANNED_CARDS: &[&str] = &[
+    "BG36_MagicItem_412", "BG36_MagicItem_412t2",
+    "BG34_HeroPowerSpell_017", "PRE15_136304",
 ];
 
 /// Which content may appear in pools.
@@ -184,7 +197,7 @@ pub struct RulesConfig {
     /// Every player visits the Timewarped Tavern on `timewarp_turns` (Minor, Major). Off:
     /// the system is not active in the current patch; Morchie and Murozond still visit on
     /// their own turns, and effects can still Discover Timewarp cards.
-    #[serde(default)]
+    #[serde(default = "season_timewarp")]
     pub timewarp_enabled: bool,
     /// Experimental mode: a global turn-four Quest, Buddies and Timewarp, with the extra actions
     /// of `Game::extra_action`. Off by default.
@@ -265,7 +278,7 @@ impl Default for RulesConfig {
             pool_copies_by_tier: [15, 15, 13, 11, 9, 7, 5],
             spell_copies_by_tier: spell_copies(),
             strict_pool_tag: true,
-            excluded_cards: LIVE_BANNED_CARDS
+            excluded_cards: (if SEASON15 { LAUNCH_BANNED_CARDS } else { LIVE_BANNED_CARDS })
                 .iter()
                 .map(|id| (*id).to_owned())
                 .collect(),
@@ -294,12 +307,12 @@ impl Default for RulesConfig {
             dark_gift_rare_pct: 50,
             harpy_rally_mult: 2,
             dark_gift_cost: 3,
-            dark_gift_uses: 3,
+            dark_gift_uses: if SEASON15 { 0 } else { 3 },
             dark_gift_choices: 3,
             dark_gift_t9_first_t5_pct: 50,
             dark_gift_late_t6_pct: 50,
             volumizer_attached_grow: false,
-            timewarp_enabled: false,
+            timewarp_enabled: season_timewarp(),
             experimental_mode: false,
             timewarp_turns: timewarp_turns(),
             timewarp_chronum: 2,
@@ -323,10 +336,17 @@ impl RulesConfig {
 
     /// Shared HSRL profile for the teacher, scripted opponents and learning seats.
     pub fn hsrl() -> Self {
-        Self {
+        let mut rules = Self {
             hsrl_actions: true,
             ..Self::default()
+        };
+        if SEASON15 {
+            // Resistance on a golden Tarecgosa can leave a low-Attack survivor with
+            // millions of Health. Allow the opposing board to die from chip damage
+            // while preserving a bounded attack budget for pathological combats.
+            rules.max_combat_attacks = 4096;
         }
+        rules
     }
 
     /// The most actions a seat may take in `turn`: its entry of `turn_action_caps` (at most
@@ -577,7 +597,15 @@ impl RulesConfig {
 
 /// A field-level serde default replaces the struct default, so a partial config keeps these.
 fn guaranteed_heroes() -> Vec<String> {
-    vec!["BG36_HERO_000".into(), "BG36_HERO_002".into()]
+    if SEASON15 {
+        vec!["PRE15_136099".into(), "PRE15_136236".into()]
+    } else {
+        vec!["BG36_HERO_000".into(), "BG36_HERO_002".into()]
+    }
+}
+
+fn season_timewarp() -> bool {
+    SEASON15
 }
 
 fn timewarp_turns() -> [u32; 2] {

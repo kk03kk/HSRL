@@ -109,16 +109,18 @@ impl Kw {
     /// Takes no damage while attacking (Invulnerability gift).
     pub const IMMUNE_ATTACKING: Kw = Kw(1 << 11);
 
-    /// The "Bonus Keywords" set: Taunt, Divine Shield, Reborn, Venomous, Windfury, Stealth.
+    pub const RESILIENT: Kw = Kw(1 << 12);
+
+    /// The sixth Bonus Keyword rotates from Stealth to Resilient in Season 15.
     pub const BONUS: [Kw; 6] = [
         Kw::TAUNT,
         Kw::DIVINE_SHIELD,
         Kw::REBORN,
         Kw::VENOMOUS,
         Kw::WINDFURY,
-        Kw::STEALTH,
+        if crate::config::SEASON15 { Kw::RESILIENT } else { Kw::STEALTH },
     ];
-    pub const NAMES: [&'static str; 12] = [
+    pub const NAMES: [&'static str; 12 + crate::config::SEASON15 as usize] = [
         "TAUNT",
         "DIVINE_SHIELD",
         "WINDFURY",
@@ -131,6 +133,8 @@ impl Kw {
         "CLEAVE",
         "IMMUNE",
         "IMMUNE_ATTACKING",
+        #[cfg(feature = "season15")]
+        "RESILIENT",
     ];
 
     pub fn from_name(s: &str) -> Kw {

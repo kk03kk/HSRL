@@ -17,7 +17,10 @@ fn game(seed: u64) -> Game {
         ) {
             g.apply(p, Action::Choose(0)).unwrap();
         }
-        g.players[p].pending.clear();
+    }
+    for player in &mut g.players {
+        player.pending.clear();
+        player.skipping = false;
     }
     g.players[0].board.clear(); // some heroes start with a minion
     g

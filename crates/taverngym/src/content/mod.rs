@@ -47,6 +47,12 @@ mod pirates;
 mod pirates_p1;
 mod quests;
 mod secrets;
+#[cfg(feature = "season15")]
+mod season15;
+#[cfg(feature = "season15")]
+pub(crate) use season15::mission_progress;
+#[cfg(feature = "season15")]
+pub(crate) use season15::stat_gain as season15_stat_gain;
 pub mod starcraft;
 mod trinkets_3702;
 mod trinkets_p1;
@@ -115,8 +121,32 @@ pub const ETERNAL_KNIGHT: &str = "BG25_008";
 pub const GOLEM: &str = "BG30_MagicItem_442t";
 pub const BLOOD_GEM: &str = "BG20_GEM";
 
+/// A triple keeps the best unfinished copy's progress and resets completed copies.
+pub(crate) fn merge_single_reward(golden: &mut Minion, parts: &[Minion], goal: i32) {
+    golden.counter = parts.iter()
+        .map(|m| m.counter)
+        .filter(|counter| (0..goal).contains(counter))
+        .max()
+        .unwrap_or(0);
+}
+
 /// Client TavernSpell also includes generated special spells and StarCraft Upgrades.
 /// Real Tavern spells have a Tavern Tier; a tier-zero Goldenizer/exit token does not.
+/// The preview client does not supply the stat-spell tag. Explicitly list the
+/// direct buffs and stat-granting effects shown in the preview card catalog.
+pub fn is_stat_tavern_spell(card: CardId) -> bool {
+    is_tavern_spell(card) && matches!(db().get(card).id.as_str(),
+        "BG28_168" | "BG28_169" | "BG28_503" | "BG28_520" | "BG28_607" | "BG28_698"
+        | "BG28_814" | "BG28_825" | "BG28_838" | "BG28_845" | "BG28_886" | "BG28_888"
+        | "BG28_897" | "BG28_966" | "BG31_881" | "BG31_886" | "BG31_889" | "BG32_337"
+        | "BG33_811" | "BG33_812" | "BG33_813" | "BG33_817" | "BG34_272" | "BG34_444"
+        | "BG34_889" | "BG34_990" | "BG35_149" | "BG35_912" | "BG35_951" | "BG36_624"
+        | "BG36_880" | "BG36_883" | "EBG_Spell_014" | "EBG_Spell_032" | "PRE15_136104"
+        | "PRE15_136015" | "PRE15_135223" | "PRE15_135224" | "PRE15_135225" | "PRE15_135222"
+        | "BG28_604" | "BG31_880" | "BG34_689" | "BG35_910" | "BG35_911"
+        | "BG36_246" | "BG36_301t" | "BG36_371" | "BG_TB_006" | "PRE15_136070")
+}
+
 pub fn is_tavern_spell(card: CardId) -> bool {
     let def = db().get(card);
     def.kind == crate::cards::CardKind::TavernSpell
@@ -209,6 +239,12 @@ pub fn all_scripts() -> Vec<(&'static str, Script)> {
     v.extend(tw_murlocs_mechs::scripts());
     v.extend(tw_quilboar_neutral::scripts());
     v.extend(tw_spells::scripts());
+    #[cfg(feature = "season15")]
+    {
+        let updated = season15::scripts();
+        v.retain(|(id, _)| !updated.iter().any(|(replacement, _)| replacement == id));
+        v.extend(updated);
+    }
     v
 }
 
@@ -263,6 +299,11 @@ pub fn spell_buff(c: &mut Ctx, me: Me, t: EntityId, a: i32, h: i32) {
 }
 
 // ---------------------------------------------------------------------------- system hooks
+
+pub(crate) fn season15_is_deity(card: CardId) -> bool {
+    let id = db().get(db().normal_of(card)).id.as_str();
+    crate::flow::DEITIES.contains(&id)
+}
 
 /// Called after a deity is summoned (C'Thun splits its stats among other minions).
 pub fn deity_awakened(c: &mut Ctx, me: Me) {
@@ -332,17 +373,19 @@ pub fn take_transform_target(c: &mut Ctx, side: Side, source: CardId) -> Option<
 }
 
 /// Discard-specific effects ("if you discard this...").
-pub fn on_discard(c: &mut Ctx, side: Side, card: CardId) {
+pub fn on_discard(c: &mut Ctx, side: Side, card: CardId, bonus: i32) {
     let id = db().get(card).id.as_str();
     match id {
         // Sludge Corrosion / Energizing Chamber: cast twice when discarded.
         "BG36_301t" | "BG36_371" => {
             for _ in 0..2 {
-                c.you_cast(side, card, 0, 0, 0);
+                c.you_cast_with_bonus(side, card, 0, 0, 0, bonus);
             }
         }
         // Corrupted Coin: increase max Gold by 2.
         "BG36_303" => c.add_max_gold(side, 2),
+        #[cfg(feature = "season15")]
+        "PRE15_132156" => season15::discard_ooze(c, side),
         _ => {}
     }
 }
@@ -416,6 +459,8 @@ pub fn hand_start_of_turn(c: &mut Ctx, side: Side) {
     for _ in 0..opened {
         open_lockbox(c, side);
     }
+    #[cfg(feature = "season15")]
+    season15::transform_scrolls(c, side);
     // In-hand turn hooks.
     let cards: Vec<(EntityId, CardId, bool)> = c.g.players[p]
         .hand
@@ -962,7 +1007,7 @@ pub fn after_discover(
             let prev = c.card_data(side, source);
             let Some(p) = c.player(side) else { return };
             if prev > 0 {
-                let old = CardId((prev - 1) as u16);
+                let old = CardId((prev - 1) as crate::cards::CardRepr);
                 if let Some(i) = p.rewards.iter().position(|r| *r == old) {
                     p.rewards.remove(i);
                 }
@@ -1648,14 +1693,7 @@ pub fn buddy_power(c: &Ctx, side: Side, id: &str) -> i32 {
 }
 
 /// The Bonus Keywords.
-pub const BONUS_KWS: [Kw; 6] = [
-    Kw::TAUNT,
-    Kw::DIVINE_SHIELD,
-    Kw::WINDFURY,
-    Kw::REBORN,
-    Kw::VENOMOUS,
-    Kw::STEALTH,
-];
+pub const BONUS_KWS: [Kw; 6] = Kw::BONUS;
 
 /// Number of different Bonus Keywords in `side`'s warband.
 pub fn distinct_bonus_keywords(c: &Ctx, side: Side) -> i32 {

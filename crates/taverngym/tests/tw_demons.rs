@@ -51,20 +51,23 @@ fn boosted_demons(g: &Game, v: i32) -> usize {
 fn rewinder_and_archimonde_rewind_hero_damage() {
     let mut g = game(9100);
     set_board(&mut g, 0, &["BG34_Giant_300", "BG34_Giant_596", SNAKE]);
+    let health_bonus = if cfg!(feature = "season15") { 2 } else { 1 };
+    let mut expected = stats(&g, 0);
+    expected[0].1 += health_bonus;
+    expected[1].1 += health_bonus;
     let hp = total_hp(&g);
     g.with_recruit(0, |c| c.hero_damage(0, 3));
     assert_eq!(total_hp(&g), hp, "rewound");
-    assert_eq!(
-        stats(&g, 0),
-        vec![(5, 5), (5, 6), (2, 2)],
-        "Demons +1 Health"
-    );
+    assert_eq!(stats(&g, 0), expected, "only friendly Demons gain Health");
     assert_eq!(g.players[0].stats.spell_discount_next, 1);
-    // Golden: +2 Health, (2) less.
     set_board(&mut g, 0, &["BG34_Giant_300_G", "BG34_Giant_596_G"]);
+    let mut expected = stats(&g, 0);
+    for (_, health) in &mut expected {
+        *health += 2 * health_bonus;
+    }
     g.with_recruit(0, |c| c.hero_damage(0, 3));
     assert_eq!(total_hp(&g), hp);
-    assert_eq!(stats(&g, 0), vec![(10, 10), (10, 12)]);
+    assert_eq!(stats(&g, 0), expected);
     assert_eq!(g.players[0].stats.spell_discount_next, 3);
 }
 

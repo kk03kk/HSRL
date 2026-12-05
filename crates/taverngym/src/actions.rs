@@ -27,7 +27,8 @@ use crate::types::{EntityId, PlayerId};
 
 pub const N_SHOP: usize = 8;
 pub const N_BOARD: usize = 7;
-pub const N_HAND: usize = 10;
+// Timewarp purchases can temporarily exceed the normal ten-card hand.
+pub const N_HAND: usize = if crate::config::SEASON15 { 16 } else { 10 };
 pub const N_CHOICE: usize = 16;
 pub const N_POS: usize = 8;
 
@@ -164,6 +165,8 @@ impl Game {
         {
             return Err("not enough recruitment actions to choose the spell target");
         }
+        let hand_was_full = crate::config::SEASON15
+            && self.players[p].hand.len() >= self.cfg.hand_size;
         self.players[p].actions_this_turn += 1;
         let r = self.apply_inner(p, a);
         if r.is_err() {
@@ -171,15 +174,24 @@ impl Game {
             // (a refusal never moves the game on, so this is still the same turn).
             let n = &mut self.players[p].actions_this_turn;
             *n = n.saturating_sub(1);
+        } else if a != Action::Freeze {
+            self.players[p].freeze_before.clear();
         }
         self.recruit_deaths();
-        if self.cfg.experimental_mode {
+        if self.cfg.experimental_mode || crate::config::SEASON15 {
             self.players[p].normalize_timewarp_hand_limit(self.cfg.hand_size);
         }
         if self.players[p].alive && !self.players[p].hand_queue.is_empty() {
             self.flush_hand_queue(p);
         }
         if r.is_ok() {
+            if hand_was_full
+                && self.phase == Phase::Recruit
+                && self.players[p].alive
+                && self.players[p].hand.len() < self.cfg.hand_size
+            {
+                self.with_recruit(p, |c| c.check_triples(0));
+            }
             // 取消、手牌队列和跨席效果也可能暴露下层菜单。仅处理引擎已有的
             // “收费饰品全部买不起则跳过”规则，不能丢弃其他待选或伪造动作。
             for seat in 0..self.players.len() {
@@ -356,6 +368,9 @@ impl Game {
     }
 
     fn spell_playable(&self, p: PlayerId, card: crate::cards::CardId) -> bool {
+        if crate::config::season15_disabled_card(&crate::cards::db().get(card).id) {
+            return false;
+        }
         let Some(s) = script(card) else { return true };
         if s.has_flag(flag::UNPLAYABLE) {
             return false;
@@ -429,10 +444,13 @@ impl Game {
             TargetSpec::AnyOther => any(&other),
             TargetSpec::AnyRace(r) => any(&|m| m.is(r)),
             TargetSpec::AnyRaceOther(r) => any(&|m| m.is(r) && other(m)),
+            TargetSpec::AnyGildableRaceOther(r) => any(&|m| m.is(r) && other(m) && gildable(m)),
             TargetSpec::AnyTyped => any(&|m| !m.races.is_none()),
             TargetSpec::AnyNoDivineShield => any(&|m| !m.has(crate::types::Kw::DIVINE_SHIELD)),
             TargetSpec::BuddyNonGolden => any(&|m| other(m) && gildable_buddy(m)),
             TargetSpec::Hand => pl.hand.iter().any(crate::recruit::discardable),
+            TargetSpec::HandMinion => pl.hand.iter().any(|h| h.item.as_minion().is_some()),
+            TargetSpec::HandStatSpell => pl.hand.iter().any(crate::recruit::stat_spell_target),
             TargetSpec::FriendlyHas(h) => board(&|m| other(m) && minion_has(m, h)),
             TargetSpec::FriendlyRallyTriggerable => {
                 board(&|m| other(m) && minion_has(m, Hook::Rally) && !rally_untriggerable(m.card))
@@ -457,6 +475,6 @@ mod tests {
             assert_eq!(act.encode(), a, "{act:?}");
         }
         assert!(Action::decode(N_ACTIONS).is_none());
-        assert_eq!(N_ACTIONS, 245);
+        assert_eq!(N_ACTIONS, if crate::config::SEASON15 { 335 } else { 245 });
     }
 }

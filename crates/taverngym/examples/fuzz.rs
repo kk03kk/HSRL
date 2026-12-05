@@ -1,6 +1,6 @@
 //! Fuzz run: random legal actions in every seat, state invariants checked after every action, pool
 //! conservation whenever no choice is pending, snapshot round trips.
-//! `cargo run --release --example fuzz -- [games per configuration] [first seed]`
+//! `cargo run --release --example fuzz -- [games per configuration] [first seed] [--hsrl] [trace]`
 use taverngym::actions::Action;
 use taverngym::config::ContentMode;
 use taverngym::rng::Rng;
@@ -13,7 +13,7 @@ struct Tally {
     problems: Vec<String>,
 }
 
-fn run(seed: u64, cfg: &RulesConfig, t: &mut Tally) {
+fn run(seed: u64, cfg: &RulesConfig, strict: bool, t: &mut Tally) {
     let mut g = Game::new(seed, cfg.clone());
     let mut rng = Rng::new(seed ^ 0x5EED_F00D);
     let note = |g: &Game, what: String, t: &mut Tally| {
@@ -27,6 +27,14 @@ fn run(seed: u64, cfg: &RulesConfig, t: &mut Tally) {
     for step in 0..40_000u64 {
         if g.is_over() {
             t.finished += 1;
+            if strict
+                && (g.turn_limit_end
+                    || g.stopped_reason.is_some()
+                    || g.truncated_combats != 0
+                    || g.truncated_recruit_contexts != 0)
+            {
+                note(&g, "HSRL game did not end naturally".into(), t);
+            }
             break;
         }
         if step == 39_999 {
@@ -51,6 +59,9 @@ fn run(seed: u64, cfg: &RulesConfig, t: &mut Tally) {
         } else {
             legal[rng.below(legal.len())]
         };
+        let saved = (step % 997 == 0
+            || (strict && step % 31 == 0 && !g.players[p].pending.is_empty()))
+        .then(|| serde_json::to_string(&g).unwrap());
         let pending = format!("{:?}", g.players[p].pending.last());
         if let Err(e) = g.apply_index(p, a) {
             note(
@@ -94,11 +105,18 @@ fn run(seed: u64, cfg: &RulesConfig, t: &mut Tally) {
                 break;
             }
         }
-        if step % 997 == 0 {
-            let s = serde_json::to_string(&g).unwrap();
-            let back: Game = serde_json::from_str(&s).unwrap();
-            if serde_json::to_string(&back).unwrap() != s {
-                note(&g, "snapshot round trip differs".into(), t);
+        if let Some(saved) = saved {
+            let mut back: Game = serde_json::from_str(&saved).unwrap();
+            if serde_json::to_string(&back).unwrap() != saved
+                || back.legal_actions(p) != legal
+                || back.apply_index(p, a).is_err()
+                || serde_json::to_string(&back).unwrap() != serde_json::to_string(&g).unwrap()
+            {
+                note(
+                    &g,
+                    "snapshot round trip or deterministic continuation differs".into(),
+                    t,
+                );
                 break;
             }
         }
@@ -110,50 +128,68 @@ fn main() {
     let mut args = std::env::args().skip(1);
     let n: u64 = args.next().and_then(|s| s.parse().ok()).unwrap_or(200);
     let first: u64 = args.next().and_then(|s| s.parse().ok()).unwrap_or(0);
-    // A third argument turns the event log on (to trace one failing seed).
-    let trace = args.next().is_some();
+    let flags: Vec<_> = args.collect();
+    let strict = flags.iter().any(|arg| arg == "--hsrl");
+    let trace = flags.iter().any(|arg| arg != "--hsrl");
+    let profiles = if strict {
+        vec![RulesConfig {
+            record_log: trace,
+            ..RulesConfig::hsrl()
+        }]
+    } else {
+        [ContentMode::Implemented, ContentMode::AllVanilla]
+            .into_iter()
+            .flat_map(|mode| {
+                [(false, false), (true, false), (false, true)].map(move |(forced, timewarp)| {
+                    RulesConfig {
+                        content: mode,
+                        aberration_forced: forced,
+                        timewarp_enabled: timewarp,
+                        record_log: trace,
+                        ..RulesConfig::default()
+                    }
+                })
+            })
+            .collect()
+    };
     let mut failed = false;
-    for mode in [ContentMode::Implemented, ContentMode::AllVanilla] {
-        // (forced Aberrations, Timewarped Tavern system on)
-        for (forced, timewarp) in [(false, false), (true, false), (false, true)] {
-            let cfg = RulesConfig {
-                content: mode,
-                aberration_forced: forced,
-                timewarp_enabled: timewarp,
-                record_log: trace,
-                ..RulesConfig::default()
-            };
-            let mut t = Tally {
-                games: 0,
-                actions: 0,
-                finished: 0,
-                problems: vec![],
-            };
-            let start = std::time::Instant::now();
-            let mut panics = 0;
-            for seed in first..first + n {
-                let r = std::panic::catch_unwind(std::panic::AssertUnwindSafe(|| {
-                    run(seed, &cfg, &mut t)
-                }));
-                if r.is_err() {
-                    panics += 1;
-                    eprintln!("{mode:?} forced={forced} seed {seed} panicked");
-                }
+    for cfg in profiles {
+        let mut t = Tally {
+            games: 0,
+            actions: 0,
+            finished: 0,
+            problems: vec![],
+        };
+        let start = std::time::Instant::now();
+        let mut panics = 0;
+        for seed in first..first + n {
+            let r = std::panic::catch_unwind(std::panic::AssertUnwindSafe(|| {
+                run(seed, &cfg, strict, &mut t)
+            }));
+            if r.is_err() {
+                panics += 1;
+                eprintln!(
+                    "{:?} forced={} seed {seed} panicked",
+                    cfg.content, cfg.aberration_forced
+                );
             }
-            println!(
-                "{mode:?} aberration_forced={forced} timewarp={timewarp}: {} games, {} actions, {} finished, \
-                 {panics} panics, {} problems, {:.1}s",
-                t.games,
-                t.actions,
-                t.finished,
-                t.problems.len(),
-                start.elapsed().as_secs_f64()
-            );
-            for p in &t.problems {
-                println!("  {p}");
-            }
-            failed |= panics > 0 || !t.problems.is_empty();
         }
+        println!(
+            "{:?} aberration_forced={} timewarp={} hsrl={strict}: {} games, {} actions, {} finished, \
+             {panics} panics, {} problems, {:.1}s",
+            cfg.content,
+            cfg.aberration_forced,
+            cfg.timewarp_enabled,
+            t.games,
+            t.actions,
+            t.finished,
+            t.problems.len(),
+            start.elapsed().as_secs_f64()
+        );
+        for p in &t.problems {
+            println!("  {p}");
+        }
+        failed |= panics > 0 || !t.problems.is_empty();
     }
     if failed {
         std::process::exit(1);

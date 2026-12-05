@@ -1,0 +1,28 @@
+{
+  "schema": 1,
+  "status": "ready-awaiting-long-training-approval",
+  "rules": "37.2-hsrl",
+  "game_build": 258741,
+  "engine": "c06e2639fb3e9518",
+  "source_commit": "229b1a482b3b00f86738ca9154717a4ff5e7e880",
+  "native_patch_sha256": "adc599daf85fa57c09d443edcb270b91f6ed8f2b535b37d97054e4187a4e7504",
+  "wheel_sha256": "6cc10d8e50fb38f85a7f4b764d4b44a6a82ba1d8f4d535ebc94497501b49ce2c",
+  "audit": "artifacts/audits/37.2-firestone-v4-prep-20261203",
+  "parent_manifest": "deploy/37.2-v1.1.json",
+  "plan": "tools/firestone_v4/plan.json",
+  "preflight": "preflight.json",
+  "training": {
+    "arena_plan": "banks/train-arena.json",
+    "bank_sha256": "23019aa1081cc6781895070db62c4bd2bbd6d47d0ebe3799a01521cc21c98476",
+    "rounds_completed_in_preparation": 0,
+    "checkpoint": "A/snapshot-1880.pt",
+    "checkpoint_sha256": "46c0713136edd900e6d7a8e2e50d6c140e538426832d6f01f8ad9712fb03cd9e"
+  },
+  "independent": {
+    "arena_plan": "banks/holdout-arena.json",
+    "bank_sha256": "8bf495ab72f8336d1eeeef22f09dc6f6bda6898fb10aa445c9822e7451866c63",
+    "games": 8316,
+    "seed_manifest": "independent-seeds.json",
+    "seed_manifest_sha256": "b66b77a37f3d99fae3a5981feacd033f8200a87f7ef587ac32283840617e0352"
+  }
+}

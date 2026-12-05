@@ -141,12 +141,14 @@ pub fn scripts() -> Vec<(&'static str, Script)> {
                 let Some(new) = c.random_minion(|d| d.tier == (tier + 1).min(6)) else {
                     return;
                 };
-                for (card, copies) in pool {
-                    c.g.pool.put(card, copies);
-                }
                 let mut m = c.new_minion(me.side, new);
                 m.set_stats(a, h);
-                c.take_pool_copy(&mut m);
+                if !c.combat {
+                    for (card, copies) in pool {
+                        c.g.pool.put(card, copies);
+                    }
+                    c.take_pool_copy(&mut m);
+                }
                 if let Some(slot) = c.find_any_mut(t) {
                     m.eid = slot.eid;
                     *slot = m;
@@ -369,7 +371,7 @@ pub fn scripts() -> Vec<(&'static str, Script)> {
                 if let Some(t) = c.leftmost(me.side)
                     && let Some(a) = c.minion(t).map(|m| m.atk)
                 {
-                    c.buff(t, a, 0);
+                    c.buff(t, a.saturating_add(c.spell_bonus), c.spell_bonus);
                 }
             }),
         ),
@@ -419,7 +421,7 @@ pub fn scripts() -> Vec<(&'static str, Script)> {
                     .find(|m| m.alive())
                     .map(|m| (m.atk, m.hp));
                 if let (Some(t), Some((a, h))) = (c.leftmost(me.side), foe) {
-                    c.buff(t, a, h);
+                    c.buff(t, a.saturating_add(c.spell_bonus), h.saturating_add(c.spell_bonus));
                 }
             }),
         ),

@@ -31,7 +31,7 @@ fn minor_timewarp(c: &Ctx, f: impl Fn(&CardDef) -> bool) -> Vec<CardId> {
     let lobby = c.g.lobby_races;
     db().iter()
         .filter(|d| d.pools.timewarp && d.normal.is_none() && d.tier == 3)
-        .filter(|d| !d.id.starts_with("BG34_HeroPowerSpell_"))
+        .filter(|d| !super::timewarp::is_power(d))
         .filter(|d| d.tw_types.is_none() || d.tw_types.intersects(lobby))
         .filter(|d| all || script(d.cid).is_some())
         .filter(|d| f(d))
@@ -103,7 +103,7 @@ fn winner_watch(c: &mut Ctx, me: Me) {
     if let Some(p) = c.player(me.side)
         && !p.effects.iter().any(|x| x.card == card)
     {
-        p.effects.push(PlayerEffect { card, stacks: 1 });
+        p.effects.push(PlayerEffect::new(card, 1));
     }
 }
 
@@ -136,7 +136,8 @@ pub fn scripts() -> Vec<(&'static str, Script)> {
                         && played.source != me.eid
                         && played.races.intersects(Races::ELEMENTAL)
                     {
-                        tavern_this_game(c, me.side, 4 * me.g(), 3 * me.g());
+                        let (a, h) = if crate::config::SEASON15 { (5, 5) } else { (4, 3) };
+                        tavern_this_game(c, me.side, a * me.g(), h * me.g());
                     }
                 }),
                 listens: ev::PLAYED,
@@ -584,16 +585,12 @@ pub fn scripts() -> Vec<(&'static str, Script)> {
         // Health: `Ctx::timewarp_stat_watchers`.
         ("BG34_Giant_064", E),
         // Timewarped Scout: when you sell this, get 1 (2) random Tier 7 minions; improves
-        // each turn on the board (base x (1 + turns), like every "improve"; not in the hand,
-        // like Patient Scout).
+        // at the end of each turn on the board (END_OF_TURN_TRIGGER in the card data).
         (
             "BG34_Giant_333",
             Script {
-                start_of_turn: Some(|c, me| {
-                    if let Some(m) = c.find_any_mut(me.eid) {
-                        m.counter = m.counter.saturating_add(me.g());
-                    }
-                }),
+                start_of_turn: (!crate::config::SEASON15).then_some(improve_scout),
+                end_of_turn: crate::config::SEASON15.then_some(improve_scout),
                 on_sell: Some(|c, me| {
                     for _ in 0..me.g().saturating_add(me.data.max(0)) {
                         if let Some(x) = c.random_minion(|d| d.pools.tier7) {
@@ -608,4 +605,10 @@ pub fn scripts() -> Vec<(&'static str, Script)> {
             },
         ),
     ]
+}
+
+fn improve_scout(c: &mut Ctx, me: Me) {
+    if let Some(m) = c.find_any_mut(me.eid) {
+        m.counter = m.counter.saturating_add(me.g());
+    }
 }

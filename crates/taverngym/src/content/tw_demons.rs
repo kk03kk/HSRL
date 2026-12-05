@@ -37,7 +37,8 @@ pub fn scripts() -> Vec<(&'static str, Script)> {
                 on_event: Some(|c, me, e| {
                     if hero_hit(me, e) {
                         c.rewind_hero_damage(me.side);
-                        buff_demons(c, me.side, 0, me.g());
+                        let health = if crate::config::SEASON15 { 2 } else { 1 };
+                        buff_demons(c, me.side, 0, health * me.g());
                     }
                 }),
                 listens: ev::HERO_DAMAGED,
@@ -205,7 +206,8 @@ pub fn scripts() -> Vec<(&'static str, Script)> {
             "BG34_PreMadeChamp_013",
             Script {
                 on_event: Some(|c, me, e| {
-                    gold_counter(c, me, e, 8, |c, me| {
+                    let threshold = if crate::config::SEASON15 { 7 } else { 8 };
+                    gold_counter(c, me, e, threshold, |c, me| {
                         let v = 3 * me.g();
                         if let Some(p) = c.player(me.side) {
                             p.stats.tavern_atk = p.stats.tavern_atk.saturating_add(v);
@@ -217,7 +219,10 @@ pub fn scripts() -> Vec<(&'static str, Script)> {
                 listens: ev::GOLD_SPENT,
                 // "After you spend 8 Gold, give minions in the Tavern +3/+3 this game.
                 // (8 Gold left!)"
-                shown: Some(|_, sh| vec![8, 3 * sh.g(), 3 * sh.g(), (8 - sh.counter()).max(0)]),
+                shown: Some(|_, sh| {
+                    let n = if crate::config::SEASON15 { 7 } else { 8 };
+                    vec![n, 3 * sh.g(), 3 * sh.g(), (n - sh.counter()).max(0)]
+                }),
                 ..E
             },
         ),

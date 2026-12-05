@@ -2240,6 +2240,10 @@ fn main() -> Result<(), Box<dyn std::error::Error>> {
             &[Policy::UndeadFinance, Policy::UndeadReborn]),
         [start, count, threads, directory, mode] if mode == "rush-six" => (start, count, threads, directory,
             &[Policy::UndeadReborn, Policy::RushSix]),
+        #[cfg(feature = "season15")]
+        [start, count, threads, directory, mode] if mode == "hsrl" => (start, count, threads, directory,
+            &[Policy::Original, Policy::WarpedEmpire]),
+        #[cfg(not(feature = "season15"))]
         [start, count, threads, directory, mode] if mode == "hsrl" => (start, count, threads, directory,
             &[Policy::Original, Policy::V2, Policy::V2Placed]),
         [start, count, threads, directory, mode] if mode == "v2-history" => (start, count, threads, directory,
@@ -2326,7 +2330,7 @@ fn main() -> Result<(), Box<dyn std::error::Error>> {
         summary,
         "TavernGym {} / rules {}. {}",
         taverngym::VERSION,
-        taverngym::SERVER_RULES_VERSION,
+        taverngym::server_rules_version(),
         if fixed_pivot_lobby {
             "Fixed lobby types: PIRATE, UNDEAD, MECHANICAL, QUILBOAR, ABERRATION."
         } else {

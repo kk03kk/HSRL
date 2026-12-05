@@ -12,7 +12,11 @@ publish = false
 name = "_core"
 crate-type = ["cdylib"]
 
+[features]
+default = ["season15"]
+season15 = ["taverngym/season15"]
+
 [dependencies]
-taverngym = { path = "../taverngym" }
+taverngym = { path = "../taverngym", default-features = false }
 pyo3 = { version = "0.29.2", features = ["extension-module", "abi3-py310"] }
 serde_json = "1.0.151"

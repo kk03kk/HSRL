@@ -1,0 +1,17 @@
+{
+  "schema": 1,
+  "name": "V1.0",
+  "lineage": "B312-R2-P6",
+  "recipe": "mean",
+  "iteration": 97,
+  "engine": "607cc8252519601f",
+  "checkpoint": "artifacts/audits/37.2-reward-mainline-20261202/mean/snapshot-097.pt",
+  "checkpoint_sha256": "b474eafaec40fd5e564105457141d399cb1248da80b351ca66149c56722284d5",
+  "next_game_seed": 3722587411501024832,
+  "warband_manifest": "deploy/37.2-firestone-banks.json",
+  "baseline": {
+    "audit": "artifacts/audits/37.2-firestone-1024-20261202",
+    "games": 1024,
+    "model_key": "mean"
+  }
+}

@@ -171,6 +171,32 @@ fn held_parts(p: &Player) -> Vec<(CardId, u16)> {
     out
 }
 
+#[cfg(all(test, feature = "season15"))]
+#[test]
+fn external_pending_discover_is_resolved_without_occupying_the_pool() {
+    let mut game = Game::new(123, crate::RulesConfig::hsrl());
+    game.phase = Phase::Recruit;
+    game.turn = 1;
+    let seat = 1;
+    game.players[seat].pending.clear();
+    let index = game.pool.counts.iter().position(|&count| count > 0).unwrap();
+    let card = CardId(index.try_into().unwrap());
+    let initial = game.pool.counts[card.0 as usize];
+    assert!(game.pool.take(card));
+    let mut minion = Minion::new(game.alloc_eid(), card);
+    minion.pool_copies = 1;
+    game.players[seat].pending.push(Pending::Discover {
+        source: card,
+        options: vec![Item::Minion(minion)],
+    });
+    game.settle_warband_choices(seat).unwrap();
+    let player = &game.players[seat];
+    assert!(player.pending.is_empty());
+    assert_eq!(player.hand[0].item.as_minion().unwrap().pool_copies, 0);
+    assert_eq!(game.pool.counts[card.0 as usize], initial);
+    assert_eq!(game.warband_pending_chains, 1);
+}
+
 /// 载荷里出现的实体 id（按发现顺序；用于分配新 EID 与引用校验）。
 ///
 /// 引擎约定：hand 里 minion 的 `HandCard.hid` 就是该 minion 的 `eid`；hand_queue 里
@@ -202,7 +228,7 @@ fn payload_entity_ids(p: &Player) -> Vec<EntityId> {
 }
 
 /// 单个 minion 的合法性（类型/数值/死亡标记），避免把脏帧带进对局。
-fn check_minion(m: &Minion, who: &str) -> Result<(), String> {
+pub(crate) fn check_minion(m: &Minion, who: &str) -> Result<(), String> {
     let d = db()
         .try_get(m.card)
         .ok_or_else(|| format!("{who}: unknown card id {}", m.card.0))?;
@@ -256,7 +282,7 @@ fn validate_payload(g: &Game, seat: usize, p: &Player) -> Result<(), String> {
     if p.board.len() > g.cfg.board_size {
         return Err(format!("board_too_large({})", p.board.len()));
     }
-    let hand_limit = if g.cfg.experimental_mode {
+    let hand_limit = if g.cfg.experimental_mode || crate::config::SEASON15 {
         g.cfg.hand_size.max(target.timewarp_hand_limit)
     } else {
         g.cfg.hand_size
@@ -451,6 +477,25 @@ impl Game {
         p.hand_queue_marks.clear();
         p.scheduled.clear();
         p.owed.clear();
+    }
+
+    /// Resolve menus created by the current game on an external seat. The donor
+    /// supplies its own completed recruitment, including its economy and choices.
+    pub(crate) fn settle_warband_choices(&mut self, seat: usize) -> Result<(), String> {
+        if self.players[seat].pending.is_empty() {
+            return Ok(());
+        }
+        self.resolve_end_turn_choices(seat)?;
+        self.warband_pending_chains += 1;
+        let player = &mut self.players[seat];
+        for (card, count) in held_parts(player) {
+            self.pool.put(card, count);
+        }
+        for minion in zone_minions_mut(player) {
+            minion.pool_copies = 0;
+            minion.pool_parts.clear();
+        }
+        Ok(())
     }
 
     /// Combat-created recruitment offers at external seats are replaced by the
@@ -745,7 +790,6 @@ impl Game {
         tier: Option<u8>,
         old_parts: &[(CardId, u16)],
     ) {
-        let removed: HashSet<EntityId> = self.players[seat].board.iter().map(|m| m.eid).collect();
         let mut board: Vec<Minion> = Vec::with_capacity(minions.len());
         for (card, atk, hp) in minions {
             let eid = self.alloc_eid();
@@ -762,6 +806,43 @@ impl Game {
             m.killed_by = 0;
             board.push(m);
         }
+        self.replace_board(seat, board, tier, old_parts);
+    }
+
+    /// The replay payload was validated once at bank load. Only live board fields
+    /// and the combat-facing Tavern Tier come from the recorded frame.
+    pub(crate) fn install_replay_board(
+        &mut self,
+        seat: usize,
+        frame: &crate::warband::board::BoardFrame,
+    ) -> Result<(), String> {
+        let p = &self.players[seat];
+        if self.phase != Phase::Recruit || !self.warband_seat(seat) || !p.alive
+            || p.ended_turn || !p.pending.is_empty()
+        {
+            return Err(format!("cannot install replay board at seat {seat}"));
+        }
+        let mut old_parts = Vec::new();
+        for m in &p.board {
+            m.visit_pool_parts(|c, n| old_parts.push((c, n)));
+        }
+        let mut board = frame.board.clone();
+        for m in &mut board {
+            m.eid = self.alloc_eid();
+        }
+        self.replace_board(seat, board, Some(frame.tier), &old_parts);
+        self.players[seat].ended_turn = true;
+        Ok(())
+    }
+
+    fn replace_board(
+        &mut self,
+        seat: usize,
+        board: Vec<Minion>,
+        tier: Option<u8>,
+        old_parts: &[(CardId, u16)],
+    ) {
+        let removed: Vec<EntityId> = self.players[seat].board.iter().map(|m| m.eid).collect();
         for (c, n) in old_parts {
             self.pool.put(*c, *n);
         }

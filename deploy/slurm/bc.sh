@@ -7,6 +7,7 @@ shift 2
 root="$(git rev-parse --show-toplevel)"
 cd "$root"
 unset PYTHONPATH PYTHONHOME VIRTUAL_ENV
+source deploy/slurm/rules.sh
 export CUBLAS_WORKSPACE_CONFIG=:4096:8 OMP_NUM_THREADS=2 MKL_NUM_THREADS=2
 export PATH="$HOME/.cargo/bin:$PATH"
 export CARGO_BUILD_JOBS="${SLURM_CPUS_PER_TASK:-1}"
@@ -40,13 +41,24 @@ case "$mode" in
         mkdir -p "$run/native/wheels"
         python3 -m venv "$run/native/venv"
         "$native" -m pip install --disable-pip-version-check -r deploy/slurm/bootstrap-requirements.txt
-        cargo build --locked --release -p taverngym --example bc_collect
-        "$run/native/venv/bin/maturin" build --locked --release -i "$native" --out "$run/native/wheels"
+        cargo build --locked --release "${hsrl_features[@]}" -p taverngym --example bc_collect
+        "$run/native/venv/bin/maturin" build --locked --release "${hsrl_features[@]}" -i "$native" --out "$run/native/wheels"
         "$0" verify-native "$run"
         ;;
     verify-native)
         "$native" -m pip install --no-deps "$run"/native/wheels/*.whl
-        "$native" -c 'from pathlib import Path; import taverngym; from taverngym._core import BcArena; assert taverngym.build_is_current(Path.cwd()) is True; assert len(BcArena([9000000],True,1).observe()[0])==4; print(taverngym.build_info())'
+        "$native" - "$hsrl_rules" <<'PYTHON'
+import sys
+from pathlib import Path
+
+import taverngym
+from taverngym._core import BcArena
+
+assert taverngym.build_is_current(Path.cwd()) is True
+assert taverngym.server_rules_version() == sys.argv[1]
+assert len(BcArena([9000000], True, 1).observe()[0]) == 4
+print(taverngym.build_info())
+PYTHON
         test -x "$CARGO_TARGET_DIR/release/examples/bc_collect"
         git rev-parse HEAD > "$run/native/source_commit"
         (cd "$run/native" && sha256sum wheels/*.whl > wheels.sha256)

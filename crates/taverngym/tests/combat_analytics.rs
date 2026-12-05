@@ -177,3 +177,31 @@ fn continuation_requires_an_explicit_valid_first_side_and_acknowledges_mode() {
     .unwrap();
     assert_eq!(run_debug(&mut game, cmd).unwrap()["after_start"], true);
 }
+
+
+#[cfg(feature = "season15")]
+#[test]
+fn hsrl_resolves_chip_damage_past_the_old_cutoff() {
+    let mut game = prepared();
+    game.cfg = RulesConfig::hsrl();
+    game.turn = 19;
+
+    let mut defender = Minion::new(400, cid("BG21_015_G"));
+    defender.set_stats(37, 13_227_219);
+    defender.attached.push(cid("BG36_MidGameEffect_000t7"));
+    let mut attacker = Minion::new(401, cid("BG20_100"));
+    attacker.set_stats(220, 20_000);
+    game.players[0].board = vec![attacker];
+    game.players[1].board = vec![defender];
+
+    let mut old_guard = game.clone();
+    old_guard.cfg.max_combat_attacks = 400;
+    assert!(old_guard.simulate_combat(0, Some(1), None).truncated);
+
+    let resolved = game.simulate_combat(0, Some(1), None);
+    assert!(!resolved.truncated);
+    assert_eq!(resolved.winner, 1);
+    assert_eq!(resolved.damage, 8);
+    assert!(resolved.stats.iter().map(|s| u32::from(s.attacks)).sum::<u32>() > 400);
+    assert_eq!(game.players[1].board[0].max_hp, 39_681_657);
+}

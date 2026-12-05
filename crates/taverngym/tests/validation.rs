@@ -116,6 +116,11 @@ fn t10_dark_gift_button_limits() {
         end_turn_all(&mut g);
         assert_eq!(g.turn, turn);
         g.players[0].gold = 10;
+        if cfg!(feature = "season15") {
+            assert!(!g.can_dark_gift(0));
+            assert!(g.apply(0, Action::DarkGift).is_err());
+            continue;
+        }
         assert!(g.can_dark_gift(0));
         g.apply(0, Action::DarkGift).unwrap();
         assert_eq!(g.players[0].gold, 7);
@@ -176,7 +181,7 @@ fn t20_yshaarj_lobby_bans() {
         // The forms are banned by Tavern Tier, not by id suffix: Tier 5 = BG36_360t4 (3-hit
         // Divine Shield), Tier 6 = BG36_360t9 (Deathrattle Golem).
         let paradox = db().get(g.paradox.unwrap());
-        assert!(g.universe.contains(&paradox.cid), "seed {seed}");
+        assert_eq!(g.universe.contains(&paradox.cid), !cfg!(feature = "season15"), "seed {seed}");
         if deity == cid("BGFYM_011") {
             yshaarj += 1;
             assert!(
@@ -208,6 +213,13 @@ fn t20_yshaarj_lobby_bans() {
 /// Temporarily banned objects are in no pool.
 #[test]
 fn t21_temporary_bans_are_in_no_pool() {
+    if cfg!(feature = "season15") {
+        assert!(db().get(cid("BG34_Giant_585")).pools.timewarp);
+        assert!(!db().get(cid("BG34_Giant_585_G")).pools.timewarp);
+        assert!(db().get(cid("BGS_121")).pools.minion);
+        assert!(db().get(cid("BG32_MagicItem_300")).pools.trinket);
+        return;
+    }
     for id in [
         "BG34_Giant_585",
         "BG34_Giant_585_G",
@@ -300,9 +312,15 @@ fn t15_t16_trinket_turns_and_early_trinket_heroes() {
         seen
     };
     use CardKind::{TrinketGreater as G, TrinketLesser as L};
-    assert_eq!(offers(None), vec![(6, L), (9, G)]);
-    assert_eq!(offers(Some("BG30_HERO_304p")), vec![(5, L), (6, L), (9, G)]);
-    assert_eq!(offers(Some("BG32_HERO_002p")), vec![(6, L), (8, G), (9, G)]);
+    if cfg!(feature = "season15") {
+        assert!(offers(None).is_empty());
+        assert_eq!(offers(Some("BG30_HERO_304p")), vec![(5, L)]);
+        assert_eq!(offers(Some("BG32_HERO_002p")), vec![(8, G)]);
+    } else {
+        assert_eq!(offers(None), vec![(6, L), (9, G)]);
+        assert_eq!(offers(Some("BG30_HERO_304p")), vec![(5, L), (6, L), (9, G)]);
+        assert_eq!(offers(Some("BG32_HERO_002p")), vec![(6, L), (8, G), (9, G)]);
+    }
 }
 
 /// An effect that triggers a Deathrattle does not kill the minion.
@@ -371,7 +389,10 @@ fn timewarp_offer_follows_the_official_rules() {
             assert_eq!(minions, 3);
             let powers = offer
                 .iter()
-                .filter(|o| db().get(o.0.card()).id.starts_with("BG34_HeroPowerSpell_"))
+                .filter(|o| {
+                    let card = db().get(o.0.card());
+                    card.id.starts_with("BG34_HeroPowerSpell_") || card.name.starts_with("Power of ")
+                })
                 .count();
             assert_eq!(powers, usize::from(!major), "seed {seed} major {major}");
             // Two of the three minions are tied to the most common type (the warband is
@@ -476,8 +497,9 @@ fn timewarp_visit_spends_chronum_and_keeps_the_rest() {
         .position(|o| o.0.as_minion().is_some() && o.1 == 1)
         .unwrap();
     g.apply(0, Action::Choose(i)).unwrap();
-    assert_eq!(g.players[0].hand.len(), g.cfg.hand_size);
-    assert_eq!(g.players[0].hand_queue.len(), 1);
+    let extra = usize::from(cfg!(feature = "season15"));
+    assert_eq!(g.players[0].hand.len(), g.cfg.hand_size + extra);
+    assert_eq!(g.players[0].hand_queue.len(), 1 - extra);
 }
 
 #[test]

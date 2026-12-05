@@ -80,9 +80,9 @@ fn replaces_scene_and_keeps_lobby_fields() {
 #[test]
 fn pool_conserved_with_mixed_triple_and_zero_copies() {
     let mut g = common::game(22);
-    let (a, b) = (cid("BG36_345"), cid("BGS_034"));
+    let (a, b) = (cid("BG25_016"), cid("BG23_318"));
     // 旧持有物：异种三连（2+1）——必须按 pool_parts 归还，而不是按 golden×3。
-    set_board(&mut g, 1, &["BG36_345", "BGS_034"]);
+    set_board(&mut g, 1, &["BG25_016", "BG23_318"]);
     g.players[1].board[0].pool_copies = 3;
     g.players[1].board[0].pool_parts = vec![(a, 2), (b, 1)];
     // 模拟这 3 份副本确实是从共享池拿走的（否则基线本身不自洽）。
@@ -93,13 +93,13 @@ fn pool_conserved_with_mixed_triple_and_zero_copies() {
     let mut p = payload_of(&mut g, 3);
     p.board = vec![
         {
-            let mut m = common::minion(&mut g, 3, "BG36_345");
+            let mut m = common::minion(&mut g, 3, "BG25_016");
             m.pool_copies = 3;
             m.pool_parts = vec![(a, 3)];
             m
         },
         {
-            let mut m = common::minion(&mut g, 3, "BGS_034");
+            let mut m = common::minion(&mut g, 3, "BG23_318");
             m.pool_copies = 1;
             m
         },

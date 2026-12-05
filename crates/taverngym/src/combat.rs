@@ -26,7 +26,7 @@ pub struct CombatOutcome {
 }
 
 /// Counters of one side in one combat (diagnostics: how a warband fights).
-#[derive(Clone, Copy, Debug, Default, PartialEq, Eq)]
+#[derive(Clone, Copy, Debug, Default, PartialEq, Eq, serde::Serialize, serde::Deserialize)]
 pub struct CombatStats {
     /// Attacks made.
     pub attacks: u16,
@@ -148,6 +148,9 @@ impl Game {
                 let st = &mut self.players[p].stats;
                 st.last_deity = out.stats[side].deity_wakes > 0;
                 st.last_returned_max = out.stats[side].returned_max as i32;
+                if crate::config::SEASON15 {
+                    st.summoned_last_combat = out.stats[side].summons > 0;
+                }
             }
         }
         let set_result = |p: &mut crate::state::Player, won: bool, lost: bool| {
@@ -204,6 +207,7 @@ impl Game {
             damage: if out.winner == 2 { 0 } else { dmg },
             truncated: out.truncated,
             frames: std::mem::take(&mut self.last_frames),
+            warband_stats: self.warband_start_to_finish.then_some(out.stats),
         });
     }
 
@@ -217,7 +221,9 @@ impl Game {
 
 fn run(ctx: &mut Ctx, initialize: bool) -> CombatOutcome {
     if initialize {
+        ctx.opening_combat = crate::config::SEASON15;
         start_of_combat(ctx);
+        ctx.opening_combat = false;
         ctx.flush_waiting();
     }
     ctx.frame();
@@ -282,6 +288,13 @@ fn run(ctx: &mut Ctx, initialize: bool) -> CombatOutcome {
         let dmg = ctx.tier(w) as i32 + ctx.boards[w].iter().map(|m| m.tier as i32).sum::<i32>();
         (w as u8, dmg)
     };
+    if crate::config::SEASON15 && !truncated {
+        for side in [ctx.first, 1 - ctx.first] {
+            for eid in ctx.friendly(side) {
+                ctx.emit(Event::CombatSurvived { side, eid });
+            }
+        }
+    }
     CombatOutcome {
         winner,
         damage,
@@ -377,12 +390,9 @@ fn start_of_combat(ctx: &mut Ctx) {
     // effects run once per stack and are used up; others run once with `data` = stacks.
     for s in order {
         let Some(p) = ctx.owner[s] else { continue };
-        let effects: Vec<(crate::cards::CardId, i32)> = ctx.g.players[p]
-            .effects
-            .iter()
-            .map(|x| (x.card, x.stacks))
-            .collect();
-        for (card, stacks) in effects {
+        let effects = ctx.g.players[p].effects.clone();
+        for effect in effects {
+            let (card, stacks) = (effect.card, effect.stacks);
             let Some(sc) = script(card) else { continue };
             let Some(fx) = sc.start_of_combat else {
                 continue;
@@ -391,12 +401,14 @@ fn start_of_combat(ctx: &mut Ctx) {
             if once {
                 ctx.g.players[p].effects.retain(|x| x.card != card);
             }
-            for _ in 0..if once { stacks.max(0) } else { 1 } {
+            for stack in 0..if once { stacks.max(0) } else { 1 } {
                 let mut me = me0(s, card);
                 me.data = stacks;
+                ctx.spell_bonus = effect.spell_bonus(stack);
                 let prev_src = ctx.src.replace(card);
                 fx(ctx, me);
                 ctx.src = prev_src;
+                ctx.spell_bonus = 0;
                 ctx.resolve_deaths();
             }
         }
@@ -610,6 +622,15 @@ pub fn do_attack(ctx: &mut Ctx, side: Side, attacker: EntityId, defender: Entity
     }
     let atk_a = a.atk;
     let atk_d = d.atk;
+    let season15 = crate::config::SEASON15;
+    let damage_against = |target: &Minion| {
+        if season15 && target.has(Kw::RESILIENT) {
+            atk_a / 2 + atk_a % 2
+        } else {
+            atk_a
+        }
+    };
+    let direct_damage = damage_against(d);
     // Wildfire Elemental: excess damage when it kills the defender (golden: both neighbours).
     static WILDFIRE: std::sync::OnceLock<crate::cards::CardId> = std::sync::OnceLock::new();
     let wf = *WILDFIRE.get_or_init(|| crate::cards::db().id("BGS_126"));
@@ -617,7 +638,7 @@ pub fn do_attack(ctx: &mut Ctx, side: Side, attacker: EntityId, defender: Entity
         let shielded = d.has(Kw::DIVINE_SHIELD) && d.shield_hits > 0;
         (
             a.golden,
-            if shielded { 0 } else { atk_a - d.hp },
+            if shielded { 0 } else { direct_damage.saturating_sub(d.hp) },
             ctx.neighbors(defender),
         )
     });
@@ -628,14 +649,18 @@ pub fn do_attack(ctx: &mut Ctx, side: Side, attacker: EntityId, defender: Entity
     } else {
         vec![]
     };
-    // The exchange deals all its damage first, then the damage triggers fire; Cleave carries
-    // Venomous to every target it hits.
+    // Both sides deal damage before damage-triggered effects are dispatched.
     ctx.defer_hits = true;
     let venom = ctx.minion(attacker).is_some_and(|m| m.has(Kw::VENOMOUS));
-    ctx.keep_venom = cleave && venom;
-    let mut dealt = ctx.damage(attacker, defender, atk_a);
+    ctx.keep_venom = !season15 && cleave && venom;
+    let mut dealt = ctx.damage(attacker, defender, direct_damage);
     for n in splash {
-        dealt = dealt.saturating_add(ctx.damage(attacker, n, atk_a));
+        let splash_damage = ctx.minion(n).map_or(0, damage_against);
+        if season15 {
+            ctx.cleave_damage(attacker, n, splash_damage);
+        } else {
+            dealt = dealt.saturating_add(ctx.damage(attacker, n, splash_damage));
+        }
     }
     if ctx.keep_venom {
         ctx.keep_venom = false;

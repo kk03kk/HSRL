@@ -1,23 +1,30 @@
 # HSRL 文档索引
 
-首次阅读顺序建议为 [项目首页](../README.md)、[研究流程](WORKFLOW.md)、[项目目录](PROJECT_LAYOUT.md)、[37.0.3 研究记录](reports/37.0.3.md)。
+首次从 [HSRL 研发入口](HSRL.md) 进入，随后阅读 [研究流程](WORKFLOW.md) 和 [项目目录](PROJECT_LAYOUT.md)。
 
 ## 执行与验收
 
 | 文档 | 用途 |
 | --- | --- |
+| [V2.1 四断点系统审计](reports/37.2-v21-system-audit.md) | 九小时复验、决策分叉、已封存的权重中点和下一轮训练准备 |
+| [正式 37.2 交付回执](reports/37.2-launch-qualification.md) | 当前规则与引擎、可续训断点、独立棋力和真实客户端验收 |
 | [研究流程与迁移手册](WORKFLOW.md) | 阶段输入、产物、晋级条件、踩坑和下一补丁迁移 |
+| [37.2 工程整理报告](reports/37.2-project-organization.md) | Windows、NUS、存储、连接与归档回执 |
+| [37.2 技术审计和下一阶段路线](reports/37.2-engineering-audit.md) | 现役冻结链、引擎对照、观测、训练、评测和正式服准入 |
+| [37.2 观测逐卡审计](reports/37.2-observation-audit.md) | 观测合同、单变量对照、证据和逐卡索引 |
 | [项目目录](PROJECT_LAYOUT.md) | 根目录职责、源代码入口、生成产物和运行约定 |
-| [NUS 操作手册](NUS.md) | 登录、冻结检出、构建、GPU 资源和故障排查 |
-| [模拟器基线](SIMULATOR.md) | 37.0.3 溯源、动作预算和实机回执、完整对局门槛 |
+| [NUS 操作手册](NUS.md) | Windows 隧道自愈、登录、冻结检出、构建和 Slurm 作业 |
+| [37.2 模拟器](PATCH_37.2_HSRL.md) | 现役规则、动作与观测、训练采样验收 |
+| [37.0.3 模拟器基线](SIMULATOR.md) | 历史实机回执与冻结版本 |
 | [策略教师](STRATEGY.md) | 33 套攻略覆盖、站位策略、种子和代表对局 |
-| [酒馆战棋攻略](battlegrounds_strategy_guide.md) | 英雄、饰品、各流派核心及历史策略教学 |
+| [第 15 赛季流派攻略](battlegrounds_strategy_guide_s15.md) · [第 14 赛季攻略](battlegrounds_strategy_guide.md) | 流派核心、运营、成型、过渡及历史策略教学 |
 | [BC 与 PPO 准入](BC.md) | 自然示范、纠错、18M 模型、独立验收和冻结初始化 |
 | [首轮 PPO](PPO.md) | 配方、整轮追溯、第 208 轮概率精度故障与恢复 |
 | [PPO 硬件对照](PPO_HARDWARE.md) | 整卡、并发、采样、训练吞吐和同权重核对 |
 | [战团库](WARBAND.md) | 库生成、压力分层、原局隔离、牌池及虚拟席处理 |
 | [九小时训练运行手册](OVERNIGHT.md) | 提交、恢复、自动决策、报告和结果检查 |
 | [37.0.3 研究记录](reports/37.0.3.md) | 主要结果、限制、训练曲线及实验证据位置 |
+| [37.0.3 收尾报告](reports/37.0.3-closeout.md) | 九小时最终评测、晋级模型和战团库训练经验 |
 | [PPO 288 轮独立验收详表](reports/37.0.3-ppo288.md) | 权重、配对区间、每回合战力、全流派与动作审计 |
 | [仓库工作约定](../AGENTS.md) | 编辑、发布、作业、冻结资产与版本迁移约定 |
 

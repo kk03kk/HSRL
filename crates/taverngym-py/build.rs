@@ -41,7 +41,12 @@ fn main() {
     let mut files = vec![];
     collect(&crates.join("taverngym").join("src"), &mut files);
     collect(&crates.join("taverngym-py").join("src"), &mut files);
-    files.push(crates.join("taverngym").join("data").join("cards.json"));
+    let card_file = if std::env::var_os("CARGO_FEATURE_SEASON15").is_some() {
+        "cards-37.2.json"
+    } else {
+        "cards.json"
+    };
+    files.push(crates.join("taverngym").join("data").join(card_file));
     let mut named: Vec<(String, PathBuf)> = files
         .into_iter()
         .map(|f| {
@@ -75,5 +80,5 @@ fn main() {
     println!("cargo:rerun-if-changed=build.rs");
     println!("cargo:rerun-if-changed=src");
     println!("cargo:rerun-if-changed=../taverngym/src");
-    println!("cargo:rerun-if-changed=../taverngym/data/cards.json");
+    println!("cargo:rerun-if-changed=../taverngym/data/{card_file}");
 }

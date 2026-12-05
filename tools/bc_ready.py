@@ -5,13 +5,15 @@ import json
 import subprocess
 from pathlib import Path
 
+from bc_contract import PARAMETERS, TEACHER
+
 SPLITS = Path(__file__).resolve().parents[1] / "deploy" / "slurm" / "bc_splits.tsv"
 
 
-def check_evaluator_parity(run, previous_pairs):
+def check_evaluator_parity(run, previous_pairs, teacher):
     with previous_pairs.open(newline="", encoding="utf-8") as stream:
         expected = {
-            int(row["seed"]): (int(row["seat"]), int(row["strategy_v2_placed_rank"]))
+            int(row["seed"]): (int(row["seat"]), int(row[f"{teacher}_rank"]))
             for row in csv.DictReader(stream)
         }
     count = 0
@@ -59,10 +61,14 @@ def main():
     cpu = json.loads((run / "preflight-cpu.json").read_text(encoding="utf-8"))
     gpu = json.loads((run / "preflight-cuda-full.json").read_text(encoding="utf-8"))
     fingerprint = gpu["engine"]["source_hash"]
+    rules = gpu.get("rules", "37.0.3")
+    teacher = TEACHER[rules]
     for probe in (cpu, gpu):
         if (
             probe["engine"]["source_hash"] != fingerprint or not probe["backward_ok"]
-            or probe["optimizer_updates"] != 0 or probe["parameters"] != 18_147_729
+            or probe.get("rules", "37.0.3") != rules
+            or probe.get("teacher", TEACHER["37.0.3"]) != teacher
+            or probe["optimizer_updates"] != 0 or probe["parameters"] != PARAMETERS[rules]
             or probe["unchanged_games_when_labelling"] != 8
         ):
             raise ValueError("Incomplete model or labelling preflight")
@@ -71,15 +77,19 @@ def main():
         or gpu["paired_forward_only_games"] != 8 or gpu["peak_cuda_allocated_bytes"] <= 0
     ):
         raise ValueError("The production-size CUDA preflight is incomplete")
-    if any(x["manifest"]["source_hash"] != fingerprint for x in splits.values()):
-        raise ValueError("The prepared shards use a different engine")
+    if any(
+        (x["manifest"]["source_hash"], x["manifest"]["rules"], x["manifest"]["teacher"])
+        != (fingerprint, rules, teacher) for x in splits.values()
+    ):
+        raise ValueError("The prepared shards use a different engine, rules or teacher")
     commit = subprocess.check_output(
         ["git", "rev-parse", "HEAD"], cwd=SPLITS.parents[2], text=True
     ).strip()
     result = {
         "source_commit": commit,
         "ready_for_bc": True, "optimizer_updates": 0,
-        "strategy_evaluator_parity_games": check_evaluator_parity(run, args.parity),
+        "rules": rules, "teacher": teacher,
+        "strategy_evaluator_parity_games": check_evaluator_parity(run, args.parity, teacher),
         "engine_fingerprint": fingerprint, "parameters": gpu["parameters"], "gpu": gpu["gpu"],
         "cuda_batch": gpu["input_rows"], "peak_cuda_allocated_bytes": gpu["peak_cuda_allocated_bytes"],
         "checkpoint_roundtrip": gpu["checkpoint_roundtrip"],

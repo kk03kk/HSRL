@@ -240,7 +240,7 @@ fn named_text(c: &Ctx, sh: &Shown) -> Option<(String, String)> {
         "BG33_890t" => {
             let (en, zh) = match sh.counter() {
                 n if n > 0 => {
-                    let spell = db().get(CardId((n - 1) as u16));
+                    let spell = db().get(CardId((n - 1) as crate::cards::CardRepr));
                     (spell.name.as_str(), spell.name_zh.as_str())
                 }
                 _ => ("nothing yet", "（尚未学会法术）"),
@@ -891,6 +891,10 @@ fn view_for(g: &Game, p: PlayerId, public: bool, combats: bool) -> Value {
                 v["hid"] = json!(h.hid);
                 v["locked"] = json!(h.locked);
                 v["held"] = json!(h.held);
+                if crate::config::SEASON15 {
+                    v["held_gold"] = json!(h.held_gold);
+                    v["spell_bonus"] = json!(h.spell_bonus);
+                }
                 v["link"] = json!(h.link);
                 v["group"] = json!(h.group);
                 v["group_left"] = json!(h.group_left);
@@ -1760,6 +1764,7 @@ pub fn run_debug(g: &mut Game, cmd: DebugCmd) -> Result<Value, String> {
                         damage: out.damage,
                         truncated: out.truncated,
                         frames: std::mem::take(&mut c.last_frames),
+                        warband_stats: None,
                     };
                     sample = combat_json(&rec);
                 }

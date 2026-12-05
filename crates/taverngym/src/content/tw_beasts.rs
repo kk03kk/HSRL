@@ -19,7 +19,7 @@ fn crew(counter: i32) -> Vec<CardId> {
         .into_iter()
         .map(|s| (counter >> s) & CREW_MASK)
         .filter(|v| *v != 0)
-        .map(|v| CardId((v - 1) as u16))
+        .map(|v| CardId((v - 1) as crate::cards::CardRepr))
         .collect()
 }
 
@@ -69,7 +69,8 @@ pub fn scripts() -> Vec<(&'static str, Script)> {
             Script {
                 on_event: Some(|c, me, e| {
                     if matches!(e, Event::DeathrattleTriggered { side, .. } if *side == me.side) {
-                        c.buff_perm(me.side, me.eid, 3 * me.g(), 2 * me.g());
+                        let base = if crate::config::SEASON15 { (4, 3) } else { (3, 2) };
+                        c.buff_perm(me.side, me.eid, base.0 * me.g(), base.1 * me.g());
                     }
                 }),
                 listens: ev::DEATHRATTLE,
@@ -312,7 +313,8 @@ pub fn scripts() -> Vec<(&'static str, Script)> {
                         && *side == me.side
                         && races.intersects(Races::BEAST)
                     {
-                        c.buff_perm(me.side, me.eid, 2 * me.g(), 2 * me.g());
+                        let health = if crate::config::SEASON15 { 3 } else { 2 };
+                        c.buff_perm(me.side, me.eid, 2 * me.g(), health * me.g());
                     }
                 }),
                 listens: ev::DIED,

@@ -1,0 +1,14 @@
+{
+  "simulation_release": "deploy/37.2-v2.1.json",
+  "audit": "artifacts/audits/37.2-official-258741-SgCc8Jbh",
+  "model": "B24-P6",
+  "engine": "607cc8252519601f",
+  "deployment_sha256": "b28fef73be2d5a08c72a7bafdd621947bdf82f2325780ea55ca5e6807ce7baeb",
+  "entry_sha256": "2cb611a033264c9549169116ad7e21a2704c0e0f67e1f03d397c491cc895a359",
+  "historical_assets": "artifacts/audits/37.2-gold-20261202.DH3z69",
+  "development_source": "artifacts/audits/37.2-development-banks-OybYcCs4/evaluation-source",
+  "development_source_commit": "343e6ad822416fd8f4cf6eebde41dcefd4396f91",
+  "development_audit": "artifacts/audits/37.2-calibrated-development-HD4QsyHM",
+  "development_banks_sha256": "d14e4b8b4f08a202d70f819a1518a4356ba57486337dc0a625c1830ca3a109a8",
+  "development_seeds_sha256": "49696f7d92d7c4935a95a60db333f557f3fe316716efcde8f6b81bee5ed84d42"
+}

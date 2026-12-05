@@ -132,6 +132,21 @@ pub enum Event {
         side: Side,
         eid: EntityId,
     },
+    /// Damage absorbed by a Divine Shield hit (including non-final hits).
+    DamagePrevented { side: Side, eid: EntityId, amount: i32 },
+    /// A minion remained on the board when a real combat ended.
+    CombatSurvived { side: Side, eid: EntityId },
+    /// A summon could not fit the warband.
+    ExcessSummon {
+        side: Side,
+        races: Races,
+    },
+    /// A board minion gained a new Bonus Keyword.
+    BonusKeywordGained {
+        side: Side,
+        eid: EntityId,
+        keyword: Kw,
+    },
     /// A Blood Gem was played on a minion.
     GemPlayed {
         side: Side,
@@ -198,6 +213,10 @@ pub mod ev {
     pub const CONSUMED: u32 = 1 << 22;
     pub const DISCOVERED: u32 = 1 << 23;
     pub const ATTACK_DONE: u32 = 1 << 24;
+    pub const BONUS_KEYWORD_GAINED: u32 = 1 << 25;
+    pub const EXCESS_SUMMON: u32 = 1 << 26;
+    pub const COMBAT_SURVIVED: u32 = 1 << 27;
+    pub const DAMAGE_PREVENTED: u32 = 1 << 28;
 }
 
 impl Event {
@@ -228,6 +247,10 @@ impl Event {
             Event::Consumed { .. } => ev::CONSUMED,
             Event::Discovered { .. } => ev::DISCOVERED,
             Event::AttackDone { .. } => ev::ATTACK_DONE,
+            Event::BonusKeywordGained { .. } => ev::BONUS_KEYWORD_GAINED,
+            Event::ExcessSummon { .. } => ev::EXCESS_SUMMON,
+            Event::CombatSurvived { .. } => ev::COMBAT_SURVIVED,
+            Event::DamagePrevented { .. } => ev::DAMAGE_PREVENTED,
         }
     }
 
@@ -258,6 +281,10 @@ impl Event {
             | Event::GemPlayed { side, .. }
             | Event::Consumed { side, .. }
             | Event::Discovered { side, .. }
+            | Event::DamagePrevented { side, .. }
+            | Event::CombatSurvived { side, .. }
+            | Event::ExcessSummon { side, .. }
+            | Event::BonusKeywordGained { side, .. }
             | Event::AttackDone { side, .. } => side,
         }
     }

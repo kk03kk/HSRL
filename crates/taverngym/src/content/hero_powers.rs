@@ -10,7 +10,7 @@ fn slot_of(c: &Ctx, side: Side, card: CardId) -> usize {
 }
 
 /// "Make 'X' your second Hero Power" (Power of X spells, Casts When Bought).
-fn power_of() -> Script {
+pub(super) fn power_of() -> Script {
     Script {
         spell: Some(|c, me, _| {
             let text = &db().get(me.card).text;

@@ -17,7 +17,8 @@ test = ["pytest"]
 bench = ["openai>=1.0", "httpx", "requests"]
 
 [project.urls]
-Repository = "https://github.com/MCG-NJU/AutoTavern"
+Repository = "https://github.com/kk03kk/HSRL"
+Upstream = "https://github.com/MCG-NJU/AutoTavern"
 Paper = "https://arxiv.org/abs/2610.33845v1"
 
 [tool.maturin]

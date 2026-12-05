@@ -468,7 +468,7 @@ fn timewarp_triples_keep_improvement_growth_but_reset_ordinary_progress() {
 }
 
 #[test]
-fn mukla_uses_independent_big_banana_rolls_for_every_living_recipient() {
+fn mukla_gives_every_living_recipient_the_current_patch_bananas() {
     use taverngym::script::{Me, script};
     let mut kinds = std::collections::HashSet::new();
     for seed in 17021..17041 {
@@ -476,7 +476,9 @@ fn mukla_uses_independent_big_banana_rolls_for_every_living_recipient() {
         let mut rng = g.rng.clone();
         let expected: Vec<CardId> = (0..9)
             .map(|_| {
-                cid(if rng.chance(33, 100) {
+                cid(if taverngym::config::SEASON15 {
+                    "BG28_897"
+                } else if rng.chance(33, 100) {
                     "BG_TB_006"
                 } else {
                     "BG_EX1_014t"
@@ -508,7 +510,7 @@ fn mukla_uses_independent_big_banana_rolls_for_every_living_recipient() {
         assert!(g.players.iter().skip(1).all(|p| p.hand.len() == 1));
         kinds.extend(actual);
     }
-    assert_eq!(kinds.len(), 2);
+    assert_eq!(kinds.len(), if taverngym::config::SEASON15 { 1 } else { 2 });
 }
 
 #[test]
@@ -667,10 +669,17 @@ fn timewarp_saurolisks_count_repeated_deathrattles_permanently_for_the_owner() {
     let dying = c.boards[0][2].eid;
     c.destroy(dying);
     c.resolve_deaths();
-    assert_eq!(c.g.players[0].board[0].atk, before[0].0 + 6);
-    assert_eq!(c.g.players[0].board[0].max_hp, before[0].1 + 4);
-    assert_eq!(c.g.players[0].board[1].atk, before[1].0 + 12);
-    assert_eq!(c.g.players[0].board[1].max_hp, before[1].1 + 8);
+    // Two Deathrattles. In 37.2 both beasts also keep both +5/+5
+    // Goldrinn buffs after combat, in addition to their own Saurolisk gains.
+    let gains = if taverngym::config::SEASON15 {
+        [(18, 16), (26, 22)]
+    } else {
+        [(6, 4), (12, 8)]
+    };
+    for (i, (attack, health)) in gains.into_iter().enumerate() {
+        assert_eq!(c.g.players[0].board[i].atk, before[i].0 + attack);
+        assert_eq!(c.g.players[0].board[i].max_hp, before[i].1 + health);
+    }
     let after = c.g.players[0].board[0].atk;
     c.emit(taverngym::event::Event::DeathrattleTriggered {
         side: 1,
@@ -801,7 +810,7 @@ fn timewarp_offers_recognize_gained_deathrattles_and_unlocked_primary_powers() {
     g.players[0].board[0].gained_dr.push(cid("BGS_018"));
     g.with_recruit(0, |c| {
         let options = taverngym::content::timewarp::discover_minions(c, 0, true, 2, 500);
-        assert!(options.contains(&cid("BG34_Giant_599")));
+        assert_eq!(options.contains(&cid("BG34_Giant_599")), !taverngym::config::SEASON15);
         let minor = taverngym::content::timewarp::discover_minions(c, 0, false, 2, 500);
         assert!(minor.contains(&cid("BG34_Giant_602")));
         c.boards[0][0].gained_dr.clear();

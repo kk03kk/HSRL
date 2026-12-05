@@ -286,7 +286,8 @@ fn hyena_grows_permanently_when_a_friendly_beast_dies() {
         let cat = c.friendly(0)[1];
         kill(c, cat);
     });
-    assert_eq!(stats(&g, 0), vec![(5, 7), (1, 1), (10, 14)]);
+    let health = if cfg!(feature = "season15") { 3 } else { 2 };
+    assert_eq!(stats(&g, 0), vec![(5, 5+health), (1, 1), (10, 10+2*health)]);
     {
         let mut c = combat_ctx(&mut g);
         // An enemy Beast doesn't count.
@@ -296,7 +297,7 @@ fn hyena_grows_permanently_when_a_friendly_beast_dies() {
         kill(&mut c, cat);
     }
     // The combat gain is kept by the warband.
-    assert_eq!(stats(&g, 0), vec![(7, 9), (1, 1), (14, 18)]);
+    assert_eq!(stats(&g, 0), vec![(7, 5+2*health), (1, 1), (14, 10+4*health)]);
 }
 
 #[test]

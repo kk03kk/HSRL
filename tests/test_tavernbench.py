@@ -6,6 +6,9 @@ import json
 import sys
 from pathlib import Path
 
+import pytest
+import taverngym
+
 ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT / "tavernbench"))
 
@@ -16,11 +19,16 @@ SET = ROOT / "tavernbench" / "data" / "eval"
 RESULTS = ROOT / "tavernbench" / "results"
 
 
+def read_json_lines(path):
+    with path.open(encoding="utf-8") as stream:
+        return [json.loads(line) for line in stream]
+
+
 def test_released_answers_cover_their_tasks():
-    ids = {json.loads(line)["id"] for line in open(SET / "prompts.jsonl")}
+    ids = {row["id"] for row in read_json_lines(SET / "prompts.jsonl")}
     for table, n in (("eval", 368), ("tools", 144)):
         for f in sorted((RESULTS / table).glob("*/answers.jsonl")):
-            rows = [json.loads(line) for line in open(f)]
+            rows = read_json_lines(f)
             got = [r["id"] for r in rows]
             assert len(got) == len(set(got)) and set(got) <= ids, f
             missing = n - len(got)
@@ -29,8 +37,8 @@ def test_released_answers_cover_their_tasks():
 
 
 def test_every_task_has_a_label_and_the_labels_score_themselves():
-    prompts = [json.loads(line) for line in open(SET / "prompts.jsonl")]
-    labels = {d["id"]: d for d in map(json.loads, open(SET / "labels.jsonl"))}
+    prompts = read_json_lines(SET / "prompts.jsonl")
+    labels = {d["id"]: d for d in read_json_lines(SET / "labels.jsonl")}
     assert len(prompts) == 368 and set(labels) == {p["id"] for p in prompts}
     for p in prompts:
         lab = labels[p["id"]]
@@ -41,15 +49,21 @@ def test_every_task_has_a_label_and_the_labels_score_themselves():
 
 
 def test_the_tool_harness_plays_on_a_released_state():
-    from tavernbench import engine as E
     from tavernbench.run_tools import TOOL_SCENARIOS, Session
+
+    from tavernbench import engine as E
 
     with gzip.open(SET / "states.jsonl.gz", "rt", encoding="utf-8") as f:
         states = {d["id"]: d for d in map(json.loads, f)}
-    prompts = [json.loads(line) for line in open(SET / "prompts.jsonl")]
+    prompts = read_json_lines(SET / "prompts.jsonl")
     tool_ids = [p["id"] for p in prompts if p["scenario"] in TOOL_SCENARIOS]
     assert len(tool_ids) == 144 and all(i in states for i in tool_ids)
     spec = states[next(i for i in tool_ids if i.startswith("P1"))]
+    if taverngym.server_rules_version() == "37.2-hsrl":
+        with pytest.raises(ValueError, match="saved with another card table"):
+            E.from_state(spec["state"])
+        return
+
     s = Session(spec, sims=16)
     out = s.call("test_play", {"actions": []})
     assert "error" not in out and abs(out["win"] + out["tie"] + out["loss"] - 1) < 1e-6

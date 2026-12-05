@@ -141,7 +141,8 @@ fn sensei_buffs_adjacent_mechs_at_end_of_turn() {
         set_board(&mut g, 0, &[ANNOY, id, SCOURFIN, ANNOY]);
         g.apply(0, Action::EndTurn).unwrap();
         let s = stats(&g, 0);
-        assert_eq!(s[0], (6 + 3 * k, 6 + 3 * k));
+        let (attack, health) = if cfg!(feature = "season15") { (4, 8) } else { (3, 3) };
+        assert_eq!(s[0], (6 + attack * k, 6 + health * k));
         // Not a Mech; not adjacent.
         assert_eq!(s[2..], [(7, 7), (6, 6)]);
     }
@@ -230,11 +231,18 @@ fn painter_improves_on_low_tier_cards() {
             g.players[0].board[1].counter, k,
             "high-Tier card adds no growth"
         );
+        let before = stats(&g, 0);
         g.apply(0, Action::EndTurn).unwrap();
         let s = stats(&g, 0);
-        assert_eq!(s[0], (6 + 6 * k, 6 + 4 * k));
-        assert_eq!(s[2], (7 + 6 * k, 7 + 4 * k));
-        assert_eq!(s[3], (6, 6));
+        if cfg!(feature = "season15") {
+            for (actual, (attack, health)) in s.iter().zip(before) {
+                assert_eq!(*actual, (attack + 2 * k, health + 2 * k));
+            }
+        } else {
+            assert_eq!(s[0], (6 + 6 * k, 6 + 4 * k));
+            assert_eq!(s[2], (7 + 6 * k, 7 + 4 * k));
+            assert_eq!(s[3], (6, 6));
+        }
     }
 }
 

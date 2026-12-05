@@ -212,10 +212,15 @@ fn purchases_expand_actual_hand_and_extra_actions_can_play_eleventh_card() {
     assert!(g.players[0].hand_queue.is_empty());
     let hid = g.players[0].hand[10].hid;
     let view = taverngym::debug::view(&g, 0);
-    assert_eq!(view["me"]["hand"][10]["extra_play_positions"][0], 0);
     assert!(taverngym::invariants::check(&g).is_empty());
-    g.extra_action(0, ExtraAction::Play { hid, pos: 0 })
-        .unwrap();
+    if taverngym::config::SEASON15 {
+        let play = Action::Play { hand: 10, pos: 0 };
+        assert!(g.legal_mask(0)[play.encode()]);
+        g.apply(0, play).unwrap();
+    } else {
+        assert_eq!(view["me"]["hand"][10]["extra_play_positions"][0], 0);
+        g.extra_action(0, ExtraAction::Play { hid, pos: 0 }).unwrap();
+    }
     assert_eq!(g.players[0].board.len(), 1);
     assert_eq!(g.players[0].hand.len(), 10);
     assert_eq!(g.players[0].timewarp_hand_limit, 0);
@@ -258,18 +263,19 @@ fn timewarp_takes_precedence_over_retained_turn_six_trinket() {
         g.players[0].pending.last(),
         Some(Pending::Timewarp { major: false, .. })
     ));
-    assert!(
+    assert_eq!(
         g.players[0]
             .pending
             .iter()
-            .any(|x| matches!(x, Pending::Trinket { .. }))
+            .any(|x| matches!(x, Pending::Trinket { .. })),
+        !taverngym::config::SEASON15
     );
     let n = g.players[0].pending.last().unwrap().len() - 1;
     g.apply(0, Action::Choose(n)).unwrap();
-    assert!(matches!(
+    assert_eq!(matches!(
         g.players[0].pending.last(),
         Some(Pending::Trinket { .. })
-    ));
+    ), !taverngym::config::SEASON15);
 }
 
 #[test]
@@ -349,7 +355,7 @@ fn baseline_keeps_default_contract_and_experimental_actions_are_opt_in() {
     assert!(RulesConfig::from_json(r#"{"experimental_mdoe":true}"#).is_err());
     let mut g = game(2);
     assert!(!g.cfg.experimental_mode);
-    assert!(!g.cfg.timewarp_enabled);
+    assert_eq!(g.cfg.timewarp_enabled, taverngym::config::SEASON15);
     assert!(
         serde_json::to_value(RulesConfig::default())
             .unwrap()
@@ -395,7 +401,10 @@ fn minor_visit_includes_second_power_and_offers_have_fixed_shape() {
             assert_eq!(
                 offer
                     .iter()
-                    .filter(|x| db().get(x.0.card()).id.starts_with("BG34_HeroPowerSpell_"))
+                    .filter(|x| {
+                        let card = db().get(x.0.card());
+                        card.id.starts_with("BG34_HeroPowerSpell_") || card.name.starts_with("Power of ")
+                    })
                     .count(),
                 usize::from(!major)
             );
@@ -577,6 +586,11 @@ fn purchased_turn_start_minion_does_not_replay_turn_start() {
     play_last(&mut g, 0);
     assert!(g.players[0].hand.is_empty());
     g.start_turn();
+    if taverngym::config::SEASON15 {
+        // This card changed from a start-of-turn trigger to Activate (0).
+        assert!(g.players[0].hand.is_empty());
+        g.apply(0, Action::Activate(0)).unwrap();
+    }
     assert_eq!(g.players[0].hand.len(), 5);
 }
 

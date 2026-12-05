@@ -1,0 +1,11 @@
+{
+  "schema": 1,
+  "parent": "artifacts/audits/37.2-v1.0-firestone-hour-20261202/endpoint.json",
+  "parent_iteration": 243,
+  "parent_sha256": "c9a1a55665f8724fe990cc8eb6e0d7258d37540f005d474235a14d2aa13cb92d",
+  "trainer_sha256": "cfda95b88a9b4c4156d9a4a119d2b69d6061ef143c34fb32249b355b8ecf3cd5",
+  "temperature": 1.16,
+  "kl_check_every": 8,
+  "target_kl": 0.02,
+  "rollback_kl": 0.05
+}

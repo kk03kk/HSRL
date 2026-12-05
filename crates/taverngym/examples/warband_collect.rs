@@ -22,7 +22,7 @@ fn main() -> Result<(), Box<dyn std::error::Error>> {
         &mut out,
         &Header {
             schema: 1,
-            patch: taverngym::SERVER_RULES_VERSION.into(),
+            patch: taverngym::server_rules_version().into(),
             card_table: db().fingerprint,
         },
     )?;

@@ -4,7 +4,7 @@
 use std::sync::Arc;
 
 use crate::cards::{CardId, CardKind, db};
-use crate::config::{ContentMode, RulesConfig};
+use crate::config::{ContentMode, RulesConfig, SEASON15};
 use crate::engine::{Game, Phase};
 use crate::rng::Rng;
 use crate::script::{implemented, script};
@@ -57,7 +57,12 @@ fn hero_fits_from(
     let id = c.id.as_str();
     !HERO_BANNED_WITH[..bans]
         .iter()
-        .any(|(h, r)| *h == id && lobby.intersects(*r))
+        .any(|(h, r)| {
+            *h == id && lobby.intersects(*r)
+                && !(SEASON15 && matches!(id, "BG34_HERO_000" | "BG34_HERO_004"))
+        })
+        && !(SEASON15 && lobby.intersects(Races::PIRATE)
+            && matches!(id, "TB_BaconShop_HERO_27" | "TB_BaconShop_HERO_49"))
         && !(aberrations && yshaarj && YSHAARJ_HERO_BANS.contains(&id))
         && !cfg.hero_bans.iter().any(|b| b == id)
         && (!cfg.hero_type_filter || c.assoc.is_none() || c.assoc.intersects(lobby))
@@ -72,7 +77,12 @@ pub const PARADOX_VARIANTS: [&str; 5] = [
     "BG36_360t6",
     "BG36_360t9",
 ];
-pub const DEITIES: [&str; 2] = ["BGFYM_000", "BGFYM_011"];
+pub const DEITIES: [&str; 2 + SEASON15 as usize] = [
+    "BGFYM_000",
+    "BGFYM_011",
+    #[cfg(feature = "season15")]
+    "PRE15_132510",
+];
 
 impl Game {
     /// The heroes of the hero pool that belong in this lobby (`hero_fits`): the same set
@@ -318,6 +328,13 @@ impl Game {
             warband_seats: 0,
             warband_start: 0,
             warband_end: 0,
+            warband_start_to_finish: false,
+            warband_board_only: false,
+            warband_freeze_ghost: false,
+            warband_ghost_death_turn: 0,
+            warband_pending_chains: 0,
+            warband_handoff: None,
+            continued_boards: Vec::new(),
             warband_capture: None,
         };
         g.log(|| {
@@ -368,9 +385,41 @@ impl Game {
         self.log(|| format!("=== turn {t} ==="));
         self.turn_alive = self.alive_count();
         self.decide_pairs();
+        if let Some(handoffs) = self.warband_handoff {
+            for (p, (last, turns_at_tier)) in handoffs.into_iter().enumerate().take(self.players.len()) {
+                if self.players[p].alive && last != 0 && t > last && self.warband_seat(p) {
+                    self.warband_seats &= !(1 << p);
+                    // Older captures lack this field. Apply the ordinary tier price and
+                    // the observed discounts before start_turn_player applies today's.
+                    let pl = &mut self.players[p];
+                    let base = self.cfg.upgrade_costs[usize::from(pl.tier.saturating_sub(1)).min(5)];
+                    let days = turns_at_tier.saturating_sub(1);
+                    pl.upgrade_cost = (base - days as i32 * self.cfg.upgrade_discount_per_turn).max(0);
+                }
+            }
+        }
+        if self.warband_start_to_finish {
+            for p in 0..self.players.len() {
+                if !self.players[p].alive || !self.warband_seat(p) {
+                    continue;
+                }
+                self.players[p].ended_turn = false;
+                if let Err(err) = self.settle_warband_choices(p) {
+                    self.log(|| format!("warband seat {p} start-of-turn choice: {err}"));
+                    self.stopped_reason = Some(crate::engine::StoppedReason::DriverGuard);
+                    return;
+                }
+                if t == self.warband_start && !self.warband_board_only {
+                    self.clear_for_warband(p);
+                }
+            }
+        }
         for p in 0..self.players.len() {
             if self.players[p].alive {
                 if self.warband_seat(p) {
+                    if self.warband_start_to_finish {
+                        continue;
+                    }
                     self.release_warband_offers(p);
                     if self.turn == self.warband_start {
                         self.clear_for_warband(p);
@@ -394,6 +443,7 @@ impl Game {
         pl.actions_this_turn = 0;
         pl.recruit_moves.reset();
         pl.freezes_this_turn = 0;
+        pl.freeze_before.clear();
         pl.skipping = false;
         pl.turn_data.clear();
         pl.tavern_turn_health = 0;
@@ -408,6 +458,7 @@ impl Game {
         }
         pl.dark_gift_used_turn = false;
         pl.stats.gold_spent_turn = 0;
+        pl.stats.minions_bought_turn = 0;
         pl.stats.spells_cast_turn = 0;
         pl.stats.tavern_spells_cast_turn = 0;
         pl.stats.cards_played_turn = 0;
@@ -423,7 +474,12 @@ impl Game {
                     .filter_map(|x| x.item.as_minion_mut())
                     .find(|m| m.eid == eid)
             });
-            if let Some(m) = m {
+            // An in-place transformation can reuse this entity ID but does not
+            // inherit the Golden Hammer enchantment.
+            if let Some(m) = m
+                && m.golden
+                && m.card == db().golden_of(card)
+            {
                 m.card = card;
                 m.golden = false;
                 m.triple_reward = false;
@@ -502,8 +558,9 @@ impl Game {
         };
         // Two separate tests: a Greater offer moved onto the Lesser turn (Marin with Ornate
         // Clock) comes that turn too, on top of the Lesser one.
-        let greater_due = turn >= greater && !pl.greater_offered;
-        if turn == lesser {
+        let greater_due = (!SEASON15 || pl.greater_turn > 0)
+            && turn >= greater && !pl.greater_offered;
+        if !SEASON15 && turn == lesser {
             self.offer_trinkets(p, CardKind::TrinketLesser);
         }
         if greater_due {
@@ -814,7 +871,7 @@ impl Game {
         // Temporary cards (Spellcraft spells) leave the hand, and the queue of cards waiting
         // for space; this is not a discard.
         pl.drop_temporary_cards();
-        if self.cfg.experimental_mode {
+        if self.cfg.experimental_mode || SEASON15 {
             pl.normalize_timewarp_hand_limit(self.cfg.hand_size);
         }
         pl.last_board = pl.board.clone();
@@ -861,10 +918,14 @@ impl Game {
     /// `pub(crate)`：场面快照注入（`crate::snapshot`）在整批提交后也走这一条统一推进路径，
     /// 避免每个快照各自推进。
     pub(crate) fn fight_when_all_ended(&mut self) {
+        self.fight_when_all_ended_with_ghost(None);
+    }
+
+    pub(crate) fn fight_when_all_ended_with_ghost(&mut self, override_ghost: Option<(&[Minion], u8)>) {
         if self.players.iter().any(|p| p.alive && p.health <= 0) {
             self.recruit_deaths();
         } else if self.players.iter().all(|p| !p.alive || p.ended_turn) {
-            self.combat_round();
+            self.combat_round_with_ghost(override_ghost);
         }
     }
 
@@ -879,7 +940,7 @@ impl Game {
         pl.ended_turn = true;
         pl.chronum_balance = 0;
         pl.drop_temporary_cards();
-        if self.cfg.experimental_mode {
+        if self.cfg.experimental_mode || SEASON15 {
             pl.normalize_timewarp_hand_limit(self.cfg.hand_size);
         }
         pl.last_board = pl.board.clone();
@@ -974,11 +1035,32 @@ impl Game {
     }
 
     pub fn combat_round(&mut self) {
+        self.combat_round_with_ghost(None);
+    }
+
+    fn combat_round_with_ghost(&mut self, override_ghost: Option<(&[Minion], u8)>) {
         // Records (and replay frames) describe only the most recent round.
         self.last_combats.clear();
         let alive: Vec<PlayerId> = (0..self.players.len())
             .filter(|p| self.players[*p].alive)
             .collect();
+        if let Some(handoffs) = self.warband_handoff {
+            for &p in &alive {
+                let last = handoffs[p].0;
+                if last != 0 && self.turn > last {
+                    let pl = &self.players[p];
+                    self.continued_boards.push(crate::engine::ContinuedBoard {
+                        turn: self.turn,
+                        seat: p,
+                        hero: pl.hero,
+                        tier: pl.tier,
+                        effective_health: pl.health + pl.armor,
+                        power: pl.board.iter().map(|m| i64::from(m.atk) + i64::from(m.hp)).sum(),
+                        cards: pl.board.iter().map(|m| m.card.base()).collect(),
+                    });
+                }
+            }
+        }
         // Use the pairings announced at turn start (recompute only if they no longer match,
         // e.g. an old snapshot without pairings).
         let valid = !self.pairs.is_empty()
@@ -1010,11 +1092,12 @@ impl Game {
                 None => {
                     // Ghost: the most recently eliminated player's final warband (the exact
                     // ghost policy is unpublished).
-                    let ghost = self
-                        .eliminated
-                        .last()
-                        .map(|g| (self.players[*g].last_board.clone(), self.players[*g].tier))
-                        .unwrap_or((vec![], 1));
+                    let ghost = override_ghost.map_or_else(|| {
+                        self.eliminated
+                            .last()
+                            .map(|g| (self.players[*g].last_board.clone(), self.players[*g].tier))
+                            .unwrap_or((vec![], 1))
+                    }, |(board, tier)| (board.to_vec(), tier));
                     let ghost_id = self.eliminated.last().copied();
                     self.ghost_player = ghost_id;
                     let out = self.simulate_combat(a, None, Some(ghost));
@@ -1042,11 +1125,16 @@ impl Game {
                 None => {
                     if let Some(ghost) = self.ghost_player {
                         self.note_scouted(a, ghost);
+                        if let Some((board, tier)) = override_ghost {
+                            let known = &mut self.players[a].scouted[ghost];
+                            known.board = Arc::new(board.to_vec());
+                            known.tier = tier;
+                        }
                     }
                 }
             }
         }
-        self.eliminate_dead();
+        self.eliminate_dead(true);
         if self.alive_count() <= 1 {
             for p in self.players.iter_mut() {
                 if p.alive {
@@ -1116,7 +1204,7 @@ impl Game {
         if self.phase != Phase::Recruit || !self.players.iter().any(|p| p.alive && p.health <= 0) {
             return;
         }
-        self.eliminate_dead();
+        self.eliminate_dead(false);
         if self.alive_count() <= 1 {
             for p in self.players.iter_mut() {
                 if p.alive {
@@ -1165,7 +1253,7 @@ impl Game {
         self.pairs = pairs;
     }
 
-    fn eliminate_dead(&mut self) {
+    fn eliminate_dead(&mut self, after_combat: bool) {
         let mut dead: Vec<PlayerId> = (0..self.players.len())
             .filter(|p| self.players[*p].alive && self.players[*p].health <= 0)
             .collect();
@@ -1177,16 +1265,17 @@ impl Game {
                 std::cmp::Reverse(*p),
             )
         });
-        let recruit = self.phase == Phase::Recruit;
+        let retain_combat_entry = after_combat && self.warband_freeze_ghost;
+        let refresh_last_board = self.phase == Phase::Recruit && !retain_combat_entry;
         let mut place = self.alive_count() as u8;
         for p in dead {
             let pl = &mut self.players[p];
             pl.alive = false;
             pl.placement = place;
             place -= 1;
-            // A player who dies in the recruit phase leaves this turn's warband as the
-            // ghost's (`last_board` otherwise still held the previous turn's).
-            if recruit {
+            // Recruit deaths leave the current board. In global-curve combat the
+            // installed entry board is already saved; combat can change the live board.
+            if refresh_last_board {
                 pl.last_board = pl.board.clone();
             }
             let last_board = pl.board.clone();
@@ -1219,6 +1308,9 @@ impl Game {
                 self.pool.put(c, n);
             }
             self.eliminated.push(p);
+            if self.warband_freeze_ghost {
+                self.warband_ghost_death_turn = self.turn;
+            }
             let pl_place = self.players[p].placement;
             self.log(|| format!("p{p} eliminated (place {pl_place})"));
             crate::content::on_eliminated(self, p, last_board);
@@ -1231,6 +1323,12 @@ impl Game {
 }
 
 fn expire_temp(m: &mut Minion) {
+    m.grave_summons.clear();
+    for card in std::mem::take(&mut m.temporary_deathrattles) {
+        if let Some(i) = m.gained_dr.iter().rposition(|c| *c == card) {
+            m.gained_dr.remove(i);
+        }
+    }
     if m.temp_atk != 0 || m.temp_hp != 0 {
         m.atk = m.atk.saturating_sub(m.temp_atk).max(0);
         m.max_hp = m.max_hp.saturating_sub(m.temp_hp).max(1);
@@ -1318,5 +1416,56 @@ mod pending_safety_audit {
         }];
         g.resolve_end_turn_choices(0).unwrap();
         assert!(g.players[0].pending.is_empty());
+    }
+
+    #[test]
+    fn global_curve_ghost_preserves_recruit_death_board_and_tier() {
+        let mut game = Game::new(1078314, RulesConfig::hsrl());
+        game.warband_freeze_ghost = true;
+        game.phase = Phase::Recruit;
+        game.turn = 9;
+        let ghost = 1;
+        let eid = game.alloc_eid();
+        let minion = Minion::new(eid, db().id("BG36_345"));
+        assert!(!minion.has(Kw::DIVINE_SHIELD));
+        game.players[ghost].board = vec![minion.clone()];
+        game.players[ghost].tier = 4;
+        game.players[ghost].health = 0;
+        game.recruit_deaths();
+        assert_eq!(game.eliminated.last(), Some(&ghost));
+        assert_eq!(game.warband_ghost_death_turn, 9);
+
+        for turn in [10, 12] {
+            game.turn = turn;
+            let board = game.players[ghost].last_board.clone();
+            let mut combat = crate::engine::Ctx::new(&mut game, [vec![], board], [Some(0), None], true);
+            combat.ghost_of[1] = Some(ghost);
+            combat.buff_perm(1, eid, 20, 20);
+            combat.give_kw_perm(1, eid, Kw::DIVINE_SHIELD);
+            assert!(combat.boards[1][0].atk > minion.atk);
+            assert!(combat.boards[1][0].has(Kw::DIVINE_SHIELD));
+            drop(combat);
+            assert_eq!(game.players[ghost].last_board, vec![minion.clone()]);
+            assert_eq!(game.players[ghost].tier, 4);
+            assert_eq!(game.warband_ghost_death_turn, 9);
+        }
+    }
+
+    #[test]
+    fn global_curve_combat_death_keeps_the_board_that_entered_combat() {
+        let mut game = Game::new(1078314, RulesConfig::hsrl());
+        game.warband_freeze_ghost = true;
+        game.phase = Phase::Recruit;
+        game.turn = 9;
+        let eid = game.alloc_eid();
+        let minion = Minion::new(eid, db().id("BG36_345"));
+        game.players[1].last_board = vec![minion.clone()];
+        game.players[1].board = vec![minion.clone()];
+        game.players[1].board[0].add_stats(30, 30);
+        game.players[1].health = 0;
+        game.eliminate_dead(true);
+        assert_eq!(game.eliminated.last(), Some(&1));
+        assert_eq!(game.warband_ghost_death_turn, 9);
+        assert_eq!(game.players[1].last_board, vec![minion]);
     }
 }

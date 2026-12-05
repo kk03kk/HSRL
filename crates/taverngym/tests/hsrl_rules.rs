@@ -50,6 +50,34 @@ fn research_budget_allows_menus_then_only_end_turn() {
     assert!(!g.needs_action(0));
 }
 
+#[cfg(feature = "season15")]
+#[test]
+fn research_freeze_blocks_only_immediate_shop_reversal() {
+    let mut g = game(1);
+    g.cfg = RulesConfig::hsrl();
+    let freeze = Action::Freeze;
+    let index = freeze.encode();
+    assert!(g.players[0].shop.len() > 1);
+    g.players[0].set_frozen(false);
+    g.apply(0, freeze).unwrap();
+    assert!(!g.legal_mask(0)[index]);
+    let before = serde_json::to_vec(&g).unwrap();
+    assert!(g.apply(0, freeze).is_err());
+    assert_eq!(serde_json::to_vec(&g).unwrap(), before);
+
+    g.players[0].gold = 10;
+    g.apply(0, Action::Buy(0)).unwrap();
+    assert!(g.legal_mask(0)[index]);
+    g.apply(0, freeze).unwrap();
+    assert!(!g.legal_mask(0)[index]);
+    g.apply(0, Action::Refresh).unwrap();
+    g.players[0].shop[0].frozen = true;
+    g.apply(0, freeze).unwrap();
+    assert!(g.legal_mask(0)[index]);
+    g.apply(0, freeze).unwrap();
+    assert!(!g.legal_mask(0)[index]);
+}
+
 #[test]
 fn historical_6200549_unaffordable_replacement_unblocks_after_discover() {
     let mut g = game(6200549);

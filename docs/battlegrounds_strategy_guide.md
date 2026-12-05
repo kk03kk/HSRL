@@ -1,5 +1,7 @@
 # 酒馆战棋流派攻略
 
+现行赛季见 [第 15 赛季流派攻略](battlegrounds_strategy_guide_s15.md)。本页保留第 14 赛季攻略及历史策略记录。
+
 第 14 赛季，33 个公开流派，5 个 S、17 个 A、11 个 B。2026-11-21 逐项对照 [HSReplay 第 14 赛季攻略](https://hsreplay.net/zh-hans/battlegrounds/comps/)。网页最后更新为 2026-11-14 21:08（UTC+8）。[37.0.3](https://us.forums.blizzard.com/en/hearthstone/t/3703-hotfix-patch/168317) 于 11 月 17 日作为服务器热修上线，页面没有单独标明热修后的分层。强度分层引用网页，牌池与动作可行性按运行版本逐项判断。
 
 热修影响三条常见成长线。邪能野猪人每施放 **4** 个法术才吞噬，鲜血勇士的战吼和亡语每次为宝石额外提供 **+1/+1**，尖利的鲨鱼升至 **5 本**。因此评估法术吞噬、宝石成长和野兽进击是否及时成型时，采用热修后的条件。流派排名是否随热修改变待确认。[暴雪 37.0.3 热修公告](https://us.forums.blizzard.com/en/hearthstone/t/3703-hotfix-patch/168317)

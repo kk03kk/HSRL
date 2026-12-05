@@ -118,7 +118,12 @@ fn queens_command_gives_nagas_an_extra_buff() {
 
 #[test]
 fn seafloor_recruiter_casts_chefs_choice_on_the_right_neighbor() {
-    let mut g = game(1401);
+    let mut g = (1401..).map(game).find(|g| {
+        g.universe.iter().any(|&id| {
+            let def = db().get(id);
+            id != cid("BG20_100") && def.tier <= 4 && def.races.intersects(Races::QUILBOAR)
+        })
+    }).unwrap();
     g.players[0].tier = 4;
     // [招募者, 野猪人]：Rally 对右侧野猪人施放 Chef's Choice -> 手牌得到同种族随从。
     set_board(&mut g, 0, &["BG34_925", "BG20_100"]);

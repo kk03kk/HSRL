@@ -58,6 +58,19 @@ pub struct CombatRecord {
     /// Replay frames (only recorded when `cfg.record_log`).
     #[serde(default)]
     pub frames: Vec<CombatFrame>,
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub warband_stats: Option<[crate::combat::CombatStats; 2]>,
+}
+
+#[derive(Clone, Debug, Serialize, Deserialize)]
+pub(crate) struct ContinuedBoard {
+    pub turn: u32,
+    pub seat: PlayerId,
+    pub hero: Option<CardId>,
+    pub tier: u8,
+    pub effective_health: i32,
+    pub power: i64,
+    pub cards: Vec<CardId>,
 }
 
 /// One replay step: log lines since the previous frame and both boards afterwards.
@@ -141,6 +154,22 @@ pub struct Game {
     pub(crate) warband_start: u32,
     #[serde(default, skip_serializing_if = "diagnostic_is_zero")]
     pub(crate) warband_end: u32,
+    #[serde(default, skip_serializing_if = "is_false")]
+    pub(crate) warband_start_to_finish: bool,
+    #[serde(default, skip_serializing_if = "is_false")]
+    pub(crate) warband_board_only: bool,
+    /// Global-curve mode preserves the ghost's final recruited board across combats.
+    #[serde(default, skip_serializing_if = "is_false")]
+    pub(crate) warband_freeze_ghost: bool,
+    #[serde(default, skip_serializing_if = "diagnostic_is_zero")]
+    pub(crate) warband_ghost_death_turn: u32,
+    #[serde(default, skip_serializing_if = "diagnostic_is_zero")]
+    pub(crate) warband_pending_chains: u32,
+    /// Last donor turn and its known number of consecutive turns at its final Tavern Tier.
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub(crate) warband_handoff: Option<[(u32, u32); 8]>,
+    #[serde(default, skip_serializing_if = "Vec::is_empty")]
+    pub(crate) continued_boards: Vec<ContinuedBoard>,
     #[serde(skip)]
     pub warband_capture: Option<[Vec<crate::warband::Frame>; 8]>,
 }
@@ -149,10 +178,14 @@ fn warband_mask_is_empty(mask: &u8) -> bool {
     *mask == 0
 }
 
+fn is_false(on: &bool) -> bool {
+    !on
+}
+
 impl Game {
     pub(crate) fn warband_seat(&self, p: PlayerId) -> bool {
         self.turn >= self.warband_start
-            && self.turn <= self.warband_end
+            && (self.warband_start_to_finish || self.turn <= self.warband_end)
             && (self.warband_seats >> p) & 1 != 0
     }
 
@@ -398,7 +431,7 @@ pub enum SpaceReq {
     /// if it had none, else at the index it had.
     InPlace(Minion, EntityId, usize),
     /// An awakening deity (runs its "after this awakens" effect once summoned).
-    Deity(Minion),
+    Deity(Minion, usize),
     /// A hand card summoned "for this combat only".
     FromHand(EntityId),
     /// The highest-Attack hand minion of a type, chosen when space appears (Diremuck Forager).
@@ -469,8 +502,8 @@ impl std::fmt::Display for Who {
 }
 
 /// One event listener: (eid, card, golden, where: 0 = player-level, 1 = board, 2 = hand,
-/// 3 = persistent effect).
-type Listener = (EntityId, CardId, bool, u8);
+/// 3 = persistent effect; attachment slot uses zero for the native card).
+type Listener = (EntityId, CardId, bool, u8, usize);
 
 /// Listeners of one event side, kept on the stack (a board of 7 with attachments and a
 /// few player-level cards fits; anything beyond spills to the heap).
@@ -483,7 +516,7 @@ struct Listeners {
 impl Listeners {
     fn new() -> Self {
         Listeners {
-            inline: [(0, CardId(0), false, 0); 24],
+            inline: [(0, CardId(0), false, 0, 0); 24],
             len: 0,
             spill: Vec::new(),
         }
@@ -527,6 +560,7 @@ pub struct Ctx<'g> {
     pub cast_from_hand: bool,
     /// Physical hand card behind this cast, shared by its extra casts.
     pub cast_hid: EntityId,
+    pub(crate) cast_hand_repeat: bool,
     /// Includes the final Timewarp purchase, after its menu has already closed.
     pub timewarp_purchase: [bool; 2],
     physical_spell_uses: Vec<(EntityId, EntityId, bool)>,
@@ -536,6 +570,7 @@ pub struct Ctx<'g> {
     /// play" (before the spell's effect / the Battlecry), 2 = "after you..."; 0 = no split (every
     /// listener hears the event). See `content::acts_whenever`.
     pub spell_phase: u8,
+    pub(crate) spell_bonus: i32,
     pub play_phase: u8,
     /// The next `cast_spell` is a cast the card text has you make (set by `you_cast`).
     pub cast_by_you: bool,
@@ -560,6 +595,12 @@ pub struct Ctx<'g> {
     /// A combat exchange is dealing its damage: Damaged / ShieldLost wait until both sides dealt
     /// theirs.
     pub defer_hits: bool,
+    pub opening_combat: bool,
+    /// The full item for the discard event currently being dispatched.
+    pub discarded_item: Option<Item>,
+    pub sold_minion: Option<Minion>,
+    /// The attached script currently handling an event, separate from its host's own effect.
+    event_attachment: Option<(EntityId, usize)>,
     deferred: Vec<Event>,
     /// Cleave hits keep the attacker's Venomous for every target.
     pub keep_venom: bool,
@@ -637,10 +678,12 @@ impl<'g> Ctx<'g> {
             cast_card: None,
             cast_from_hand: false,
             cast_hid: 0,
+            cast_hand_repeat: false,
             timewarp_purchase: [false; 2],
             physical_spell_uses: Vec::new(),
             in_cast: false,
             spell_phase: 0,
+            spell_bonus: 0,
             play_phase: 0,
             cast_by_you: false,
             cast_on_friendly: false,
@@ -655,6 +698,10 @@ impl<'g> Ctx<'g> {
             shop_priority: Vec::new(),
             first: 0,
             defer_hits: false,
+            opening_combat: false,
+            discarded_item: None,
+            sold_minion: None,
+            event_attachment: None,
             deferred: Vec::new(),
             keep_venom: false,
             truncated: false,
@@ -888,6 +935,9 @@ impl<'g> Ctx<'g> {
     pub fn summon(&mut self, side: Side, pos: usize, mut m: Minion) -> Option<EntityId> {
         self.guard(crate::guard::Site::Summon, u32::from(m.card.0));
         if self.board_full(side) {
+            if crate::config::SEASON15 {
+                self.emit(Event::ExcessSummon { side, races: m.races });
+            }
             // The minion is dropped: a pool copy it holds goes back (found by the fuzzer:
             // a copy summoned onto a full board leaked its pool copy).
             if !self.combat {
@@ -974,6 +1024,10 @@ impl<'g> Ctx<'g> {
             let mut out = vec![];
             for i in 0..n {
                 if ctx.board_full(side) {
+                    if crate::config::SEASON15 {
+                        ctx.emit(Event::ExcessSummon { side, races: db().get(card).races });
+                        continue;
+                    }
                     break;
                 }
                 let m = ctx.new_minion(side, card);
@@ -1148,6 +1202,8 @@ impl<'g> Ctx<'g> {
         if atk > 0 || hp > 0 {
             self.stat_watchers(eid);
             self.timewarp_stat_watchers(eid, atk.max(0));
+            #[cfg(feature = "season15")]
+            crate::content::season15_stat_gain(self, eid, atk.max(0), hp.max(0));
         }
         self.after_stats(eid);
         // Buddies reacting to stat gains (Titanic Guardian, Sinestra).
@@ -1438,16 +1494,16 @@ impl<'g> Ctx<'g> {
     }
 
     /// The lasting copy of a minion that is fighting on `side`: on its owner's warband, or
-    /// on the ghost's (`last_board` of the dead player: what a ghost gains for good
-    /// stays on its warband). None outside combat and for a minion made in this combat.
+    /// on the ghost's `last_board` unless the arena freezes the eliminated board.
+    /// None outside combat and for a minion made in this combat.
     fn warband_minion_mut(&mut self, side: Side, eid: EntityId) -> Option<&mut Minion> {
         if !self.combat {
             return None;
         }
         let board = match (self.owner[side], self.ghost_of[side]) {
             (Some(p), _) => &mut self.g.players[p].board,
-            (None, Some(g)) => &mut self.g.players[g].last_board,
-            (None, None) => return None,
+            (None, Some(g)) if !self.g.warband_freeze_ghost => &mut self.g.players[g].last_board,
+            (None, _) => return None,
         };
         board.iter_mut().find(|m| m.eid == eid)
     }
@@ -1618,29 +1674,31 @@ impl<'g> Ctx<'g> {
     }
 
     pub fn give_kw(&mut self, eid: EntityId, k: Kw) {
-        if let Some(m) = self.find_any_mut(eid) {
+        let gained = self.find_any_mut(eid).map_or(Kw::NONE, |m| {
+            let gained = Kw(k.0 & !m.kw.0);
             m.give(k);
-        }
+            gained
+        });
         if self.combat {
             self.keep_combat_gain(eid, 0, 0, k);
+        }
+        self.announce_bonus_keywords(eid, gained);
+    }
+
+    pub(crate) fn announce_bonus_keywords(&mut self, eid: EntityId, gained: Kw) {
+        if !crate::config::SEASON15 || gained == Kw::NONE {
+            return;
+        }
+        if let Some((side, _)) = self.locate(eid) {
+            for keyword in Kw::BONUS.into_iter().filter(|k| gained.has(*k)) {
+                self.emit(Event::BonusKeywordGained { side, eid, keyword });
+            }
         }
     }
 
     pub fn give_kw_perm(&mut self, side: Side, eid: EntityId, k: Kw) {
         self.give_kw(eid, k);
-        if self.combat
-            && let Some(g) = self.ghost_of[side]
-            && let Some(m) = self.g.players[g]
-                .last_board
-                .iter_mut()
-                .find(|m| m.eid == eid)
-        {
-            m.give(k);
-        }
-        if self.combat
-            && let Some(p) = self.owner[side]
-            && let Some(m) = self.g.players[p].board.iter_mut().find(|m| m.eid == eid)
-        {
+        if let Some(m) = self.warband_minion_mut(side, eid) {
             m.give(k);
         }
     }
@@ -1649,13 +1707,16 @@ impl<'g> Ctx<'g> {
     /// does not have yet are temporary; what it has for good stays for good, and what it
     /// had until next turn still ends then.
     pub fn give_kw_temp(&mut self, eid: EntityId, k: Kw) {
-        if let Some(m) = self.find_any_mut(eid) {
-            let temp = Kw(m.temp_kw.0 | (k.0 & !m.kw.0));
+        let gained = self.find_any_mut(eid).map_or(Kw::NONE, |m| {
+            let gained = Kw(k.0 & !m.kw.0);
             let bonus = m.bonus_kw;
+            let temporary = m.temp_kw.union(gained);
             m.give(k);
             m.bonus_kw = bonus;
-            m.temp_kw = temp;
-        }
+            m.temp_kw = temporary;
+            gained
+        });
+        self.announce_bonus_keywords(eid, gained);
     }
 
     /// Find a minion instance in arena boards, owner hands or the recruit tavern.
@@ -1779,12 +1840,21 @@ impl<'g> Ctx<'g> {
 
     /// Deal damage from `source` (minion eid or 0). Returns damage actually dealt.
     pub fn damage(&mut self, source: EntityId, target: EntityId, amount: i32) -> i32 {
+        self.deal_damage(source, target, amount, true)
+    }
+
+    /// Cleave collateral still emits damage events for its attacker, but it cannot spend Venomous.
+    pub(crate) fn cleave_damage(&mut self, source: EntityId, target: EntityId, amount: i32) {
+        self.deal_damage(source, target, amount, false);
+    }
+
+    fn deal_damage(&mut self, source: EntityId, target: EntityId, amount: i32, venom: bool) -> i32 {
         if amount <= 0 {
             return 0;
         }
         self.guard(crate::guard::Site::Damage, u32::MAX);
         let (src_venom, src_poison) = match self.minion(source) {
-            Some(m) => (m.has(Kw::VENOMOUS), m.has(Kw::POISONOUS)),
+            Some(m) => (venom && m.has(Kw::VENOMOUS), m.has(Kw::POISONOUS)),
             None => (false, false),
         };
         let Some((side, i)) = self.locate(target) else {
@@ -1799,6 +1869,9 @@ impl<'g> Ctx<'g> {
             if m.shield_hits == 0 {
                 m.remove(Kw::DIVINE_SHIELD);
                 self.emit(Event::ShieldLost { side, eid: target });
+            }
+            if crate::config::SEASON15 {
+                self.emit(Event::DamagePrevented { side, eid: target, amount });
             }
             return 0;
         }
@@ -1932,7 +2005,9 @@ impl<'g> Ctx<'g> {
                 .chain(m.attached.iter().copied())
                 .chain(m.gained_dr.iter().copied())
         };
-        if !cards().any(|c| script(c).is_some_and(|s| s.deathrattle.is_some())) {
+        if m.grave_summons.is_empty()
+            && !cards().any(|c| script(c).is_some_and(|s| s.deathrattle.is_some()))
+        {
             return;
         }
         let mult = self.deathrattle_mult(side);
@@ -1974,6 +2049,13 @@ impl<'g> Ctx<'g> {
                 let prev_src = self.src.replace(me.card);
                 dr(self, me);
                 self.src = prev_src;
+                self.bump_player_stat(side, |st| st.deathrattles_triggered += 1);
+                self.emit(Event::DeathrattleTriggered { side, eid: m.eid });
+            }
+        }
+        for &(card, copies) in &m.grave_summons {
+            for _ in 0..mult + std::mem::take(&mut first) {
+                self.summon_card(side, pos, card, copies.into());
                 self.bump_player_stat(side, |st| st.deathrattles_triggered += 1);
                 self.emit(Event::DeathrattleTriggered { side, eid: m.eid });
             }
@@ -2040,7 +2122,14 @@ impl<'g> Ctx<'g> {
                 let name = m.name();
                 let who = self.who(s);
                 self.g.log(|| format!("{who}'s {name} dies"));
-                if m.races.intersects(Races::ABERRATION) {
+                let awakening = crate::config::SEASON15 && crate::content::season15_is_deity(m.card);
+                if crate::config::SEASON15 && db().get(db().normal_of(m.card)).id == "PRE15_132510"
+                    && self.cs[s].deity_eid == m.eid
+                {
+                    self.cs[s].deity_eid = 0;
+                    self.cs[s].deity_awakened = false;
+                    self.cs[s].aberration_deaths = 0;
+                } else if m.races.intersects(Races::ABERRATION) && !awakening {
                     self.cs[s].aberration_deaths += 1;
                 }
                 self.cs[s].dead.push(DeadRecord {
@@ -2212,6 +2301,8 @@ impl<'g> Ctx<'g> {
             m.tavern_temp_hp = dead.tavern_temp_hp;
             m.temp_kw = dead.temp_kw;
             m.gained_dr = dead.gained_dr.clone();
+            m.temporary_deathrattles = dead.temporary_deathrattles.clone();
+            m.grave_summons = dead.grave_summons.clone();
             m.shield_max = dead.shield_max;
         } else {
             // A normal Reborn is a fresh card with 1 Health: no enchantments, Magnetic parts or
@@ -2349,13 +2440,21 @@ impl<'g> Ctx<'g> {
     }
 
     fn check_deity(&mut self, side: Side) {
-        let thr = self.g.cfg.deity_threshold;
-        if self.cs[side].deity_awakened || self.cs[side].aberration_deaths < thr {
+        if self.cs[side].deity_awakened {
             return;
         }
         let Some(d) = self.player_ref(side).and_then(|p| p.deity.clone()) else {
             return;
         };
+        let season15 = crate::config::SEASON15;
+        let thr = if season15 && db().get(d.card).id == "PRE15_132510" {
+            3
+        } else {
+            self.g.cfg.deity_threshold
+        };
+        if self.cs[side].aberration_deaths < thr {
+            return;
+        }
         self.cs[side].deity_awakened = true;
         self.cstats[side].deity_wakes += 1;
         let card = if d.golden {
@@ -2368,9 +2467,16 @@ impl<'g> Ctx<'g> {
         if d.reborn {
             m.give(Kw::REBORN);
         }
-        let pos = self.boards[side].len();
+        let pos = if season15 {
+            self.cs[side].dead.iter().rev()
+                .find(|dead| dead.races.intersects(Races::ABERRATION)
+                    && !crate::content::season15_is_deity(dead.card))
+                .map_or(self.boards[side].len(), |dead| dead.pos.min(self.boards[side].len()))
+        } else {
+            self.boards[side].len()
+        };
         if self.board_full(side) {
-            self.cs[side].waiting.push(SpaceReq::Deity(m));
+            self.cs[side].waiting.push(SpaceReq::Deity(m, pos));
             return;
         }
         if let Some(e) = self.summon(side, pos, m) {
@@ -2911,11 +3017,17 @@ impl<'g> Ctx<'g> {
         let who = self.who(side);
         self.g
             .log(|| format!("{who} gains a 'this game' effect: {name} (x{stacks})"));
+        let bonus = self.spell_bonus;
         let Some(p) = self.player(side) else { return };
-        match p.effects.iter_mut().find(|x| x.card == card) {
-            Some(x) => x.stacks += stacks,
-            None => p.effects.push(crate::state::PlayerEffect { card, stacks }),
+        let index = p.effects.iter().position(|x| x.card == card).unwrap_or_else(|| {
+            p.effects.push(crate::state::PlayerEffect::new(card, 0));
+            p.effects.len() - 1
+        });
+        let effect = &mut p.effects[index];
+        if bonus != 0 {
+            effect.spell_bonuses.extend((effect.stacks..effect.stacks + stacks).map(|i| (i, bonus)));
         }
+        effect.stacks += stacks;
     }
 
     /// Queue a "when you have space" summon and serve the queue right away if possible.
@@ -2930,6 +3042,9 @@ impl<'g> Ctx<'g> {
 
     /// Serve "when you have space" requests while there is room (first in, first out).
     pub fn flush_waiting(&mut self) {
+        if self.opening_combat {
+            return;
+        }
         for s in [self.first, 1 - self.first] {
             while !self.cs[s].waiting.is_empty() && !self.board_full(s) {
                 let req = self.cs[s].waiting.remove(0);
@@ -2979,7 +3094,8 @@ impl<'g> Ctx<'g> {
                             }
                         }
                     }
-                    SpaceReq::Deity(m) => {
+                    SpaceReq::Deity(m, death_pos) => {
+                        let pos = if crate::config::SEASON15 { death_pos.min(pos) } else { pos };
                         let (card, golden) = (m.card, m.golden);
                         if let Some(e) = self.summon(s, pos, m) {
                             self.cs[s].deity_eid = e;
@@ -3062,6 +3178,9 @@ impl<'g> Ctx<'g> {
         if !combat {
             p.stats.damage_taken_outside_combat += amount;
         }
+        if crate::config::SEASON15 {
+            p.stats.season15_hero_damage += amount;
+        }
         self.bump_player_stat(side, |_| {});
         let prev = self.rewind.replace((side, absorbed, amount - absorbed));
         let prev_by = std::mem::replace(&mut self.hero_hit_by, self.src);
@@ -3124,14 +3243,16 @@ impl<'g> Ctx<'g> {
         // Trinkets and Quest Rewards have hand protection: with a full hand their cards wait for
         // space (`Player::hand_queue`, delivered by `Game::flush_hand_queue`; official trinket
         // rules 2026-04-06); everything else is lost.
-        let expand = expand && self.g.cfg.experimental_mode;
+        let expanded_timewarp = self.g.cfg.experimental_mode || crate::config::SEASON15;
+        let expand = expand && expanded_timewarp
+            && (!crate::config::SEASON15 || self.g.players[p].hand.len() < crate::actions::N_HAND);
         if expand {
             self.g.players[p].timewarp_hand_limit = self.g.players[p]
                 .timewarp_hand_limit
                 .max(self.g.players[p].hand.len() + 1)
                 .max(self.g.cfg.hand_size);
         }
-        let hand_limit = if self.g.cfg.experimental_mode {
+        let hand_limit = if expanded_timewarp {
             self.g
                 .cfg
                 .hand_size
@@ -3200,6 +3321,9 @@ impl<'g> Ctx<'g> {
             combined: false,
             held: false,
             held_gold: 0,
+            spell_bonus: 0,
+            #[cfg(feature = "season15")]
+            timewarped_scroll: false,
         });
         self.emit(Event::CardAdded { side, hid });
         if !self.combat {
@@ -3496,6 +3620,7 @@ impl<'g> Ctx<'g> {
         {
             return;
         }
+        let mut held = Vec::new();
         loop {
             let mut counts: Vec<(CardId, usize)> = vec![];
             let mut bump = |c: CardId| {
@@ -3543,10 +3668,10 @@ impl<'g> Ctx<'g> {
             let wild = normal_wild + golden_wild;
             let pick = counts
                 .iter()
-                .find(|(c, n)| *c != surprise && *n >= self.triple_need(side, *c))
+                .find(|(c, n)| *c != surprise && !held.contains(c) && *n >= self.triple_need(side, *c))
                 .map(|x| x.0)
                 .or_else(|| {
-                    (normal_wild > 0 && wild >= self.triple_need(side, surprise))
+                    (normal_wild > 0 && !held.contains(&surprise) && wild >= self.triple_need(side, surprise))
                         .then_some(surprise)
                 })
                 .or_else(|| {
@@ -3554,6 +3679,7 @@ impl<'g> Ctx<'g> {
                         .iter()
                         .find(|(c, n)| {
                             *c != surprise
+                                && !held.contains(c)
                                 && db().get(*c).races.intersects(Races::ELEMENTAL)
                                 && n + wild >= self.triple_need(side, *c)
                         })
@@ -3563,8 +3689,9 @@ impl<'g> Ctx<'g> {
                 return;
             };
             let need = self.triple_need(side, card);
-            let mut parts: Vec<Minion> = vec![];
-            for want in [card, surprise, gsurprise] {
+            let mut chosen: Vec<EntityId> = Vec::new();
+            let kinds = [Some(card), (card != surprise).then_some(surprise), Some(gsurprise)];
+            for want in kinds.into_iter().flatten() {
                 // The copies owned longest merge first, on the board or in hand: with one on the
                 // board, one in hand and two more arriving together (a Discover and Sinstone's
                 // extra copy), the last one stays in hand. Entity ids grow in the order the cards
@@ -3584,17 +3711,28 @@ impl<'g> Ctx<'g> {
                     )
                     .collect();
                 have.sort_unstable();
-                have.truncate(need - parts.len());
-                for eid in have {
-                    self.g.players[p].unlink_removed_hand_card(eid);
-                    let hand = &mut self.g.players[p].hand;
-                    if let Some(i) = hand.iter().position(|h| h.hid == eid) {
-                        if let Item::Minion(m) = hand.remove(i).item {
-                            parts.push(m);
-                        }
-                    } else if let Some(i) = self.boards[side].iter().position(|m| m.eid == eid) {
-                        parts.push(self.boards[side].remove(i));
+                chosen.extend(have.into_iter().take(need - chosen.len()));
+            }
+            let hand_limit = self.g.cfg.hand_size.max(self.g.players[p].timewarp_hand_limit);
+            if crate::config::SEASON15
+                && self.g.players[p].hand.len() >= hand_limit
+                && !self.g.players[p].hand.iter().any(|h| chosen.contains(&h.hid))
+            {
+                // Board-only triples wait for a hand slot before consuming their parts.
+                held.push(card);
+                continue;
+            }
+            held.clear();
+            let mut parts = Vec::new();
+            for eid in chosen {
+                let player = &mut self.g.players[p];
+                player.unlink_removed_hand_card(eid);
+                if let Some(i) = player.hand.iter().position(|h| h.hid == eid) {
+                    if let Item::Minion(m) = player.hand.remove(i).item {
+                        parts.push(m);
                     }
+                } else if let Some(i) = self.boards[side].iter().position(|m| m.eid == eid) {
+                    parts.push(self.boards[side].remove(i));
                 }
             }
             let golden = self.merge_golden(side, card, &parts);
@@ -3625,7 +3763,6 @@ impl<'g> Ctx<'g> {
             }
             let name = golden.name();
             self.g.log(|| format!("p{p} triples into golden {name}"));
-            // No hand-size protection: with a full hand the golden card is lost.
             self.add_to_hand(side, Item::Minion(golden));
         }
     }
@@ -3666,6 +3803,8 @@ impl<'g> Ctx<'g> {
             g.extend_attachments_from(m);
             g.bonus_kw.set(m.bonus_kw);
             g.gained_dr.extend(m.gained_dr.iter().copied());
+            g.temporary_deathrattles.extend(m.temporary_deathrattles.iter().copied());
+            g.grave_summons.extend(m.grave_summons.iter().copied());
             // Dark Gift state outside `attached` and the stat sums (all gifts of the parts stack):
             // Steady Growth stage / Replication counters, Toreth's 3-hit shield, Amalgamation's
             // all-types.
@@ -3745,8 +3884,9 @@ impl<'g> Ctx<'g> {
             // Timewarped Lubber: your Tavern spells give an extra +1/+1 (+2/+2).
             if db().normal_of(m.card) == lubber {
                 let g = if m.golden { 2 } else { 1 };
-                a = a.saturating_add(g);
-                h = h.saturating_add(g);
+                let bonus = if crate::config::SEASON15 { 2 * g } else { g };
+                a = a.saturating_add(bonus);
+                h = h.saturating_add(bonus);
             }
             if db().normal_of(m.card) == gozz {
                 let g = if m.golden { 2 } else { 1 };
@@ -3800,7 +3940,7 @@ impl<'g> Ctx<'g> {
                 }
             }
         }
-        (a, h)
+        (a.saturating_add(self.spell_bonus), h.saturating_add(self.spell_bonus))
     }
 
     /// Add `delta` to a minion's counter; in combat the warband copy keeps it too
@@ -3820,20 +3960,55 @@ impl<'g> Ctx<'g> {
         v
     }
 
+    /// A native event effect owns the minion counter; an attached effect owns its slot.
+    pub fn event_effect_counter(&self, eid: EntityId) -> i32 {
+        self.minion(eid).map_or(0, |m| match self.event_attachment {
+            Some((host, index)) if host == eid => m.attachment_data.get(index).copied().unwrap_or(0),
+            _ => m.counter,
+        })
+    }
+
+    pub fn add_event_effect_counter(&mut self, side: Side, eid: EntityId, delta: i32) {
+        let Some((host, index)) = self.event_attachment.filter(|&(host, _)| host == eid) else {
+            self.counter_perm(side, eid, delta);
+            return;
+        };
+        let combat = self.combat;
+        if let Some(m) = self.minion_mut(host) {
+            let value = m.attachment_data.get(index).copied().unwrap_or(0).saturating_add(delta);
+            m.set_attachment_data(index, value);
+            if combat && let Some(m) = self.warband_minion_mut(side, host) {
+                m.set_attachment_data(index, value);
+            }
+        }
+    }
+
     /// Cast a spell a card's text has YOU cast ("Cast Shiny Ring twice", "cast it again": no "this
     /// casts"). It is your spell -- it counts toward your spell counters, triggers "after you cast"
     /// and is multiplied by "your spells cast an extra time" effects -- but it is not played from
     /// hand.
     pub fn you_cast(&mut self, side: Side, card: CardId, data: i32, target: EntityId, opt: u8) {
+        self.you_cast_with_bonus(side, card, data, target, opt, 0);
+    }
+
+    pub(crate) fn you_cast_with_bonus(
+        &mut self, side: Side, card: CardId, data: i32, target: EntityId, opt: u8, bonus: i32,
+    ) {
         let times = self.spell_cast_times(side, card, data, target, false);
         for _ in 0..times {
             self.cast_by_you = true;
-            self.cast_spell(side, card, data, target, opt);
+            self.cast_spell_with_bonus(side, card, data, target, opt, bonus);
         }
     }
 
     /// Cast a spell for `side` (not paying; callers handle cost and hand removal).
     pub fn cast_spell(&mut self, side: Side, card: CardId, data: i32, target: EntityId, opt: u8) {
+        self.cast_spell_with_bonus(side, card, data, target, opt, 0);
+    }
+
+    pub(crate) fn cast_spell_with_bonus(
+        &mut self, side: Side, card: CardId, data: i32, target: EntityId, opt: u8, bonus: i32,
+    ) {
         self.guard(crate::guard::Site::Cast, u32::from(card.0));
         // A Boon of Beetles cast while its effect is pending doesn't happen, the effect's cast
         // included (the two a Magicfin Apprentice cast with Brann stayed set aside, 2 Beetles left
@@ -3878,6 +4053,7 @@ impl<'g> Ctx<'g> {
             data,
             opt,
         };
+        let previous_bonus = std::mem::replace(&mut self.spell_bonus, 0);
         // "Whenever you cast" acts before the spell's effect, "after you cast" after it
         // (Hooktail's +1 Attack is in before the spell reads stats).
         if counts {
@@ -3898,7 +4074,9 @@ impl<'g> Ctx<'g> {
                 data,
             };
             let prev_src = self.src.replace(me.card);
+            self.spell_bonus = bonus;
             fx(self, me, target);
+            self.spell_bonus = 0;
             self.src = prev_src;
         }
         if counts {
@@ -3922,6 +4100,7 @@ impl<'g> Ctx<'g> {
         }
         (self.in_cast, self.cast_from_hand, self.cast_on_friendly) = prev_cast;
         self.resolve_deaths();
+        self.spell_bonus = previous_bonus;
     }
 
     /// Once per physical card, while all extra casts share the same eligibility.
@@ -4359,6 +4538,10 @@ impl<'g> Ctx<'g> {
                         .collect()
                 })
                 .unwrap_or_default(),
+            TargetSpec::HandMinion => self.hand_minions(side).into_iter().map(|(eid, _, _)| eid).collect(),
+            TargetSpec::HandStatSpell => self.player_ref(side).map_or_else(Vec::new, |p| {
+                p.hand.iter().filter(|h| crate::recruit::stat_spell_target(h)).map(|h| h.hid).collect()
+            }),
             TargetSpec::FriendlyOrTavern => {
                 let mut v: Vec<EntityId> = b.iter().map(|m| m.eid).collect();
                 v.extend(self.tavern_minions(side));
@@ -4371,6 +4554,9 @@ impl<'g> Ctx<'g> {
             TargetSpec::AnyOther => self.any_where(side, |m| m.eid != source),
             TargetSpec::AnyRace(r) => self.any_where(side, |m| m.is(r)),
             TargetSpec::AnyRaceOther(r) => self.any_where(side, |m| m.is(r) && m.eid != source),
+            TargetSpec::AnyGildableRaceOther(r) => self.any_where(side, |m| {
+                m.is(r) && m.eid != source && !m.golden && db().get(m.card).golden.is_some()
+            }),
             TargetSpec::AnyTyped => self.any_where(side, |m| !m.races.is_none()),
             TargetSpec::AnyNoDivineShield => self.any_where(side, |m| !m.has(Kw::DIVINE_SHIELD)),
             TargetSpec::BuddyNonGolden => self.any_where(side, |m| {
@@ -4553,7 +4739,7 @@ impl<'g> Ctx<'g> {
             self.mark_truncated();
             return;
         }
-        if self.defer_hits && matches!(e, Event::Damaged { .. } | Event::ShieldLost { .. }) {
+        if self.defer_hits && matches!(e, Event::Damaged { .. } | Event::ShieldLost { .. } | Event::DamagePrevented { .. }) {
             self.deferred.push(e);
             return;
         }
@@ -4588,7 +4774,7 @@ impl<'g> Ctx<'g> {
         for s in [first, 1 - first] {
             listeners.clear();
             self.collect_listeners(reg, s, bit, &mut listeners);
-            for &(eid, card, golden, where_) in listeners.iter() {
+            for &(eid, card, golden, where_, attachment) in listeners.iter() {
                 if self.timewarp_suspended(s)
                     && (where_ == 1 || where_ == 2 || db().get(card).kind == CardKind::HeroPower)
                 {
@@ -4632,11 +4818,21 @@ impl<'g> Ctx<'g> {
                     pos: 0,
                     data: 0,
                 };
-                for _ in 0..times {
+                for stack in 0..times {
+                    let bonus = if where_ == 3 {
+                        self.player_ref(s).and_then(|p| p.effects.iter().find(|x| x.card == card))
+                            .map_or(0, |x| x.spell_bonus(stack as i32))
+                    } else { 0 };
+                    let previous_bonus = std::mem::replace(&mut self.spell_bonus, bonus);
+                    let previous_attachment = std::mem::replace(
+                        &mut self.event_attachment, attachment.checked_sub(1).map(|i| (eid, i)),
+                    );
                     let prev_src = self.src.replace(me.card);
                     self.emit_seq = seq;
                     fx(self, me, &e);
                     self.src = prev_src;
+                    self.spell_bonus = previous_bonus;
+                    self.event_attachment = previous_attachment;
                 }
             }
         }
@@ -4659,45 +4855,45 @@ impl<'g> Ctx<'g> {
             if reg.any_persistent_listens & bit != 0 {
                 for x in &p.effects {
                     if reg.persistent_listens(x.card) & bit != 0 {
-                        out.push((0, x.card, false, 3));
+                        out.push((0, x.card, false, 3, 0));
                     }
                 }
             }
             if reg.any_player_listens & bit != 0 {
                 for h in &p.powers {
                     if reg.listens(h.card) & bit != 0 {
-                        out.push((0, h.card, false, 0));
+                        out.push((0, h.card, false, 0, 0));
                     }
                 }
                 for &t in &p.trinkets {
                     if reg.listens(t) & bit != 0 {
-                        out.push((0, t, false, 0));
+                        out.push((0, t, false, 0, 0));
                     }
                 }
                 for &t in &p.rewards {
                     if reg.listens(t) & bit != 0 {
-                        out.push((0, t, false, 0));
+                        out.push((0, t, false, 0, 0));
                     }
                 }
                 for &t in &p.secrets {
                     if reg.listens(t) & bit != 0 {
-                        out.push((0, t, false, 0));
+                        out.push((0, t, false, 0, 0));
                     }
                 }
                 for q in &p.quests {
                     if reg.listens(q.card) & bit != 0 {
-                        out.push((0, q.card, false, 0));
+                        out.push((0, q.card, false, 0, 0));
                     }
                 }
             }
         }
         for m in &self.boards[side] {
             if reg.listens(m.card) & bit != 0 {
-                out.push((m.eid, m.card, m.golden, 1));
+                out.push((m.eid, m.card, m.golden, 1, 0));
             }
-            for &a in &m.attached {
+            for (i, &a) in m.attached.iter().enumerate() {
                 if reg.listens(a) & bit != 0 {
-                    out.push((m.eid, a, db().get(a).is_golden(), 1));
+                    out.push((m.eid, a, db().get(a).is_golden(), 1, i + 1));
                 }
             }
         }
@@ -4709,7 +4905,7 @@ impl<'g> Ctx<'g> {
                     && h.locked == 0
                     && reg.hand_listens(m.card) & bit != 0
                 {
-                    out.push((m.eid, m.card, m.golden, 2));
+                        out.push((m.eid, m.card, m.golden, 2, 0));
                 }
             }
         }
@@ -5037,8 +5233,35 @@ fn bonus_of(
         atk += st.undead_atk as i64;
         hp += st.undead_hp as i64;
     }
+    if m.is(Races::BEAST) {
+        atk += i64::from(st.beast_bonus_atk);
+        hp += i64::from(st.beast_bonus_hp);
+    }
     let normal = db().normal_of(m.card);
     let g: i64 = if m.golden { 2 } else { 1 };
+    if crate::config::SEASON15 {
+        if tavern && m.tier <= 3 {
+            atk += i64::from(st.low_tier_shop_growth);
+            hp += i64::from(st.low_tier_shop_growth);
+        }
+        match db().get(normal).id.as_str() {
+            "PRE15_134525" => {
+                atk += i64::from(st.season15_hero_damage) * g;
+                hp += i64::from(st.season15_hero_damage) * 2 * g;
+            }
+            "BG_TTN_401" => {
+                let other = i64::from(st.automaton_summons.saturating_sub(m.counter).max(0));
+                atk += 3 * other * g;
+                hp += 2 * other * g;
+            }
+            "PRE15_136270" => {
+                let grown = i64::from(st.cards_discarded) * 4 * g;
+                atk += grown;
+                hp += grown;
+            }
+            _ => {}
+        }
+    }
     if normal == crate::cardid!("BG36_372") && health <= 15 {
         atk += 30 * g;
         hp += 30 * g;

@@ -4,11 +4,15 @@ use crate::cards::db;
 use crate::state::{Item, Player};
 use serde::{Deserialize, Serialize};
 use std::{
-    collections::BTreeMap,
+    collections::{BTreeMap, BTreeSet},
     fs::File,
     io::{BufRead, BufReader},
     path::Path,
 };
+
+#[cfg(feature = "season15")]
+pub mod offline;
+pub(crate) mod board;
 
 #[derive(Clone, Debug, Serialize, Deserialize)]
 pub struct Frame {
@@ -79,13 +83,23 @@ pub struct Header {
 pub struct Bank {
     tracks: Vec<Track>,
     by_lobby: BTreeMap<u16, Vec<usize>>,
+    locked: bool,
+    pub(crate) boards: Option<board::BoardBank>,
+    pub(crate) global_t12: Option<board::GlobalPool>,
+    pub(crate) global_curve: Option<board::GlobalCurve>,
 }
+
+pub const LOCKED_HORIZON: u32 = 24;
 
 #[derive(Clone, Copy)]
 pub enum Mode {
     Continuous,
     Rolling,
     ScriptOnly,
+    StartToFinish,
+    ContinuousHandoff,
+    LockedReplay,
+    BoardReplay,
 }
 
 impl Mode {
@@ -94,8 +108,16 @@ impl Mode {
             "continuous" => Ok(Self::Continuous),
             "rolling" => Ok(Self::Rolling),
             "script-bank" => Ok(Self::ScriptOnly),
+            "continuous-t1" => Ok(Self::StartToFinish),
+            "continuous-handoff-t1" => Ok(Self::ContinuousHandoff),
+            "locked-replay-t1" => Ok(Self::LockedReplay),
+            "board-replay-t1" => Ok(Self::BoardReplay),
             _ => Err(format!("unknown warband mode {value}")),
         }
+    }
+
+    pub(crate) fn full_game(self) -> bool {
+        matches!(self, Self::StartToFinish | Self::ContinuousHandoff | Self::LockedReplay | Self::BoardReplay)
     }
 }
 
@@ -107,15 +129,40 @@ impl Bank {
             .next()
             .ok_or("empty warband library")?
             .map_err(|e| e.to_string())?;
-        let header: Header = serde_json::from_str(&header).map_err(|e| e.to_string())?;
-        if header.schema != 1
-            || header.patch != crate::SERVER_RULES_VERSION
+        let raw_header = header;
+        let header: Header = serde_json::from_str(&raw_header).map_err(|e| e.to_string())?;
+        if !matches!(header.schema, 1..=3 | 5)
+            || header.patch != crate::server_rules_version()
             || header.card_table != db().fingerprint
         {
             return Err("warband patch or card table differs from engine".into());
         }
+        if header.schema == 3 || header.schema == 5 {
+            let (boards, global_curve) = if header.schema == 3 {
+                (Some(board::BoardBank::read(rows)?), None)
+            } else {
+                #[derive(Deserialize)]
+                struct Ranges {
+                    ranges: Vec<[i64; 2]>,
+                    #[serde(default)]
+                    finale_rank_lock: bool,
+                }
+                let ranges: Ranges = serde_json::from_str(&raw_header).map_err(|e| e.to_string())?;
+                (None, Some(board::GlobalCurve::read(rows, &ranges.ranges, ranges.finale_rank_lock)?))
+            };
+            return Ok(Self {
+                tracks: Vec::new(),
+                by_lobby: BTreeMap::new(),
+                locked: false,
+                boards,
+                global_t12: None,
+                global_curve,
+            });
+        }
         let mut tracks = Vec::new();
         let mut by_lobby = BTreeMap::<u16, Vec<usize>>::new();
+        let locked = header.schema == 2;
+        let mut seeds = BTreeSet::new();
         for line in rows {
             let track: Track = serde_json::from_str(&line.map_err(|e| e.to_string())?)
                 .map_err(|e| format!("warband record {}: {e}", tracks.len() + 1))?;
@@ -126,6 +173,11 @@ impl Bank {
                     .iter()
                     .enumerate()
                     .any(|(i, f)| f.turn as usize != i + 1)
+                || (locked && (track.frames.len() != LOCKED_HORIZON as usize
+                    || track.source.starts_with("reserve-")
+                    || !seeds.insert(track.seed)
+                    || track.frames[0].player.hero.is_none()
+                    || track.frames.iter().any(|f| f.player.hero != track.frames[0].player.hero)))
             {
                 return Err(format!("invalid track from seed {}", track.seed));
             }
@@ -133,15 +185,57 @@ impl Bank {
             tracks.push(track);
         }
         for ids in by_lobby.values_mut() {
-            ids.sort_by(|&a, &b| track_strength(&tracks[a]).total_cmp(&track_strength(&tracks[b])));
+            if !locked {
+                ids.sort_by(|&a, &b| track_strength(&tracks[a]).total_cmp(&track_strength(&tracks[b])));
+            }
         }
         if tracks.is_empty() {
             return Err("warband library has no tracks".into());
         }
-        Ok(Self { tracks, by_lobby })
+        if locked && (by_lobby.len() != 252 || by_lobby.values().any(|ids| ids.len() < 7)) {
+            return Err("locked warband bank must cover seven sources in every five-tribe lobby".into());
+        }
+        Ok(Self { tracks, by_lobby, locked, boards: None, global_t12: None, global_curve: None })
+    }
+
+    pub fn open_with_t12(base: &Path, pool: &Path) -> Result<Self, String> {
+        #[derive(Deserialize)]
+        struct PoolHeader {
+            #[serde(flatten)]
+            base: Header,
+            turn: u32,
+        }
+        let mut bank = Self::open(base)?;
+        if bank.boards.is_none() {
+            return Err("T12 global draws require a board-only base bank".into());
+        }
+        let mut rows = BufReader::new(File::open(pool).map_err(|e| e.to_string())?).lines();
+        let line = rows.next().ok_or("empty T12 pool")?.map_err(|e| e.to_string())?;
+        let header: PoolHeader = serde_json::from_str(&line).map_err(|e| e.to_string())?;
+        if header.base.schema != 4 || header.base.patch != crate::server_rules_version()
+            || header.base.card_table != db().fingerprint || header.turn != board::GLOBAL_TURN
+        {
+            return Err("T12 pool schema, patch, card table or turn differs".into());
+        }
+        bank.global_t12 = Some(board::GlobalPool::read(rows)?);
+        Ok(bank)
+    }
+
+    pub(crate) fn supports(&self, mode: Mode) -> bool {
+        match mode {
+            Mode::BoardReplay => self.boards.is_some() || self.global_curve.is_some(),
+            Mode::LockedReplay => self.locked,
+            _ => self.boards.is_none() && self.global_curve.is_none() && !self.locked,
+        }
     }
 
     pub fn last_turn(&self, lobby: u16, mode: Mode, seats: usize) -> Option<u32> {
+        if self.global_curve.is_some() {
+            return Some(board::HORIZON);
+        }
+        if let Some(boards) = &self.boards {
+            return boards.has_sources(lobby, seats).then_some(board::HORIZON);
+        }
         let mut lengths: Vec<_> = self
             .by_lobby
             .get(&lobby)?
@@ -158,6 +252,19 @@ impl Bank {
 
     pub fn has_frame(&self, id: usize, turn: u32) -> bool {
         self.tracks[id].frames.len() >= turn as usize
+    }
+
+    pub(crate) fn source_seed(&self, id: usize) -> u64 {
+        self.tracks[id].seed
+    }
+
+    pub(crate) fn handoff(&self, id: usize) -> (u32, u32) {
+        let frames = &self.tracks[id].frames;
+        let last = frames.last().unwrap();
+        let turns_at_tier = frames.iter().rev()
+            .take_while(|frame| frame.player.tier == last.player.tier)
+            .count() as u32;
+        (last.turn, turns_at_tier)
     }
 
     #[expect(
@@ -178,8 +285,11 @@ impl Bank {
             .by_lobby
             .get(&lobby)
             .ok_or_else(|| format!("missing bank lobby {lobby}"))?;
-        let available =
-            |id: usize| !matches!(mode, Mode::ScriptOnly) || self.tracks[id].source == "script";
+        let available = |id: usize| match mode {
+            Mode::ScriptOnly => self.tracks[id].source == "script",
+            mode if mode.full_game() && turn < 15 => !self.tracks[id].source.starts_with("reserve-"),
+            _ => true,
+        };
         let frame_at = |id: usize| self.tracks[id].frames.get(turn as usize - 1);
         if let Some(id) = previous
             && !matches!(mode, Mode::Rolling)
@@ -187,12 +297,21 @@ impl Bank {
         {
             return Ok((id, frame, false));
         }
+        if matches!(mode, Mode::ContinuousHandoff) && previous.is_some() {
+            return Err(format!("expired opponent track was not handed off at turn {turn}"));
+        }
+        if matches!(mode, Mode::LockedReplay) && previous.is_some() {
+            return Err(format!("locked donor coverage exhausted at turn {turn}"));
+        }
         let mut eligible: Vec<_> = candidates
             .iter()
             .copied()
             .filter(|&id| available(id) && frame_at(id).is_some())
             .collect();
         if eligible.is_empty() {
+            if mode.full_game() {
+                return Err(format!("no same-turn warband for lobby {lobby} turn {turn}"));
+            }
             let id = previous
                 .or_else(|| candidates.iter().rev().copied().find(|&id| available(id)))
                 .ok_or_else(|| format!("no warband for lobby {lobby}"))?;
@@ -221,6 +340,26 @@ impl Bank {
                     .any(|&other| self.tracks[other].seed == self.tracks[id].seed)
         };
         let start = mix(key) as usize;
+        if mode.full_game() {
+            let options = eligible.iter().cycle().skip(start % n).take(n)
+                .copied().filter(|&id| !skip(id));
+            let reference = previous.and_then(|id| self.tracks[id].frames.last());
+            let id = if let Some(reference) = reference {
+                options.min_by(|&a, &b| {
+                    let distance = |id: usize| {
+                        let frame = &self.tracks[id].frames[turn as usize - 2];
+                        (reference.power() - frame.power()).abs()
+                            + 0.15 * f64::from(u8::from(frame.player.hero != reference.player.hero))
+                            + 0.12 * f64::from(frame.player.tier.abs_diff(reference.player.tier))
+                            + if self.tracks[id].source.starts_with("reserve-") { 0.25 } else { 0.0 }
+                    };
+                    distance(a).total_cmp(&distance(b))
+                })
+            } else {
+                options.into_iter().next()
+            }.ok_or_else(|| format!("no distinct same-turn warband for lobby {lobby} turn {turn}"))?;
+            return Ok((id, frame_at(id).unwrap(), false));
+        }
         let id = band
             .iter()
             .cycle()

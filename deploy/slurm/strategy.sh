@@ -13,11 +13,12 @@ panel="${4:?provide a new output folder name}"
 mode="${5:-hsrl}"
 cd "$(git rev-parse --show-toplevel)"
 test -z "$(git status --porcelain)"
+source deploy/slurm/rules.sh
 export PATH="$HOME/.cargo/bin:$PATH"
 export CARGO_BUILD_JOBS="$SLURM_CPUS_PER_TASK"
 export CARGO_TARGET_DIR="$run/target"
 
 printf 'commit=%s\njob_id=%s\nseed_start=%s\nseed_count=%s\n' \
     "$(git rev-parse HEAD)" "$SLURM_JOB_ID" "$start" "$games" > "$run/$panel-manifest.txt"
-cargo run --locked --release -p taverngym --example strategy_experiment -- \
+cargo run --locked --release "${hsrl_features[@]}" -p taverngym --example strategy_experiment -- \
     "$start" "$games" "$SLURM_CPUS_PER_TASK" "$run/$panel" "$mode"

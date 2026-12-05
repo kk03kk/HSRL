@@ -1,0 +1,74 @@
+{
+  "schema": 1,
+  "name": "V1.4 战团库",
+  "rules": "37.2-hsrl",
+  "iteration": 2874,
+  "checkpoint": "artifacts/audits/37.2-v13-ppo-1h-20261204/training/latest.pt",
+  "checkpoint_sha256": "e5fc861f8eff3eb43fa0f9b4b64f589bca6502b11e17ed58b1199152c5bc590f",
+  "next_game_seed": "3722587467000735744",
+  "policy": {
+    "path": "artifacts/audits/37.2-v13-ppo-1h-20261204/final-policy.pt",
+    "sha256": "c6a54aa5e78b63bd67edfa0960120bf44cbfff1ffb2442ed0318793cc0a1961d",
+    "schema": "anchored-economy-1",
+    "floor_weight": 1.0,
+    "pair_weight": 0.85,
+    "loader_dir": "artifacts/audits/37.2-autonomous-20261204/phase-c"
+  },
+  "arena": {
+    "name": "V1.4 战团库",
+    "runtime": "artifacts/audits/37.2-v1.4-20261204",
+    "engine": "12fa9cbb4e90ee40",
+    "wheel_sha256": "45eb994c82f6fe6b3a4989f9aa1c2dd500f506d428da761c08632fa840a702a9",
+    "launcher_sha256": "9e68263fa6f10dd730fed2a4207579155bf648aa9eabc193dfc83458d6f3033f",
+    "policy_runner_sha256": "12920c7fa30393907f47e4d297ff211e068f332280225b1fe0b127451dbb560c",
+    "pool_manifest_sha256": "68836b0f019e291d81c181d86ab5e4b71d2314a5545109c57e0be4e291365962",
+    "train_bank_sha256": "a5e01162fb8985c7fd4a25445896c6678f868dd98730418e315816d1c5938570",
+    "holdout_bank_sha256": "8360378f02477ef5f45a0eb449591a0a9879bfc8e1657262109f7b07caf76365",
+    "mode": "board-replay-t1",
+    "ghost_policy": "death-turn-board",
+    "late_source_rounds": [
+      18,
+      19,
+      20
+    ]
+  },
+  "training": {
+    "train_pool_fraction": 1.0,
+    "stop_at_focal_placement": true,
+    "status": "pool-validated"
+  },
+  "evaluation": {
+    "score_name": "HSRL Score",
+    "placement_reward_tenths": [
+      10,
+      5,
+      0,
+      -1,
+      -2,
+      -4,
+      -7,
+      -10
+    ],
+    "policy": "greedy-legal-argmax",
+    "precision": "bf16",
+    "policy_batch_size": 256,
+    "workers": 8,
+    "games": 1000,
+    "shard_size": 250,
+    "lobbies": 252,
+    "seed_manifest": "eval-seeds.json",
+    "seed_manifest_sha256": "e3d1a3cfbdf8aec4b398cdc98885c31dd3ad719bbd73d05068cc367d92cebfbc",
+    "paired_bootstrap": {
+      "unit": "five-tribe-lobby",
+      "weight": "per-game",
+      "resamples": 12000,
+      "seed": 37201880
+    },
+    "comparison": "artifacts/audits/37.2-v13-ppo-1h-20261204/evaluation"
+  },
+  "provenance": {
+    "v13_manifest_sha256": "06e21bb08ca29045ef3ba2b59b653264dc6b7e65510e004f597864fd46c07dc6",
+    "ranges_sha256": "56989e4e298b8cabbce3aa031cdc39b1146816618f3d2a51ed1ee53e96e76b53",
+    "build_job": 1259020
+  }
+}

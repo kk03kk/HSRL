@@ -5,10 +5,11 @@ import json
 from pathlib import Path
 
 import numpy as np
-import torch
 import taverngym
-from taverngym._core import BcArena
-from taverngym.bc_train import Demonstrations, ROW, configure, paired, play, score, state
+import torch
+from bc_contract import PARAMETERS, TEACHER
+from taverngym._core import BcArena, bc_teacher_name
+from taverngym.bc_train import ROW, Demonstrations, configure, paired, play, score, state
 from taverngym.entity_policy import EntityPolicy
 
 REWARD = [1.0, 0.3, 0.0, -0.05, -0.1, -0.15, -0.2, -0.25]
@@ -72,7 +73,9 @@ def main():
     device = torch.device(args.device)
     model = EntityPolicy().to(device)
     params = sum(p.numel() for p in model.parameters() if p.requires_grad)
-    assert params == 18_147_729
+    rules = taverngym.server_rules_version()
+    assert params == PARAMETERS[rules]
+    assert bc_teacher_name() == TEACHER[rules]
     representative = next(model.parameters())
     before = representative.detach().clone()
     inputs = [
@@ -126,6 +129,7 @@ def main():
             closed_loop_games += len(games)
 
     result = {
+        "rules": rules, "teacher": TEACHER[rules],
         "parameters": params, "input_rows": len(rows), "backward_ok": True, "optimizer_updates": 0,
         "placement_utility": REWARD, "device": args.device, "torch": torch.__version__,
         "gpu": torch.cuda.get_device_name() if args.device == "cuda" else None,

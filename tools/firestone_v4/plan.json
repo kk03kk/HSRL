@@ -1,0 +1,82 @@
+{
+  "schema": 1,
+  "parent_sha256": "e901126a4625cbe6b6ef291e9e075b6757a7253151d41473383c167873558426",
+  "parent_iteration": 1880,
+  "base_source": "607cc8252519601f",
+  "project_commit": "229b1a482b3b00f86738ca9154717a4ff5e7e880",
+  "games_per_update": 256,
+  "approved_plan_reward": "A",
+  "probe_rounds": 16,
+  "long_segment_seconds": 10440,
+  "segment_target_rounds": 1600,
+  "recipe": {
+    "temperature": 1.16,
+    "continuation_lr": 0.0000075,
+    "entropy": 0.002,
+    "target_kl": 0.02,
+    "rollback_kl": 0.05,
+    "kl_check_every": 8
+  },
+  "rewards": {
+    "A": [
+      0.8335494614512472,
+      0.3942637471655329,
+      0.15497803287981857,
+      0.040692318594104326,
+      -0.07359339569160998,
+      -0.18787910997732427,
+      -0.30216482426303853,
+      -0.4164505385487528
+    ],
+    "B": [
+      0.7867134484508478,
+      0.435996135216145,
+      0.2100275239980947,
+      0.0939571698675104,
+      -0.05114074637858129,
+      -0.2252662247401806,
+      -0.4284192652172872,
+      -0.718654992040916
+    ]
+  },
+  "ladder_scenarios": {
+    "lighter": [
+      45,
+      20,
+      0,
+      -10,
+      -25,
+      -40,
+      -65,
+      -100
+    ],
+    "reference": [
+      40,
+      18,
+      0,
+      -10,
+      -25,
+      -45,
+      -70,
+      -110
+    ],
+    "harsher": [
+      35,
+      12,
+      -3,
+      -15,
+      -35,
+      -55,
+      -85,
+      -125
+    ]
+  },
+  "gates": {
+    "short_net_gain_ci_lower_gt": 0,
+    "short_first_loss_pp": 1,
+    "short_top2_loss_pp": 1,
+    "short_bottom2_rise_pp": 1,
+    "short_eighth_rise_pp": 0.5,
+    "production_minimum_independent_games": 8192
+  }
+}

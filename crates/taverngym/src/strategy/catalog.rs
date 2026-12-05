@@ -503,7 +503,7 @@ pub fn candidate(
     if game.turn < 3 || p.tier < 2 {
         return None;
     }
-    let mut locations = [0_u8; 4096];
+    let mut locations = vec![0_u8; db().len()];
     for m in p.shop.iter().filter_map(|s| s.item.as_minion()) {
         locations[id(m).idx()] = 1;
     }

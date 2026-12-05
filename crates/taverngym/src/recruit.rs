@@ -76,7 +76,7 @@ impl Ctx<'_> {
         let nzoth = crate::cardid!("TB_BaconShop_HERO_93_Buddy");
         match self.minion(eid) {
             Some(m) if db().normal_of(m.card) == apprentice && m.counter > 0 => {
-                script(CardId((m.counter - 1) as u16)).map_or(TargetSpec::None, |x| x.spell_target)
+                script(CardId((m.counter - 1) as crate::cards::CardRepr)).map_or(TargetSpec::None, |x| x.spell_target)
             }
             Some(m) if m.golden && db().normal_of(m.card) == nzoth => TargetSpec::None,
             _ => s.battlecry_target,
@@ -377,6 +377,9 @@ impl Ctx<'_> {
         }
         self.run_player_hook(side, |s| s.on_fill_shop, "tavern extra");
         self.run_board_hook(side, |s| s.on_fill_shop, 1, "tavern extra");
+        if crate::config::SEASON15 && self.boards[side].iter().any(|m| m.is_card("PRE15_136304")) {
+            self.replace_low_tier_with_bounties(side);
+        }
         // "Add a Fodder to your next Refresh": the Refresh button only, not the turn-start refill
         // or an effect's Refresh.
         if yours {
@@ -391,6 +394,17 @@ impl Ctx<'_> {
         // Demon. The minion that then refills its slot comes without a Refresh: it has the Tavern's
         // "this game" bonuses (`draw_pool_minion`), not those effects.
         self.feed_fodder(side);
+    }
+
+    fn replace_low_tier_with_bounties(&mut self, side: Side) {
+        let Some(p) = self.owner[side] else { return };
+        for slot in &mut self.g.players[p].shop {
+            if !slot.kept && slot.item.as_minion().is_some_and(|m| m.tier <= 2) {
+                let id = crate::content::BOUNTIES[self.g.rng.below(crate::content::BOUNTIES.len())];
+                let old = std::mem::replace(&mut slot.item, Item::spell(db().id(id)));
+                if let Item::Minion(m) = old { self.g.pool.return_minion(&m); }
+            }
+        }
     }
 
     /// Clear the frozen mark of Tavern card `sid` (it was transformed / replaced).
@@ -554,7 +568,8 @@ impl Ctx<'_> {
                 p.fodder_queue.resize(refreshes, 0);
             }
             for q in p.fodder_queue.iter_mut().take(refreshes) {
-                *q += n;
+                // A refresh can fit only one shop of Fodder. Excess must not wrap.
+                *q = q.saturating_add(n);
             }
         }
     }
@@ -645,6 +660,9 @@ impl Ctx<'_> {
         let cards: Vec<CardId> = std::iter::once(m.card)
             .chain(m.attached.iter().copied())
             .collect();
+        let capture = crate::config::SEASON15
+            && cards.iter().any(|&c| db().normal_of(c) == crate::cardid!("PRE15_136276"));
+        let previous_sold = if capture { self.sold_minion.replace(m.clone()) } else { None };
         for c in cards {
             if let Some(fx) = script(c).and_then(|s| s.on_sell) {
                 let golden = if c == m.card {
@@ -666,6 +684,7 @@ impl Ctx<'_> {
                 self.src = prev_src;
             }
         }
+        if capture { self.sold_minion = previous_sold; }
         self.pass_hats(side, m.eid);
         self.emit(Event::Sold {
             side,
@@ -756,7 +775,7 @@ impl Ctx<'_> {
     }
 
     fn play_info(&self, side: Side, m: &Minion) -> crate::event::PlayInfo {
-        let key = CardId(db().normal_of(m.card).0 | 0x8000);
+        let key = db().normal_of(m.card).copy();
         crate::event::PlayInfo {
             source: m.eid,
             card: m.card,
@@ -770,7 +789,7 @@ impl Ctx<'_> {
     }
 
     fn remember_play(&mut self, side: Side, card: CardId) {
-        let key = CardId(db().normal_of(card).0 | 0x8000);
+        let key = db().normal_of(card).copy();
         self.set_card_data(side, key, self.g.turn as i32);
     }
 
@@ -1045,20 +1064,23 @@ impl Ctx<'_> {
             self.cast_from_hand,
             self.cast_card,
             self.cast_hid,
+            self.cast_hand_repeat,
         );
         self.cast_src = h.src;
         self.cast_hid = hid;
         self.cast_from_hand = true;
         self.cast_card = Some(card);
         // Cast times are fixed when the card is played (before this play counts).
-        for _ in 0..times {
-            self.cast_spell(side, card, data, target, opt);
+        for repeat in 0..times {
+            self.cast_hand_repeat = repeat != 0;
+            self.cast_spell_with_bonus(side, card, data, target, opt, h.spell_bonus);
         }
         (
             self.cast_src,
             self.cast_from_hand,
             self.cast_card,
             self.cast_hid,
+            self.cast_hand_repeat,
         ) = prev;
     }
 
@@ -1526,7 +1548,7 @@ impl Game {
                 {
                     return Some((0, false, Some(totem)));
                 }
-                let mut price = s.price.unwrap_or_else(|| self.minion_price(p));
+                let mut price = s.price.unwrap_or_else(|| self.shop_minion_price(p, card));
                 // Electrode Attractor: Magnetic Mechs cost (2).
                 if m.is(Races::MECH)
                     && m.has(Kw::MAGNETIC)
@@ -1534,6 +1556,7 @@ impl Game {
                 {
                     price = 2;
                 }
+                price = (price - s.discount()).max(0);
                 // Pilgrimp Sticker: one Demon each turn costs Health.
                 let pilgrimp = crate::cardid!("BG32_MagicItem_821");
                 if m.is(Races::DEMON)
@@ -1552,10 +1575,20 @@ impl Game {
                 {
                     return Some((price, true, Some(tapestry)));
                 }
+                if crate::config::SEASON15 && db().get(card).mech.has(Mech::BATTLECRY) {
+                    let aura: i32 = pl.board.iter().filter(|m| m.is_card("PRE15_136409"))
+                        .map(|m| if m.golden { 2 } else { 1 }).sum();
+                    price = (price - pl.stats.battlecry_buy_discount - aura).max(0);
+                }
                 Some((price, health || crate::content::sargeras_ready(pl), None))
             }
             Item::Spell { .. } => {
-                let price = self.spell_price(p, card);
+                let price = if crate::config::SEASON15 {
+                    s.price.unwrap_or_else(|| self.spell_price(p, card))
+                } else {
+                    self.spell_price(p, card)
+                };
+                let price = (price - s.discount()).max(0);
                 // Bazaar Sticker: one Tavern spell each turn costs Health.
                 let bazaar = crate::cardid!("BG32_MagicItem_822");
                 if crate::content::is_tavern_spell(card)
@@ -1565,6 +1598,15 @@ impl Game {
                 }
                 Some((price, health || crate::content::sargeras_ready(pl), None))
             }
+        }
+    }
+
+    pub(crate) fn shop_minion_price(&self, p: PlayerId, card: CardId) -> i32 {
+        let base = self.minion_price(p);
+        if crate::config::SEASON15 && db().get(db().normal_of(card)).id == "PRE15_136260" {
+            base.min(2)
+        } else {
+            base
         }
     }
 
@@ -1689,7 +1731,11 @@ impl Game {
                 .iter()
                 .find(|x| x.0 == reserve)
                 .map_or(0, |x| x.1);
-        (db().get(card).cost - pl.stats.spell_discount_next - mirage).max(0)
+        let concierge = if crate::config::SEASON15 && crate::content::is_stat_tavern_spell(card) {
+            pl.board.iter().filter(|m| m.is_card("PRE15_136300"))
+                .map(|m| if m.golden { 2 } else { 1 }).sum()
+        } else { 0 };
+        (db().get(card).cost - pl.stats.spell_discount_next - mirage - concierge).max(0)
     }
     pub fn hero_power_price(&self, p: PlayerId, slot: usize) -> Option<i32> {
         let h = self.players[p].powers.get(slot)?;
@@ -1772,6 +1818,12 @@ impl Game {
                 pl.stats.cards_bought += 1;
                 if is_minion {
                     pl.stats.minions_bought += 1;
+                    if crate::config::SEASON15 {
+                        pl.stats.minions_bought_turn += 1;
+                        if db().get(card).mech.has(Mech::BATTLECRY) {
+                            pl.stats.battlecry_buy_discount = 0;
+                        }
+                    }
                 } else if crate::content::is_tavern_spell(card) {
                     pl.stats.spell_discount_next = 0;
                 }
@@ -1845,9 +1897,10 @@ impl Game {
         }
     }
 
-    /// The live 37.0.3 Talent Scout restriction checks the warband, not the Tavern.
+    /// Patch 37.2 removed the 37.0.3 Talent Scout play restriction.
     pub(crate) fn minion_play_allowed(&self, p: PlayerId, card: CardId) -> bool {
-        db().normal_of(card) != crate::cardid!("BG25_HERO_105_Buddy")
+        crate::config::SEASON15
+            || db().normal_of(card) != crate::cardid!("BG25_HERO_105_Buddy")
             || self.players[p]
                 .board
                 .iter()
@@ -1938,6 +1991,9 @@ impl Game {
             }
             Item::Spell { card, data } => {
                 let (card, data) = (*card, *data);
+                if crate::config::season15_disabled_card(&db().get(card).id) {
+                    return Err("card disabled in HSRL 37.2");
+                }
                 let s = script(card);
                 if s.is_some_and(|s| s.has_flag(flag::UNPLAYABLE)) {
                     return Err("card can't be played");
@@ -2138,7 +2194,19 @@ impl Game {
             return false;
         }
         let cap = self.cfg.freeze_presses_per_turn;
-        cap == 0 || self.players[p].freezes_this_turn < cap
+        let pl = &self.players[p];
+        if cap != 0 && pl.freezes_this_turn >= cap {
+            return false;
+        }
+        if !crate::config::SEASON15 || !self.cfg.hsrl_actions {
+            return true;
+        }
+        let next_frozen = !pl.shop.iter().all(|slot| slot.frozen);
+        !pl.shop.is_empty()
+            && !(pl.freeze_before.len() == pl.shop.len()
+                && pl.shop.iter().zip(&pl.freeze_before).all(|(slot, &(id, frozen))| {
+                    slot.sid == id && frozen == next_frozen
+                }))
     }
 
     pub fn freeze(&mut self, p: PlayerId) -> ActResult {
@@ -2151,6 +2219,9 @@ impl Game {
         // which case it unfreezes them.
         let pl = &mut self.players[p];
         let all = !pl.shop.is_empty() && pl.shop.iter().all(|s| s.frozen);
+        if crate::config::SEASON15 && self.cfg.hsrl_actions {
+            pl.freeze_before = pl.shop.iter().map(|slot| (slot.sid, slot.frozen)).collect();
+        }
         pl.set_frozen(!all);
         Ok(())
     }
@@ -2202,8 +2273,12 @@ impl Game {
             .filter(|m| m.is_card_id(sous_chef))
             .map(|m| if m.golden { 2 } else { 1 })
             .sum::<u32>()
-            // In 37.0.3 duplicate Sous Chef Stickers grant one extra use in total.
-            + u32::from(pl.has_trinket_id(crate::cardid!("BG35_MagicItem_801")));
+            + if crate::config::SEASON15 {
+                pl.trinket_count(crate::cardid!("BG35_MagicItem_801"))
+            } else {
+                // In 37.0.3 duplicate Sous Chef Stickers grant one extra use in total.
+                u32::from(pl.has_trinket_id(crate::cardid!("BG35_MagicItem_801")))
+            };
         if h.uses_turn >= s.hero_power_uses + extra || h.cooldown > 0 {
             return false;
         }
@@ -2701,6 +2776,7 @@ pub fn magnetize_onto(ctx: &mut Ctx, side: Side, host: EntityId, m: Minion) {
     // (An attached Volumizer or Dr. Boom's Monster is a fixed enchantment the same way: its
     // stats now, which hold the bonus so far, before this Magnetization counts.)
     for _ in 0..times {
+        let prior = ctx.minion(host).map_or(Kw::NONE, |m| m.kw);
         if let Some(hm) = ctx.minion_mut(host) {
             hm.add_stats(a, h);
             if record {
@@ -2722,9 +2798,19 @@ pub fn magnetize_onto(ctx: &mut Ctx, side: Side, host: EntityId, m: Minion) {
             }
             // The magnet's Blood Gems are in its Magnetization now, not the host's own Gems (what
             // Confiscate and the like can take).
-            hm.attach(m.card, 0);
+            let data = if crate::config::SEASON15 && m.is_card_id(crate::cardid!("PRE15_134549")) {
+                m.counter
+            } else {
+                0
+            };
+            hm.attach(m.card, data);
             hm.extend_attachments_from(&m);
             hm.gained_dr.extend(m.gained_dr.iter().copied());
+            hm.temporary_deathrattles.extend(m.temporary_deathrattles.iter().copied());
+            hm.grave_summons.extend(m.grave_summons.iter().copied());
+        }
+        if crate::config::SEASON15 && let Some(hm) = ctx.minion(host) {
+            ctx.announce_bonus_keywords(host, Kw(hm.kw.0 & !prior.0));
         }
         // The magnet's stats are stats gained by the host.
         let (a, h) = (a.saturating_add(ta), h.saturating_add(th));
@@ -2796,8 +2882,16 @@ pub fn discard_effects(ctx: &mut Ctx, side: Side, h: HandCard) {
     let name = &db().get(card).name;
     let who = ctx.who(side);
     ctx.g.log(|| format!("{who} discards {name}"));
-    crate::content::on_discard(ctx, side, card);
+    crate::content::on_discard(ctx, side, card, h.spell_bonus);
+    let previous = if crate::config::SEASON15 {
+        ctx.discarded_item.replace(h.item.clone())
+    } else {
+        None
+    };
     ctx.emit(Event::Discarded { side, card });
+    if crate::config::SEASON15 {
+        ctx.discarded_item = previous;
+    }
     if let Item::Minion(m) = &h.item {
         crate::content::writhing_tentacles(ctx, side, m);
     }
@@ -2806,6 +2900,12 @@ pub fn discard_effects(ctx: &mut Ctx, side: Side, h: HandCard) {
 /// Whether a hand card can be discarded: never a locked card (a held card is locked too) nor a
 /// Lockbox, whose countdown is its spell data while `locked` stays 0 (strictly forbidden). Discard
 /// targets and random discards choose among these only.
+pub(crate) fn stat_spell_target(h: &HandCard) -> bool {
+    h.locked == 0 && matches!(h.item, Item::Spell { card, data }
+        if crate::content::is_stat_tavern_spell(card)
+            || (crate::content::is_blood_gem(card) && crate::content::is_tavern_spell_instance(card, data)))
+}
+
 pub fn discardable(h: &HandCard) -> bool {
     h.locked == 0 && h.item.card() != crate::cardid!(crate::content::LOCKBOX)
 }

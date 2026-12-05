@@ -57,8 +57,15 @@ struct PyWarbandBank(std::sync::Arc<taverngym::warband::Bank>);
 #[pymethods]
 impl PyWarbandBank {
     #[new]
-    fn new(py: Python<'_>, path: String) -> PyResult<Self> {
-        py.detach(|| taverngym::warband::Bank::open(std::path::Path::new(&path)))
+    #[pyo3(signature = (path, *, t12_pool=None))]
+    fn new(py: Python<'_>, path: String, t12_pool: Option<String>) -> PyResult<Self> {
+        py.detach(|| {
+            let path = std::path::Path::new(&path);
+            match t12_pool.as_deref() {
+                Some(pool) => taverngym::warband::Bank::open_with_t12(path, std::path::Path::new(pool)),
+                None => taverngym::warband::Bank::open(path),
+            }
+        })
             .map(|bank| Self(std::sync::Arc::new(bank)))
             .map_err(PyValueError::new_err)
     }
@@ -78,6 +85,7 @@ impl PyBcArena {
     }
 
     #[staticmethod]
+    #[pyo3(signature = (seeds, mixed, threads, bank, seats, start, level, mode, *, stop_at_focal_placement=false))]
     #[expect(
         clippy::too_many_arguments,
         reason = "preserve the Python arena constructor"
@@ -92,6 +100,7 @@ impl PyBcArena {
         start: u32,
         level: u8,
         mode: &str,
+        stop_at_focal_placement: bool,
     ) -> PyResult<Self> {
         let mode = taverngym::warband::Mode::parse(mode).map_err(PyValueError::new_err)?;
         let plan = taverngym::bc::WarbandPlan {
@@ -101,9 +110,15 @@ impl PyBcArena {
             level,
             mode,
         };
-        py.detach(|| RustBcArena::with_plan(seeds, mixed, threads, Some(plan), false))
-            .map(Self)
-            .map_err(PyValueError::new_err)
+        py.detach(|| {
+            if stop_at_focal_placement {
+                RustBcArena::until_focal_placement(seeds, mixed, threads, plan)
+            } else {
+                RustBcArena::with_plan(seeds, mixed, threads, Some(plan), false)
+            }
+        })
+        .map(Self)
+        .map_err(PyValueError::new_err)
     }
 
     #[staticmethod]
@@ -226,6 +241,15 @@ impl PyGame {
         let a = bot::choose_action(&mut self.g, p).encode();
         self.g.rng = rng;
         Ok(a)
+    }
+    /// The Warped Empire policy's action, without consuming the game's random stream.
+    #[cfg(feature = "season15")]
+    fn season15_bot_action(&self, p: usize) -> PyResult<Option<usize>> {
+        check_seat(&self.g, p)?;
+        Ok(
+            taverngym::strategy::season15::choose(&self.g, p, Default::default())
+                .map(taverngym::Action::encode),
+        )
     }
     /// Let the scripted bot play seat `p` until it stops needing to act.
     fn bot_play(&mut self, py: Python<'_>, p: usize) -> PyResult<()> {
@@ -486,12 +510,12 @@ fn version() -> &'static str {
 
 #[pyfunction]
 fn game_version() -> &'static str {
-    taverngym::GAME_VERSION
+    taverngym::game_version()
 }
 
 #[pyfunction]
 fn server_rules_version() -> &'static str {
-    taverngym::SERVER_RULES_VERSION
+    taverngym::server_rules_version()
 }
 
 /// What this binary was built from: `(source hash, build profile)`. The source hash is the
@@ -516,7 +540,9 @@ fn card_info(index: usize) -> PyResult<(String, String, String, u8)> {
     if index == 0 || index > db().len() {
         return Err(PyValueError::new_err("bad card index"));
     }
-    let c = db().get(taverngym::cards::CardId((index - 1) as u16));
+    let c = db().get(taverngym::cards::CardId(
+        (index - 1) as taverngym::cards::CardRepr,
+    ));
     Ok((c.id.clone(), c.name.clone(), c.name_zh.clone(), c.tier))
 }
 

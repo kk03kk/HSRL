@@ -1,0 +1,51 @@
+{
+  "schema": 1,
+  "name": "HSRL Score",
+  "rules": "37.2-hsrl",
+  "placement_reward_tenths": [10, 5, 0, -1, -2, -4, -7, -10],
+  "arena_manifest": "deploy/37.2-firestone-v6.json",
+  "arena": {
+    "audit": "artifacts/audits/37.2-firestone-v6-20261203",
+    "engine": "0963576e72ab7c8a",
+    "wheel_sha256": "925461b363003938ae7e31911521ed5fdaf28297ff503ea5f7a2a72b342bf1fe",
+    "train_bank_sha256": "cc5a9f45b16023fd5e2c3b08598492b2cb595297ea78abc115c255fcd851dbbb",
+    "holdout_bank_sha256": "268460f27ad1e2f9680343c61ea4b6cae94f750df3bebc31cbcf3012be591e2c",
+    "mode": "board-replay-t1"
+  },
+  "evaluation": {
+    "games": 2016,
+    "games_per_lobby": 8,
+    "seed_manifest": "bank-seeds.json",
+    "seed_manifest_sha256": "b8fecc8ae3a15c5743aa6a83a4b3e33d8103829b156e3fcecbc52a880fa2428f",
+    "policy": "greedy-legal-argmax",
+    "precision": "bf16",
+    "policy_batch_size": 256,
+    "shard_size": 252,
+    "workers": 8,
+    "paired_bootstrap": {"unit": "five-tribe-lobby", "resamples": 12000, "seed": 37201880},
+    "promotion": "paired_hsrl_score_95_percent_lower_bound_above_zero"
+  },
+  "baseline": {
+    "name": "V1.1",
+    "iteration": 1880,
+    "checkpoint_sha256": "e901126a4625cbe6b6ef291e9e075b6757a7253151d41473383c167873558426",
+    "archive": "evaluation",
+    "shard_sha256": {
+      "00.json.gz": "36a4136a9bd76a09a015404da0f3c0b90c6dd9aed3bb69f5b7ffd210b7941e78",
+      "01.json.gz": "0c7d16d873aa81fc6eba2b3e14ec696220429cf2521e0965ec4922b389dd2f95",
+      "02.json.gz": "336554d6bfe7451f3d6f6dd78ebffc0bb9f349dec2d5c277b99f007bfefcf4b0",
+      "03.json.gz": "d48f8555c24b785003a84d5701add1d1e85735c95ad3c8710a968a3655b898e4",
+      "04.json.gz": "1f28aa885d02a7d3861e5cede763150222da50c927c7a8d25bcafe5a12b4edb4",
+      "05.json.gz": "f353a3aabc18c0cd6f89c3c203b499a0fa4ea70014bc5004bb357b57980b01cc",
+      "06.json.gz": "d85849aaf2cdacd0a6e761b9572e00435e2d56e0c658969fd9f8d1ef6e541164",
+      "07.json.gz": "2e0fb113433c33d59fed6546e3d84b5913fd34b8d09fea225ada9fae35f16c95"
+    }
+  },
+  "decision_review": {
+    "arena_split": "train",
+    "discovery_seed_start": 3722587440000000000,
+    "discovery_seed_end": 3722587440000010000,
+    "validation_seed_start": 3722587440000010000,
+    "validation_seed_end": 3722587440000020000
+  }
+}

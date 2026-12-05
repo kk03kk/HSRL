@@ -252,7 +252,7 @@ fn dark_paradox_37_data_and_mapping_invariants() {
     let mut tiers = Vec::new();
     for id in PARADOX_VARIANTS {
         let def = d.get(cid(id));
-        assert!(def.pools.minion, "{id} 应在单人池");
+        assert_eq!(def.pools.minion, !cfg!(feature = "season15"), "{id}");
         assert!(script(cid(id)).is_some(), "{id} 需要脚本（形态效果）");
         assert_ne!(d.golden_of(cid(id)), cid(id), "{id} 需要 golden 形态");
         assert!((1..=6).contains(&def.tier), "{id} Tier {}", def.tier);
@@ -271,6 +271,10 @@ fn dark_paradox_37_data_and_mapping_invariants() {
             .copied()
             .filter(|c| d.get(*c).id.starts_with("BG36_360"))
             .collect();
+        if cfg!(feature = "season15") {
+            assert!(forms.is_empty(), "retired forms in seed {seed}: {forms:?}");
+            continue;
+        }
         assert_eq!(forms.len(), 1, "seed {seed}: 每局恰好 1 个黑悖形态");
         assert!(
             !forms.contains(&cid("BG36_360")),
@@ -279,7 +283,7 @@ fn dark_paradox_37_data_and_mapping_invariants() {
         assert_eq!(g.paradox, Some(forms[0]), "seed {seed}: 抽取的形态");
         seen.insert(forms[0]);
     }
-    assert_eq!(seen.len(), 5, "5 个形态都能作为某局的本局形态出现");
+    assert_eq!(seen.len(), if cfg!(feature = "season15") { 0 } else { 5 });
 
     // (d) 存档/回放：本局形态随 Game 精确序列化。
     let g = Game::new(11, RulesConfig::default());

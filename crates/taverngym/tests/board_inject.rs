@@ -21,7 +21,7 @@ use taverngym::invariants;
 use taverngym::state::Pending;
 
 /// 某座位 board 的 `(card, atk, hp)` 签名（注入结果断言用）。
-fn board_sig(g: &EngineGame, seat: usize) -> Vec<(u16, i32, i32)> {
+fn board_sig(g: &EngineGame, seat: usize) -> Vec<(taverngym::cards::CardRepr, i32, i32)> {
     g.players[seat]
         .board
         .iter()

@@ -1,0 +1,26 @@
+{
+  "schema": 1,
+  "name": "V1.2",
+  "lineage": "V1.1",
+  "recipe": "firestone-v6-temperature-2.0-focal-ppo",
+  "iteration": 2424,
+  "engine": "2f7f524d7b955564",
+  "checkpoint": "artifacts/audits/37.2-hsrl-t20-focal-3h-20261203/training/latest.pt",
+  "checkpoint_sha256": "c518fe529807e3cf26b80b8fb67b8d1efbc4b65ca8f6f4ba04f32b2dd9ded132",
+  "next_game_seed": 3722587411501620544,
+  "warband_manifest": "deploy/37.2-firestone-v6.json",
+  "desktop": {
+    "engine": "607cc8252519601f",
+    "trajectory_parity": "artifacts/audits/37.2-hsrl-t20-focal-3h-20261203/legacy-parity.json",
+    "trajectory_parity_sha256": "1ef3b94bf2edae3df8527b21b9efb76377cd7e4c7b5ab5fba9d425de5ae3044a"
+  },
+  "baseline": {
+    "protocol": "deploy/37.2-hsrl-score.json",
+    "arena_manifest": "deploy/37.2-firestone-v6.json",
+    "audit": "artifacts/audits/37.2-hsrl-t20-focal-3h-20261203",
+    "receipt": "score.json",
+    "receipt_sha256": "c42bfca9deb804e3e530fbcc4ff961d2eb8ab1f9210a76404c2040eaa8dc1d6d",
+    "games": 2016,
+    "hsrl_score": 0.2841269841269841
+  }
+}

@@ -25,6 +25,7 @@ fn game(seed: u64) -> Game {
         let pl = &mut g.players[p];
         pl.hero = Some(cid("TB_BaconShop_HERO_34"));
         pl.pending.clear();
+        pl.skipping = false;
         pl.hand.clear();
         pl.stats = Default::default();
         pl.effects.clear();

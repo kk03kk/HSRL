@@ -11,10 +11,15 @@ pub mod pivot;
 mod placement;
 mod policy;
 pub mod quilboar;
+#[cfg(feature = "season15")]
+pub mod season15;
 pub mod tea;
 pub mod undead_apm;
 pub mod v2;
 pub use policy::{Policy, PolicyState};
 
 /// HSRL teacher selected on the development panel and confirmed on held-out games.
+#[cfg(not(feature = "season15"))]
 pub const TEACHER_POLICY: Policy = Policy::V2Placed;
+#[cfg(feature = "season15")]
+pub const TEACHER_POLICY: Policy = Policy::WarpedEmpire;

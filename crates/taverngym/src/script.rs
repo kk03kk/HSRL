@@ -75,6 +75,10 @@ pub enum TargetSpec {
     AnyNonGolden,
     /// A card in the owner's hand (discard costs).
     Hand,
+    /// A minion in the owner's hand, including minions that cannot be played.
+    HandMinion,
+    /// An unlocked Tavern spell instance that grants minion stats.
+    HandStatSpell,
     /// Friendly board minion that has the given hook (Battlecry / Rally / Deathrattle).
     FriendlyHas(Hook),
     /// Friendly or tavern minion of tier <= n (Duplicating Lens).
@@ -84,6 +88,8 @@ pub enum TargetSpec {
     /// Friendly or tavern minion with a type (and not the source).
     AnyRace(Races),
     AnyRaceOther(Races),
+    /// Another friendly or Tavern minion of the specified type that can become Golden.
+    AnyGildableRaceOther(Races),
     /// Friendly or tavern minion that has a type (Lost Staff of Hamuul).
     AnyTyped,
     /// Friendly or tavern minion without Divine Shield (Boon of Light: the client offers none that
@@ -171,6 +177,9 @@ pub fn gildable_buddy(m: &crate::state::Minion) -> bool {
 
 /// Whether a minion (host card or any attached card) has a hook.
 pub fn minion_has(m: &crate::state::Minion, h: Hook) -> bool {
+    if matches!(h, Hook::Deathrattle) && !m.grave_summons.is_empty() {
+        return true;
+    }
     std::iter::once(m.card)
         .chain(m.attached.iter().copied())
         .chain(
@@ -476,7 +485,7 @@ pub fn implemented(c: CardId) -> bool {
     static CACHE: OnceLock<Vec<bool>> = OnceLock::new();
     let cache = CACHE.get_or_init(|| {
         (0..db().len())
-            .map(|i| implemented_uncached(CardId(i as u16)))
+            .map(|i| implemented_uncached(CardId(i as crate::cards::CardRepr)))
             .collect()
     });
     cache.get(c.idx()).copied().unwrap_or(false)
@@ -500,6 +509,7 @@ fn implemented_uncached(c: CardId) -> bool {
         .replace("Venomous", "")
         .replace("Stealth", "")
         .replace("Magnetic", "")
+        .replace("Resilient", "")
         .replace([',', '.', ' '], "");
     stripped.is_empty()
 }

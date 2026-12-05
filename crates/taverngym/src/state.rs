@@ -123,6 +123,11 @@ pub struct Minion {
     /// Deathrattles gained from other cards (Fish of N'Zoth); only their Deathrattle runs.
     #[serde(default)]
     pub gained_dr: Vec<CardId>,
+    #[serde(default, skip_serializing_if = "Vec::is_empty")]
+    pub temporary_deathrattles: Vec<CardId>,
+    /// Plain minions remembered by temporary Graverobber deathrattles.
+    #[serde(default, skip_serializing_if = "Vec::is_empty")]
+    pub grave_summons: Vec<(CardId, u8)>,
     /// Stat change history for debugging / the UI (empty unless logging).
     #[serde(default, skip_serializing_if = "Vec::is_empty")]
     pub mods: Vec<StatMod>,
@@ -179,6 +184,8 @@ impl Minion {
             cycle: 0,
             cycle_turn: 0,
             gained_dr: Vec::new(),
+            temporary_deathrattles: Vec::new(),
+            grave_summons: Vec::new(),
             mods: Vec::new(),
         }
     }
@@ -196,6 +203,15 @@ impl Minion {
         }
         self.attached.push(card);
         self.attachment_data.push(data);
+    }
+
+    pub(crate) fn set_attachment_data(&mut self, index: usize, data: i32) {
+        if index < self.attached.len() {
+            if self.attachment_data.len() <= index {
+                self.attachment_data.resize(index + 1, self.gift_data);
+            }
+            self.attachment_data[index] = data;
+        }
     }
 
     pub fn extend_attachments_from(&mut self, other: &Minion) {
@@ -445,6 +461,13 @@ pub struct HandCard {
     /// Tier (Faelin).
     #[serde(default)]
     pub held_gold: i32,
+    /// Extra stats granted by this physical Tavern spell when cast.
+    #[serde(default, skip_serializing_if = "is_zero_i32")]
+    pub spell_bonus: i32,
+    /// The card continues to transform at each turn start until played.
+    #[cfg(feature = "season15")]
+    #[serde(default, skip_serializing_if = "std::ops::Not::not")]
+    pub timewarped_scroll: bool,
 }
 
 /// The most Secrets a player can have in play (a rule of the game; the observation has a
@@ -484,6 +507,9 @@ pub struct ShopSlot {
     /// Buy price override for this card (Chillmere Mosaic: "They cost (1)").
     #[serde(default)]
     pub price: Option<i32>,
+    #[cfg(feature = "season15")]
+    #[serde(default, skip_serializing_if = "is_zero_i32")]
+    pub discount: i32,
     /// Kept from last turn by a Freeze: not a new card of the turn-start refill (effects
     /// that act on the cards a Refresh brought in skip it).
     #[serde(default)]
@@ -496,12 +522,21 @@ pub struct ShopSlot {
 }
 
 impl ShopSlot {
+    pub fn discount(&self) -> i32 {
+        #[cfg(feature = "season15")]
+        return self.discount;
+        #[cfg(not(feature = "season15"))]
+        0
+    }
+
     pub fn new(sid: EntityId, item: Item) -> ShopSlot {
         ShopSlot {
             sid,
             item,
             frozen: false,
             price: None,
+            #[cfg(feature = "season15")]
+            discount: 0,
             kept: false,
             filled: false,
         }
@@ -526,13 +561,27 @@ pub struct PlayerStats {
     pub cards_discarded: i32,
     pub golden_played: i32,
     pub minions_bought: i32,
+    #[serde(default, skip_serializing_if = "is_zero_i32")]
+    pub minions_bought_turn: i32,
+    #[serde(default, skip_serializing_if = "is_zero_i32")]
+    pub battlecry_buy_discount: i32,
     pub cards_bought: i32,
     pub minions_sold: i32,
     pub gold_spent_total: i32,
+    #[serde(default, skip_serializing_if = "is_zero_i32")]
+    pub season15_hero_damage: i32,
     pub gold_spent_turn: i32,
     pub refreshes: i32,
     // "this game" type bonuses (applied to instances as `pbonus_*`)
     pub undead_atk: i32,
+    #[serde(default, skip_serializing_if = "is_zero_i32")]
+    pub beast_bonus_atk: i32,
+    #[serde(default, skip_serializing_if = "is_zero_i32")]
+    pub beast_bonus_hp: i32,
+    #[serde(default, skip_serializing_if = "is_zero_i32")]
+    pub automaton_summons: i32,
+    #[serde(default, skip_serializing_if = "is_zero_i32")]
+    pub low_tier_shop_growth: i32,
     /// Health your Undead have this game: only Butchering cast with a Tavern-spell bonus gives any
     /// (the bonus's Health part).
     #[serde(default)]
@@ -607,6 +656,8 @@ pub struct PlayerStats {
     pub last_deity: bool,
     #[serde(default)]
     pub last_returned_max: i32,
+    #[serde(default, skip_serializing_if = "std::ops::Not::not")]
+    pub summoned_last_combat: bool,
     pub damage_taken_outside_combat: i32,
     pub spell_discount_next: i32,
     /// Spells cast this turn (reset at turn start).
@@ -634,6 +685,19 @@ pub struct DeityState {
 pub struct PlayerEffect {
     pub card: CardId,
     pub stacks: i32,
+    /// Nonzero buffs on individual casts, indexed by their stack position.
+    #[serde(default, skip_serializing_if = "Vec::is_empty")]
+    pub spell_bonuses: Vec<(i32, i32)>,
+}
+
+impl PlayerEffect {
+    pub fn new(card: CardId, stacks: i32) -> Self {
+        Self { card, stacks, spell_bonuses: Vec::new() }
+    }
+
+    pub(crate) fn spell_bonus(&self, stack: i32) -> i32 {
+        self.spell_bonuses.iter().find(|entry| entry.0 == stack).map_or(0, |entry| entry.1)
+    }
 }
 
 /// Something scheduled for the start of a later turn.
@@ -999,6 +1063,9 @@ pub struct Player {
     /// Presses of the Freeze button this turn (`RulesConfig::freeze_presses_per_turn`).
     #[serde(default)]
     pub freezes_this_turn: u32,
+    /// Tavern immediately before the last uninterrupted Freeze button press.
+    #[serde(default, skip_serializing_if = "Vec::is_empty")]
+    pub(crate) freeze_before: Vec<(EntityId, bool)>,
     /// This seat is exempt from `RulesConfig::turn_action_caps` (e.g. a person's seat in a
     /// game whose other seats are capped). Set by the host (`DebugCmd::ActionCap`); without
     /// a cap table nobody is capped anyway.
@@ -1197,6 +1264,7 @@ impl Player {
             actions_this_turn: 0,
             recruit_moves: RecruitMoveHistory::default(),
             freezes_this_turn: 0,
+            freeze_before: Vec::new(),
             skipping: false,
             turn_data: Vec::new(),
             tavern_turn_health: 0,
@@ -1342,4 +1410,8 @@ pub fn trinket_effects<'a>(
             .map(|p| p.card)
             .filter(|c| db().get(*c).kind.is_trinket()),
     )
+}
+
+fn is_zero_i32(value: &i32) -> bool {
+    *value == 0
 }

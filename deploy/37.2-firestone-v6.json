@@ -1,0 +1,26 @@
+{
+  "schema": 1,
+  "name": "Firestone v6",
+  "rules": "37.2-hsrl",
+  "mode": "board-replay-t1",
+  "seats": 7,
+  "terminal_frame": 20,
+  "engine": "0963576e72ab7c8a",
+  "source_commit": "20eb14f865a9d65d62757cc5bfa81588d9b83ea8",
+  "wheel_sha256": "925461b363003938ae7e31911521ed5fdaf28297ff503ea5f7a2a72b342bf1fe",
+  "audit": "artifacts/audits/37.2-firestone-v6-20261203",
+  "parent_manifest": "deploy/37.2-v1.1.json",
+  "training": {
+    "arena_plan": "banks/train-arena.json",
+    "bank_sha256": "cc5a9f45b16023fd5e2c3b08598492b2cb595297ea78abc115c255fcd851dbbb",
+    "tracks": 4374
+  },
+  "evaluation": {
+    "arena_plan": "banks/holdout-arena.json",
+    "bank_sha256": "268460f27ad1e2f9680343c61ea4b6cae94f750df3bebc31cbcf3012be591e2c",
+    "tracks": 4435,
+    "paired_games": 2016,
+    "seed_manifest": "bank-seeds.json",
+    "results": "qualification.json"
+  }
+}

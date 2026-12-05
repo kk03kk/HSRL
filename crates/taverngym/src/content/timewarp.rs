@@ -22,13 +22,12 @@ use crate::state::Pending;
 const INVESTMENT: &str = "BG34_Treasure_300";
 
 /// Timewarp "Power of X" spells (a second Hero Power; Minor Timewarp only).
-fn is_power(d: &CardDef) -> bool {
+pub(super) fn is_power(d: &CardDef) -> bool {
     d.id.starts_with("BG34_HeroPowerSpell_")
+        || (crate::config::SEASON15 && d.pools.timewarp && d.name.starts_with("Power of "))
 }
 
-/// Card-specific offer conditions (Developer Insight).
-/// Not implemented on purpose: "Jungle King / Tamuzo only if you summoned a minion in the previous
-/// combat" -- they follow the Beast type rule alone.
+/// Card-specific offer conditions from the developer notes.
 fn card_ok(c: &Ctx, side: Side, d: &CardDef) -> bool {
     let Some(pl) = c.player_ref(side) else {
         return false;
@@ -36,6 +35,16 @@ fn card_ok(c: &Ctx, side: Side, d: &CardDef) -> bool {
     let board = &c.boards[side];
     let hero = pl.hero.map(|h| db().get(h).id.as_str()).unwrap_or("");
     let has = |f: fn(&Minion) -> bool| board.iter().any(f);
+    if crate::config::SEASON15 {
+        if crate::config::season15_disabled_card(&d.id) {
+            return false;
+        }
+        if matches!(d.id.as_str(), "BG34_PreMadeChamp_004" | "BG34_Giant_595")
+            && !pl.stats.summoned_last_combat
+        {
+            return false;
+        }
+    }
     match d.id.as_str() {
         // Timewarped Skipper: not for heroes whose minions sell or cost differently.
         "BG34_Giant_072" => ![
@@ -125,7 +134,8 @@ fn eligible(c: &mut Ctx, side: Side, major: bool) -> (Vec<&'static CardDef>, Rac
     let cands: Vec<&CardDef> = db()
         .iter()
         .filter(|d| d.pools.timewarp && d.normal.is_none() && d.tier == tier)
-        .filter(|d| all || script(d.cid).is_some())
+        .filter(|d| all || script(d.cid).is_some()
+            || (crate::config::SEASON15 && d.is_minion() && crate::script::implemented(d.cid)))
         .filter(|d| {
             // One and the same type must be in the lobby and one the player is in.
             d.tw_types.is_none() || d.tw_types.intersects(Races(lobby.0 & in_types.0))
@@ -216,6 +226,7 @@ pub fn offer(c: &mut Ctx, side: Side, major: bool) -> Vec<(Item, i32)> {
     }
     let (cands, most) = eligible(c, side, major);
     let experimental = c.g.cfg.experimental_mode;
+    let limit_starcraft = experimental || crate::config::SEASON15;
 
     // Buckets: (minion?, costs 1?).
     let bucket = |d: &CardDef| (d.kind == CardKind::Minion, d.cost <= 1);
@@ -236,7 +247,7 @@ pub fn offer(c: &mut Ctx, side: Side, major: bool) -> Vec<(Item, i32)> {
             .copied()
             .filter(|d| d.kind == CardKind::Minion && d.tw_types.intersects(most))
             .filter(|d| !lead.iter().any(|x| x.cid == d.cid))
-            .filter(|d| !experimental || !is_starcraft(d) || !lead.iter().any(|x| is_starcraft(x)))
+            .filter(|d| !limit_starcraft || !is_starcraft(d) || !lead.iter().any(|x| is_starcraft(x)))
             .collect();
         let Some(d) = draw(c, pool) else { break };
         lead.push(d);
@@ -272,7 +283,7 @@ pub fn offer(c: &mut Ctx, side: Side, major: bool) -> Vec<(Item, i32)> {
             let (m, cheap) = bucket(d);
             room[usize::from(m)][usize::from(cheap)] > 0
                 && !picked.iter().any(|x| x.cid == d.cid)
-                && (!experimental || !is_starcraft(d) || !picked.iter().any(|x| is_starcraft(x)))
+                && (!limit_starcraft || !is_starcraft(d) || !picked.iter().any(|x| is_starcraft(x)))
                 // At most one card of a type that isn't the most common one.
                 && (d.tw_types.intersects(most) || !d.tw_types.intersects(used))
         };
@@ -301,10 +312,15 @@ pub fn offer(c: &mut Ctx, side: Side, major: bool) -> Vec<(Item, i32)> {
             let Some(d) = draw(c, pool) else { break };
             take(d, &mut room, &mut picked, &mut used);
         }
-        if picked.len() > best.len() {
+        let has_power = |offer: &[&CardDef]| offer.iter().any(|d| is_power(d));
+        let quality = |offer: &[&CardDef]| {
+            (offer.len(), crate::config::SEASON15 && !major && has_power(offer))
+        };
+        if quality(&picked) > quality(&best) {
             best = picked;
         }
-        if best.len() == 5 {
+        let requires_power = crate::config::SEASON15 && !major && cands.iter().any(|d| is_power(d));
+        if best.len() == 5 && (!requires_power || has_power(&best)) {
             break;
         }
     }
@@ -373,8 +389,14 @@ fn bought_inner(c: &mut Ctx, side: Side, item: Item) {
         c.cast_spell(side, card, 0, 0, 0);
         return;
     }
-    if c.g.cfg.experimental_mode {
-        c.add_timewarp_purchase(side, item);
+    if c.g.cfg.experimental_mode || crate::config::SEASON15 {
+        let eternus = crate::config::SEASON15 && c.g.turn == 1
+            && c.g.players[p].hero_is("PRE15_136236");
+        if let Some(hid) = c.add_timewarp_purchase(side, item)
+            && eternus
+        {
+            hold_in_hand(c, side, hid, 45);
+        }
     } else if c.g.players[p].hand.len() >= c.g.cfg.hand_size {
         // 追加等待牌时保留已排队卡的配对/赠礼标记，不能触发整队重建。
         c.g.players[p].queue_marks().push(Default::default());

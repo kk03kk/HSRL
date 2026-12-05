@@ -214,11 +214,15 @@ fn painter_shows_its_improvements() {
             give(&mut g, 0, ANNOY);
             play_last(&mut g, 0);
         }
-        let (a, h) = (9 * k, 6 * k);
+        let (recipients, a, h) = if cfg!(feature = "season15") {
+            ("your minions", 3 * k, 3 * k)
+        } else {
+            ("adjacent minions", 9 * k, 6 * k)
+        };
         assert_eq!(
             board_text(&mut g, 1),
             Some(format!(
-                "At the end of your turn, give adjacent minions +{a}/+{h}. After you play a \
+                "At the end of your turn, give {recipients} +{a}/+{h}. After you play a \
                  card from Tier 3 or below, improve this."
             ))
         );
@@ -278,26 +282,19 @@ fn timewarp_spells_show_the_tavern_spell_bonus() {
     g.players[0].stats.spell_hp = 1;
     // Timewarped Lubber on the board: your Tavern spells give an extra +1/+1.
     set_board(&mut g, 0, &[SKELETON, LUBBER]);
-    assert_eq!(
-        spell_text(&mut g, RAT).as_deref(),
-        Some("Give a minion +5/+4, then double its stats.")
-    );
-    assert_eq!(
-        spell_text(&mut g, NEW_RECRUIT).as_deref(),
-        Some(
-            "Give minions in the Tavern +5/+4 this game. The Tavern always has 7 cards this \
-             game."
-        )
-    );
-    // The Rat really gives that much: (1+5, 1+4), doubled.
+    let extra = i32::from(cfg!(feature = "season15"));
+    let (attack, hp) = (5 + extra, 4 + extra);
+    assert_eq!(spell_text(&mut g, RAT),
+        Some(format!("Give a minion +{attack}/+{hp}, then double its stats.")));
+    assert_eq!(spell_text(&mut g, NEW_RECRUIT),
+        Some(format!("Give minions in the Tavern +{attack}/+{hp} this game. The Tavern always has 7 cards this game.")));
     give(&mut g, 0, RAT);
     cast_on(&mut g, 0, 0);
-    assert_eq!(stats(&g, 0)[0], (12, 10));
-    // So does the New Recruit ("this game" Tavern bonus).
+    assert_eq!(stats(&g, 0)[0], (2 * (1 + attack), 2 * (1 + hp)));
     give(&mut g, 0, NEW_RECRUIT);
     play_last(&mut g, 0);
     let st = &g.players[0].stats;
-    assert_eq!((st.tavern_atk, st.tavern_hp), (5, 4));
+    assert_eq!((st.tavern_atk, st.tavern_hp), (attack, hp));
 }
 
 #[test]
@@ -341,20 +338,12 @@ fn progress_counters_show_what_is_left() {
              (1 left!)"
         )
     );
-    assert_eq!(
-        counter_text(&mut g, IMPFILTRATOR, 5).as_deref(),
-        Some(
-            "After you spend 8 Gold, give minions in the Tavern +3/+3 this game. (3 Gold \
-             left!)"
-        )
-    );
-    assert_eq!(
-        counter_text(&mut g, "BG34_PreMadeChamp_013_G", 7).as_deref(),
-        Some(
-            "After you spend 8 Gold, give minions in the Tavern +6/+6 this game. (1 Gold \
-             left!)"
-        )
-    );
+    let threshold = if cfg!(feature = "season15") { 7 } else { 8 };
+    for (card, spent, buff) in [(IMPFILTRATOR, 5, 3), ("BG34_PreMadeChamp_013_G", 7, 6)] {
+        let left = threshold - spent;
+        assert_eq!(counter_text(&mut g, card, spent),
+            Some(format!("After you spend {threshold} Gold, give minions in the Tavern +{buff}/+{buff} this game. ({left} Gold left!)")));
+    }
 }
 
 #[test]

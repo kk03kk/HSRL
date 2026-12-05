@@ -73,7 +73,8 @@ fn take_source(c: &mut Ctx, side: Side) -> bool {
         }
         return c.g.rng.below(2) == 0;
     }
-    false
+    // The preview gives no odds. Reuse the existing base Wisdomball rate.
+    crate::config::SEASON15 && c.turn_data(side, cid("PRE15_136340")) > 0 && c.g.rng.below(2) == 0
 }
 
 /// Remove the Tavern's minions (or every card), returning pool copies.

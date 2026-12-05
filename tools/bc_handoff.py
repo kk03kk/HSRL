@@ -7,7 +7,8 @@ from time import perf_counter
 
 import numpy as np
 import torch
-from taverngym import N_ACTIONS, OBS_CARDS, OBS_FLOATS, build_info
+from bc_contract import PARAMETERS
+from taverngym import N_ACTIONS, OBS_CARDS, OBS_FLOATS, build_info, server_rules_version
 from taverngym._core import BcArena
 from taverngym.bc_train import configure, json_file, play, tensors, value_target
 from taverngym.entity_policy import EntityPolicy
@@ -91,7 +92,7 @@ def main():
     model.load_state_dict(saved["model"])
     model.eval()
     n_params = sum(p.numel() for p in model.parameters() if p.requires_grad)
-    if n_params != 18_147_729:
+    if n_params != PARAMETERS[server_rules_version()]:
         raise ValueError("Unexpected number of model parameters")
     samples = check_policy(model)
     fields = {}

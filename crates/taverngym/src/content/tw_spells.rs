@@ -36,7 +36,7 @@ fn cast_each_turn(c: &mut Ctx, me: Me, card: &str) {
 /// Discover a card of Chronum cost `cost` from the Minor (Tier 3) / Major (Tier 5) Timewarp,
 /// among the cards a visit would offer this player (`timewarp::discover_cards`, as Timeworn
 /// Candelabra).
-fn discover_timewarp(c: &mut Ctx, me: Me, tier: u8, cost: i32, minions_only: bool) {
+pub(super) fn discover_timewarp(c: &mut Ctx, me: Me, tier: u8, cost: i32, minions_only: bool) {
     let cands = super::timewarp::discover_cards(c, me.side, tier == 5, cost, 3, minions_only);
     let options = cands
         .into_iter()
@@ -52,7 +52,7 @@ fn discover_timewarp(c: &mut Ctx, me: Me, tier: u8, cost: i32, minions_only: boo
 }
 
 /// Discover among pool minions matching `f` (by copies left), each option adjusted by `make`.
-fn discover_made(
+pub(super) fn discover_made(
     c: &mut Ctx,
     me: Me,
     f: impl Fn(&crate::cards::CardDef) -> bool,

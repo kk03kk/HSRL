@@ -184,10 +184,15 @@ pub fn scripts() -> Vec<(&'static str, Script)> {
             "BG36_880",
             Script {
                 spell: Some(|c, me, t| {
+                    let mut consumed = false;
                     for _ in 0..2 {
                         if let Some(kw) = c.consume_random(me.side, t, 1) {
                             c.give_kw(t, bonus_keywords(kw));
+                            consumed = true;
                         }
+                    }
+                    if consumed && c.spell_bonus != 0 {
+                        c.buff(t, c.spell_bonus, c.spell_bonus);
                     }
                 }),
                 spell_target: TargetSpec::FriendlyRace(Races::DEMON),
@@ -219,7 +224,15 @@ pub fn scripts() -> Vec<(&'static str, Script)> {
         (
             "BG28_607",
             Script {
-                spell: Some(|c, me, t| consume_n(c, me.side, t, 3, 1)),
+                spell: Some(|c, me, t| {
+                    let mut consumed = false;
+                    for _ in 0..3 {
+                        consumed |= c.consume_random(me.side, t, 1).is_some();
+                    }
+                    if consumed && c.spell_bonus != 0 {
+                        c.buff(t, c.spell_bonus, c.spell_bonus);
+                    }
+                }),
                 spell_target: TargetSpec::FriendlyRace(Races::DEMON),
                 ..E
             },
@@ -400,7 +413,8 @@ pub fn scripts() -> Vec<(&'static str, Script)> {
                     } = e
                         && *side == me.side
                         // The live 37.0.3 interaction omits the bonus on Ur'zul Sticker consumes.
-                        && *source != Some(crate::cardid!("BG35_MagicItem_154"))
+                        && (crate::config::SEASON15
+                            || *source != Some(crate::cardid!("BG35_MagicItem_154")))
                         && c.minion(*eater).is_some_and(|m| m.is(Races::DEMON))
                     {
                         c.give_kw(*eater, bonus_keywords(*kw));

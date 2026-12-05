@@ -35,14 +35,7 @@ pub fn scripts() -> Vec<(&'static str, Script)> {
         (
             "BG36_763",
             Script {
-                on_merge: Some(|g, parts| {
-                    g.counter = parts
-                        .iter()
-                        .map(|m| m.counter)
-                        .filter(|c| *c < 35)
-                        .max()
-                        .unwrap_or(0);
-                }),
+                on_merge: Some(|g, parts| merge_single_reward(g, parts, 35)),
                 on_event: Some(|c, me, e| {
                     let Event::Damaged { amount, source, .. } = e else {
                         return;
@@ -106,8 +99,7 @@ pub fn scripts() -> Vec<(&'static str, Script)> {
                 ..E
             },
         ),
-        // Lurking Leviathan: whenever you summon a Beast, give it +3 (+6) Attack and improve
-        // this permanently: each improvement adds the base amount again (+3, +6, +9...).
+        // Lurking Leviathan: each improvement adds the current patch's base again.
         (
             "BG35_602",
             Script {
@@ -122,14 +114,12 @@ pub fn scripts() -> Vec<(&'static str, Script)> {
                         return;
                     }
                     let k = c.minion(me.eid).map(|m| m.counter).unwrap_or(0);
-                    c.buff(*eid, 3 * (me.g() + k), 0);
+                    c.buff(*eid, leviathan_base() * (me.g() + k), 0);
                     c.counter_perm(me.side, me.eid, me.g());
                 }),
                 listens: ev::SUMMONED,
                 flags: flag::IMPROVES,
-                // "Whenever you summon a Beast, give it +3 Attack and improve this
-                // permanently."
-                shown: Some(|_, sh| vec![3 * (sh.g().saturating_add(sh.counter()))]),
+                shown: Some(|_, sh| vec![leviathan_base() * sh.g().saturating_add(sh.counter())]),
                 ..E
             },
         ),
@@ -275,4 +265,8 @@ pub fn leftmost_beast_attacks(c: &mut Ctx, side: Side, sid: EntityId) {
     {
         c.tavern_attack(side, b, sid);
     }
+}
+
+fn leviathan_base() -> i32 {
+    if crate::config::SEASON15 { 2 } else { 3 }
 }

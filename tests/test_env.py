@@ -1,12 +1,14 @@
 import json
 
 import numpy as np
-
 import taverngym
 
 
 def test_constants():
-    assert taverngym.N_ACTIONS == 245
+    expected = {"37.0.3": (245, 3229, 124), "37.2-hsrl": (335, 4131, 130)}
+    assert (taverngym.N_ACTIONS, taverngym.OBS_FLOATS, taverngym.OBS_CARDS) == expected[
+        taverngym.server_rules_version()
+    ]
     assert taverngym.OBS_FLOATS > 0 and taverngym.OBS_CARDS > 0
     assert taverngym.card_info(1)[0]
     assert taverngym.action_name(0) == "EndTurn"

@@ -7,6 +7,14 @@ rust-version.workspace = true
 license.workspace = true
 repository.workspace = true
 
+[features]
+default = ["season15"]
+season15 = []
+
 [dependencies]
 serde = { version = "1.0.229", features = ["derive", "rc"] }
 serde_json = "1.0.151"
+
+[[example]]
+name = "season15_eval"
+required-features = ["season15"]

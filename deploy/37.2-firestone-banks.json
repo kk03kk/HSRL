@@ -1,0 +1,32 @@
+{
+  "schema": 1,
+  "rules": "37.2-hsrl",
+  "game_build": 258741,
+  "engine": "607cc8252519601f",
+  "audit": "artifacts/audits/37.2-firestone-banks-20261202",
+  "bank_set": "v3",
+  "training": {
+    "arena_plan": "v3/arena.json",
+    "bank_sha256": "01c997f79f01d3b70f22940af824a3d90dd068f7fee3385c0c795909dd525662"
+  },
+  "evaluation": {
+    "bank": "v3/holdout.jsonl",
+    "bank_sha256": "21ea957a9ae78875f6420e4bdb7a0c2e7f49aced788dbc12532747445dd67596",
+    "seed_manifest": "seeds.json",
+    "seed_manifest_sha256": "1616c7657191223d1c1abfa0a3267c952164a729c58d19efd9617dfe0e43b7c9",
+    "seed_partition": "independent"
+  },
+  "firestone_targets_sha256": "048f336b21c902bb91684cd24cf0e1dd6a000b3f9f02525fe36361957bbfce35",
+  "bank_manifest_sha256": "7c5b9bf18c62d9d70c87934cf1cfab7c9a22be5c47286b1b34e9ac7abf7f08df",
+  "acceptance_manifest_sha256": "82403fe0d364e97238e521a945981abd72b341ff3f6728970f6ee7389d2acc7d",
+  "historical": [
+    {
+      "manifest": "artifacts/audits/37.2-official-258741-SgCc8Jbh/banks.sha256",
+      "sha256": "45e36e4ed62ec7823c9bf7ad2186495b7fb12a3b92ea64a503ba19a9e69f6e18"
+    },
+    {
+      "manifest": "artifacts/audits/37.2-calibrated-development-HD4QsyHM/development-eval/banks/banks.sha256",
+      "sha256": "d14e4b8b4f08a202d70f819a1518a4356ba57486337dc0a625c1830ca3a109a8"
+    }
+  ]
+}

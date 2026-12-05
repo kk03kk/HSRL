@@ -1,0 +1,25 @@
+{
+  "schema": 1,
+  "name": "V1.1",
+  "lineage": "B312-R2-P6",
+  "recipe": "firestone-night",
+  "iteration": 1880,
+  "engine": "607cc8252519601f",
+  "checkpoint": "artifacts/audits/37.2-firestone-night-20261203/training/snapshot-1880.pt",
+  "checkpoint_sha256": "e901126a4625cbe6b6ef291e9e075b6757a7253151d41473383c167873558426",
+  "next_game_seed": 3722587411501481280,
+  "warband_manifest": "deploy/37.2-firestone-banks.json",
+  "baseline": {
+    "protocol": "deploy/37.2-hsrl-score.json",
+    "arena_manifest": "deploy/37.2-firestone-v6.json",
+    "audit": "artifacts/audits/37.2-hsrl-score-20261203",
+    "receipt": "baseline.json",
+    "games": 2016,
+    "hsrl_score": 0.24533730158730158
+  },
+  "historical_baseline": {
+    "audit": "artifacts/audits/37.2-firestone-night-20261203",
+    "games": 4096,
+    "model_key": "candidate"
+  }
+}

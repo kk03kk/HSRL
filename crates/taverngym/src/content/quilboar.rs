@@ -168,6 +168,9 @@ pub fn scripts() -> Vec<(&'static str, Script)> {
             Script {
                 spell: Some(|c, me, t| {
                     gems_on(c, me.side, t, 3);
+                    if c.spell_bonus != 0 {
+                        c.buff(t, c.spell_bonus, c.spell_bonus);
+                    }
                     // Neighbours in the warband, or in the Tavern for a Tavern target.
                     let mut around = c.neighbors(t);
                     if c.locate(t).is_none()

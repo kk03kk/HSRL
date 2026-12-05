@@ -1,5 +1,7 @@
 # HSRL 模拟器基线
 
+现役 37.2 规则、冻结源码、Linux wheel 和验收结果见 [37.2 模拟器验收记录](reports/37.2-simulator-acceptance.md)。下文保留 37.0.3 的基线和复现入口。
+
 - 基础客户端卡表为 37.0.2.256589，运行服务器规则为 [37.0.3 热修](https://us.forums.blizzard.com/en/hearthstone/t/3703-hotfix-patch/168317)。
 - Rust 引擎、卡表和引擎测试从 HSAI 的 `46331a062332fafc6ee93ac6664fc1209e82a484` 导入，核心树为 `40d277a26eb607e1142d75257f25a3d3b2165a68`，与 HSAI 37.0.3 冻结发布 `ebc9774` 的引擎相同。HSRL 沿用 TavernGym 的 crate 和 Python 包名，保留上游许可。
 - 冻结的 37.0.2 工作区可从 Git 标签 `hsrl/37.0.2-bootstrap` 找到。37.0.3 保留 3,983 张有序卡 ID，共 32 张卡的内容或候选配置发生变化。卡表已经入库，构建、对局和验收均使用它。卡表生成器在上游资源与 37.0.2 补丁表生成的规范内容上应用 37.0.3 增量。

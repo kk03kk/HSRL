@@ -29,6 +29,8 @@ pub enum Policy {
     RushSix,
     V2,
     V2Placed,
+    #[cfg(feature = "season15")]
+    WarpedEmpire,
     Focus(catalog::Route),
 }
 
@@ -57,6 +59,8 @@ impl Policy {
             Self::RushSix => "strategy_v1_6_rush_six",
             Self::V2 => "strategy_v2_0",
             Self::V2Placed => "strategy_v2_placed",
+            #[cfg(feature = "season15")]
+            Self::WarpedEmpire => "warped_empire",
             Self::Focus(_) => "v1_focus",
         }
     }
@@ -235,6 +239,10 @@ impl PolicyState {
         seat: usize,
         counters: Option<&mut hsreplay_picks::Decisions>,
     ) -> Option<Action> {
+        #[cfg(feature = "season15")]
+        if self.policy == Policy::WarpedEmpire {
+            return super::season15::choose(game, seat, Default::default());
+        }
         let Self {
             policy,
             build,

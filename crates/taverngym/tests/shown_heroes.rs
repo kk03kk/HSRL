@@ -17,7 +17,10 @@ fn game(seed: u64) -> Game {
         ) {
             g.apply(p, Action::Choose(0)).unwrap();
         }
-        g.players[p].pending.clear();
+    }
+    for player in &mut g.players {
+        player.pending.clear();
+        player.skipping = false;
     }
     g
 }
@@ -99,13 +102,8 @@ fn selling_counts_down_flurgl_and_grows_ozumats_tentacle() {
     for _ in 0..3 {
         sell_one(&mut g);
     }
-    assert_eq!(
-        text(&mut g, ozumat).as_deref(),
-        Some(
-            "When you have space in combat, summon a 5/5 Tentacle with Taunt. (Gains +1/+1 \
-             after you sell a minion!)"
-        )
-    );
+    let expected = db().get(ozumat).text.replace("2/2", "5/5");
+    assert_eq!(text(&mut g, ozumat).as_deref(), Some(expected.as_str()));
 }
 
 #[test]

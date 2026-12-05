@@ -1,4 +1,4 @@
-"""TavernGym: a Hearthstone Battlegrounds (37.0.2.256589) solo-mode simulator with a
+"""TavernGym: a Hearthstone Battlegrounds solo-mode simulator with a
 reinforcement-learning interface.
 
 - `Game`: one eight-player game, every seat driven explicitly.
@@ -49,7 +49,8 @@ def source_hash(repo_root=REPO_ROOT):
     import zlib
 
     crates = Path(repo_root) / "crates"
-    data = crates / "taverngym" / "data" / "cards.json"
+    card_file = "cards-37.2.json" if server_rules_version().startswith("37.2-") else "cards.json"
+    data = crates / "taverngym" / "data" / card_file
     if not data.is_file():
         return None
     files = [*(crates / "taverngym" / "src").rglob("*.rs"),

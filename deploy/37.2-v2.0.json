@@ -1,0 +1,91 @@
+{
+  "schema": 1,
+  "name": "V2.0",
+  "rules": "37.2-hsrl",
+  "iteration": 3680,
+  "checkpoint": "artifacts/audits/37.2-v14-hsrl-score-from3278-20261204/training/latest.pt",
+  "checkpoint_sha256": "3531b857095661a4aa57ae89a4e2e530b705ecb42de0fdff5e7dddeca42face8",
+  "next_game_seed": "3722587467000942080",
+  "policy": {
+    "path": "artifacts/audits/37.2-v14-3680-unified-economy-20261204/round-j/candidate/policy.pt",
+    "sha256": "3348bcaf30feb109dafc2016e8633346387933dd3179daab2ab38623a65d0c0f",
+    "schema": "unified-economy-2",
+    "parent_policy_sha256": "683c522ef826db1d6ba307d76e05742c2559a8b37a31cd017f68a35a32f7cbfb",
+    "loader_dir": "artifacts/audits/37.2-v2.0-ppo-2h-20261204/loader"
+  },
+  "arena": {
+    "name": "V1.4 战团库",
+    "runtime": "artifacts/audits/37.2-v1.4-20261204",
+    "engine": "12fa9cbb4e90ee40",
+    "wheel_sha256": "45eb994c82f6fe6b3a4989f9aa1c2dd500f506d428da761c08632fa840a702a9",
+    "launcher_sha256": "9e68263fa6f10dd730fed2a4207579155bf648aa9eabc193dfc83458d6f3033f",
+    "policy_runner_sha256": "12920c7fa30393907f47e4d297ff211e068f332280225b1fe0b127451dbb560c",
+    "pool_manifest_sha256": "68836b0f019e291d81c181d86ab5e4b71d2314a5545109c57e0be4e291365962",
+    "train_bank_sha256": "a5e01162fb8985c7fd4a25445896c6678f868dd98730418e315816d1c5938570",
+    "holdout_bank_sha256": "8360378f02477ef5f45a0eb449591a0a9879bfc8e1657262109f7b07caf76365",
+    "mode": "board-replay-t1",
+    "ghost_policy": "death-turn-board",
+    "late_source_rounds": [
+      18,
+      19,
+      20
+    ]
+  },
+  "training": {
+    "train_pool_fraction": 1.0,
+    "stop_at_focal_placement": true,
+    "status": "frozen-continuation",
+    "arena_plan": "train-arena.json",
+    "recipe": "recipe.json",
+    "recipe_sha256": "964a9b4f484386471d41a14545666058240c13a5bb0310d0e9764dcd5449c40b",
+    "arena_plan_sha256": "3c82004c58b2be2bd3fa02077d957269bc5b670bca9b5a1be700f9d299d9937c",
+    "execution": "core-head-graph",
+    "stage": "artifacts/audits/37.2-v2.0-ppo-2h-20261204",
+    "optimization_receipt_sha256": "81da7291595ea4e801eed81594bd5329009988f79f3a53f7381f8033b9db5c79"
+  },
+  "evaluation": {
+    "score_name": "HSRL Score",
+    "placement_reward_tenths": [
+      10,
+      5,
+      0,
+      -1,
+      -2,
+      -4,
+      -7,
+      -10
+    ],
+    "policy": "greedy-legal-argmax",
+    "precision": "bf16",
+    "policy_batch_size": 256,
+    "workers": 8,
+    "games": 1000,
+    "shard_size": 250,
+    "lobbies": 247,
+    "seed_manifest": "../37.2-v2.0-ppo-2h-20261204/eval-seeds.json",
+    "seed_manifest_sha256": "aceb52d01396c51d2abadadda896e1298c65336b1e4d2e6d6e90262ec6400d29",
+    "paired_bootstrap": {
+      "unit": "five-tribe-lobby",
+      "weight": "per-game",
+      "resamples": 12000,
+      "seed": 37201880
+    },
+    "continuation_baseline": {
+      "directory": "artifacts/audits/37.2-v14-3680-unified-economy-20261204/scope2/confirmation",
+      "results": "artifacts/audits/37.2-v14-3680-unified-economy-20261204/scope2/confirmation/paired-summary.json",
+      "results_sha256": "07af7af3929470fe00dabad731fbf1277d740ed5e2cfc8b0b0c64591bcaabb19",
+      "original_seed_manifest_sha256": "53487c88deebe6ed9509d79e458698ae83560b98da8719512695d147b5cf2a6a",
+      "shard_sha256": {
+        "unified-0.json.gz": "742cfbd7d55b2f4767ac88ee60b38c75b2759f547c14b562355ae58741b83bad",
+        "unified-1.json.gz": "b80216086bc7fdb11fe6118062ce8fb26d65f221765cbfe6b1adef15b7ba43c3",
+        "unified-2.json.gz": "173fbee613e3f2afcbfe5e93da830c29d7f10a0c6d378d96fbc0158a54b01ca2",
+        "unified-3.json.gz": "8b7379596c08bb8243af64fef0c93072b12637e492f63f9fab4a2a63551dcc0f"
+      }
+    }
+  },
+  "provenance": {
+    "v13_manifest_sha256": "06e21bb08ca29045ef3ba2b59b653264dc6b7e65510e004f597864fd46c07dc6",
+    "ranges_sha256": "56989e4e298b8cabbce3aa031cdc39b1146816618f3d2a51ed1ee53e96e76b53",
+    "build_job": 1259020
+  }
+}

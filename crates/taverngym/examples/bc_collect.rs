@@ -1,4 +1,4 @@
-//! Export deterministic demonstrations from the shared V2.0 policy.
+//! Export deterministic demonstrations from the teacher for the selected rules profile.
 use std::fs::{self, File};
 use std::io::{self, BufWriter, Write};
 use std::path::Path;
@@ -132,7 +132,7 @@ fn main() -> Result<(), Box<dyn std::error::Error>> {
         }
         Ok(total)
     })?;
-    let manifest = json!({"format": 2, "teacher": TEACHER_POLICY.name(), "rules": taverngym::SERVER_RULES_VERSION,
+    let manifest = json!({"format": 2, "teacher": TEACHER_POLICY.name(), "rules": taverngym::server_rules_version(),
         "first_seed": first, "games": games, "rows": rows, "field": field, "row_bytes": ROW_BYTES,
         "floats": OBS_FLOATS, "cards": OBS_CARDS, "actions": N_ACTIONS, "turn_action_cap": RulesConfig::HSRL_RECRUIT_ACTIONS, "allow_move": false, "allow_cancel": false,
         "lobby": "five random of ten"});

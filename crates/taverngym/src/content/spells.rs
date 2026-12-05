@@ -184,7 +184,13 @@ pub fn scripts() -> Vec<(&'static str, Script)> {
                     vec![a.saturating_add(x), h.saturating_add(x)]
                 }),
                 ..tsp(TargetSpec::Friendly, |c, me, t| {
-                    c.play_gem(me.side, t);
+                    if c.spell_bonus == 0 {
+                        c.play_gem(me.side, t);
+                    } else {
+                        let (a, h) = c.gem_stats(me.side);
+                        c.play_gem_sized(me.side, t, a.saturating_add(c.spell_bonus),
+                            h.saturating_add(c.spell_bonus), false);
+                    }
                     // Jewelry Box gems (data 1..3): a Quilboar also gets Taunt / Divine Shield
                     // / Reborn.
                     let kw = match me.data {
@@ -291,7 +297,7 @@ pub fn scripts() -> Vec<(&'static str, Script)> {
                                 turns_left: 1,
                                 script: me.card,
                                 target: 0,
-                                a: 0,
+                                a: c.spell_bonus,
                                 b: 0,
                                 if_won: false,
                             },
@@ -299,7 +305,10 @@ pub fn scripts() -> Vec<(&'static str, Script)> {
                     }
                 }),
                 choose_one: true,
-                scheduled: Some(|c, me, _| all_friendly(c, me, 2, 2, 2)),
+                scheduled: Some(|c, me, s| {
+                    let stats = 2i32.saturating_add(s.a);
+                    all_friendly(c, me, stats, stats, 2);
+                }),
                 // "Choose One - Give your minions +2/+2; or At the start of your next turn,
                 // give your minions +2/+2 twice."
                 shown: Some(|c, sh| shown_spell_pairs(c, sh, &[(2, 2), (2, 2)])),
@@ -486,8 +495,8 @@ fn winners_bread(c: &mut Ctx, me: Me, t: EntityId) {
             turns_left: 1,
             script: me.card,
             target: t,
-            a: 4,
-            b: 6,
+            a: 4i32.saturating_add(c.spell_bonus),
+            b: 6i32.saturating_add(c.spell_bonus),
             if_won: true,
         },
     );

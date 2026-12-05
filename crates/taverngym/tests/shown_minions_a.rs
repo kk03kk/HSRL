@@ -127,8 +127,10 @@ fn leviathan_shows_its_improved_attack() {
         give(&mut g, "BG26_800"); // Manasaber, a Beast
         play_last(&mut g);
     }
-    let want = "Whenever you summon a Beast, give it +9 Attack and improve this permanently.";
-    assert_eq!(board_text(&mut g, 0), txt(want));
+    let seasonal = taverngym::config::SEASON15;
+    let improved = if seasonal { 6 } else { 9 };
+    let want = format!("Whenever you summon a Beast, give it +{improved} Attack and improve this permanently.");
+    assert_eq!(board_text(&mut g, 0), txt(&want));
     // The debug view carries it, in both languages.
     let v = taverngym::debug::view(&g, 0);
     assert_eq!(v["me"]["board"][0]["text"], want);
@@ -136,17 +138,18 @@ fn leviathan_shows_its_improved_attack() {
         v["me"]["board"][0]["text_zh"]
             .as_str()
             .unwrap()
-            .contains("+9")
+            .contains(&format!("+{improved}"))
     );
     assert_eq!(v["me"]["board"][1]["live_text"], serde_json::Value::Null);
 
-    // Golden: +6, then +12 after one summon.
+    // Golden advances by twice the normal amount.
+    let golden = if seasonal { 8 } else { 12 };
     set_board(&mut g, &["BG35_602_G"]);
     give(&mut g, "BG26_800");
     play_last(&mut g);
     assert_eq!(
         board_text(&mut g, 0),
-        txt("Whenever you summon a Beast, give it +12 Attack and improve this permanently.")
+        txt(&format!("Whenever you summon a Beast, give it +{golden} Attack and improve this permanently."))
     );
 }
 
@@ -450,9 +453,10 @@ fn counters_on_the_minion_and_on_the_player_scale_the_amounts() {
              friendly minion loses Divine Shield!)"
         )
     );
+    let attack = if taverngym::config::SEASON15 { 2 } else { 4 };
     assert_eq!(
         board_text(&mut g, 2),
-        txt("Whenever you discard a card, give your Deity +4/+2 and improve this.")
+        txt(&format!("Whenever you discard a card, give your Deity +{attack}/+2 and improve this."))
     );
     assert_eq!(
         board_text(&mut g, 3),

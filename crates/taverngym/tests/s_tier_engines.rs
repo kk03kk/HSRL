@@ -239,6 +239,7 @@ fn devilish_distractor_spell_on_it_buffs_the_tavern_for_the_game() {
     // "Whenever you cast a spell on this, give minions in the Tavern +1/+2 this game."
     // Golden: "... +2/+4 this game."
     for (distractor, a, h) in [("BG36_762", 1, 2), ("BG36_762_G", 2, 4)] {
+        let h = if cfg!(feature = "season15") { a } else { h };
         let mut g = game(36_201);
         g.players[0].gold = 10;
         set_board(&mut g, 0, &[distractor, GUARD]);
@@ -588,9 +589,11 @@ fn balinda_doubles_the_spell_cast_on_the_distractor() {
     let mut g = game(36_422);
     set_board(&mut g, 0, &["BG36_762", "BG35_883"]);
     shop(&mut g, &[GUARD]);
+    let base = stats(&g, 0)[0];
+    let hp = if cfg!(feature = "season15") { 1 } else { 2 };
     cast_at(&mut g, BANANA, 0);
-    assert_eq!(stats(&g, 0)[0], (4 + 4, 7 + 4));
-    assert_eq!(shop_stats(&g), vec![(3 + 2, 3 + 4)]);
+    assert_eq!(stats(&g, 0)[0], (base.0 + 4, base.1 + 4));
+    assert_eq!(shop_stats(&g), vec![(3 + 2, 3 + 2 * hp)]);
 }
 
 // ---------------------------------------------------------------------------- 8-10. Mechs
@@ -632,6 +635,7 @@ fn auto_reveille_magnetizes_a_volumizer_after_three_purchases() {
 fn spark_snapper_magnetizes_a_satellite_to_a_played_mech_and_improves() {
     // "Whenever you play a Mech, Magnetize a 2/3 Satellite to it and improve this." Golden: "... a
     // 4/6 Satellite..." (An improvement adds the printed amount again)
+    let bot = db().get(cid(RESCUE_BOT));
     for (snapper, k) in [("BG36_851", 1), ("BG36_851_G", 2)] {
         let mut g = game(36_510);
         set_board(&mut g, 0, &[snapper]);
@@ -645,14 +649,14 @@ fn spark_snapper_magnetizes_a_satellite_to_a_played_mech_and_improves() {
         give(&mut g, 0, RESCUE_BOT);
         play_last(&mut g, 0);
         let m = &g.players[0].board[2];
-        assert_eq!((m.atk, m.hp), (2 + 2 * k, 1 + 2 * k), "{snapper}");
+        assert_eq!((m.atk, m.hp), (bot.atk + 2 * k, bot.hp + 2 * k), "{snapper}");
         assert_eq!(m.attached.len(), 1, "{snapper}");
         assert_eq!(db().get(m.attached[0]).name, "Satellite", "{snapper}");
         // Improved: the next Satellite is one printed amount larger.
         give(&mut g, 0, RESCUE_BOT);
         play_last(&mut g, 0);
         let m = &g.players[0].board[3];
-        assert_eq!((m.atk, m.hp), (2 + 4 * k, 1 + 4 * k), "{snapper}");
+        assert_eq!((m.atk, m.hp), (bot.atk + 4 * k, bot.hp + 4 * k), "{snapper}");
         // The Snapper itself gets nothing.
         assert_eq!(stats(&g, 0)[0], own, "{snapper}");
     }
@@ -671,8 +675,9 @@ fn utility_drone_buffs_per_magnetization_at_the_end_of_the_turn() {
             let hand = g.players[0].hand.len() - 1;
             g.apply(0, Action::Magnetize { hand, board }).unwrap();
         }
+        let bot = db().get(cid(RESCUE_BOT));
         let before = stats(&g, 0);
-        assert_eq!(before[1], (2 + 8, 1 + 8), "{drone}");
+        assert_eq!(before[1], (bot.atk + 8, bot.hp + 8), "{drone}");
         g.apply(0, Action::EndTurn).unwrap(); // the others are still in their turn
         let after = stats(&g, 0);
         assert_eq!(after[0], (before[0].0 + a, before[0].1 + h), "{drone}");

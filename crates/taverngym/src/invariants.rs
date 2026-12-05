@@ -13,7 +13,7 @@ pub fn check(g: &Game) -> Vec<String> {
         if p.board.len() > g.cfg.board_size {
             bad.push(format!("p{who}: {} minions on the board", p.board.len()));
         }
-        let hand_limit = if g.cfg.experimental_mode {
+        let hand_limit = if g.cfg.experimental_mode || crate::config::SEASON15 {
             g.cfg.hand_size.max(p.timewarp_hand_limit)
         } else {
             g.cfg.hand_size

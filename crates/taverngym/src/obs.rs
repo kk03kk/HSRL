@@ -11,19 +11,19 @@ use crate::engine::{Game, Phase};
 use crate::state::{Item, Minion, Pending};
 use crate::types::{Kw, PlayerId, Races};
 
-pub const MINION_F: usize = 8 + Kw::NAMES.len() + Races::COUNT;
+pub const MINION_F: usize = 8 + Kw::NAMES.len() + Races::COUNT + 4 * crate::config::SEASON15 as usize;
 /// Item header: present, is-minion, cost, locked, temporary, Choose-One-combined, frozen
 /// (Tavern: frozen; hand: dies if played this turn, Tomb Turning), kept from last turn
 /// (Tavern), marked (Tavern: Darkmoon Ticket; hand: linked group).
-pub const ITEM_F: usize = 9 + MINION_F;
-pub const GLOBAL_F: usize = 42 + Races::COUNT;
+pub const ITEM_F: usize = 9 + MINION_F + 4 * crate::config::SEASON15 as usize;
+pub const GLOBAL_F: usize = 42 + Races::COUNT + 8 * crate::config::SEASON15 as usize;
 /// Active Quests shown (present, progress / goal each).
 pub const N_QUESTS: usize = 3;
 pub const QUEST_F: usize = 2;
 /// Secrets in play shown: a player holds at most 5 (the Hearthstone limit; Akazamzarak's
 /// four plus one from a trinket).
 pub const N_SECRETS: usize = crate::state::MAX_SECRETS;
-pub const OPP_F: usize = 9;
+pub const OPP_F: usize = 9 + 2 * crate::config::SEASON15 as usize;
 pub const N_OPP: usize = 7;
 /// Opponent warband memory (last seen boards, 7 minions each).
 pub const OPP_BOARD_F: usize = N_OPP * N_BOARD * MINION_F;
@@ -79,9 +79,33 @@ fn push_minion(f: &mut Vec<f32>, m: Option<&Minion>) {
     for i in 0..Races::COUNT {
         f.push((m.races.0 >> i & 1) as f32);
     }
+    #[cfg(feature = "season15")]
+    {
+        f.push(crate::content::mission_progress(m));
+        // Number of summons granted by enchantments. Intrinsic Deathrattles are known
+        // from the card ID; the learner needs these counts to choose a Ritual carrier.
+        let grave_summons: f32 = m.grave_summons.iter().map(|&(_, count)| count as f32).sum();
+        let ritual = crate::cardid!("PRE15_135260");
+        let ritual_summons = 2 * m.gained_dr.iter().filter(|&&card| card == ritual).count();
+        f.push((grave_summons + ritual_summons as f32) / 3.0);
+        // Only counters displayed to the player, in their printed units.
+        let card = db().normal_of(m.card);
+        let shown = if card == crate::cardid!("BG33_823") {
+            Some((9 - m.counter).max(0))
+        } else if card == crate::cardid!("BG32_822") || card == crate::cardid!("BG26_523") {
+            Some((1 + i32::from(m.golden)).saturating_add(m.counter).saturating_mul(2))
+        } else {
+            None
+        };
+        f.extend([f32::from(shown.is_some()), shown.unwrap_or_default() as f32 / 10.0]);
+    }
 }
 
-fn push_item(f: &mut Vec<f32>, it: Option<&Item>, cost: i32, locked: u8, flags: [bool; 5]) {
+fn push_item(
+    f: &mut Vec<f32>, it: Option<&Item>, cost: i32, hand: Option<&crate::state::HandCard>, flags: [bool; 5],
+    costs_health: Option<bool>,
+) {
+    let locked = hand.map_or(0, |h| h.locked);
     let [temp, comb, frozen, kept, marked] = flags.map(|b| b as u8 as f32);
     let head = |minion: f32| {
         [
@@ -97,7 +121,10 @@ fn push_item(f: &mut Vec<f32>, it: Option<&Item>, cost: i32, locked: u8, flags: 
         ]
     };
     match it {
-        None => f.extend(std::iter::repeat_n(0.0, ITEM_F)),
+        None => {
+            f.extend(std::iter::repeat_n(0.0, ITEM_F));
+            return;
+        }
         Some(Item::Minion(m)) => {
             f.extend(head(1.0));
             push_minion(f, Some(m));
@@ -111,6 +138,11 @@ fn push_item(f: &mut Vec<f32>, it: Option<&Item>, cost: i32, locked: u8, flags: 
             f.push(db().get(*card).tier as f32 / 6.0);
             f.extend(std::iter::repeat_n(0.0, MINION_F - 5));
         }
+    }
+    if crate::config::SEASON15 {
+        f.push(hand.map_or(0, |h| h.held_gold) as f32 / 45.0);
+        f.push(hand.map_or(0, |h| h.spell_bonus) as f32 / 6.0);
+        f.extend([f32::from(costs_health.is_some()), f32::from(costs_health.unwrap_or(false))]);
     }
 }
 
@@ -208,6 +240,19 @@ pub fn observe_view(g: &Game, p: PlayerId, all: bool) -> Observation {
         f.push((g.lobby_races.0 >> i & 1) as f32);
     }
 
+    if crate::config::SEASON15 {
+        f.extend([
+            pl.stats.minions_bought_turn as f32 / 5.0,
+            pl.stats.cards_discarded as f32 / 10.0,
+            f32::from(pl.stats.summoned_last_combat),
+            1.0,
+            pl.stats.gold_spent_turn as f32 / 10.0,
+            1.0,
+            pl.stats.beast_bonus_atk as f32 / 10.0,
+            pl.stats.beast_bonus_hp as f32 / 10.0,
+        ]);
+    }
+
     // ---- active Quests
     for i in 0..N_QUESTS {
         match pl.quests.get(i) {
@@ -269,9 +314,10 @@ pub fn observe_view(g: &Game, p: PlayerId, all: bool) -> Observation {
             &mut f,
             h.map(|h| &h.item),
             0,
-            h.map(|h| h.locked).unwrap_or(0),
+            h,
             h.map(|h| [h.temporary, h.combined, doomed(h), false, h.group != 0])
                 .unwrap_or_default(),
+            None,
         );
         c.push(h.map(|h| card_index(h.item.card())).unwrap_or(0));
     }
@@ -281,7 +327,7 @@ pub fn observe_view(g: &Game, p: PlayerId, all: bool) -> Observation {
     for i in 0..N_SHOP {
         let s = pl.shop.get(i);
         // The price this card would cost now (per-card overrides and discounts included).
-        let cost = g.slot_price(p, i).map_or(0, |x| x.0);
+        let price = g.slot_price(p, i);
         let flags = s.map_or([false; 5], |s| {
             [
                 false,
@@ -291,7 +337,7 @@ pub fn observe_view(g: &Game, p: PlayerId, all: bool) -> Observation {
                 tickets.contains(&(s.sid as i32)),
             ]
         });
-        push_item(&mut f, s.map(|s| &s.item), cost, 0, flags);
+        push_item(&mut f, s.map(|s| &s.item), price.map_or(0, |x| x.0), None, flags, price.map(|x| x.1));
         c.push(s.map(|s| card_index(s.item.card())).unwrap_or(0));
     }
     // ---- pending options
@@ -360,7 +406,12 @@ pub fn observe_view(g: &Game, p: PlayerId, all: bool) -> Observation {
             v.extend(std::iter::repeat_n(0.0, ITEM_F - 1));
             f.extend(v);
         } else {
-            push_item(&mut f, item, o.map(|x| x.2).unwrap_or(0), 0, [false; 5]);
+            let hand = match pl.pending.last() {
+                Some(Pending::Target { options, .. }) => options.get(i)
+                    .and_then(|eid| pl.hand.iter().find(|h| h.hid == *eid)),
+                _ => None,
+            };
+            push_item(&mut f, item, o.map(|x| x.2).unwrap_or(0), hand, [false; 5], None);
         }
         c.push(o.map(|x| x.1).unwrap_or(0));
     }
@@ -379,6 +430,13 @@ pub fn observe_view(g: &Game, p: PlayerId, all: bool) -> Observation {
         pl.next_opponent
     }
     .filter(|_| g.phase == Phase::Recruit);
+    let push_age = |floats: &mut Vec<f32>, other: PlayerId| {
+        if crate::config::SEASON15 {
+            let seen = pl.scouted.get(other).map_or(0, |s| s.turn);
+            let known = seen > 0 && seen <= g.turn;
+            floats.extend([f32::from(known), if known { (g.turn - seen) as f32 / 10.0 } else { 0.0 }]);
+        }
+    };
     for i in 0..N_OPP {
         if g.cfg.player_view_150 {
             if let Some(other) = others.get(i).copied().filter(|o| Some(*o) == encounter) {
@@ -395,6 +453,7 @@ pub fn observe_view(g: &Game, p: PlayerId, all: bool) -> Observation {
                     1.,
                 ]);
                 c.push(g.players[other].hero.map(card_index).unwrap_or(0));
+                push_age(&mut f, other);
             } else {
                 f.extend([0.; OPP_F]);
                 c.push(0);
@@ -414,6 +473,7 @@ pub fn observe_view(g: &Game, p: PlayerId, all: bool) -> Observation {
                     0.0,
                     0.0,
                 ]);
+                if crate::config::SEASON15 { f.extend([0.0, 0.0]); }
                 c.push(0);
             }
             Some(o) => {
@@ -429,6 +489,7 @@ pub fn observe_view(g: &Game, p: PlayerId, all: bool) -> Observation {
                     (pl.next_opponent == Some(o.id)) as u8 as f32,
                 ]);
                 c.push(o.hero.map(card_index).unwrap_or(0));
+                push_age(&mut f, o.id);
             }
             None => {
                 f.extend(std::iter::repeat_n(0.0, OPP_F));

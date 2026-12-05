@@ -33,16 +33,10 @@ fn november_4_server_bans_are_default_but_historical_override_is_explicit() {
             ..RulesConfig::default()
         },
     );
-    assert!(
-        historical
-            .trinket_universe
-            .contains(&cid("BG36_MagicItem_412"))
-    );
-    assert!(
-        historical
-            .trinket_universe
-            .contains(&cid("BG36_MagicItem_412t2"))
-    );
+    for id in ["BG36_MagicItem_412", "BG36_MagicItem_412t2"] {
+        // Both versions were removed from the underlying pool in Season 15.
+        assert_eq!(historical.trinket_universe.contains(&cid(id)), !cfg!(feature = "season15"));
+    }
 }
 
 #[test]
@@ -164,7 +158,12 @@ fn a_full_hand_timewarp_purchase_preserves_existing_protected_queue_links() {
         let item = taverngym::state::Item::Minion(c.new_minion(0, cid("BGS_115")));
         taverngym::content::timewarp::bought(c, 0, item);
     });
-    assert_eq!(g.players[0].hand_queue.len(), 2);
+    if cfg!(feature = "season15") {
+        assert_eq!(g.players[0].hand_queue.len(), 1);
+        assert_eq!(g.players[0].hand[10].item.card(), cid("BGS_115"));
+    } else {
+        assert_eq!(g.players[0].hand_queue.len(), 2);
+    }
     assert_eq!(g.players[0].hand_queue_marks[0], mark);
     assert_eq!(g.players[0].hand[9].link, mark.hid);
     assert!(taverngym::invariants::check(&g).is_empty());

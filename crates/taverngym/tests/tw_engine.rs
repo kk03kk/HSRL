@@ -8,10 +8,11 @@ use common::*;
 fn lubber_adds_to_the_tavern_spell_bonus() {
     let mut g = game(1);
     assert_eq!(g.with_recruit(0, |c| c.spell_extra(0)), (0, 0));
+    let bonus = if cfg!(feature = "season15") { 2 } else { 1 };
     set_board(&mut g, 0, &["BG34_Giant_066"]);
-    assert_eq!(g.with_recruit(0, |c| c.spell_extra(0)), (1, 1));
+    assert_eq!(g.with_recruit(0, |c| c.spell_extra(0)), (bonus, bonus));
     set_board(&mut g, 0, &["BG34_Giant_066_G", "BG34_Giant_066"]);
-    assert_eq!(g.with_recruit(0, |c| c.spell_extra(0)), (3, 3));
+    assert_eq!(g.with_recruit(0, |c| c.spell_extra(0)), (3*bonus, 3*bonus));
 }
 
 #[test]

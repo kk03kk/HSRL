@@ -111,8 +111,7 @@ pub fn scripts() -> Vec<(&'static str, Script)> {
                 ..E
             },
         ),
-        // Hooktusk, Master Marauder: after you Discover a card, give your other Pirates +1/+1
-        // (+2/+2), improved (by the base) by Golden minions you played this game.
+        // Hooktusk, Master Marauder: the bonus is improved by Golden minions played.
         (
             "BG36_344",
             Script {
@@ -121,21 +120,26 @@ pub fn scripts() -> Vec<(&'static str, Script)> {
                         return;
                     }
                     let n = c.player_ref(me.side).map_or(0, |p| p.stats.golden_played);
-                    let k = me.g() * (1 + n);
-                    for t in c.friendly_where(me.side, |m| m.is(Races::PIRATE)) {
+                    let k = hooktusk_bonus(me.g(), n);
+                    for t in c.friendly_where(me.side, |m| {
+                        m.is(Races::PIRATE) && (!crate::config::SEASON15 || m.eid != me.eid)
+                    }) {
                         c.buff(t, k, k);
                     }
                 }),
                 listens: ev::DISCOVERED,
-                // "After you Discover a card, give your Pirates +1/+1. (Improved by
-                // Golden minions you played this game!)"
                 shown: Some(|c, sh| {
                     let n = c.player_ref(sh.side).map_or(0, |p| p.stats.golden_played);
-                    let k = sh.g() * (1 + n);
+                    let k = hooktusk_bonus(sh.g(), n);
                     vec![k, k]
                 }),
                 ..E
             },
         ),
     ]
+}
+
+fn hooktusk_bonus(golden_factor: i32, played: i32) -> i32 {
+    let base = if crate::config::SEASON15 { 2 } else { 1 };
+    base * golden_factor * (1 + played)
 }

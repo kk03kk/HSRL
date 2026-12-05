@@ -66,15 +66,16 @@ fn nomi_buffs_the_tavern_this_game() {
         .iter()
         .filter_map(|s| s.item.as_minion().map(|m| (m.atk, m.hp)))
         .collect();
+    let bonus = if cfg!(feature = "season15") { (15, 15) } else { (12, 9) };
     for (b, a) in before.iter().zip(&after) {
-        assert_eq!((a.0 - b.0, a.1 - b.1), (12, 9));
+        assert_eq!((a.0 - b.0, a.1 - b.1), bonus);
     }
-    assert_eq!(g.players[0].stats.tavern_atk, 12);
-    assert_eq!(g.players[0].stats.tavern_hp, 9);
+    assert_eq!(g.players[0].stats.tavern_atk, bonus.0);
+    assert_eq!(g.players[0].stats.tavern_hp, bonus.1);
     // A non-Elemental does nothing.
     give(&mut g, 0, JAZZER);
     play_last(&mut g, 0);
-    assert_eq!(g.players[0].stats.tavern_atk, 12);
+    assert_eq!(g.players[0].stats.tavern_atk, bonus.0);
 }
 
 #[test]
@@ -197,6 +198,15 @@ fn nalaa_buffs_one_minion_of_each_type_on_a_spell() {
     give(&mut g, 0, GEM);
     cast_on(&mut g, 0, 0);
     let s = stats(&g, 0);
+    if cfg!(feature = "season15") {
+        assert_eq!(s, vec![(14, 14), (2, 8), (7, 14)]);
+        // With a distinct tribe and an all-type minion, both receive the end-of-turn buff.
+        set_board(&mut g, 0, &[NALAA, PIPER]);
+        g.players[0].stats.tavern_spells_cast_turn = 2;
+        g.apply(0, Action::EndTurn).unwrap();
+        assert_eq!(stats(&g, 0), vec![(18, 18), (7, 13)]);
+        return;
+    }
     // Nalaa has no type: only the Blood Gem's +1/+1.
     assert_eq!(s[0], (13, 13));
     // Exactly one of the two Quilboar gets +4/+3.
@@ -250,7 +260,9 @@ fn lil_quilboar_gems_your_quilboar() {
     let m = c.minion(piper).unwrap();
     assert_eq!((m.atk, m.hp, m.gems), (5, 11, 3));
     let m = c.minion(nalaa).unwrap();
-    assert_eq!((m.atk, m.hp), (12, 12));
+    let received = if cfg!(feature = "season15") { 3 } else { 0 };
+    let base = db().get(cid(NALAA));
+    assert_eq!((m.atk, m.hp, m.gems), (base.atk + received, base.hp + received, received as u16));
     // Reborn comes back after the Deathrattle: no gems on it.
     assert_eq!(c.boards[0].len(), 3);
     assert_eq!((c.boards[0][0].atk, c.boards[0][0].hp), (5, 1));
@@ -310,7 +322,14 @@ fn henchman_copies_the_second_kill() {
 fn botani_and_tipper_at_end_of_turn() {
     let mut g = game(10);
     set_board(&mut g, 0, &[BOTANI, TIPPER]);
-    // Turn 1: 3 unspent Gold.
+    if cfg!(feature = "season15") {
+        let gold = g.players[0].gold;
+        assert_eq!(g.players[0].max_gold_bonus, 0);
+        g.apply(0, Action::Activate(1)).unwrap();
+        assert_eq!(g.players[0].gold, gold - 1);
+        assert_eq!(g.players[0].max_gold_bonus, 1);
+    }
+    // The 37.0 Tipper uses unspent gold at turn end.
     end_turn_all(&mut g);
     assert_eq!(g.players[0].max_gold_bonus, 1);
     let hand = hand_cards(&g, 0);
@@ -382,7 +401,7 @@ fn zerus_transforms_and_keeps_its_stats() {
     assert_eq!(g.players[0].hand.len(), 10);
     let m = &g.players[0].board[0];
     let d = db().get(m.card);
-    assert!(d.is_golden() && d.pools.timewarp && d.name != "Timewarped Zerus");
+    assert!(d.is_golden() && db().get(d.normal.unwrap()).pools.timewarp && d.name != "Timewarped Zerus");
     assert_eq!((m.atk, m.hp), (12, 12));
 }
 
@@ -441,6 +460,12 @@ fn bloodbinder_gives_gems_and_bandit_discards_one() {
     let mut g = game(15);
     set_board(&mut g, 0, &[BLOODBINDER, BANDIT]);
     end_turn_all(&mut g);
+    if cfg!(feature = "season15") {
+        assert!(g.players[0].hand.is_empty());
+        g.apply(0, Action::Activate(0)).unwrap();
+        g.apply(0, Action::Activate(1)).unwrap();
+        g.apply(0, Action::Choose(0)).unwrap();
+    }
     // Bloodbinder (left) gives 5 Blood Gems first; Bandit discards one of them and plays 4
     // Blood Gems on each minion.
     let hand = &g.players[0].hand;

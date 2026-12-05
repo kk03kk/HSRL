@@ -2,7 +2,7 @@
 
 use super::*;
 
-fn spell_stats(c: &mut Ctx, side: Side, a: i32, h: i32) {
+pub(super) fn spell_stats(c: &mut Ctx, side: Side, a: i32, h: i32) {
     if let Some(p) = c.player(side) {
         p.stats.spell_atk = p.stats.spell_atk.saturating_add(a);
         p.stats.spell_hp = p.stats.spell_hp.saturating_add(h);

@@ -1,0 +1,240 @@
+{
+  "version": "V2.1",
+  "iteration": 5513,
+  "training_recipe": {
+    "train_bank_sha256": "087454ea81f57ab32da9a66ca668056a42bff432c41b8c46f2e5a3aaa664fae0",
+    "train_arena_plan": "train-arena.json",
+    "previous_train_bank_sha256": "a5e01162fb8985c7fd4a25445896c6678f868dd98730418e315816d1c5938570",
+    "engine": "5976fa5d66d28685",
+    "saving_reserve_seconds": 60,
+    "slurm_window_seconds": 10800,
+    "train_reward": [
+      1.0,
+      0.5,
+      0.0,
+      -0.1,
+      -0.2,
+      -0.4,
+      -0.7,
+      -1.0
+    ],
+    "inherit_placement_utility": [
+      1.0,
+      0.5,
+      0.0,
+      -0.1,
+      -0.2,
+      -0.4,
+      -0.7,
+      -1.0
+    ],
+    "parent_iteration": 5513,
+    "next_game_seed": "3722587467001411328",
+    "parent_sha256": "cad31cc820f3c5ff7f31ccbc615ef73d5ed9416e53e35910443a04298f615c25",
+    "temperature": 2.0,
+    "ghost_policy": "death-turn-board",
+    "full_h100": true,
+    "terminal_at_focal_placement": true,
+    "wheel_sha256": "4582f2adef30adafe20cbaa4d7fbed17e9b96a63476312c237e01ad2c9870713",
+    "ppo_contract": {
+      "root": {
+        "games": 256,
+        "concurrent": 256,
+        "workers": 8,
+        "policy_batch_size": 256,
+        "precision": "bf16",
+        "minibatch": 2048,
+        "microbatch": 512,
+        "actors": 1,
+        "resident_rollout": true,
+        "bc_kl_scale": 0,
+        "kl_check_every": 8,
+        "snapshot_every": 97
+      },
+      "branch": {
+        "temperature": 2.0,
+        "continuation_lr": 7.5e-06,
+        "entropy": 0.002,
+        "target_kl": 0.02,
+        "rollback_kl": 0.05
+      },
+      "recipe": {
+        "discount": 1,
+        "gae_lambda": 0.995,
+        "clip": 0.2,
+        "epochs_per_rollout": 1,
+        "grad_norm": 1,
+        "value": 0.5,
+        "placement": 0.05
+      }
+    },
+    "reward_mode": "hsrl-score"
+  },
+  "arena": {
+    "name": "HSRL V2.1",
+    "runtime": "artifacts/audits/37.2-percentile-finale-20261205",
+    "engine": "5976fa5d66d28685",
+    "wheel_sha256": "4582f2adef30adafe20cbaa4d7fbed17e9b96a63476312c237e01ad2c9870713",
+    "launcher_sha256": "9e68263fa6f10dd730fed2a4207579155bf648aa9eabc193dfc83458d6f3033f",
+    "policy_runner_sha256": "12920c7fa30393907f47e4d297ff211e068f332280225b1fe0b127451dbb560c",
+    "pool_manifest_sha256": "a4ee05015eaefa25e1172cc6530c5fa17350ace1847295f2cade04670e5b8417",
+    "train_bank_sha256": "087454ea81f57ab32da9a66ca668056a42bff432c41b8c46f2e5a3aaa664fae0",
+    "holdout_bank_sha256": "f80bcdec14c2a303e936cf7a1730a1947d98f8520d376f699e75a6f9e5fbe978",
+    "mode": "board-replay-t1",
+    "ghost_policy": "death-turn-board",
+    "late_source_rounds": [
+      18,
+      19,
+      20
+    ]
+  },
+  "initial_checkpoint": "artifacts/audits/37.2-5513-headless-microbatch-ready-20261205/training/latest.pt",
+  "initial_checkpoint_sha256": "a26a5acec21d531f28d4b60ecf5f49997b02a24b12d175e0f9feeb9e628b3132",
+  "historical_origin_checkpoint": "artifacts/audits/37.2-v2.0-from4084-20261205/stage-03-cutoff/checkpoint.pt",
+  "historical_origin_sha256": "cad31cc820f3c5ff7f31ccbc615ef73d5ed9416e53e35910443a04298f615c25",
+  "source_policy": {
+    "path": "artifacts/audits/37.2-v2.0-from4084-20261205/stage-03-cutoff/final-policy.pt",
+    "sha256": "81e936d0a69360369e464f0070bf090bbc11693b880c92447ba17ed15f1ea770",
+    "schema": "unified-economy-2",
+    "parent_policy_sha256": "683c522ef826db1d6ba307d76e05742c2559a8b37a31cd017f68a35a32f7cbfb",
+    "loader_dir": "artifacts/audits/37.2-v2.0-ppo-2h-20261204/loader"
+  },
+  "inference": "main-model-only",
+  "execution": "microbatch-graph",
+  "stages": 3,
+  "minutes_per_stage": 180,
+  "reserve_seconds": 60,
+  "panel_games": 2016,
+  "panel_count": 3,
+  "donor_counts": {
+    "train": 2374,
+    "holdout": 2269
+  },
+  "board_counts": {
+    "train": 4718,
+    "holdout": 4677
+  },
+  "protocol": {
+    "rewards_tenths": [
+      10,
+      5,
+      0,
+      -1,
+      -2,
+      -4,
+      -7,
+      -10
+    ],
+    "policy": "greedy-legal-argmax",
+    "promote_min_delta": 0.01,
+    "promotion_lower_confidence_pct": 98.3333333333,
+    "rollback_max_delta": -0.02,
+    "rollback_ci": 0.95,
+    "bootstrap_samples": 24000
+  },
+  "policy": {
+    "path": "artifacts/audits/37.2-v21-5513-9h-20261205/V2.1-5513-main-model.pt",
+    "sha256": "bb8e179f230d2312a037d7bdbacba42d2249454aae952991421513221d20d9d4",
+    "schema": "main-model-only",
+    "iteration": 5513
+  },
+  "campaign": {
+    "directory": "artifacts/audits/37.2-v21-5513-9h-20261205",
+    "panel_lock": "artifacts/audits/37.2-v21-5513-9h-20261205/panels.json",
+    "evaluation_panels": [
+      {
+        "path": "artifacts/audits/37.2-v21-5513-9h-20261205/panel-01.json",
+        "sha256": "11d59c3b7732ff6b485a30a7a248e88af781544e2dbeee6a2de8b99be7a16709",
+        "games": 2016,
+        "lobbies": 252,
+        "shard_size": 252
+      },
+      {
+        "path": "artifacts/audits/37.2-v21-5513-9h-20261205/panel-02.json",
+        "sha256": "6fd9d2a619aa9e733c90bd772ef445dd2d4472c0c5a9f9e6c9c38edcb46aaa25",
+        "games": 2016,
+        "lobbies": 252,
+        "shard_size": 252
+      },
+      {
+        "path": "artifacts/audits/37.2-v21-5513-9h-20261205/panel-03.json",
+        "sha256": "ebab88897d01b30b933d276a200b2808d9710797e624d33464c9ed1f79b86145",
+        "games": 2016,
+        "lobbies": 252,
+        "shard_size": 252
+      }
+    ],
+    "first_stage_launch": "artifacts/audits/37.2-v21-5513-9h-20261205/stage-01/launch.json",
+    "status": "completed",
+    "best_checkpoint": "artifacts/audits/37.2-v21-5513-9h-20261205/best-checkpoint.json",
+    "best_iteration": 6240,
+    "latest_iteration": 7729,
+    "summary": "artifacts/audits/37.2-v21-5513-9h-20261205/summary.md",
+    "endpoints": [
+      {
+        "iteration": 5513,
+        "checkpoint": "artifacts/audits/37.2-5513-headless-microbatch-ready-20261205/training/latest.pt",
+        "checkpoint_sha256": "a26a5acec21d531f28d4b60ecf5f49997b02a24b12d175e0f9feeb9e628b3132",
+        "policy": "artifacts/audits/37.2-v21-5513-9h-20261205/V2.1-5513-main-model.pt",
+        "policy_sha256": "bb8e179f230d2312a037d7bdbacba42d2249454aae952991421513221d20d9d4"
+      },
+      {
+        "iteration": 6240,
+        "checkpoint": "artifacts/audits/37.2-v21-5513-9h-20261205/stage-01/training/latest.pt",
+        "checkpoint_sha256": "e8424827c06c28c4031eb5945f03fa29a05ce8c32d624abf837c6371c00c745d",
+        "policy": "artifacts/audits/37.2-v21-5513-9h-20261205/stage-01/final-policy.pt",
+        "policy_sha256": "350045f930310067fc4fbadd24f3fd08564a8c6448aa323d3748a99889ec670f"
+      },
+      {
+        "iteration": 6984,
+        "checkpoint": "artifacts/audits/37.2-v21-5513-9h-20261205/stage-02/training/latest.pt",
+        "checkpoint_sha256": "abf655dd451410f6c3314387d3b9c8b090a0650a7457458fd8afbe00aa04b236",
+        "policy": "artifacts/audits/37.2-v21-5513-9h-20261205/stage-02/final-policy.pt",
+        "policy_sha256": "ef3174fbc5c7fc53dfc887bdcb9b74bfb62f6a730feccf41c652c5e90e8ab948"
+      },
+      {
+        "iteration": 7729,
+        "checkpoint": "artifacts/audits/37.2-v21-5513-9h-20261205/stage-03/training/latest.pt",
+        "checkpoint_sha256": "b48b626d6e37c646a1eb24ab64645e39a6a1c08a97311310d4893a628042dcdf",
+        "policy": "artifacts/audits/37.2-v21-5513-9h-20261205/stage-03/final-policy.pt",
+        "policy_sha256": "5d9342d92b0e4712958e95d7a4bde88d1886f8144e94cd0578c141ae036bbbbf"
+      }
+    ]
+  },
+  "research_candidates": [
+    {
+      "schema": "main-model-only",
+      "variant": "V2.1-midpoint-6984-7729",
+      "weights": [
+        0.5,
+        0.5
+      ],
+      "parents": [
+        {
+          "iteration": 6984,
+          "policy_sha256": "ef3174fbc5c7fc53dfc887bdcb9b74bfb62f6a730feccf41c652c5e90e8ab948"
+        },
+        {
+          "iteration": 7729,
+          "policy_sha256": "5d9342d92b0e4712958e95d7a4bde88d1886f8144e94cd0578c141ae036bbbbf"
+        }
+      ],
+      "engine": "5976fa5d66d28685",
+      "policy_sha256": "b08361748131b672485410ed13c68a5a1e7c3b96c2aa8ddc5ad3c57a41f67466",
+      "parity_states": 64,
+      "tensors": 129,
+      "approved_for_promotion": false,
+      "policy": "artifacts/audits/37.2-v21-system-audit/midpoint/V2.1-midpoint-6984-7729.pt",
+      "confirmation": {
+        "games": 2016,
+        "score": 0.20833333333333334,
+        "reference": 6240,
+        "paired_delta": 0.07971230158730158,
+        "paired_ci95": [
+          0.04617,
+          0.11353
+        ]
+      }
+    }
+  ]
+}

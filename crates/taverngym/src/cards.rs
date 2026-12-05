@@ -57,28 +57,30 @@ macro_rules! cardid {
     }};
 }
 
-/// Dense index into the card database.
+#[cfg(not(feature = "season15"))]
+pub type CardRepr = u16;
+#[cfg(feature = "season15")]
+pub type CardRepr = u32;
+
+/// Dense index into the card database, plus optional owned-instance bits.
 #[derive(Clone, Copy, PartialEq, Eq, Hash, PartialOrd, Ord, Serialize, Deserialize, Default)]
-pub struct CardId(pub u16);
+pub struct CardId(pub CardRepr);
 
 impl CardId {
-    /// Marks a second instance of a card that keeps its own state: Souvenir Stand's copy of
-    /// a trinket the player already owns. It has the same card data and script (`db().get`
-    /// and `script` ignore the mark) but is a different key for per-card counters.
-    pub const COPY: u16 = 0x8000;
-    /// The table has fewer than 4096 definitions. Four high bits distinguish up to
-    /// sixteen owned instances (Eclipse, Souvenir Stand, Cubes), without changing
-    /// the historic first-copy bit or any unmarked card index.
-    pub const INSTANCE_MASK: u16 = 0xf000;
-    pub const BASE_MASK: u16 = !Self::INSTANCE_MASK;
+    // The 37.0.3 wire encoding stays 12+4 bits. Season 15 uses 16+4 bits,
+    // because 4,288 definitions no longer fit in 12 bits.
+    const BASE_BITS: u32 = if crate::config::SEASON15 { 16 } else { 12 };
+    pub const COPY: CardRepr = 1 << (Self::BASE_BITS + 3);
+    pub const INSTANCE_MASK: CardRepr = 0xf << Self::BASE_BITS;
+    pub const BASE_MASK: CardRepr = (1 << Self::BASE_BITS) - 1;
     pub const INSTANCES: u16 = 16;
     pub fn instance(self, ordinal: u16) -> CardId {
         assert!(ordinal < Self::INSTANCES);
-        let mark = (ordinal >> 1) | ((ordinal & 1) << 3);
-        CardId(self.base().0 | (mark << 12))
+        let mark = ((ordinal >> 1) | ((ordinal & 1) << 3)) as CardRepr;
+        CardId(self.base().0 | (mark << Self::BASE_BITS))
     }
     pub fn instance_ordinal(self) -> u16 {
-        let mark = self.0 >> 12;
+        let mark = (self.0 >> Self::BASE_BITS) as u16;
         ((mark & 7) << 1) | (mark >> 3)
     }
     pub fn copy(self) -> CardId {
@@ -223,6 +225,8 @@ struct RawDb {
     #[serde(default)]
     meta: RawMeta,
     cards: Vec<RawCard>,
+    #[serde(default)]
+    aliases: std::collections::BTreeMap<String, String>,
 }
 
 #[derive(Deserialize, Default)]
@@ -236,6 +240,8 @@ pub struct RawMeta {
 #[derive(Deserialize)]
 struct RawCard {
     id: String,
+    #[serde(default)]
+    official_id: String,
     dbf: u32,
     kind: String,
     name: String,
@@ -295,7 +301,10 @@ pub struct CardDb {
     by_id: FxMap<String, CardId>,
 }
 
+#[cfg(not(feature = "season15"))]
 const CARDS_JSON: &str = include_str!("../data/cards.json");
+#[cfg(feature = "season15")]
+const CARDS_JSON: &str = include_str!("../data/cards-37.2.json");
 
 static DB: OnceLock<CardDb> = OnceLock::new();
 
@@ -313,7 +322,14 @@ impl CardDb {
         );
         let mut by_id = FxMap::with_capacity_and_hasher(raw.cards.len(), Default::default());
         for (i, c) in raw.cards.iter().enumerate() {
-            by_id.insert(c.id.clone(), CardId(i as u16));
+            by_id.insert(c.id.clone(), CardId(i as CardRepr));
+        }
+        for (i, c) in raw.cards.iter().enumerate().filter(|(_, c)| !c.official_id.is_empty()) {
+            by_id.entry(c.official_id.clone()).or_insert(CardId(i as CardRepr));
+        }
+        for (alias, stable) in &raw.aliases {
+            let id = *by_id.get(stable).expect("release alias has no stable card");
+            assert_eq!(*by_id.entry(alias.clone()).or_insert(id), id, "ambiguous release alias {alias}");
         }
         let lookup = |s: &str| {
             if s.is_empty() {
@@ -345,7 +361,7 @@ impl CardDb {
                     assoc = assoc.union(Races::from_name(r));
                 }
                 CardDef {
-                    cid: CardId(i as u16),
+                    cid: CardId(i as CardRepr),
                     id: c.id.clone(),
                     dbf: c.dbf,
                     kind: CardKind::parse(&c.kind),
@@ -399,6 +415,13 @@ impl CardDb {
         let mut fingerprint = 0xcbf2_9ce4_8422_2325u64;
         for c in &raw.cards {
             for b in c.id.bytes().chain(std::iter::once(0)) {
+                fingerprint = (fingerprint ^ b as u64).wrapping_mul(0x0100_0000_01b3);
+            }
+        }
+        // Season 15 snapshots also bind to the card definitions, since a preview
+        // revision can change pool or effect data with the same dense IDs.
+        if crate::config::SEASON15 {
+            for b in json.bytes().filter(|&b| b != b'\r') {
                 fingerprint = (fingerprint ^ b as u64).wrapping_mul(0x0100_0000_01b3);
             }
         }
@@ -475,10 +498,15 @@ mod tests {
     #[test]
     fn pool_counts_match_bundle() {
         let d = db();
-        assert_eq!(d.iter().filter(|c| c.pools.minion).count(), 245);
-        assert_eq!(d.iter().filter(|c| c.pools.hero).count(), 116);
-        assert_eq!(d.iter().filter(|c| c.pools.spell).count(), 70);
-        assert_eq!(d.iter().filter(|c| c.pools.trinket).count(), 233);
+        let (minions, heroes, spells, trinkets) = if crate::config::SEASON15 {
+            (239, 118, 74, 213)
+        } else {
+            (245, 116, 70, 233)
+        };
+        assert_eq!(d.iter().filter(|c| c.pools.minion).count(), minions);
+        assert_eq!(d.iter().filter(|c| c.pools.hero).count(), heroes);
+        assert_eq!(d.iter().filter(|c| c.pools.spell).count(), spells);
+        assert_eq!(d.iter().filter(|c| c.pools.trinket).count(), trinkets);
     }
 
     #[test]

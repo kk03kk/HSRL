@@ -1,15 +1,24 @@
 # HSRL 酒馆战棋 AI 研究
 
-HSRL 以 [AutoTavern](https://github.com/MCG-NJU/AutoTavern) 的 TavernGym 为模拟器基础。仓库记录从服务器规则验收、手写策略教师、行为克隆，到 PPO、战团库和无人值守训练的完整工作流。30 多套攻略流派用于教师开发和终局阵容审计。
+HSRL 研究酒馆战棋策略能否在不同五族大厅里稳定争冠、减少尾部名次。Rust 模拟器支持完整八人局、合法动作、对局快照和分叉。Python 实体模型从教师整局做行为克隆，再通过自然 PPO 和终局名次学习。七席战团库提供按真人回合压力校准的对手。Windows 客户端把可见局面映射为模型输入，保存实际提交与游戏回执。模拟器源自 [AutoTavern](https://github.com/MCG-NJU/AutoTavern)。
 
-**当前学习基线是 37.0.3 热修、八席、十族抽五、每招募回合 100 次操作。** 18M 实体模型已通过 BC 准入。脚本场 PPO 第 288 轮已通过独立棋力验收。战团库与短训验证完成，九小时混合训练的最终结论以该作业的独立验收为准。
+**当前研究版本为 V2.1，正式最佳为第 6240 轮，最新 PPO 断点为第 7729 轮。** 训练规则为 37.2-hsrl，客户端构建为 37.2.0.258741。每局八席，十族抽五，每招募回合最多 100 次操作。V2.1 原生指纹为 `5976fa5d66d28685`，每次决策读取 4,131 个浮点数、130 个牌槽及 335 位合法动作掩码。桌面默认模型为另行验收的 V2.0 第 3680 轮。[模型登记](deploy/37.2-v2.1.json) · [桌面手册](desktop/README.md)
+
+三段 PPO 共完成 567,296 局，约 1.565 亿次有效更新决策。下表使用第三段同一留出面板的 2,016 个完整大厅种子，均采用纯主模型贪心推理。HSRL Score 按第一至第八名分别计 1、0.5、0、−0.1、−0.2、−0.4、−0.7、−1，再取整局平均。第 6240 轮在预登记的第一面板通过晋级。后两个端点保留作研究。当前证据衡量模拟场内棋力，天梯净上分仍需独立实机数据。[九小时训练回执](docs/reports/37.2-v21-9h.md) · [四断点研究与系统审计](docs/reports/37.2-v21-system-audit.md)
+
+| 轮次 | 5513 起点 | 6240 第一段 | 6984 第二段 | 7729 第三段 |
+| --- | ---: | ---: | ---: | ---: |
+| 同场 HSRL Score | 0.11389 | 0.16716 | 0.19782 | 0.17465 |
+| 冠军局数 | 313 | 397 | 471 | 462 |
+
+另在 2,016 个新种子上，6984 与 7729 的等权参数中点得分 **0.20833**，正式冠军 6240 为 **0.12862**，同局差值的 95% 区间为 **[+0.04617, +0.11353]**。该候选已导出并通过跨平台动作复核。相对最新断点 7729 的优势仍待复验。接下来已为一次 90 分钟续训准备两个全新面板。[独立研究证据与下轮设计](docs/reports/37.2-v21-system-audit.md)
 
 | 要做什么 | 从哪里开始 |
 | --- | --- |
 | 回顾整轮如何完成，准备接入新补丁 | [研究流程与迁移手册](docs/WORKFLOW.md) |
 | 找到引擎、教师、Python 模型、作业和产物 | [项目目录](docs/PROJECT_LAYOUT.md) |
 | 查环境和 Slurm 操作 | [NUS 工作手册](docs/NUS.md) |
-| 看实际棋力、训练曲线和遗留问题 | [37.0.3 研究记录](docs/reports/37.0.3.md) |
+| 查看训练、分叉研究和实机问题 | [研发入口](docs/HSRL.md)、[四断点审计](docs/reports/37.2-v21-system-audit.md)、[实机逐局记录](docs/reports/37.2-desktop-acceptance.md) |
 | 查脚本参数、门槛或基准接口 | [文档索引](docs/README.md) |
 
 ## 快速运行模拟器
@@ -25,6 +34,7 @@ python -m pip install .
 ```python
 import taverngym
 
+assert taverngym.server_rules_version() == "37.2-hsrl"
 game = taverngym.Game(seed=1, config_json=taverngym.hsrl_config_json())
 while not game.is_over():
     for seat in range(game.num_players):
@@ -33,6 +43,8 @@ while not game.is_over():
 
 print(list(game.placements()))
 ```
+
+Windows 可从 [HSRL-Play.cmd](desktop/HSRL-Play.cmd) 启动模拟练习场。已经安装私有推理包的研究工作站用 `HSRL-Live.cmd --check` 核对部署，再从 [HSRL-Live.cmd](HSRL-Live.cmd) 打开控制台。NUS 的研究产物在 `~/projects/HSRL/artifacts/`。重放某次训练需具备登记的 wheel、训练池、权重及冻结配方。接手项目从 [AGENTS.md](AGENTS.md) 开始。
 
 ## 上游与许可
 

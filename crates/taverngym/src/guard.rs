@@ -130,7 +130,7 @@ fn describe((site, arg): (u8, u32)) -> String {
         _ if arg == u32::MAX => return name.to_string(),
         _ => match u16::try_from(arg)
             .ok()
-            .and_then(|c| db().try_get(CardId(c)))
+            .and_then(|c| db().try_get(CardId(c as crate::cards::CardRepr)))
         {
             Some(c) => format!("{} {}", c.id, c.name),
             None => format!("{arg}"),

@@ -13,6 +13,7 @@ root="$(git rev-parse --show-toplevel)"
 cd "$root"
 test -z "$(git status --porcelain)"
 unset PYTHONPATH PYTHONHOME VIRTUAL_ENV
+source deploy/slurm/rules.sh
 
 export PATH="$HOME/.cargo/bin:$PATH"
 export CARGO_BUILD_JOBS="${SLURM_CPUS_PER_TASK:?submit via Slurm}"
@@ -30,7 +31,7 @@ export PIP_DISABLE_PIP_VERSION_CHECK=1
 python3 -m venv "$run/venv"
 python="$run/venv/bin/python"
 "$python" -m pip install -r deploy/slurm/bootstrap-requirements.txt
-"$run/venv/bin/maturin" build --locked --release -i "$python" --out "$run/wheels"
+"$run/venv/bin/maturin" build --locked --release "${hsrl_features[@]}" -i "$python" --out "$run/wheels"
 wheels=("$run"/wheels/*.whl)
 test "${#wheels[@]}" -eq 1
 (cd "$run" && sha256sum wheels/*.whl) | tee "$run/wheels.sha256"
@@ -38,13 +39,15 @@ test "${#wheels[@]}" -eq 1
 "$python" -m pip freeze > "$run/python-freeze.txt"
 
 # 在已安装的 wheel 上验证原生扩展和完整对局。
-timeout 90s "$python" - <<'PY' | tee "$run/smoke.json"
+timeout 90s "$python" - "$hsrl_rules" <<'PY' | tee "$run/smoke.json"
 import json
+import sys
 from pathlib import Path
 
 import taverngym
 
 assert taverngym.build_is_current(Path.cwd()) is True
+assert taverngym.server_rules_version() == sys.argv[1]
 config = taverngym.hsrl_config_json()
 games = []
 for seed in range(16):

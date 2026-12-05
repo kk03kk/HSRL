@@ -24,6 +24,70 @@ struct WarbandCounts {
     splices: usize,
     repeats: usize,
     live_tail_turns: u32,
+    #[serde(skip_serializing_if = "Option::is_none")]
+    frozen_replays: Option<usize>,
+    #[serde(skip_serializing_if = "Vec::is_empty")]
+    installed: Vec<InstalledWarband>,
+    #[serde(skip_serializing_if = "Vec::is_empty")]
+    focal_combats: Vec<FocalCombat>,
+    #[serde(skip_serializing_if = "Option::is_none")]
+    pending_chains: Option<u32>,
+    #[serde(skip_serializing_if = "Option::is_none")]
+    t12_ghost: Option<GlobalGhost>,
+    #[serde(skip_serializing_if = "Vec::is_empty")]
+    curve_ghosts: Vec<(u32, GlobalGhost)>,
+    #[serde(skip_serializing_if = "Vec::is_empty")]
+    curve_finales: Vec<CurveFinale>,
+    #[serde(skip_serializing_if = "Vec::is_empty")]
+    continued_boards: Vec<crate::engine::ContinuedBoard>,
+}
+
+#[derive(Serialize)]
+struct CurveFinale {
+    turn: u32,
+    seat: usize,
+    anchor_rank: usize,
+    drawn_rank: usize,
+    previous_power: i64,
+    frozen: bool,
+}
+
+#[derive(Serialize)]
+struct GlobalGhost {
+    #[serde(skip_serializing_if = "Option::is_none")]
+    donor: Option<u64>,
+    power: i64,
+    tier: u8,
+    #[serde(skip_serializing_if = "Option::is_none")]
+    source_turn: Option<u32>,
+    #[serde(skip_serializing_if = "Option::is_none")]
+    seat: Option<usize>,
+    #[serde(skip_serializing_if = "Option::is_none")]
+    death_turn: Option<u32>,
+}
+
+#[derive(Serialize)]
+struct InstalledWarband {
+    turn: u32,
+    seat: usize,
+    donor: u64,
+    power: i64,
+    #[serde(skip_serializing_if = "Option::is_none")]
+    tier: Option<u8>,
+    #[serde(skip_serializing_if = "Option::is_none")]
+    hero: Option<u32>,
+    #[serde(skip_serializing_if = "Option::is_none")]
+    source_turn: Option<u32>,
+}
+
+#[derive(Serialize)]
+struct FocalCombat {
+    turn: u32,
+    opponent: Option<usize>,
+    outcome: &'static str,
+    damage: i32,
+    #[serde(skip_serializing_if = "Option::is_none")]
+    mechanism: Option<crate::combat::CombatStats>,
 }
 
 #[derive(Serialize)]
@@ -63,11 +127,12 @@ pub struct Episode {
     warband: Option<WarbandPlan>,
     warband_tracks: [Option<usize>; 8],
     warband_counts: WarbandCounts,
+    stop_at_focal_placement: bool,
 }
 
 impl Episode {
     pub fn new(seed: u64, mixed: bool) -> Result<Self, String> {
-        Self::with_plan(seed, mixed, None, false)
+        Self::with_plan(seed, mixed, None, false, false)
     }
 
     fn with_plan(
@@ -75,6 +140,7 @@ impl Episode {
         mixed: bool,
         warband: Option<WarbandPlan>,
         capture: bool,
+        stop_at_focal_placement: bool,
     ) -> Result<Self, String> {
         let seat = (seed % 8) as usize;
         let opponents = std::array::from_fn(|i| {
@@ -88,15 +154,38 @@ impl Episode {
         if capture {
             game.warband_capture = Some(Default::default());
         }
+        let mut warband_tracks = [None; 8];
+        let mut warband_counts = WarbandCounts::default();
         if let Some(plan) = &warband {
+            if !plan.bank.supports(plan.mode) {
+                return Err("warband plan does not match the bank replay contract".into());
+            }
             if !(1..=7).contains(&plan.seats) || plan.start < 1 || plan.level > 3 {
                 return Err("invalid warband seats, first turn or difficulty".into());
+            }
+            if plan.mode.full_game() {
+                if plan.start != 1 || plan.seats != 7 || plan.level != 0 {
+                    return Err("continuous-t1 requires seven seats, turn 1 and the full library".into());
+                }
+                game.warband_start_to_finish = true;
+                if matches!(plan.mode, Mode::ContinuousHandoff) {
+                    game.warband_handoff = Some([(0, 0); 8]);
+                }
             }
             game.warband_start = plan.start;
             game.warband_end = plan
                 .bank
                 .last_turn(game.lobby_races.0, plan.mode, plan.seats)
                 .ok_or_else(|| format!("missing bank lobby {}", game.lobby_races.0))?;
+            if let Some(boards) = &plan.bank.boards {
+                game.warband_board_only = true;
+                warband_tracks = boards.draw(game.lobby_races.0, seed, seat);
+                warband_counts.frozen_replays = Some(0);
+            }
+            if plan.bank.global_curve.is_some() {
+                game.warband_board_only = true;
+                game.warband_freeze_ghost = true;
+            }
             let mut order: Vec<_> = (0..8).filter(|&i| i != seat).collect();
             // Hybrid preserves first preference for its two V2.0 script seats.
             order.sort_by_key(|&i| {
@@ -122,8 +211,9 @@ impl Episode {
             opponents,
             picks: Decisions::default(),
             warband,
-            warband_tracks: [None; 8],
-            warband_counts: WarbandCounts::default(),
+            warband_tracks,
+            warband_counts,
+            stop_at_focal_placement,
         };
         episode.advance()?;
         Ok(episode)
@@ -136,13 +226,33 @@ impl Episode {
         )
     }
 
+    fn focal_placement_locked(&self) -> bool {
+        let focal = &self.game.players[self.seat];
+        self.stop_at_focal_placement && !focal.alive && (2..=8).contains(&focal.placement)
+    }
+
+    fn finished(&self) -> bool {
+        self.game.is_over() || self.focal_placement_locked()
+    }
+
     fn advance(&mut self) -> Result<(), String> {
         for _ in 0..10_000 {
-            if self.game.is_over() {
+            if self.game.warband_start_to_finish {
+                self.record_focal_combat();
+            }
+            if self.finished() {
                 return Ok(());
             }
             if self.game.stopped_reason.is_some() {
                 return Err(self.fail("simulator guard stopped the game"));
+            }
+            if self.game.warband_start_to_finish && self.game.phase == Phase::Recruit {
+                for p in 0..self.game.players.len() {
+                    if self.game.players[p].alive && self.game.warband_seat(p) {
+                        self.game.settle_warband_choices(p)
+                            .map_err(|e| self.fail(format!("warband seat {p} pending choice: {e}")))?;
+                    }
+                }
             }
             if self.release_combat_warbands()? {
                 continue;
@@ -154,6 +264,19 @@ impl Episode {
                 self.next = (p + 1) % 8;
             } else if p == self.seat {
                 return Ok(());
+            } else if self.game.warband_handoff.is_some_and(|h| h[p].0 != 0) {
+                let turn = self.game.turn;
+                #[cfg(feature = "season15")]
+                let action = crate::strategy::season15::choose(
+                    &self.game, p, crate::strategy::season15::Approach::Adaptive,
+                ).unwrap_or_else(|| bot::choose_action(&mut self.game, p));
+                #[cfg(not(feature = "season15"))]
+                let action = bot::choose_action(&mut self.game, p);
+                self.game.apply(p, action)
+                    .map_err(|e| self.fail(format!("continued opponent seat {p}: {e}")))?;
+                if action == Action::EndTurn || turn != self.game.turn || !self.game.needs_action(p) {
+                    self.next = (p + 1) % 8;
+                }
             } else if let Some(policy) = &mut self.opponents[p] {
                 let turn = self.game.turn;
                 policy.update(&self.game, p);
@@ -189,7 +312,7 @@ impl Episode {
             return Ok(false);
         };
         let game = &mut self.game;
-        if game.turn > game.warband_end {
+        if !game.warband_start_to_finish && game.turn > game.warband_end {
             if game
                 .players
                 .iter()
@@ -209,6 +332,96 @@ impl Episode {
             return Ok(false);
         }
         let turn = game.turn;
+        let curve = plan.bank.global_curve.as_ref();
+        if plan.bank.boards.is_some() || curve.is_some() {
+            let finale = curve.filter(|pool| {
+                pool.finale_rank_lock() && game.alive_count() == 2 && game.players[self.seat].alive
+            });
+            let mut global = curve.map(|pool| pool.draw(self.seed, turn).into_iter()).or_else(|| {
+                plan.bank.global_t12.as_ref()
+                    .filter(|_| turn == crate::warband::board::GLOBAL_TURN)
+                    .map(|pool| pool.draw(self.seed).map(|(seed, frame)| (turn, *seed, frame)).into_iter())
+            });
+            let mut installed = 0;
+            for p in 0..8 {
+                if !game.players[p].alive || !game.warband_seat(p) || game.players[p].ended_turn {
+                    continue;
+                }
+                let prior = finale.and_then(|pool| {
+                    let previous = self.warband_counts.installed.iter().rev()
+                        .take_while(|entry| entry.turn >= turn - 1)
+                        .find(|entry| entry.turn == turn - 1 && entry.seat == p)?;
+                    pool.final_board(previous.source_turn?, previous.donor)
+                });
+                let (source_turn, donor, frame) = if let Some((pool, (previous, rank))) = finale.zip(prior) {
+                    let anchor = self.warband_counts.curve_finales.first()
+                        .map_or(rank, |entry| entry.anchor_rank);
+                    let (choice, drawn_rank, frozen) = pool.draw_finale(self.seed, turn, anchor, previous);
+                    self.warband_counts.curve_finales.push(CurveFinale {
+                        turn, seat: p, anchor_rank: anchor, drawn_rank,
+                        previous_power: previous.2.power(), frozen,
+                    });
+                    choice
+                } else if let Some(draw) = &mut global {
+                    draw.next().ok_or("global board draw exhausted")?
+                } else {
+                    let id = self.warband_tracks[p].ok_or_else(|| format!("seat {p} has no fixed board track"))?;
+                    let track = plan.bank.boards.as_ref().ok_or("missing fixed board bank")?.track(id);
+                    (turn, track.seed, track.frame(turn))
+                };
+                game.install_replay_board(p, frame)
+                    .map_err(|e| format!("seed {} turn {turn} bank seat {p}: {e}", self.seed))?;
+                self.warband_counts.installed.push(InstalledWarband {
+                    turn, seat: p, donor,
+                    power: frame.power(),
+                    tier: Some(frame.tier), hero: game.players[p].hero.map(|card| card.0),
+                    source_turn: curve.map(|_| source_turn),
+                });
+                installed += 1;
+            }
+            self.warband_counts.frames += installed;
+            if turn > crate::warband::board::HORIZON
+                && let Some(frozen) = &mut self.warband_counts.frozen_replays
+            {
+                *frozen += installed;
+            }
+            if game.alive_count() % 2 != 1 || installed == 0 {
+                return finish_warband_round(game, turn, installed).map_err(|e| self.fail(e));
+            }
+            if curve.is_some() {
+                if let Some(&seat) = game.eliminated.last() {
+                    let death_turn = game.warband_ghost_death_turn;
+                    let dead = &game.players[seat];
+                    let source = self.warband_counts.installed.iter().rev()
+                        .find(|frame| frame.seat == seat && frame.turn == death_turn);
+                    self.warband_counts.curve_ghosts.push((turn, GlobalGhost {
+                        seat: Some(seat),
+                        death_turn: Some(death_turn),
+                        donor: source.map(|frame| frame.donor),
+                        source_turn: source.and_then(|frame| frame.source_turn),
+                        power: dead.last_board.iter().map(|m| i64::from(m.atk) + i64::from(m.hp)).sum(),
+                        tier: dead.tier,
+                    }));
+                }
+            } else if let Some(draw) = &mut global {
+                let (_, seed, frame) = draw.next().ok_or("global ghost draw exhausted")?;
+                let mut board = frame.board.clone();
+                for m in &mut board {
+                    m.eid = game.alloc_eid();
+                }
+                self.warband_counts.t12_ghost = Some(GlobalGhost {
+                    donor: Some(seed), power: frame.power(), tier: frame.tier,
+                    source_turn: None, seat: None, death_turn: None,
+                });
+                game.fight_when_all_ended_with_ghost(Some((&board, frame.tier)));
+                if game.turn == turn && !game.is_over() {
+                    return Err(self.fail("global opponents did not release combat"));
+                }
+                return Ok(true);
+            }
+            return finish_warband_round(game, turn, installed)
+                .map_err(|e| self.fail(e));
+        }
         let mut drawn = Vec::with_capacity(plan.seats);
         if !matches!(plan.mode, Mode::Rolling) {
             drawn.extend(
@@ -233,9 +446,27 @@ impl Episode {
                 previous,
                 &drawn,
                 key,
-            )?;
+            ).map_err(|err| format!("seed {} turn {turn} bank seat {p}: {err}", self.seed))?;
+            if game.warband_start_to_finish {
+                if repeat || frame.turn != turn {
+                    return Err(format!("invalid frame turn {} at turn {turn}", frame.turn));
+                }
+                self.warband_counts.installed.push(InstalledWarband {
+                    turn, seat: p, donor: plan.bank.source_seed(id),
+                    power: frame.player.board.iter()
+                        .map(|m| i64::from(m.atk) + i64::from(m.hp)).sum(),
+                    tier: None,
+                    hero: None,
+                    source_turn: None,
+                });
+            }
             game.install_warband(p, frame)
                 .map_err(|e| format!("seed {} turn {turn} bank seat {p}: {e}", self.seed))?;
+            if let Some(handoffs) = &mut game.warband_handoff
+                && previous.is_none()
+            {
+                handoffs[p] = plan.bank.handoff(id);
+            }
             if !drawn.contains(&id) {
                 drawn.push(id);
             }
@@ -245,14 +476,29 @@ impl Episode {
             self.warband_counts.splices += usize::from(previous.is_some() && previous != Some(id));
             self.warband_counts.repeats += usize::from(repeat);
         }
-        if installed == 0 {
-            return Ok(false);
+        finish_warband_round(game, turn, installed).map_err(|e| self.fail(e))
+    }
+
+    fn record_focal_combat(&mut self) {
+        let records = &mut self.warband_counts.focal_combats;
+        let previous_turn = records.last().map_or(0, |r| r.turn);
+        if let Some(record) = self.game.last_combats.iter().find(|c| {
+            c.turn > previous_turn && (c.a == self.seat || c.b == Some(self.seat))
+        }) {
+            let is_a = record.a == self.seat;
+            let outcome = match record.winner {
+                2 => "tie",
+                side if (side == 0) == is_a => "win",
+                _ => "loss",
+            };
+            records.push(FocalCombat {
+                turn: record.turn,
+                opponent: if is_a { record.b } else { Some(record.a) },
+                outcome,
+                damage: record.damage,
+                mechanism: record.warband_stats.map(|stats| stats[usize::from(is_a)]),
+            });
         }
-        game.fight_when_all_ended();
-        if game.turn == turn && !game.is_over() {
-            return Err(self.fail("external opponents did not release combat"));
-        }
-        Ok(true)
     }
 
     pub fn teacher_action(&mut self) -> Result<usize, String> {
@@ -260,7 +506,7 @@ impl Episode {
         self.teacher
             .choose(&mut self.game, self.seat, Some(&mut self.picks))
             .map(Action::encode)
-            .ok_or_else(|| self.fail("V2.0 teacher has no action"))
+            .ok_or_else(|| self.fail(format!("{} has no action", TEACHER_POLICY.name())))
     }
 
     fn teacher_target(&mut self) -> Result<[u16; 3], String> {
@@ -312,15 +558,29 @@ impl Episode {
     pub fn result(&mut self) -> Result<ResultRow, String> {
         let mut placements: Vec<_> = self.game.players.iter().map(|p| p.placement).collect();
         placements.sort_unstable();
-        if !self.game.is_over()
+        let valid_placements = if self.game.is_over() {
+            placements == [1, 2, 3, 4, 5, 6, 7, 8]
+        } else {
+            let alive = self.game.alive_count();
+            self.focal_placement_locked()
+                && (2..8).contains(&alive)
+                && self.game.players.iter().all(|p| p.alive == (p.placement == 0))
+                && placements.iter().copied().eq(
+                    std::iter::repeat_n(0, alive).chain((alive as u8 + 1)..=8),
+                )
+        };
+        if !valid_placements
             || self.game.turn_limit_end
             || self.game.stopped_reason.is_some()
             || self.game.truncated_combats != 0
             || self.game.truncated_recruit_contexts != 0
-            || placements != [1, 2, 3, 4, 5, 6, 7, 8]
         {
             return Err(self.fail(format!("invalid terminal game; turn_limit={} combat_truncations={} recruit_truncations={} placements={placements:?}",
                 self.game.turn_limit_end, self.game.truncated_combats, self.game.truncated_recruit_contexts)));
+        }
+        if self.game.warband_start_to_finish {
+            self.warband_counts.pending_chains = Some(self.game.warband_pending_chains);
+            self.warband_counts.continued_boards = std::mem::take(&mut self.game.continued_boards);
         }
         Ok(ResultRow {
             seed: self.seed,
@@ -346,6 +606,17 @@ pub struct BatchObservation {
     pub legal: Vec<u8>,
 }
 
+fn finish_warband_round(game: &mut Game, turn: u32, installed: usize) -> Result<bool, &'static str> {
+    if installed == 0 {
+        return Ok(false);
+    }
+    game.fight_when_all_ended();
+    if game.turn == turn && !game.is_over() {
+        return Err("external opponents did not release combat");
+    }
+    Ok(true)
+}
+
 pub struct Arena {
     episodes: Vec<Episode>,
     active: Vec<usize>,
@@ -364,9 +635,29 @@ impl Arena {
         plan: Option<WarbandPlan>,
         capture: bool,
     ) -> Result<Self, String> {
+        Self::with_completion(seeds, mixed, threads, plan, capture, false)
+    }
+
+    pub fn until_focal_placement(
+        seeds: Vec<u64>,
+        mixed: bool,
+        threads: usize,
+        plan: WarbandPlan,
+    ) -> Result<Self, String> {
+        Self::with_completion(seeds, mixed, threads, Some(plan), false, true)
+    }
+
+    fn with_completion(
+        seeds: Vec<u64>,
+        mixed: bool,
+        threads: usize,
+        plan: Option<WarbandPlan>,
+        capture: bool,
+        stop_at_focal_placement: bool,
+    ) -> Result<Self, String> {
         let episodes = seeds
             .into_iter()
-            .map(|seed| Episode::with_plan(seed, mixed, plan.clone(), capture))
+            .map(|seed| Episode::with_plan(seed, mixed, plan.clone(), capture, stop_at_focal_placement))
             .collect::<Result<Vec<_>, _>>()?;
         Ok(Self {
             active: (0..episodes.len()).collect(),
@@ -407,7 +698,7 @@ impl Arena {
         let mut selected: Vec<_> = self
             .episodes
             .iter_mut()
-            .filter(|e| !e.game.is_over())
+            .filter(|e| !e.finished())
             .zip(actions)
             .collect();
         let chunk = selected.len().div_ceil(self.threads).max(1);
@@ -433,7 +724,7 @@ impl Arena {
             }
             Ok::<_, String>(())
         })?;
-        self.active.retain(|&i| !self.episodes[i].game.is_over());
+        self.active.retain(|&i| !self.episodes[i].finished());
         Ok(())
     }
 
@@ -443,7 +734,7 @@ impl Arena {
         let mut active: Vec<_> = self
             .episodes
             .iter_mut()
-            .filter(|e| !e.game.is_over())
+            .filter(|e| !e.finished())
             .collect();
         let chunk = active.len().div_ceil(self.threads).max(1);
         std::thread::scope(|scope| {
@@ -497,5 +788,50 @@ impl Arena {
 
     pub fn snapshot(&self, index: usize) -> Option<&Game> {
         self.episodes.get(index).map(|e| &e.game)
+    }
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    #[test]
+    fn focal_placement_is_final_after_simultaneous_recruit_deaths() {
+        let mut episode = Episode::new(0, false).unwrap();
+        episode.game.phase = Phase::Recruit;
+        episode.game.players[0].health = -1;
+        episode.game.players[0].armor = 0;
+        episode.game.players[1].health = -3;
+        episode.game.players[1].armor = 0;
+        episode.game.recruit_deaths();
+
+        assert!(!episode.game.is_over());
+        assert_eq!(episode.game.players[1].placement, 8);
+        assert!(!episode.finished());
+        assert!(episode.result().is_err());
+        episode.stop_at_focal_placement = true;
+        assert!(episode.finished());
+        let turn = episode.game.turn;
+        episode.advance().unwrap();
+        assert_eq!(episode.game.turn, turn);
+        assert_eq!(episode.result().unwrap().rank, 7);
+    }
+
+    #[test]
+    fn focal_winner_requires_natural_terminal_and_rejects_turn_cap() {
+        let mut episode = Episode::new(0, false).unwrap();
+        episode.stop_at_focal_placement = true;
+        episode.game.phase = Phase::Recruit;
+        assert!(!episode.finished());
+        for p in &mut episode.game.players[1..] {
+            p.health = -1;
+        }
+        episode.game.recruit_deaths();
+
+        assert!(episode.game.is_over());
+        assert!(!episode.focal_placement_locked());
+        assert_eq!(episode.result().unwrap().rank, 1);
+        episode.game.turn_limit_end = true;
+        assert!(episode.result().is_err());
     }
 }

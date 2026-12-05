@@ -4,6 +4,7 @@
 HSRL/
 ├── crates/        Rust 模拟器、策略教师、PyO3 绑定和 Rust 测试
 ├── python/        taverngym 包、18M 模型、BC、PPO 及环境适配
+├── desktop/       Windows 实机控制台、旧脚本适配与模拟练习场
 ├── deploy/        Slurm 作业入口、依赖和数据切分配置
 ├── tools/         跨阶段数据管线、复现、诊断、建库和评测工具
 ├── tests/         Python 回归及接口测试
@@ -25,6 +26,7 @@ HSRL/
 | BC 自然数据、纠错与准入 | [训练与评测](../python/taverngym/bc_train.py)、[纠错](../python/taverngym/bc_dagger.py)、[准入](../tools/bc_admission.py) |
 | PPO 采样、更新、检查点 | [PPO 入口](../python/taverngym/ppo_train.py)、[离线动作审计](../crates/taverngym/examples/ppo_audit.rs) |
 | 战团导入、采样和实战分布 | [战团库](../crates/taverngym/src/warband.rs)、[场面注入](../crates/taverngym/src/snapshot.rs)、[建库与评测](../tools/warband_research.py) |
+| Windows 登录 NUS 与隧道自愈 | [Windows 自愈入口](../tools/nus/tunnel.ps1)、[NUS 操作手册](NUS.md#连接) |
 | NUS 作业与自动续训 | [Slurm 入口](../deploy/slurm/)、[分段控制器](../tools/ppo_night.py) |
 | 测试及真实规则夹具 | [Rust 测试](../crates/taverngym/tests/)、[Python 测试](../tests/) |
 
@@ -42,5 +44,13 @@ NUS 的 `~/projects/HSRL` 是开发与训练工作区。Windows 本地用于查�
 | `artifacts/ppo/` | 训练清单、模型和优化器、逐轮指标、独立验收 |
 | `artifacts/warband/` | 素材原局清单、库切分、压力标定、对照与轮子 |
 | `runs/` | 本机少量报告与验证记录 |
+| `runs/deployment/` | Windows 私有推理权重、固定观测样例和校验回执 |
+| `artifacts/audits/` | NUS 的隔离复核、差分、验收结果和证据 |
+| `~/projects/HSRL-Archive/` | 与现役检出同级的旧工程、平台历史副本和归档目录 |
 
 同一来源只保留必要的轻量证明进入 Git。跨补丁的原始日志、旧权重和旧 wheel 按版本保存，项目运行使用 HSRL 已生成并登记的资产。
+
+
+2026 年 12 月 2 日，26 个 NUS 分支和 6 个 Windows 分支（含本轮已合并的观测工作分支）的提交已交叉备份在两端 `refs/tags/archive/20261202/{nus,windows}/`。退休前确认所有挂载的旧检出均干净，之后原路径以同一提交冻结。服务器保留研究主线 `codex/hsrl` 和上游基线 `main`。模型、原始对局和实验目录继续按回执恢复。
+
+Windows 的 `runs/deployment/37.2-official/active.json` 指向唯一正式软件包。旧活动目录的 135 个文件按哈希移至 `runs/deployment/archive/37.2-ce37febe-flat`。五个旧构建缓存保存在同级 `retired-build-caches`。本轮用过的 22 个提交脚本、单节点诊断及手牌取证文件按原路径和摘要登记在 `runs/archive-transfer-20261201/retirement-20261202/37.2-rollout-diagnostics/manifest.json`。
