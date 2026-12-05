@@ -236,5 +236,85 @@
         ]
       }
     }
+  ],
+  "followup_segments": [
+    {
+      "directory": "artifacts/audits/37.2-v21-system-audit/next-7729",
+      "from_iteration": 7729,
+      "iteration": 8099,
+      "minutes_allocated": 90,
+      "checkpoint": "artifacts/audits/37.2-v21-system-audit/next-7729/training/latest.pt",
+      "checkpoint_sha256": "4694e2b006bfb9985bdbff94d5cbf66598a9181c0c2894cf33a85254a7cf4632",
+      "policy": "artifacts/audits/37.2-v21-system-audit/next-7729/final-policy.pt",
+      "policy_sha256": "b1d09c0116311ef097d29c420f8110fc554953ca8644a8814f0256a51633f171",
+      "train_job": 1265431,
+      "games": 94720,
+      "updated_decisions": 26067057,
+      "development": {
+        "panel_sha256": "9433a7a995569e0d26342a0fad297fb9fb651bb9f2e1ec3c4e097116f71ff232",
+        "games": 2016,
+        "scores": {
+          "endpoint": 0.18675595238095238,
+          "new-midpoint": 0.1966765873015873
+        },
+        "selected": "new-midpoint"
+      },
+      "nominee": {
+        "variant": "V2.1-midpoint-7729-8099",
+        "policy": "artifacts/audits/37.2-v21-system-audit/next-7729/midpoint/V2.1-midpoint-7729-8099.pt",
+        "policy_sha256": "a0703ce0d12395ceb7ecc518260626a710e35617000ed6fbfc80ce02ef9e4b86",
+        "parents": [
+          {
+            "iteration": 7729,
+            "policy_sha256": "5d9342d92b0e4712958e95d7a4bde88d1886f8144e94cd0578c141ae036bbbbf"
+          },
+          {
+            "iteration": 8099,
+            "policy_sha256": "b1d09c0116311ef097d29c420f8110fc554953ca8644a8814f0256a51633f171"
+          }
+        ],
+        "weights": [
+          0.5,
+          0.5
+        ],
+        "parity_states": 64
+      },
+      "independent": {
+        "panel_sha256": "5e45bd40c8efe5343f549a9fe61301a899f6202408e18936a15d1eeb11f6141c",
+        "games": 2016,
+        "scores": {
+          "6240": 0.1558531746031746,
+          "7729": 0.16046626984126985,
+          "old-midpoint": 0.20694444444444443,
+          "candidate": 0.19831349206349205
+        },
+        "comparisons": {
+          "6240": {
+            "delta": 0.04246031746031746,
+            "ci95": [
+              0.010069444444444445,
+              0.07470238095238095
+            ]
+          },
+          "7729": {
+            "delta": 0.03784722222222222,
+            "ci95": [
+              0.006101190476190476,
+              0.06820436507936507
+            ]
+          },
+          "old-midpoint": {
+            "delta": -0.008630952380952382,
+            "ci95": [
+              -0.042261904761904764,
+              0.024503968253968254
+            ]
+          }
+        },
+        "meets_qualification": true,
+        "promoted": false
+      },
+      "report": "docs/reports/37.2-v21-7729-90m.md"
+    }
   ]
 }

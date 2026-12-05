@@ -2,7 +2,7 @@
 
 ## 接手时的第一轮核对
 
-先读 [研发入口](docs/HSRL.md) 和 [V2.1 系统审计](docs/reports/37.2-v21-system-audit.md)。`deploy/37.2-active.json` 的 `simulation_release` 指向现役模拟登记。V2.1 登记的 `iteration` 是起点 5513，`campaign.best_iteration` 为冠军 6240，`latest_iteration` 为 7729。`campaign.endpoints` 给出四个完整断点和纯推理包的路径及 SHA-256。登记中的 `artifacts/...` 相对于 NUS 项目根。正式运行目录中的 `v21.json`、面板、脚本及哈希清单保留提交作业时的原件。[V2.1 登记](deploy/37.2-v2.1.json)
+先读 [研发入口](docs/HSRL.md) 和 [V2.1 系统审计](docs/reports/37.2-v21-system-audit.md)。`deploy/37.2-active.json` 的 `simulation_release` 指向现役模拟登记。V2.1 登记的 `iteration` 是起点 5513，`campaign.best_iteration` 为冠军 6240，`latest_iteration` 为 7729。`campaign.endpoints` 给出原九小时四个断点。`followup_segments` 登记追加的 7729→8099、完整断点、提名中点及独立分差。登记中的 `artifacts/...` 相对于 NUS 项目根。正式运行目录中的 `v21.json`、面板、脚本及哈希清单保留提交作业时的原件。[V2.1 登记](deploy/37.2-v2.1.json)
 
 在 Windows 项目根运行以下只读核对。探测失败时执行恢复命令，再次探测。SSH 别名、可信主机密钥和用户级 DPAPI 凭据由已配置的工作站提供。新机器的登记方式及故障日志位置见 [NUS 连接手册](docs/NUS.md#连接)。
 
@@ -18,12 +18,12 @@ ssh hsai-nus 'cd ~/projects/HSRL && git status --short --branch && git rev-parse
 
 ## 常用入口和资产
 
-当前最值得接续的工作在 NUS 的 `artifacts/audits/37.2-v21-system-audit/`。其 `midpoint/receipt.json` 登记研究候选；`next-7729/research-plan.json` 登记已预检、待批准的 90 分钟训练及两套独立于本次研究的面板。训练从完整 7729 恢复。开发比较新端点与段首段末的参数中点，提名确定后再使用独立面板。追查此前发现的目标错误、失败教学实验和冻结教师见[审计回执](docs/reports/37.2-v21-system-audit.md)。
+当前最值得接续的工作在 NUS 的 `artifacts/audits/37.2-v21-system-audit/`。其 `midpoint/receipt.json` 登记研究候选；`next-7729/research-plan.json` 登记已完成的 90 分钟训练与两个面板。读取同目录 `nomination.json`、`independent-results.json`、`decision-results.json` 和 `revisit-results.json` 核对提名、棋力和错误复测。实机法术时机资料位于审计目录下的 `windows-selection/spell-timing-verified/`。参见[追加段回执](docs/reports/37.2-v21-7729-90m.md)和[法术时机研究](docs/reports/37.2-v21-spell-timing.md)。追查此前发现的目标错误、失败教学实验和冻结教师见[审计回执](docs/reports/37.2-v21-system-audit.md)。
 
 | 场景 | 文件或目录 | 使用方法 |
 | --- | --- | --- |
 | 模拟、观测、策略 | `crates/taverngym/src/`、`crates/taverngym-py/`、`python/taverngym/entity_policy.py` | 用发布 wheel 实测 `build_info()` 和 `build_is_current()`。构建提交相同仍可能有未提交源码，须同时核对指纹。 |
-| 正式训练 | `deploy/slurm/headless_segment.sh`、`tools/high_pressure/train_v13.py` | 从完整断点恢复优化器、随机状态和下一局种子。每次新的正式 PPO 长训须先获得用户明确批准。在独立目录准备和预检，历史三段已结束。 |
+| 正式训练 | `deploy/slurm/headless_segment.sh`、`tools/high_pressure/train_v13.py` | 从完整断点恢复优化器、随机状态和下一局种子。每次新的正式 PPO 长训须先获得用户明确批准。在独立目录准备和预检，历史三段及追加的 90 分钟均已结束。 |
 | 段末评测 | `tools/high_pressure/evaluate_v13.py`、`tools/high_pressure/v21_campaign.py` | 晋级时锁定同场同座、留出池、轮子和推理包。历史控制器的 `arm` 与 `advance` 可提交训练，查结果直接读 `results.json`。 |
 | 决策研究 | `tools/high_pressure/audit_v21_decisions.py`、`tools/hsrl_score/audit_target_choices.py` | 从独立开发种子收集自然动作、合法评分及快照。按整局留出，重放替代路线至同一回合末。保留原本正确的反向对照。 |
 | 私有资产 | `artifacts/audits/`、`artifacts/releases/`、`artifacts/warband/` | 在 NUS 查冻结断点、库、作业日志、配方和源代码。旧仓库与 Windows 归档位于 `~/projects/HSRL-Archive/`，按 `catalog/` 的清单恢复。 |
