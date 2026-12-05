@@ -494,6 +494,108 @@
         "promoted": false
       },
       "report": "docs/reports/37.2-systematic-correction.md"
+    },
+    {
+      "directory": "artifacts/audits/37.2-v21-system-audit/priority-resources-03-id",
+      "from_iteration": 8372,
+      "iteration": 8419,
+      "train_job": 1267239,
+      "minutes_allocated": 28,
+      "checkpoint": "artifacts/audits/37.2-v21-system-audit/priority-resources-03-id/training/latest.pt",
+      "checkpoint_sha256": "b009952ef8789ae8fe4ca7e735f05d3134c35cf6b187ba4fb400e9245b4dd297",
+      "policy": "artifacts/audits/37.2-v21-system-audit/priority-resources-03-id/final-policy.pt",
+      "policy_sha256": "9227a8b26f99d8767efccef5a09d7ce9959138540b33e294cbb14f0ac04e34b9",
+      "games": 12032,
+      "updated_decisions": 3239524,
+      "optimizer_steps": 1608,
+      "preference_rehearsals": 23,
+      "independent": {
+        "panel_sha256": "c4fa2472fc17072cfde3eeb3980e1aabe2415ea683844c7d22e1b809a6500e47",
+        "games": 2016,
+        "selected": "window-final",
+        "scores": {
+          "8267": 0.1929563492063492,
+          "deployed": 0.1838293650793651,
+          "joint-final": 0.15877976190476192,
+          "window-final": 0.19171626984126985
+        },
+        "comparisons": {
+          "8267": {
+            "delta": -0.001240079365079365,
+            "ci95": [
+              -0.03660714285714286,
+              0.034027777777777775
+            ]
+          },
+          "deployed": {
+            "delta": 0.007886904761904762,
+            "ci95": [
+              -0.02663690476190476,
+              0.042560763888888783
+            ]
+          },
+          "joint-final": {
+            "delta": 0.03293650793650794,
+            "ci95": [
+              -0.001388888888888889,
+              0.06716269841269841
+            ]
+          }
+        },
+        "promoted": false
+      },
+      "report": "docs/reports/37.2-systematic-correction.md"
+    },
+    {
+      "directory": "artifacts/audits/37.2-v21-system-audit/priority-verified-04",
+      "from_iteration": 8419,
+      "iteration": 8455,
+      "train_job": 1267347,
+      "minutes_allocated": 21,
+      "checkpoint": "artifacts/audits/37.2-v21-system-audit/priority-verified-04/training/latest.pt",
+      "checkpoint_sha256": "57d9e76b10243dcdef38c833bb932323599bff352b5923f705f1dba6ebbce7fe",
+      "policy": "artifacts/audits/37.2-v21-system-audit/priority-verified-04/final-policy.pt",
+      "policy_sha256": "7b978286ac29463dfcbcc7a6e2d8c20ac442d301a43b72fb0876c9c3a747d895",
+      "games": 9216,
+      "updated_decisions": 2491947,
+      "optimizer_steps": 1233,
+      "preference_rehearsals": 18,
+      "independent": {
+        "panel_sha256": "3d333f05d7478e393bf86c6f93471e3640e7d73ef1e6bd3d1b1f76a3248fcc78",
+        "games": 2016,
+        "selected": "verified-final",
+        "scores": {
+          "8267": 0.17415674603174605,
+          "deployed": 0.1966765873015873,
+          "window-final": 0.18824404761904762,
+          "verified-final": 0.19503968253968254
+        },
+        "comparisons": {
+          "8267": {
+            "delta": 0.02088293650793651,
+            "ci95": [
+              -0.01046626984126984,
+              0.0527281746031746
+            ]
+          },
+          "deployed": {
+            "delta": -0.001636904761904762,
+            "ci95": [
+              -0.03139880952380952,
+              0.02748015873015873
+            ]
+          },
+          "window-final": {
+            "delta": 0.00679563492063492,
+            "ci95": [
+              -0.02251984126984127,
+              0.036210317460317464
+            ]
+          }
+        },
+        "promoted": false
+      },
+      "report": "docs/reports/37.2-systematic-correction.md"
     }
   ]
 }

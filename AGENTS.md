@@ -18,7 +18,7 @@ ssh hsai-nus 'cd ~/projects/HSRL && git status --short --branch && git rev-parse
 
 ## 常用入口和资产
 
-从完整 8267 接续的纠错段分别存放在审计根的 `priority-8267-ppo-01/`、`priority-joint-02-partition/` 和 `priority-resources-03-id/`。各段的 `resume-entry.json` 标明注入的教学权重和原完整断点。正式端点以 `endpoint.json` 为准。第三段实体编号修正及旧新样本逐项比对见 `priority-search-s1/stage3/id-overlap-all.json`。
+从完整 8267 接续的纠错段依次为审计根的 `priority-8267-ppo-01/`、`priority-joint-02-partition/`、`priority-resources-03-id/` 和 `priority-verified-04/`。每段的 `resume-entry.json` 可核对权重来源、优化器及种子游标，正式端点以 `endpoint.json` 为准。第三段实体编号修正见 `priority-search-s1/stage3/id-overlap-all.json`。第四段直接继承完整 8419，复习数据的规则、种子切分及摘要在 `priority-search-s1/verified-strict/data.json`，整局配对和可见顺序的迁移结果分别在 `stage4/research-results.json` 和 `stage4/strict-transfer.json`。
 
 跨代纠错审计在 NUS 审计根的 `priority-search-s1/`。查历史策略逐动作证据读 `grade-*.json`，查实际出现频率读 `natural-result-*.json`。护甲高低成对复测、同种子整局分差及后续完整断点见[系统性纠错研究](docs/reports/37.2-systematic-correction.md)。其中同一张牌的使用方向和整局表现需要分别验收。
 
