@@ -1,0 +1,690 @@
+{
+  "study": "37.2 route opportunities, 13030",
+  "endpoint": 13030,
+  "policy_sha256": "7c54120456f8a6ddda06d103e08688389aef18b56952ce9fa96928c1f7e17d40",
+  "seed_manifest_sha256": "7d9264d5e2fdff3f9f5674440595af5f11f4b980de9eeec6893bb92fdee64817",
+  "engine": "94e161e04efe2e96",
+  "greedy_shards": 100,
+  "greedy_games": 3000,
+  "greedy_actions": 799112,
+  "v3_banks": {
+    "train": {
+      "boards": 2365,
+      "counts": {
+        "tomb": 238,
+        "ritual_tomb": 203,
+        "fire": 77,
+        "trio": 5
+      }
+    },
+    "holdout": {
+      "boards": 2322,
+      "counts": {
+        "fire": 52,
+        "trio": 12,
+        "tomb": 252,
+        "ritual_tomb": 191
+      }
+    }
+  },
+  "opportunities": {
+    "undead": {
+      "n": 1495,
+      "six": 44,
+      "cards": {
+        "tomb": {
+          "shop": 9,
+          "bought": 0,
+          "own": 15,
+          "board": 14,
+          "offer": 185,
+          "discover": 181,
+          "timewarp": 0,
+          "take": 3
+        },
+        "manager": {
+          "shop": 1139,
+          "bought": 27,
+          "own": 53,
+          "board": 41,
+          "offer": 1216,
+          "discover": 299,
+          "timewarp": 0,
+          "take": 40
+        },
+        "abom": {
+          "shop": 270,
+          "bought": 6,
+          "own": 17,
+          "board": 16,
+          "offer": 485,
+          "discover": 268,
+          "timewarp": 0,
+          "take": 10
+        },
+        "ritual": {
+          "shop": 1007,
+          "bought": 302,
+          "own": 435,
+          "board": 0,
+          "offer": 1009,
+          "discover": 16,
+          "timewarp": 0,
+          "take": 302
+        }
+      }
+    },
+    "dragon_pirate": {
+      "n": 664,
+      "six": 23,
+      "cards": {
+        "fire": {
+          "shop": 10,
+          "bought": 1,
+          "own": 35,
+          "board": 32,
+          "offer": 103,
+          "discover": 98,
+          "timewarp": 0,
+          "take": 30
+        },
+        "rog": {
+          "shop": 7,
+          "bought": 1,
+          "own": 75,
+          "board": 73,
+          "offer": 98,
+          "discover": 95,
+          "timewarp": 0,
+          "take": 64
+        },
+        "priv": {
+          "shop": 129,
+          "bought": 21,
+          "own": 91,
+          "board": 90,
+          "offer": 246,
+          "discover": 134,
+          "timewarp": 0,
+          "take": 82
+        },
+        "poet": {
+          "shop": 509,
+          "bought": 8,
+          "own": 41,
+          "board": 39,
+          "offer": 540,
+          "discover": 138,
+          "timewarp": 0,
+          "take": 17
+        },
+        "twpoet": {
+          "shop": 0,
+          "bought": 0,
+          "own": 12,
+          "board": 12,
+          "offer": 34,
+          "discover": 2,
+          "timewarp": 32,
+          "take": 12
+        }
+      }
+    },
+    "mech": {
+      "n": 1542,
+      "six": 7,
+      "cards": {
+        "hammer": {
+          "shop": 1244,
+          "bought": 1049,
+          "own": 1287,
+          "board": 1283,
+          "offer": 1371,
+          "discover": 921,
+          "timewarp": 0,
+          "take": 1307
+        }
+      }
+    }
+  },
+  "sampling": {
+    "all": {
+      "greedy": {
+        "n": 3000,
+        "first": 374,
+        "top4": 1911,
+        "bottom2": 365,
+        "sum_ranks": 11640,
+        "ranks": [
+          374,
+          487,
+          535,
+          515,
+          428,
+          296,
+          209,
+          156
+        ]
+      },
+      "temperature3": {
+        "n": 3000,
+        "first": 324,
+        "top4": 1823,
+        "bottom2": 404,
+        "sum_ranks": 12073,
+        "ranks": [
+          324,
+          482,
+          494,
+          523,
+          440,
+          333,
+          219,
+          185
+        ]
+      }
+    },
+    "undead_six": {
+      "greedy": {
+        "n": 44,
+        "first": 6,
+        "top4": 39,
+        "bottom2": 0,
+        "sum_ranks": 109,
+        "ranks": [
+          6,
+          25,
+          5,
+          3,
+          4,
+          1,
+          0,
+          0
+        ]
+      },
+      "temperature3": {
+        "n": 123,
+        "first": 22,
+        "top4": 108,
+        "bottom2": 3,
+        "sum_ranks": 324,
+        "ranks": [
+          22,
+          51,
+          25,
+          10,
+          8,
+          4,
+          3,
+          0
+        ]
+      }
+    },
+    "both_six": {
+      "greedy": {
+        "n": 23,
+        "first": 3,
+        "top4": 20,
+        "bottom2": 0,
+        "sum_ranks": 58,
+        "ranks": [
+          3,
+          12,
+          4,
+          1,
+          3,
+          0,
+          0,
+          0
+        ]
+      },
+      "temperature3": {
+        "n": 59,
+        "first": 12,
+        "top4": 55,
+        "bottom2": 1,
+        "sum_ranks": 144,
+        "ranks": [
+          12,
+          26,
+          11,
+          6,
+          2,
+          1,
+          1,
+          0
+        ]
+      }
+    },
+    "undead_payoff_and_grave": {
+      "greedy": {
+        "n": 2,
+        "first": 0,
+        "top4": 0,
+        "bottom2": 1,
+        "sum_ranks": 12,
+        "ranks": [
+          0,
+          0,
+          0,
+          0,
+          1,
+          0,
+          1,
+          0
+        ]
+      },
+      "temperature3": {
+        "n": 1,
+        "first": 0,
+        "top4": 0,
+        "bottom2": 1,
+        "sum_ranks": 8,
+        "ranks": [
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          1
+        ]
+      }
+    },
+    "dragon_trio": {
+      "greedy": {
+        "n": 1,
+        "first": 0,
+        "top4": 1,
+        "bottom2": 0,
+        "sum_ranks": 4,
+        "ranks": [
+          0,
+          0,
+          0,
+          1,
+          0,
+          0,
+          0,
+          0
+        ]
+      },
+      "temperature3": {
+        "n": 2,
+        "first": 0,
+        "top4": 2,
+        "bottom2": 0,
+        "sum_ranks": 4,
+        "ranks": [
+          0,
+          2,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0
+        ]
+      }
+    },
+    "dragon_trio_and_poet_coverage": {
+      "greedy": {
+        "n": 0,
+        "first": 0,
+        "top4": 0,
+        "bottom2": 0,
+        "sum_ranks": 0,
+        "ranks": [
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0
+        ]
+      },
+      "temperature3": {
+        "n": 1,
+        "first": 0,
+        "top4": 1,
+        "bottom2": 0,
+        "sum_ranks": 2,
+        "ranks": [
+          0,
+          1,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0
+        ]
+      }
+    }
+  },
+  "single_action_forks": {
+    "undead": {
+      "n": 17,
+      "opportunity_games": 18,
+      "chose_in_context": 1,
+      "modes": {
+        "discover": 16,
+        "shop": 1
+      },
+      "median_turn": 11,
+      "control": {
+        "n": 17,
+        "first": 2,
+        "top4": 10,
+        "bottom2": 1,
+        "sum_ranks": 67,
+        "ranks": [
+          2,
+          2,
+          3,
+          3,
+          4,
+          2,
+          0,
+          1
+        ]
+      },
+      "intervention": {
+        "n": 17,
+        "first": 3,
+        "top4": 11,
+        "bottom2": 1,
+        "sum_ranks": 64,
+        "ranks": [
+          3,
+          1,
+          3,
+          4,
+          3,
+          2,
+          1,
+          0
+        ]
+      },
+      "better": 3,
+      "worse": 3,
+      "same": 11,
+      "score_delta": 0.052941176470588235,
+      "control_reproduced": 17,
+      "p3_median": 0.001244514831341803,
+      "ever_ended_with_intervened_card": [
+        0,
+        3
+      ]
+    },
+    "manager": {
+      "n": 80,
+      "opportunity_games": 99,
+      "chose_in_context": 12,
+      "modes": {
+        "shop": 73,
+        "discover": 7
+      },
+      "median_turn": 11.0,
+      "control": {
+        "n": 80,
+        "first": 8,
+        "top4": 57,
+        "bottom2": 6,
+        "sum_ranks": 299,
+        "ranks": [
+          8,
+          14,
+          15,
+          20,
+          10,
+          7,
+          2,
+          4
+        ]
+      },
+      "intervention": {
+        "n": 80,
+        "first": 8,
+        "top4": 59,
+        "bottom2": 4,
+        "sum_ranks": 294,
+        "ranks": [
+          8,
+          16,
+          12,
+          23,
+          7,
+          10,
+          1,
+          3
+        ]
+      },
+      "better": 19,
+      "worse": 15,
+      "same": 46,
+      "score_delta": 0.0225,
+      "control_reproduced": 80,
+      "p3_median": 0.0019315487006679177,
+      "ever_ended_with_intervened_card": [
+        2,
+        9
+      ]
+    },
+    "fire": {
+      "n": 8,
+      "opportunity_games": 13,
+      "chose_in_context": 6,
+      "modes": {
+        "discover": 6,
+        "shop": 2
+      },
+      "median_turn": 10.0,
+      "control": {
+        "n": 8,
+        "first": 0,
+        "top4": 7,
+        "bottom2": 0,
+        "sum_ranks": 24,
+        "ranks": [
+          0,
+          3,
+          3,
+          1,
+          1,
+          0,
+          0,
+          0
+        ]
+      },
+      "intervention": {
+        "n": 8,
+        "first": 1,
+        "top4": 7,
+        "bottom2": 0,
+        "sum_ranks": 24,
+        "ranks": [
+          1,
+          2,
+          2,
+          2,
+          1,
+          0,
+          0,
+          0
+        ]
+      },
+      "better": 1,
+      "worse": 1,
+      "same": 6,
+      "score_delta": 0.05,
+      "control_reproduced": 8,
+      "p3_median": 0.00015541999800916528,
+      "ever_ended_with_intervened_card": [
+        0,
+        3
+      ]
+    }
+  },
+  "paired_rescore": {
+    "8941-9835": {
+      "score": {
+        "left": -0.09973333333333333,
+        "right": -0.1199,
+        "delta": -0.020166666666666666,
+        "ci95": [
+          -0.04538258575197889,
+          0.004335950836462956
+        ]
+      },
+      "linear": {
+        "left": 0.027142857142857142,
+        "right": 0.035333333333333335,
+        "delta": 0.008190476190476189,
+        "ci95": [
+          -0.019801055433615093,
+          0.03634968589651369
+        ]
+      },
+      "first": [
+        306,
+        113
+      ],
+      "avg": [
+        4.405,
+        4.376333333333333
+      ]
+    },
+    "12005-13030": {
+      "score": {
+        "left": -0.006566666666666667,
+        "right": 0.019899999999999998,
+        "delta": 0.026466666666666663,
+        "ci95": [
+          0.0027309507754551578,
+          0.04971370831929942
+        ]
+      },
+      "linear": {
+        "left": 0.1402857142857143,
+        "right": 0.17714285714285713,
+        "delta": 0.03685714285714286,
+        "ci95": [
+          0.01048667715334382,
+          0.06241377669949098
+        ]
+      },
+      "first": [
+        344,
+        374
+      ],
+      "avg": [
+        4.009,
+        3.88
+      ]
+    },
+    "13030-14015": {
+      "score": {
+        "left": 0.034866666666666664,
+        "right": 0.04023333333333333,
+        "delta": 0.005366666666666666,
+        "ci95": [
+          -0.018519770192632647,
+          0.02946729602157788
+        ]
+      },
+      "linear": {
+        "left": 0.18780952380952382,
+        "right": 0.1981904761904762,
+        "delta": 0.010380952380952381,
+        "ci95": [
+          -0.014790996784565915,
+          0.03535207186322805
+        ]
+      },
+      "first": [
+        400,
+        405
+      ],
+      "avg": [
+        3.8426666666666667,
+        3.8063333333333333
+      ]
+    }
+  },
+  "human": {
+    "quality": {
+      "all": 359,
+      "sole": 9,
+      "won": 9,
+      "boards": 334,
+      "verified": 9
+    },
+    "patterns": {
+      "undead": {
+        "final": 61,
+        "verified_champions": 2,
+        "any_turn": 61
+      },
+      "loop": {
+        "final": 2,
+        "verified_champions": 0,
+        "any_turn": 2
+      },
+      "fire": {
+        "final": 13,
+        "verified_champions": 0,
+        "any_turn": 18
+      }
+    }
+  },
+  "accepted_windows_matches": [
+    {
+      "races": [
+        "ABERRATION",
+        "DEMON",
+        "MURLOC",
+        "PIRATE",
+        "UNDEAD"
+      ],
+      "rank": "5",
+      "decisions": 241,
+      "max_tier": 6,
+      "unique_shop_entity_turns": {
+        "BG37_041": 3,
+        "BG33_825": 1,
+        "BG37_900": 3,
+        "BG30_124": 1,
+        "BG33_823": 1
+      },
+      "chosen_shop_entity_turns": {
+        "BG37_900": 2
+      },
+      "turns_on_board": {}
+    }
+  ],
+  "jobs": {
+    "exact_replay": 1279287,
+    "context_replay": 1279344,
+    "paired_forks": 1279364,
+    "sampled_policy": 1279370,
+    "fork_traces": 1279422
+  },
+  "scripts_sha256": {
+    "collect.py": "8b5820ad76500b71f1c52eea6f85d0530738c1a9226a8c12ad6bd9cbacc7101d",
+    "context.py": "60c8439bf564859a187a8ab7ae56c5fe116bdb20cdc8677ea42cf8389a11b345",
+    "funnel.py": "f574649bb2e6102b336431abac735249f5e8223d380afaf404d2119f9c967a0f",
+    "opportunities.py": "0ef14462e47faafda2381a5b0c9418ce9db4eb3b7d63abf5c4f33bcef5a8759c",
+    "human.py": "d01a0622a29dee5d5e96cda0cc0b32216150d801d3e1c7be7458e3e92016b4e2",
+    "bank.py": "c5db3f4c3b69e127cf046a1c7d47c958f5aed6d907863a32e21ab80f0c091bce",
+    "rewards.py": "c7853e7452b214084fb9b5363d6fed0a5b3e204db8ec2471304a615f628deae8",
+    "roll.py": "3ac1c49e5da8905252b4b90c4ebc89e809c96348962802b926b2e3d7b0b45e17",
+    "fork.py": "5c5a76c90d5dadc835d8b90157e9423e703bcf98ec363c1147ef40f31ecf73dd",
+    "follow.py": "a496883685743b3cd0bab9844c460a786329d46d937534cb68b128fdf5b36d71",
+    "live.py": "67f6f819448bd05f522cdb0e2c37b566f543effc09de4b9a1c0acafc6c7f0fa0",
+    "receipt.py": "9688c50aabffe6656a12d9e60726809a341cb58f7ba05fa175e87207f0046fa3"
+  }
+}
