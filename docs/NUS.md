@@ -2,6 +2,8 @@
 
 NUS 上的 `~/projects/HSRL` 用于编辑、构建和实验，`~/projects/HSRL-Archive` 用于历史归档。Windows 的 `D:\HSRL` 用于练习场、核对推理权重、日志回放和实机验证。Windows 的 SSH 配置提供连接。 [资产与连接核验](reports/37.2-project-organization.md)
 
+当前作业、各段实际使用的清单及只读复核命令见[运行交接](CURRENT.md#接手时先读运行状态)。
+
 ## 连接
 
 在 Windows 的 HSRL 项目根目录运行以下命令。第一条独立探测登录节点。探测失败时运行第二条，随后再探测一次。
@@ -25,7 +27,9 @@ powershell.exe -NoProfile -ExecutionPolicy Bypass -File tools/nus/tunnel.ps1
 
 ## 构建和冒烟测试
 
-现役 V2.1 使用引擎 `5976fa5d66d28685`。运行时位于 `artifacts/audits/37.2-percentile-finale-20261205/`，重放九小时实验使用每段目录中的配方。历史 V1.3 使用引擎 `12fa9cbb4e90ee40` 和该版冻结检出。[V2.1 登记](../deploy/37.2-v2.1.json) · [V1.3 登记](../deploy/37.2-v1.3.json)
+当前 V3.0 使用引擎 `94e161e04efe2e96`、8941 权重和独立 3000 局面板。训练库、留出库和带优化器断点在 [V3.0 登记](../deploy/37.2-v3.0.json)；计算节点复测命令见 [V3.0 基线](reports/37.2-v3-baseline.md#资产与复现)。
+
+历史 V2.1 使用引擎 `5976fa5d66d28685`。运行时位于 `artifacts/audits/37.2-percentile-finale-20261205/`，重放九小时实验使用每段目录中的配方。历史 V1.3 使用引擎 `12fa9cbb4e90ee40` 和该版冻结检出。[V2.1 登记](../deploy/37.2-v2.1.json) · [V1.3 登记](../deploy/37.2-v1.3.json)
 
 现役 Slurm 入口默认构建 37.2-hsrl。复验旧补丁使用原运行的冻结检出、轮子和种子，相关位置见 [37.0.3 收尾报告](reports/37.0.3-closeout.md)。
 

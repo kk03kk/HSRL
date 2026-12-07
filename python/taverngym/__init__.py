@@ -7,6 +7,7 @@ reinforcement-learning interface.
 """
 
 from pathlib import Path
+import json
 
 REPO_ROOT = Path(__file__).resolve().parents[2]
 
@@ -32,6 +33,18 @@ try:
     )
 except ImportError as exc:  # pragma: no cover - only hit before the Rust build
     raise ImportError("taverngym._core is not built; run `pip install .` first") from exc
+
+
+def hsrl_recruit_action_cap():
+    """Uniform recruitment cap from the loaded HSRL wheel, including historical wheels."""
+    cfg = json.loads(hsrl_config_json())
+    caps = cfg["turn_action_caps"]
+    if not caps:
+        return 100
+    cap = min(caps[0], cfg["max_actions_per_turn"])
+    if any(min(value, cfg["max_actions_per_turn"]) != cap for value in caps):
+        raise ValueError("BC manifests require a uniform HSRL action cap")
+    return cap
 
 
 def build_info():

@@ -15,7 +15,7 @@ class ActionProfile:
 
 
 PROFILES = {
-    '37.2-hsrl': ActionProfile(100, 0, None, None),
+    '37.2-hsrl': ActionProfile(150, 0, 1, None),
     None: ActionProfile(80, 5, None, 2),
     PEER_R1: ActionProfile(300, 10, 3, None),
     PLAYER150: ActionProfile(150, 3, 2, None),

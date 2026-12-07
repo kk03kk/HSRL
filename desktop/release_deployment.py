@@ -176,13 +176,14 @@ class ReleasePolicy(B24):
             model = module.UnifiedPolicy(model, module.load_head(model, policy)).eval()
         self.name = name
         self.policy_schema = spec.get("policy_schema")
+        self.panel_bf16 = schema == "main-model-only" and spec.get("training_engine") == "94e161e04efe2e96"
         self.model = model
         self.engine = engine
         self.torch = torch
         self.np = np
 
-    def scores(self, features, cards, mask):
-        scores = super().scores(features, cards, mask)
+    def scores(self, features, cards, mask, *, cpu_bf16=False):
+        scores = super().scores(features, cards, mask, cpu_bf16=cpu_bf16)
         if self.shield_order is None:
             return scores
         module, weights, spell = self.shield_order

@@ -28,13 +28,15 @@ fn research_budget_allows_menus_then_only_end_turn() {
     let mut g = game(1);
     g.cfg = RulesConfig::hsrl();
     g.players[0].uncapped = true;
-    g.players[0].actions_this_turn = 99;
+    let cap = if cfg!(feature = "season15") { 150 } else { 100 };
+    assert_eq!(g.action_cap_of(0), cap);
+    g.players[0].actions_this_turn = cap - 1;
     let budget = |g: &Game| obs::observe(g, 0).floats[obs::OBS_FLOATS - 2..].to_vec();
-    assert_eq!(budget(&g), [0.99, 0.01]);
+    assert_eq!(budget(&g), [(cap - 1) as f32 / cap as f32, 1.0 / cap as f32]);
     g.apply(0, Action::Freeze).unwrap();
     assert_eq!(budget(&g), [1.0, 0.0]);
     assert!(g.apply(0, Action::Freeze).is_err());
-    assert_eq!(g.players[0].actions_this_turn, 100);
+    assert_eq!(g.players[0].actions_this_turn, cap);
 
     let item = Item::Minion(minion(&mut g, 0, "BGS_039"));
     g.players[0].pending.push(Pending::Discover {
@@ -52,7 +54,7 @@ fn research_budget_allows_menus_then_only_end_turn() {
 
 #[cfg(feature = "season15")]
 #[test]
-fn research_freeze_blocks_only_immediate_shop_reversal() {
+fn research_freeze_counts_the_press_even_after_buy_and_refresh() {
     let mut g = game(1);
     g.cfg = RulesConfig::hsrl();
     let freeze = Action::Freeze;
@@ -67,15 +69,68 @@ fn research_freeze_blocks_only_immediate_shop_reversal() {
 
     g.players[0].gold = 10;
     g.apply(0, Action::Buy(0)).unwrap();
-    assert!(g.legal_mask(0)[index]);
-    g.apply(0, freeze).unwrap();
     assert!(!g.legal_mask(0)[index]);
     g.apply(0, Action::Refresh).unwrap();
-    g.players[0].shop[0].frozen = true;
-    g.apply(0, freeze).unwrap();
+    assert!(!g.legal_mask(0)[index]);
+    assert!(g.apply(0, freeze).is_err());
+    end_turn_all(&mut g);
+    // An already frozen shop can also be unfrozen once. An effect setting
+    // frozen flags does not consume the player's press.
+    g.players[0].set_frozen(true);
     assert!(g.legal_mask(0)[index]);
     g.apply(0, freeze).unwrap();
+    assert!(!g.players[0].is_frozen());
     assert!(!g.legal_mask(0)[index]);
+}
+
+#[cfg(feature = "season15")]
+#[test]
+fn freeze_quota_is_visible_in_the_mask_but_not_in_8941_features() {
+    let mut g = game(1);
+    g.cfg = RulesConfig::hsrl();
+    g.players[0].actions_this_turn = 3;
+    g.players[0].set_frozen(false);
+    let unused = obs::observe(&g, 0);
+    let mut mask = g.legal_mask(0);
+    let button = Action::Freeze.encode();
+    assert!(mask[button]);
+    g.players[0].freezes_this_turn = 1;
+    let spent = obs::observe(&g, 0);
+    assert_eq!(unused.floats, spent.floats);
+    assert_eq!(unused.cards, spent.cards);
+    mask[button] = false;
+    assert_eq!(mask, g.legal_mask(0));
+}
+
+#[cfg(feature = "season15")]
+#[test]
+fn research_timewarp_has_only_affordable_purchases_and_closes_automatically() {
+    let mut g = game(1);
+    g.cfg = RulesConfig::hsrl();
+    let item = Item::Minion(minion(&mut g, 0, "BGS_039"));
+    g.players[0].pending.push(Pending::Timewarp {
+        options: vec![(item.clone(), 2), (item.clone(), 1), (item, 0)],
+        chronum: 1,
+        major: false,
+    });
+    assert_eq!(g.legal_actions(0), [Action::Choose(1).encode(), Action::Choose(2).encode()]);
+    let before = serde_json::to_vec(&g).unwrap();
+    assert!(g.apply(0, Action::Choose(3)).is_err());
+    assert_eq!(serde_json::to_vec(&g).unwrap(), before);
+    let modern = obs::observe(&g, 0);
+    g.cfg.timewarp_purchase_only = false;
+    let legacy = obs::observe(&g, 0);
+    assert!(g.option_legal(0, 3));
+    assert_eq!(legacy.floats.iter().zip(&modern.floats).filter(|(a,b)| a != b).count(), 1);
+    g.cfg.timewarp_purchase_only = true;
+    g.apply(0, Action::Choose(1)).unwrap();
+    assert_eq!(g.legal_actions(0), [Action::Choose(1).encode()]);
+    g.apply(0, Action::Choose(1)).unwrap();
+    assert!(g.players[0].pending.is_empty());
+    assert!(g.legal_mask(0)[A_END]);
+    g.cfg.timewarp_chronum = 0;
+    g.with_recruit(0, |ctx| taverngym::content::timewarp::open(ctx, 0, false));
+    assert!(g.players[0].pending.is_empty());
 }
 
 #[test]

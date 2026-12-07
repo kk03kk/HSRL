@@ -189,13 +189,15 @@ class NativeBackend:
         if self.timing!=RAPID or not gesture or gesture[1]!=self.gesture_context(snapshot):
             return None
         primitive,_,name=gesture
-        if name!=RAPID.name:
+        if name not in (RAPID.name,FAST.name):
             return None
         self.degraded_gestures.add(primitive)
         return primitive
     def _neutral(self,token,rect):
         """Leave the hovered card after an unsent press; never click anything."""
         try:
+            if self.stopped() or any(self.u.GetAsyncKeyState(k)&0x8000 for k in (1,2,0x10,0x11,0x12)):
+                return False
             x,y,w,h=rect
             point=(x+round(.96*(w-1)),y+round(.91*(h-1)))
             if getattr(self,'optional_pointer_park',False):
@@ -205,6 +207,43 @@ class NativeBackend:
             return True
         except Blocked:
             return False
+
+    def _drag_to_hand(self,snapshot,absolute,token):
+        # This patch of bare recruit-board background is outside the shop,
+        # board, hand, heroes and controls in the calibrated 258741 viewport.
+        neutral=(.82,.68)
+        self._event(0,absolute(neutral),token)
+        def still_held():
+            return self.held and bool(self.u.GetAsyncKeyState(1)&0x8000)
+        try:
+            # Let the fan reflow after lifting. The only valid destinations
+            # are those measured while our button is down in this window.
+            from .contracts import HandGripUnavailable
+            for attempt in range(3):
+                self.sleep(.035)
+                if self.stopped() or not still_held():raise Blocked('hand-target drag interrupted before measurement')
+                try:
+                    proof=self.held_hand_target(snapshot)
+                    break
+                except HandGripUnavailable:
+                    if attempt==2:raise
+            self._event(0,absolute(proof['point']),token)
+            self.sleep(.025)
+            confirmed=self.held_hand_target(snapshot,targeting_witness=True)
+            if confirmed!=proof:
+                raise Blocked('expanded hand reflowed under target before release')
+            # A server update during the held gesture can revoke the option.
+            self.pre_press(snapshot)
+            if self.stopped() or not still_held():raise Blocked('hand-target drag interrupted before release')
+            absolute(proof['point'])
+            self.last_input_trace['hand_target']=proof
+        except Exception:
+            # The caller releases its own button in finally. When the window
+            # is still ours, release over empty background, never an inferred
+            # hand slot. A button-down remains subject to normal reconciliation.
+            if still_held():self._event(0,absolute(neutral),token)
+            raise
+
     def execute(self,plan,snapshot):
         self.last_input_trace=dict(started=self.clock(),events=[],completed=False)
         window=token=rect=None
@@ -218,6 +257,11 @@ class NativeBackend:
                 raise OperatorInputActive('human mouse button/modifier is held')
             window=self.window();token=snapshot['visual']['window_token']
             self._check(token);x,y,w,h=window.rect;rect=window.rect
+            held_target=(snapshot['visual'].get('expanded_hand') or {}).get('drag')
+            if held_target and (not getattr(self,'held_hand_target',None) or not getattr(self,'pre_press',None)
+                    or not snapshot['visual'].get('direct_dispatch') or not plan or plan[0][0]!='drag'
+                    or (snapshot['visual'].get('hand_source_proof') or {}).get('entity')!=held_target['source']):
+                raise Blocked('hand-target drag lacks source or held-target verification')
         except Blocked as exc:raise InputNotSent(str(exc)) from exc
         primitive=next((row[0] for row in plan if row[0]!='move_pointer'),None)
         timing=self.timing
@@ -248,8 +292,12 @@ class NativeBackend:
                 if row[0]!='move_pointer' or not optional_park:
                     for point in row[1:]:absolute(point)
             if self.deferred_park:
-                self._park_pointer(window)
-            if timing.overlap_release and plan:
+                corner=(x+round(.96*(w-1)),y+round(.91*(h-1)))
+                if primitive and self.deferred_park==(token,corner):
+                    self.deferred_park=None
+                else:
+                    self._park_pointer(window)
+            if plan and self.pointer_ready_at:
                 remaining=self.pointer_ready_at-self.clock()
                 if remaining>0:self.sleep(remaining)
             for index,event in enumerate(plan):
@@ -299,7 +347,12 @@ class NativeBackend:
                     if verified_point is not None:
                         start = absolute(verified_point)
                         self.last_input_trace["hand_source"] = snapshot["visual"]["hand_source_proof"]
-                if getattr(self,'pre_press',None):self.pre_press(snapshot)
+                # Opening the activation cursor changes the power log. The
+                # second click belongs to the same model-selected gesture.
+                followup=snapshot['visual'].get('activation_followup_hit')
+                paired_target=(index==1 and down_sent and kind=='click' and plan[0][0]=='click'
+                               and followup is not None and tuple(event[1])==tuple(followup))
+                if not paired_target and getattr(self,'pre_press',None):self.pre_press(snapshot)
                 if self.stopped():raise Blocked('STOP/F8 requested before mouse down')
                 if any(self.u.GetAsyncKeyState(k)&0x8000 for k in (1,2,0x10,0x11,0x12)):
                     raise OperatorInputActive('human mouse button/modifier changed before press')
@@ -320,7 +373,9 @@ class NativeBackend:
                 else:
                     down_sent=True
                     self.held=True;self._event(0x0002,token=token);self.sleep(timing.hold)
-                    if kind=='drag':
+                    if kind=='drag' and held_target:
+                        self._drag_to_hand(snapshot,absolute,token)
+                    elif kind=='drag':
                         end=absolute(event[2])
                         drag_start=self.clock()
                         for i in range(1,timing.steps+1):
@@ -352,6 +407,8 @@ class NativeBackend:
             self.last_input_trace['completed']=True
             if primitive is not None:
                 self.last_gesture=(primitive,self.gesture_context(snapshot),timing.name)
+                if self.timing==RAPID and primitive in getattr(self,'degraded_gestures',()):
+                    self.degraded_gestures.discard(primitive)
         except Blocked as exc:
             if not down_sent:
                 # A cancelled pre-press check has already moved the real pointer
@@ -360,7 +417,8 @@ class NativeBackend:
                 # neutralization is safe; no button is ever pressed here. It is
                 # skipped when we never moved (e.g. a human-held button), so a
                 # human drag is never pulled to another coordinate.
-                if hovered and token is not None and rect is not None:self._neutral(token,rect)
+                if hovered and token is not None and rect is not None and not snapshot['visual'].get('local_targeting_arrow'):
+                    self._neutral(token,rect)
                 raise InputNotSent(str(exc)) from exc
             raise
         finally:

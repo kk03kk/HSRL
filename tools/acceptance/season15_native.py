@@ -15,6 +15,8 @@ def main(source, old_layout):
     contract = {"dimensions": dims, "rules": tg.server_rules_version(), "layout": dict(tg.layout())}
     assert contract == json.loads(old_layout.read_bytes())
     assert contract["rules"] == "37.2-hsrl" and cfg["num_players"] == 8 and cfg["hsrl_actions"]
+    assert cfg["turn_action_caps"] == [150] and cfg["max_actions_per_turn"] == 150
+    assert cfg["freeze_presses_per_turn"] == 1 and cfg["timewarp_purchase_only"]
     info = tg.build_info()
     assert info["profile"] == "release" and tg.build_is_current(source)
     card_path = source / "crates/taverngym/data/cards-37.2.json"

@@ -1,0 +1,131 @@
+{
+  "parent_iteration": 13030,
+  "parent_checkpoint_sha256": "d28424547e0b7d06edd0d9fc81827c6fc220fc953685ae1b502e603042b68d13",
+  "parent_policy_sha256": "7c54120456f8a6ddda06d103e08688389aef18b56952ce9fa96928c1f7e17d40",
+  "next_game_seed": "3722587467003335680",
+  "artifacts": "artifacts/audits/37.2-v3-13030-nine-hour-6KsG0rkJ",
+  "execution": "v3-throughput",
+  "partition": "gpu",
+  "gres": "gpu:h100-96:1",
+  "exclude": "xgpi0",
+  "windows": 3,
+  "time_per_window": "03:00:00",
+  "cpus": 8,
+  "memory": "48G",
+  "recipe": {
+    "policy_mode": "main-model-only",
+    "temperature": 3,
+    "entropy": 0.003,
+    "continuation_lr": 1e-05,
+    "bc_kl": 0,
+    "target_kl": 0,
+    "rollback_kl": 0.03,
+    "clip": 0.2,
+    "discount": 1,
+    "gae_lambda": 0.997,
+    "games": 256,
+    "concurrent": 256,
+    "epochs_per_rollout": 1,
+    "minibatch": 2048,
+    "microbatch": 512,
+    "precision": "bf16",
+    "grad_norm": 1,
+    "value": 0.5,
+    "placement": 0.05,
+    "placement_utility": [
+      1,
+      0.5,
+      0,
+      -0.1,
+      -0.2,
+      -0.4,
+      -0.7,
+      -1
+    ]
+  },
+  "recipe_sha256": "8f0f8f19c2738b3f913800508454bb7051885871ccfe2954dcea7a02bd217e97",
+  "campaign_manifest_sha256": "f9c4b6c21499d0004d9905dc139bc0951a3fa691df302dd2ea9241c4de436fbe",
+  "start_manifest_sha256": "ba3cbb94c80ea7c3134c7906db9e1a9b8477935a85ae6ea0e71d12e31cad706b",
+  "training_jobs": [
+    1276981,
+    1276982,
+    1276983
+  ],
+  "evaluation": {
+    "reference": 13030,
+    "baseline_job": 1276984,
+    "endpoint_jobs": [
+      1276985,
+      1276987,
+      1276989
+    ],
+    "score_jobs": [
+      1276986,
+      1276988,
+      1276990
+    ],
+    "games_each": 3000,
+    "panel_seeds_sha256": "535689b01ebf91f6eaf0bc2f898a17295fe045805b7e71b5397e130256360293",
+    "bank_sha256": "41fd1b97593e29676b0a223dbcab5fd7ee31cba452886f44dd2c0f22c17293e5",
+    "primary": "9h vs 13030, paired HSRL Score, 95% five-tribe lobby cluster interval",
+    "inference": "greedy CPU BF16",
+    "diagnostics": [
+      "mech and no-mech first/top4/bottom2",
+      "terminal winning routes and matched champion coverage",
+      "T8/T10/T12/T14 tavern tier and power"
+    ],
+    "paired_results": "seg{1,2,3}/paired-results.json"
+  },
+  "dependency_contract": "Training i+1 and evaluation i both follow successful training i. Scoring i follows all four reference lanes and all four evaluation i lanes.",
+  "startup_acceptance": {
+    "cpu_rehearsal_job": 1276997,
+    "receipt": "acceptance.json",
+    "previous_pair_score_delta": 0.026466666666666663,
+    "start_time": "2026-12-07T14:07:31+08:00",
+    "node": "xgpi10",
+    "gpu": "NVIDIA H100 NVL",
+    "memory_bytes": 99949674496,
+    "verified_through_iteration": 13033,
+    "checked_games": 768,
+    "checked_optimizer_steps": 97,
+    "startup_receipt": "startup.json"
+  },
+  "guide_route_readout": {
+    "artifacts": "artifacts/audits/37.2-guide-routes-13030-nKhvNUzG",
+    "manifest_sha256": "7f953ea71d6b9c86ed9851ddfc14d61701e9028ebe0483387355761a212d1965",
+    "baseline_job": 1277135,
+    "endpoint_jobs": [
+      1277136,
+      1277137,
+      1277138
+    ],
+    "outputs": "new-panel/{baseline,seg1,seg2,seg3}/summary.json",
+    "historical_report": "docs/reports/37.2-guide-lineups-13030.md",
+    "history_read_job": 1277131,
+    "paired_turn_replay_job": 1277117
+  },
+  "completed_segments": {
+    "seg1": {
+      "from_iteration": 13030,
+      "iteration": 14015,
+      "next_game_seed": "3722587467003587840",
+      "checkpoint_sha256": "72c4016c6da19eb3819d09960e138fd9c9907a956f7039a0ef1905bb000bca4e",
+      "policy_sha256": "9beed66639380971a3bd1f3831d88b2afce143b66a5213491a6ed50fe7197b2f",
+      "checkpoint": "seg1/training/latest.pt",
+      "policy": "seg1/final-policy.pt",
+      "endpoint": "seg1/endpoint.json",
+      "endpoint_sha256": "5772ff50a51d854b65e15905c3917eedffb4f1150718a2765ca028d5a2840d1b",
+      "paired": "seg1/paired-results.json",
+      "paired_sha256": "274cc9ed30e5acfbf6dbf1f3cd243f641e1013ce1efb3b7999f6800d9ea59474",
+      "paired_vs": 13030,
+      "delta": 0.005366666666666666,
+      "ci95": [
+        -0.018519770192632647,
+        0.02946729602157788
+      ],
+      "complete_batches": 985,
+      "games": 252160,
+      "role": "intermediate endpoint; primary comparison remains seg3 vs 13030"
+    }
+  }
+}

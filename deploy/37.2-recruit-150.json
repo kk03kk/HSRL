@@ -1,0 +1,24 @@
+{
+  "rules": "37.2-hsrl",
+  "engine": "94e161e04efe2e96",
+  "rules_sha256": "ef2fe701ba910adc638d14b86016dc3deb52caf1bb784a09d7bf09c361ed9446",
+  "turn_action_cap": 150,
+  "freeze_presses_per_turn": 1,
+  "timewarp_purchase_only": true,
+  "allow_move": false,
+  "allow_cancel": false,
+  "dimensions": {"floats": 4131, "cards": 130, "actions": 335},
+  "warm_start": {
+    "iteration": 8941,
+    "policy_sha256": "c4cbb3a5e81941ca1487e33d253aa161095577ee826b5fa25ce2bdcc7f681733"
+  },
+  "linux": {
+    "runtime": "artifacts/audits/37.2-action-rules-150-RwprjuQ9",
+    "wheel_sha256": "b8400afa8ec84ee5166f39486778c33a9b43e9b3044cdc3e59dd24dd131393b7",
+    "build_job": 1270662
+  },
+  "windows": {
+    "runtime": "runs/research/37.2-action-rules-150",
+    "wheel_sha256": "f4c7c9c44d6695ccad95631ae63506f0280beb174d8fea2b912587b2da819178"
+  }
+}

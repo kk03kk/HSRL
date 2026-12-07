@@ -5,6 +5,76 @@ import numpy as np
 import pytest
 
 
+def test_live_hand_lock_mechanisms(monkeypatch):
+    monkeypatch.syspath_prepend(str(Path(__file__).resolve().parents[1] / "desktop"))
+    from legacy_client.live.projection import hand_item_evidence
+
+    card = dict(entity_id=42, controller=1, card_id='minion',
+                tags={'LITERALLY_UNPLAYABLE': '1', 'UNPLAYABLE_VISUALS': '1'})
+    def attached(cid, remaining, owner=1):
+        return dict(card_id=cid, zone='PLAY', controller=owner,
+                    tags={'ATTACHED': '42', 'TAG_SCRIPT_DATA_NUM_1': str(remaining)})
+    assert hand_item_evidence(card, [attached('TB_BaconShop_HP_068e3', 2)], 3) == {'MODEL_LOCKED_TURNS': 2}
+    assert hand_item_evidence(card, [attached('BG27_HERO_801p2e', 26)], 4) == {
+        'MODEL_HELD_GOLD': 26, 'MODEL_LOCKED_TURNS': 1}
+    assert hand_item_evidence(card, [attached('TB_BaconShop_HP_068e3', 2, owner=2)], 3) == {}
+    for dbid, expected in [('127288', 1), ('127324', 1), ('132581', 3)]:
+        card['tags']['CREATOR_DBID'] = dbid
+        assert hand_item_evidence(card, [], 4) == {'MODEL_LOCKED_TURNS': expected}
+    card['tags']['LITERALLY_UNPLAYABLE'] = '0'
+    assert hand_item_evidence(card, [], 4) == {}
+    card.update(card_id='BG36_520t', tags={'LITERALLY_UNPLAYABLE': '1', 'TAG_SCRIPT_DATA_NUM_1': '5'})
+    assert hand_item_evidence(card, [], 4) == {'MODEL_SPELL_DATA': 5}
+
+
+def test_magnetic_lower_bound_excludes_unrelated_enchants(monkeypatch):
+    monkeypatch.syspath_prepend(str(Path(__file__).resolve().parents[1] / "desktop"))
+    from legacy_client.live.projection import magnetic_sources
+
+    def effect(creator, *, magnetic='1', zone='PLAY', owner=1):
+        return dict(card_type='ENCHANTMENT', controller=owner, zone=zone,
+                    tags=dict(MAGNETIC=magnetic, ATTACHED='42', CREATOR=str(creator)))
+    assert magnetic_sources([effect(3), effect(3), effect(4), effect(5, zone='GRAVEYARD'),
+                             effect(6, owner=2), effect(7, magnetic='0')], 1) == {42: {3, 4}}
+
+
+def test_frozen_shop_evidence_requires_previous_turn_and_entity_lineage(monkeypatch):
+    monkeypatch.syspath_prepend(str(Path(__file__).resolve().parents[1] / "desktop"))
+    from legacy_client.live.adaptive import AdaptiveProjector
+    from legacy_client.live.legacy_protocol.power import Entity
+
+    projector = AdaptiveProjector({}, {})
+    retired = Entity(200, 'same', tags=dict(ZONE='REMOVEDFROMGAME', CONTROLLER='15',
+                                           FROZEN='1', COPIED_FROM_ENTITY_ID='100'))
+    def offer(eid, **tags):
+        return dict(entity_id=eid, card_id='same', controller=15, tags=tags)
+    def seen(turn, shop, game='g'):
+        return projector.kept_offers(dict(game_id=game, turn=turn, shop=shop), {200: retired})
+    assert not seen(5, [offer(100, FROZEN='1'), offer(101)])
+    shop = [offer(301, COPIED_FROM_ENTITY_ID='200'), offer(302), offer(101)]
+    assert seen(6, shop) == {301}
+    assert seen(6, shop) == {301}
+    assert not seen(7, shop)
+    assert not seen(6, shop, game='another')
+
+
+def test_project_played_body_for_pending_choice(monkeypatch):
+    monkeypatch.syspath_prepend(str(Path(__file__).resolve().parents[1] / "desktop"))
+    from legacy_client.live.contracts import Binding
+    from legacy_client.live.interactions import project_pending_minion
+
+    source = dict(card_type='MINION', entity_id=22, card_id='copy')
+    other = dict(source, entity_id=21)
+    view = dict(hand=[dict(card_id='copy', minion=dict(attack=x)) for x in (1, 9)],
+                board=[dict(attack=2)], **{'global': {}})
+    snap = dict(client=dict(hand=[other, source], board=[]), view=view)
+    project_pending_minion(snap, Binding(0, 'play', source=22, position=0), source)
+    assert [row['attack'] for row in view['board']] == [9, 2]
+    assert [row['minion']['attack'] for row in view['hand']] == [1]
+    assert view['global'] == {'hand_len': 1, 'board_len': 2}
+    assert snap['client']['hand'] == [other, source]
+
+
 def test_hero_public_view_matches_native_b24_inputs(monkeypatch):
     tg = pytest.importorskip("taverngym")
     if tg.server_rules_version() != "37.2-hsrl":
@@ -291,7 +361,8 @@ def test_recruit_encoding_matches_frozen_native_with_large_stats_and_shop_prices
         project(replace(obs, actions=(*obs.actions, Action(Kind.PLAY, 900, target=150))))
     with pytest.raises(ValueError, match="Unverified recruit inputs"):
         project(supplied=replace(facts, used_actions=None))
-    limited = project(supplied=replace(facts, used_actions=100))
+    cfg = json.loads(tg.hsrl_config_json())
+    limited = project(supplied=replace(facts, used_actions=(cfg["turn_action_caps"] or [100])[0]))
     assert list(np.flatnonzero(limited.mask)) == [layout["A_END"]]
 
     class EndOnly:
@@ -958,7 +1029,8 @@ def test_twelfth_hand_slot_keeps_insertion_and_magnetic_targets_distinct(monkeyp
 
 
 @pytest.mark.parametrize("turn", [6, 9])
-def test_timewarp_preserves_unaffordable_slot_and_adds_only_authorized_exit(monkeypatch, turn):
+@pytest.mark.parametrize("purchase_only", [True, False])
+def test_timewarp_preserves_unaffordable_slot_and_matches_exit_contract(monkeypatch, turn, purchase_only):
     from dataclasses import replace
     from types import SimpleNamespace
 
@@ -969,6 +1041,8 @@ def test_timewarp_preserves_unaffordable_slot_and_adds_only_authorized_exit(monk
     from legacy_protocol.model import Action, Card, InteractionContext, Kind, Observation, Phase
     from live_session import LiveControl, LiveLog, LobbyEvidence
     from timewarp import Quote, TimewarpFrame, TimewarpOffer, timewarp_inputs
+    import recruit_inputs
+    monkeypatch.setattr(recruit_inputs, "recruit_rules", lambda: {"timewarp_purchase_only": purchase_only})
     from window_driver import WindowsGestureDriver
 
     races = ("BEAST", "DEMON", "DRAGON", "MECHANICAL", "PIRATE")
@@ -983,14 +1057,16 @@ def test_timewarp_preserves_unaffordable_slot_and_adds_only_authorized_exit(monk
 
     buy = Action(Kind.CHOOSE, 71, choice_id=8)
     leave = Action(Kind.CHOOSE, 73, choice_id=8)
-    offer = TimewarpOffer("match", 10, 2, (Quote(71, item("A"), 1, buy), Quote(72, item("B"), 3, None)), leave)
+    offer = TimewarpOffer("match", 10, 2, (Quote(71, item("A"), 1, buy), Quote(72, item("B"), 3, None)),
+                          None if purchase_only else leave)
     frame = Observation(game_id="match", revision=10, mode="GT_BATTLEGROUNDS", phase=Phase.CHOICE,
                         local_player_id=1, turn=turn, choices=(Card(71, card_id="A"), Card(72, card_id="B")),
-                        interaction=InteractionContext("choice", 8, owner=1), actions=(buy, leave))
+                        interaction=InteractionContext("choice", 8, owner=1), actions=(buy,) if purchase_only else (buy, leave))
     layout = {"N_ACTIONS": 335, "A_CHOOSE": 30, "N_CHOICE": 16}
     features, cards, mask, bindings = timewarp_inputs(view, frame, offer, {"A": 111, "B": 222}, layout)
-    np.testing.assert_array_equal(np.flatnonzero(mask), [30, 32])
-    assert bindings == {30: buy, 32: leave}
+    expected = {30: buy} if purchase_only else {30: buy, 32: leave}
+    np.testing.assert_array_equal(np.flatnonzero(mask), list(expected))
+    assert bindings == expected
     from taverngym import layout as native_layout
     sizes = dict(native_layout())
     menus = sizes["GLOBAL_F"] + sizes["N_QUESTS"] * sizes["QUEST_F"]
@@ -1505,3 +1581,14 @@ def test_loop_keeps_unverified_input_across_disconnect_and_rejoins_same_match(mo
     fresh = DecisionInputs(later, None, None, mask, {10: Intent(10, new)})
     assert controller.step(later, next_frame, foreground=7, now=5.35, decision=fresh).state == "dispatched"
     assert policy.calls == 2 and [gesture.start for gesture in gestures] == [(110, 115), (210, 115)]
+
+
+def test_linked_shop_quotes_require_a_unique_friendly_control(monkeypatch):
+    monkeypatch.syspath_prepend(str(Path(__file__).resolve().parents[1] / 'desktop'))
+    from legacy_client.live.projection import linked_shop_quotes
+    quote=dict(controller=5,zone='PLAY',card_id='TB_BaconShop_DragBuy',tags={'2442':'61'},cost=2)
+    data=dict(build='258741',local_player_id=5,shop=[{'entity_id':61}],controls=[quote])
+    assert linked_shop_quotes(data)=={61:2}
+    assert linked_shop_quotes({**data,'controls':[quote,dict(quote,cost=3)]})=={}
+    assert linked_shop_quotes({**data,'controls':[dict(quote,controller=7)]})=={}
+    assert linked_shop_quotes({**data,'shop':[{'entity_id':62}]})=={}

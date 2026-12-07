@@ -80,7 +80,8 @@ def context_facts(reader,data,card_info,*,lobby_races=None,supplied=None):
             if c.health is None or tier is None: break
             opponents.append(dict(hero=c.card_id,alive=alive,health=c.health,armor=number(c.tags,'ARMOR',0),
                 tier=tier,placement=0 if alive else number(c.tags,'PLAYER_LEADERBOARD_PLACE'),
-                last=(p==reader.last_opponent and str(data['turn'] - 1)==reader._encounter_recorded_turn),
+                last=(p==reader.last_opponent and isinstance(data.get('turn'),int)
+                      and str(data['turn'] - 1)==reader._encounter_recorded_turn),
                 next=p==number(own,'NEXT_OPPONENT_PLAYER_ID'),
                 seen_board=copy.deepcopy(reader.seen_boards.get(p,[]))))
             seen_turn = reader.encounter_turns.get(p)

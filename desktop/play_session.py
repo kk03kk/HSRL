@@ -96,7 +96,7 @@ class Session:
         if not training:
             # Keep the research budget and enable the engine's interactive actions.
             cfg["hsrl_actions"] = False
-            cfg["turn_action_caps"] = [100]
+            cfg["turn_action_caps"] = cfg.get("turn_action_caps") or [100]
         self.game = engine.Game(secrets.randbits(64) if seed is None else seed, json.dumps(cfg))
         self.update()
 

@@ -111,17 +111,19 @@ def prepare_input(root,args,out):
     # build the engine in a background thread so both finish while the operator
     # only waits once. A failure surfaces at first use, exactly as before.
     from .vision import AsyncOCR
-    args.prewarmed_ocr=AsyncOCR(max_width=1280)
-    if (getattr(getattr(args,'preloaded_policy',None),'fast_hero_banner',False)
-            and not getattr(args,'hero_ocr_ready',None)):
-        args.hero_ocr_ready=AsyncOCR(max_width=1280)
+    if not getattr(args,'prewarmed_ocr',None):
+        args.prewarmed_ocr=AsyncOCR(max_width=1280)
     # Torch and the checkpoint load only after the verified window is foreground.
     # The operator sees the switch at once rather than a silent import pause.
     from .policy import configure_threads
-    configure_threads(getattr(args,'inference_threads',None))
     model_started=time.monotonic()
+    configure_threads(getattr(args,'inference_threads',None))
     if getattr(args,'preloaded_policy',None) is None:
-        raise Blocked('select a verified release model before starting')
+        loader=getattr(args,'load_desktop_policy',None)
+        if loader is None:raise Blocked('select a verified release model before starting')
+        args.preloaded_policy=loader()
+    if getattr(args.preloaded_policy,'fast_hero_banner',False) and not getattr(args,'hero_ocr_ready',None):
+        args.hero_ocr_ready=AsyncOCR(max_width=1280)
     if getattr(args,'action_profile',None):args.preloaded_policy.use_action_profile(args.action_profile)
     timings=dict(activation_seconds=activation.get('activation_seconds'),
                  model_load_seconds=round(time.monotonic()-model_started,3),
@@ -272,7 +274,7 @@ def control_texts(kind):
             'dismiss_result':frozenset(('点击继续','点击以继续','点击屏幕继续','点击任意位置继续','点击任意位置以继续'))}[kind]
 
 
-def reverify_control(image,ocr,action,tolerance=.01):
+def reverify_control(image,ocr,action,tolerance=.01,*,recognized=None):
     """Re-recognise the authorised control on a frame captured just before the click.
 
     The OCR pass that produced ``action`` is 0.3-2.8 s stale by the time the
@@ -281,14 +283,21 @@ def reverify_control(image,ocr,action,tolerance=.01):
     window would still receive a blind click. Returns the fresh point, or None
     when the control is gone or has moved outside ``tolerance``.
     """
-    from .lobby import normalized,trusted_rows,RESULT_BANNER,quest_popup
+    from .lobby import normalized,trusted_rows,RESULT_BANNER,quest_popup,queue_error,reconnect_dialog,start_button
+    rows=trusted_rows(lobby_ocr_rows(ocr,image) if recognized is None else recognized)
+    detectors={'dismiss_error':queue_error,'reconnect':reconnect_dialog,'start':start_button}
+    if action.kind in detectors:
+        button=detectors[action.kind](rows)
+        if not button or max(abs(a-b) for a,b in zip(button['point'],action.point))>tolerance:
+            return None
+        return tuple(button['point'])
     if action.kind=='dismiss_quests':
         # The quest overlay has no control to re-identify; the invariant is that the
         # overlay is still on this fresh frame. Clicking the same empty point again is
         # harmless, and a frame where it already closed authorises nothing.
-        return tuple(action.point) if quest_popup(lobby_ocr_rows(ocr,image)) else None
+        return tuple(action.point) if quest_popup(rows) else None
     wanted=control_texts(action.kind)
-    for row in trusted_rows(lobby_ocr_rows(ocr,image)):
+    for row in rows:
         text=normalized(row.get('text',''))
         # The end-of-game banner has no 点击继续 label of its own; the banner row
         # is the dismiss anchor, so it is accepted as its own identity.
@@ -448,22 +457,24 @@ def wait_for_match(root,args,backend,profile,out,*,clock=time.monotonic,sleep=ti
                     pause_focus(exc);sleep(.25);continue
                 if check_window.token()!=window.token():
                     flow.proof=None;sleep(.05);continue
-                if reverify_control(check_image,ocr,action) is None:
+                from PIL import ImageChops
+                identical=(image.size==check_image.size and image.mode==check_image.mode=='RGB'
+                           and ImageChops.difference(image,check_image).getbbox() is None)
+                fresh_rows=rows if identical else lobby_ocr_rows(ocr,check_image)
+                fresh_point=reverify_control(check_image,ocr,action,recognized=fresh_rows)
+                if fresh_point is None:
                     event('control_not_reverified',action=action.kind,point=list(action.point))
                     print('Lobby: the lobby control moved or disappeared before the click; re-inspecting without input.',flush=True)
                     flow.proof=None;sleep(.1);continue
+                from .lobby import LobbyAction
+                action=LobbyAction(action.kind,fresh_point)
                 index=flow.actions+1;name=f'{index:03d}-{action.kind}'
                 # The fresh OCR pass above is the authorization. Never encode
                 # an image on the press path: a trace writer may take the JPEG
                 # after the click has been sent.
-                evidence=dict(rows=rows,action=dict(kind=action.kind,point=action.point),
+                evidence=dict(rows=fresh_rows,reused_identical_frame_ocr=identical,action=dict(kind=action.kind,point=action.point),
                     window_token=window.token(),context=current,screenshot=name+'.jpg')
                 writer=getattr(args,'live_trace',None)
-                if writer is not None:
-                    writer.frame(startup/(name+'.jpg'),image,evidence,quality=90)
-                else:
-                    image.convert('RGB').save(startup/(name+'.jpg'),quality=90)
-                    save(startup/(name+'.json'),evidence)
                 rollback={k:getattr(flow,k) for k in ('state','restarts','sent_at','needs_restart','reconnects','quest_dismissals')}
                 flow.commit(action,clock());event('dispatch_intent',action=action.kind,point=action.point)
                 previous_guard=getattr(backend,'pre_press',None)
@@ -479,6 +490,7 @@ def wait_for_match(root,args,backend,profile,out,*,clock=time.monotonic,sleep=ti
                 backend.locate_hand_press=None
                 try:
                     backend.execute([('click',list(action.point)),('move_pointer',[.96,.91])],dict(visual=dict(window_token=window.token())))
+                    dispatched_at=clock()
                 except InputNotSent as exc:
                     event('cancelled_before_press',reason=str(exc),action=action.kind)
                     cause=exc.__cause__
@@ -506,9 +518,14 @@ def wait_for_match(root,args,backend,profile,out,*,clock=time.monotonic,sleep=ti
                 finally:
                     backend.pre_press=previous_guard
                     backend.locate_hand_press=previous_hand_probe
+                    if writer is not None:
+                        writer.frame(startup/(name+'.jpg'),check_image,evidence,quality=90)
+                    else:
+                        check_image.convert('RGB').save(startup/(name+'.jpg'),quality=90)
+                        save(startup/(name+'.json'),evidence)
                 inputs_sent+=1
                 if action.kind=='start':
-                    clicked_at=clock()
+                    clicked_at=dispatched_at
                     clicked_elapsed=round(clicked_at-started,1)
                     print('Lobby: start clicked after %.1f s; the client now owns matchmaking.'
                           %clicked_elapsed,flush=True)

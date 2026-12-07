@@ -1,4 +1,5 @@
 """Translate the legacy public view into the verified release tensor layout."""
+from .action_profiles import PROFILES
 from .contracts import Blocked
 from observation import GLOBAL, GLOBAL_SEASON, KEYWORDS, RACES, encode as release_encode
 
@@ -15,7 +16,8 @@ GLOBAL_FIELD_NAMES = (
 
 
 def minion(row):
-    return dict(row, mission_progress=row.get("mission_progress", 0), granted_summons=row.get("granted_summons", 0))
+    return dict(row, card_id=row.get("model_card_id", row["card_id"]),
+                mission_progress=row.get("mission_progress", 0), granted_summons=row.get("granted_summons", 0))
 
 
 def item(row):
@@ -24,10 +26,15 @@ def item(row):
     result = dict(row, held_gold=row.get("held_gold", 0), spell_bonus=row.get("spell_bonus", 0))
     if row["is_minion"]:
         result["minion"] = minion(row["minion"])
+        result["card_id"] = result["minion"]["card_id"]
     return result
 
 
-def encode(view, vocabulary, remaining=100):
+def encode(view, vocabulary, remaining=None, *, action_cap=PROFILES['37.2-hsrl'].actions, used=None):
+    if remaining is None:
+        remaining = action_cap
+    if used is None:
+        used = action_cap - remaining
     try:
         state = {key: view["global"][old] for (key, _), old in zip(GLOBAL, GLOBAL_FIELD_NAMES, strict=True)}
         state.update({key: view["global"].get(key, 0) for key, _ in GLOBAL_SEASON})
@@ -49,7 +56,8 @@ def encode(view, vocabulary, remaining=100):
             others.append(dict(opponent, seen_board=[minion(row) for row in opponent["seen_board"]]))
         adapted = dict(view, format="hsrl.live-public-view.37.2", lobby_races=races,
                        opponents=others, board=[minion(row) for row in view["board"]],
-                       action_budget={"used_fraction": (100 - remaining) / 100, "remaining_fraction": remaining / 100})
+                       action_budget={"used_fraction": used / action_cap,
+                                      "remaining_fraction": remaining / action_cap})
         adapted["global"] = state
         for zone in ("hand", "shop", "choices"):
             adapted[zone] = [item(row) for row in view[zone]]

@@ -390,11 +390,13 @@ pub fn observe_view(g: &Game, p: PlayerId, all: bool) -> Observation {
             }
         }
         Some(Pending::Timewarp { options, .. }) => {
-            // The cards with their Chronum cost, then the "leave" option (present, no card).
+            // Keep unaffordable cards in their physical slots.
             for (it, cost) in options {
                 opts.push((Some(it.clone()), card_index(it.card()), *cost));
             }
-            opts.push((None, 0, 0));
+            if !g.cfg.timewarp_purchase_only {
+                opts.push((None, 0, 0));
+            }
         }
         None => {}
     }
@@ -516,7 +518,7 @@ pub fn observe_view(g: &Game, p: PlayerId, all: bool) -> Observation {
     }
     let cap = g.action_cap_of(p);
     let scale = if cap == u32::MAX {
-        crate::RulesConfig::HSRL_RECRUIT_ACTIONS
+        100 // Historical scale for profiles without an action cap.
     } else {
         cap.max(1)
     };

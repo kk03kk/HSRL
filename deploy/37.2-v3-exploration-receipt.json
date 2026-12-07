@@ -1,0 +1,598 @@
+{
+  "parent_iteration": 8941,
+  "scope": "preparation only",
+  "hardware": "one full NVIDIA H100 NVL",
+  "admission": {
+    "job": 1271167,
+    "node": "xgpi2",
+    "hardware_exclusion": [
+      "xgpi0"
+    ],
+    "sha256": "b66a33e41a9bec4c01999b9a635338febe1e3f26feba1a337343b4f26300b7d9",
+    "checks": {
+      "resume-entry.json": "2a49e71975bdd52bed1880452485d7273606ef35584bb80e1f4286dfbcdb6922",
+      "preflight.json": "be3db25532cc020f539d663f9ec4835ff664540e017367a0b1fb45ed672e9efe",
+      "benchmark.json": "06ea50880275f5e507daafca794f0d3f4b385329f6c91c6f6107366a0af0c85f",
+      "inputs.sha256": "f3d5d09b564b780cc4fabb081898f7dfb480a9a52fc997fbbcf23065323e27b5"
+    },
+    "zero_update_terminal_games": 256,
+    "zero_update_choices": 54270,
+    "replay": {
+      "kl": 1.2267238184455977e-14,
+      "log_ratio_rms": 1.5805990353506676e-07,
+      "max_abs_log_ratio": 1.0435469448566437e-06
+    },
+    "checkpoint_restored": {
+      "iteration": 8941,
+      "next_game_seed": 3722587467002288896
+    },
+    "optimizer_slot_groups": 127,
+    "evaluation_replay_games": 3000,
+    "candidate_entry_replayed": 30
+  },
+  "matched_temperature_probes": {
+    "2": {
+      "n": 256,
+      "rank": 4.734375,
+      "top4": 0.4609375,
+      "reach12": 155,
+      "action_entropy": 0.3752242045195725,
+      "non_top": 0.14039570125992049,
+      "tail": 0.020184277342190568,
+      "boards10": 226,
+      "card_types": 150,
+      "card_effective": 58.38974961797562,
+      "routes": {
+        "QUILBOAR": 32,
+        "MECHANICAL": 121,
+        "DEMON": 26,
+        "PIRATE": 21,
+        "MURLOC": 1,
+        "mixed": 16,
+        "ELEMENTAL": 3,
+        "DRAGON": 5,
+        "BEAST": 1
+      },
+      "effective_routes": 4.297142831626733,
+      "t10_tier5": 0.37168141592920356,
+      "budget": 1
+    },
+    "3": {
+      "n": 256,
+      "rank": 4.92578125,
+      "top4": 0.41796875,
+      "reach12": 152,
+      "action_entropy": 0.5670967129865802,
+      "non_top": 0.2013747366239508,
+      "tail": 0.03713170529515388,
+      "boards10": 224,
+      "card_types": 166,
+      "card_effective": 62.605616385175786,
+      "routes": {
+        "QUILBOAR": 28,
+        "DEMON": 23,
+        "MECHANICAL": 121,
+        "mixed": 14,
+        "PIRATE": 23,
+        "ELEMENTAL": 4,
+        "MURLOC": 1,
+        "DRAGON": 9,
+        "ABERRATION": 1
+      },
+      "effective_routes": 4.404661379085589,
+      "t10_tier5": 0.3392857142857143,
+      "budget": 0
+    },
+    "3.25": {
+      "n": 256,
+      "rank": 5.26171875,
+      "top4": 0.359375,
+      "reach12": 123,
+      "action_entropy": 0.6227834770624379,
+      "non_top": 0.21803195902319375,
+      "tail": 0.041337517584676985,
+      "boards10": 218,
+      "card_types": 166,
+      "card_effective": 65.52034511251175,
+      "routes": {
+        "QUILBOAR": 18,
+        "DEMON": 32,
+        "MECHANICAL": 119,
+        "PIRATE": 21,
+        "ELEMENTAL": 4,
+        "mixed": 16,
+        "DRAGON": 8
+      },
+      "effective_routes": 4.1778728678241785,
+      "t10_tier5": 0.3165137614678899,
+      "budget": 1
+    },
+    "3.5": {
+      "n": 256,
+      "rank": 5.359375,
+      "top4": 0.375,
+      "reach12": 126,
+      "action_entropy": 0.6634254829540188,
+      "non_top": 0.22732517027057203,
+      "tail": 0.04700584316498567,
+      "boards10": 211,
+      "card_types": 168,
+      "card_effective": 65.21505058023602,
+      "routes": {
+        "QUILBOAR": 31,
+        "MECHANICAL": 118,
+        "PIRATE": 18,
+        "ELEMENTAL": 6,
+        "mixed": 11,
+        "ABERRATION": 1,
+        "DEMON": 15,
+        "DRAGON": 10,
+        "MURLOC": 1
+      },
+      "effective_routes": 4.285335913507896,
+      "t10_tier5": 0.3459715639810427,
+      "budget": 0
+    },
+    "3.75": {
+      "n": 256,
+      "rank": 5.5625,
+      "top4": 0.3203125,
+      "reach12": 118,
+      "action_entropy": 0.7173706213460705,
+      "non_top": 0.24193609809969915,
+      "tail": 0.051334780456224534,
+      "boards10": 201,
+      "card_types": 159,
+      "card_effective": 62.512413223197306,
+      "routes": {
+        "MECHANICAL": 114,
+        "mixed": 19,
+        "PIRATE": 16,
+        "DEMON": 21,
+        "QUILBOAR": 20,
+        "ELEMENTAL": 7,
+        "DRAGON": 4
+      },
+      "effective_routes": 4.08183221801379,
+      "t10_tier5": 0.3383084577114428,
+      "budget": 0
+    },
+    "4": {
+      "n": 256,
+      "rank": 5.69140625,
+      "top4": 0.296875,
+      "reach12": 105,
+      "action_entropy": 0.7693496636857411,
+      "non_top": 0.254918651215879,
+      "tail": 0.0565669071985452,
+      "boards10": 202,
+      "card_types": 157,
+      "card_effective": 63.55097437019743,
+      "routes": {
+        "DEMON": 29,
+        "MECHANICAL": 112,
+        "PIRATE": 16,
+        "QUILBOAR": 20,
+        "mixed": 16,
+        "DRAGON": 5,
+        "ELEMENTAL": 4
+      },
+      "effective_routes": 4.077681501585226,
+      "t10_tier5": 0.3118811881188119,
+      "budget": 0
+    },
+    "5": {
+      "n": 256,
+      "rank": 6.21875,
+      "top4": 0.19140625,
+      "reach12": 75,
+      "action_entropy": 0.9782388521435686,
+      "non_top": 0.3180002662761283,
+      "tail": 0.0832778591399281,
+      "boards10": 174,
+      "card_types": 165,
+      "card_effective": 68.8418991803683,
+      "routes": {
+        "MECHANICAL": 97,
+        "PIRATE": 17,
+        "MURLOC": 2,
+        "QUILBOAR": 13,
+        "DEMON": 20,
+        "mixed": 18,
+        "DRAGON": 5,
+        "ELEMENTAL": 2
+      },
+      "effective_routes": 4.198886564793486,
+      "t10_tier5": 0.3563218390804598,
+      "budget": 0
+    }
+  },
+  "matched_same_states": {
+    "2.0:all": {
+      "states": 62623,
+      "mass_lt_001": 0.0006942298973513895,
+      "mass_lt_01": 0.005010889362762973,
+      "other_family": 0.07997015715816441
+    },
+    "2.0:t1_5": {
+      "states": 8139,
+      "mass_lt_001": 0.0003333909251271118,
+      "mass_lt_01": 0.002483703302733214,
+      "other_family": 0.04175625849444037
+    },
+    "2.0:t6_9": {
+      "states": 26945,
+      "mass_lt_001": 0.0006359784841993533,
+      "mass_lt_01": 0.0045704549461179226,
+      "other_family": 0.07980856874888881
+    },
+    "2.0:t10_plus": {
+      "states": 27539,
+      "mass_lt_001": 0.0008578688356685033,
+      "mass_lt_01": 0.006188719810458357,
+      "other_family": 0.09142216779442494
+    },
+    "3.5:all": {
+      "states": 62623,
+      "mass_lt_001": 0.018275804884529383,
+      "mass_lt_01": 0.049644817147869134,
+      "other_family": 0.14584631245283597
+    },
+    "3.5:t1_5": {
+      "states": 8139,
+      "mass_lt_001": 0.010097402439018546,
+      "mass_lt_01": 0.028575293757382193,
+      "other_family": 0.08198921848168349
+    },
+    "3.5:t6_9": {
+      "states": 26945,
+      "mass_lt_001": 0.017357354573051178,
+      "mass_lt_01": 0.04634638474604324,
+      "other_family": 0.14268919830254564
+    },
+    "3.5:t10_plus": {
+      "states": 27539,
+      "mass_lt_001": 0.02159152662993747,
+      "mass_lt_01": 0.059099086073479114,
+      "other_family": 0.16780794245431677
+    },
+    "5.0:all": {
+      "states": 62623,
+      "mass_lt_001": 0.0691161000178079,
+      "mass_lt_01": 0.13080376780119257,
+      "other_family": 0.21183325782784207
+    },
+    "5.0:t1_5": {
+      "states": 8139,
+      "mass_lt_001": 0.04192177244188263,
+      "mass_lt_01": 0.08241726538435551,
+      "other_family": 0.12890758203338165
+    },
+    "5.0:t6_9": {
+      "states": 26945,
+      "mass_lt_001": 0.06737653916732408,
+      "mass_lt_01": 0.12482979809139833,
+      "other_family": 0.2057976391491456
+    },
+    "5.0:t10_plus": {
+      "states": 27539,
+      "mass_lt_001": 0.07885527352653157,
+      "mass_lt_01": 0.15094924719409142,
+      "other_family": 0.24224691920220537
+    }
+  },
+  "reference_8941": {
+    "all": {
+      "n": 3000,
+      "score": -0.09973333333333333,
+      "rank": 4.405,
+      "first": 0.102,
+      "top4": 0.5283333333333333,
+      "bottom2": 0.23266666666666666,
+      "routes": {
+        "all": {
+          "keywords": 156,
+          "unassigned": 1118,
+          "hammer": 1293,
+          "self_damage": 176,
+          "scrap": 21,
+          "discount": 67,
+          "shaman": 49,
+          "elemental": 21,
+          "devour": 15,
+          "no_matching_recruit_end": 16,
+          "bounty": 41,
+          "storm": 2,
+          "nether": 23,
+          "musician": 2
+        },
+        "top4": {
+          "keywords": 115,
+          "unassigned": 282,
+          "hammer": 988,
+          "self_damage": 104,
+          "discount": 23,
+          "no_matching_recruit_end": 3,
+          "shaman": 10,
+          "devour": 8,
+          "bounty": 24,
+          "elemental": 9,
+          "scrap": 10,
+          "nether": 8,
+          "storm": 1
+        },
+        "wins": {
+          "hammer": 193,
+          "self_damage": 33,
+          "keywords": 49,
+          "unassigned": 28,
+          "bounty": 3
+        }
+      },
+      "phases": {
+        "8": {
+          "reached": 2994,
+          "tier5_plus": 1105,
+          "median_power": 170.0
+        },
+        "10": {
+          "reached": 2704,
+          "tier5_plus": 1013,
+          "median_power": 630.0
+        },
+        "12": {
+          "reached": 1941,
+          "tier5_plus": 647,
+          "median_power": 1197.0
+        },
+        "14": {
+          "reached": 973,
+          "tier5_plus": 601,
+          "median_power": 1682.0
+        }
+      }
+    },
+    "with_mech": {
+      "n": 1520,
+      "score": 0.06605263157894736,
+      "rank": 3.6881578947368423,
+      "first": 0.12894736842105264,
+      "top4": 0.6861842105263158,
+      "bottom2": 0.13421052631578947,
+      "routes": {
+        "all": {
+          "unassigned": 204,
+          "hammer": 1293,
+          "scrap": 21,
+          "keywords": 2
+        },
+        "top4": {
+          "unassigned": 44,
+          "hammer": 988,
+          "scrap": 10,
+          "keywords": 1
+        },
+        "wins": {
+          "hammer": 193,
+          "unassigned": 3
+        }
+      },
+      "phases": {
+        "8": {
+          "reached": 1517,
+          "tier5_plus": 17,
+          "median_power": 138.0
+        },
+        "10": {
+          "reached": 1425,
+          "tier5_plus": 15,
+          "median_power": 339.0
+        },
+        "12": {
+          "reached": 1194,
+          "tier5_plus": 12,
+          "median_power": 599.5
+        },
+        "14": {
+          "reached": 671,
+          "tier5_plus": 310,
+          "median_power": 814.0
+        }
+      }
+    },
+    "without_mech": {
+      "n": 1480,
+      "score": -0.27,
+      "rank": 5.1412162162162165,
+      "first": 0.07432432432432433,
+      "top4": 0.3662162162162162,
+      "bottom2": 0.33378378378378376,
+      "routes": {
+        "all": {
+          "keywords": 154,
+          "self_damage": 176,
+          "unassigned": 914,
+          "discount": 67,
+          "shaman": 49,
+          "elemental": 21,
+          "devour": 15,
+          "no_matching_recruit_end": 16,
+          "bounty": 41,
+          "storm": 2,
+          "nether": 23,
+          "musician": 2
+        },
+        "top4": {
+          "keywords": 114,
+          "self_damage": 104,
+          "unassigned": 238,
+          "discount": 23,
+          "no_matching_recruit_end": 3,
+          "shaman": 10,
+          "devour": 8,
+          "bounty": 24,
+          "elemental": 9,
+          "nether": 8,
+          "storm": 1
+        },
+        "wins": {
+          "self_damage": 33,
+          "keywords": 49,
+          "unassigned": 25,
+          "bounty": 3
+        }
+      },
+      "phases": {
+        "8": {
+          "reached": 1477,
+          "tier5_plus": 1088,
+          "median_power": 222.0
+        },
+        "10": {
+          "reached": 1279,
+          "tier5_plus": 998,
+          "median_power": 1095.0
+        },
+        "12": {
+          "reached": 747,
+          "tier5_plus": 635,
+          "median_power": 3203.0
+        },
+        "14": {
+          "reached": 302,
+          "tier5_plus": 291,
+          "median_power": 11185.0
+        }
+      }
+    }
+  },
+  "history_last_segment": {
+    "rounds": 162,
+    "from": 8780,
+    "to": 8941,
+    "rollout_seconds": {
+      "mean": 6.504462578517879,
+      "median": 6.470184459351003,
+      "max": 9.810741487890482
+    },
+    "update_seconds": {
+      "mean": 6.983530074725916,
+      "median": 6.997171193361282,
+      "max": 7.333355076611042
+    },
+    "checkpoint_seconds": {
+      "mean": 0.7205140284711012,
+      "median": 0.5369471525773406,
+      "max": 29.70505995862186
+    },
+    "gpu_peak_allocated_bytes": {
+      "mean": 7504376307.358025,
+      "median": 7504398592.0,
+      "max": 7506473472
+    },
+    "sampling": {
+      "observe": {
+        "mean": 0.6823554731169601,
+        "median": 0.6591981668025255,
+        "max": 1.0886707548052073
+      },
+      "inference": {
+        "mean": 4.3055386306763985,
+        "median": 4.2731730146333575,
+        "max": 7.398575747385621
+      },
+      "prepare_inputs": {
+        "mean": 0.1562423118976531,
+        "median": 0.15500901080667973,
+        "max": 0.20785879343748093
+      },
+      "forward_readback": {
+        "mean": 4.11273028831469,
+        "median": 4.076033405028284,
+        "max": 7.1402160953730345
+      },
+      "simulator_step": {
+        "mean": 0.6699754912521184,
+        "median": 0.6695832153782248,
+        "max": 0.7603367231786251
+      }
+    },
+    "optimization": {
+      "staging": {
+        "mean": 0.04217423466436657,
+        "median": 0.04207622818648815,
+        "max": 0.048384711146354675
+      },
+      "initial_kl": {
+        "mean": 0.08405345796756906,
+        "median": 0.08378600049763918,
+        "max": 0.12870666943490505
+      },
+      "minibatch_kl": {
+        "mean": 0.3388206982916152,
+        "median": 0.33886533975601196,
+        "max": 0.3396045193076134
+      },
+      "terminal_kl": {
+        "mean": 1.4576656309726796,
+        "median": 1.4590272000059485,
+        "max": 1.5344761833548546
+      }
+    },
+    "clip_fraction": {
+      "mean": 0.010756075574268813,
+      "median": 0.01062968186565176,
+      "max": 0.017828542527185368
+    },
+    "entropy": {
+      "mean": 0.3811980186827248,
+      "median": 0.37845511845027624,
+      "max": 0.42271193866176326
+    },
+    "max_grad_norm": {
+      "mean": 1.100459067173946,
+      "median": 0.8899391293525696,
+      "max": 5.197561740875244
+    },
+    "kl": {
+      "mean": 0.0019706311544876154,
+      "median": 0.0019508021245319201,
+      "max": 0.003279139034190194
+    },
+    "stop": [
+      "all_minibatches"
+    ],
+    "restored": {
+      "iteration": 8941,
+      "next_game_seed": 3722587467002288896
+    }
+  },
+  "throughput": {
+    "gpu": "NVIDIA H100 NVL",
+    "gpu_bytes": 99949674496,
+    "peak_bytes": 5330560000,
+    "node": "xgpi2",
+    "slurm_job": 1271167,
+    "rounds": 4,
+    "terminal_games": 1024,
+    "fixed_8941_preflight_rms": 1.5805990353506676e-07,
+    "scratch_resume": true,
+    "mean_warm_sampling": 9.7601392151167,
+    "mean_warm_update": 5.350337666148941,
+    "mean_warm_save": 0.5167226120829582,
+    "all_games_per_second": 16.962419721608388,
+    "warm_games_per_second": 16.381693988674122,
+    "warm_range": [
+      13.234370365031275,
+      19.845587552057413
+    ],
+    "estimated_rounds": 687,
+    "estimated_games": 175872,
+    "kl_range": [
+      0.002473183795589524,
+      0.003579477310971439
+    ],
+    "updates": 111,
+    "decisions": 223818
+  }
+}

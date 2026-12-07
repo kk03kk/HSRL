@@ -74,6 +74,7 @@ class LogReader:
         self.power_uses={};self.seen_boards={};self.last_opponent=None;self._generation=0;self._receipt=None;self.trinket_slots={}
         self.combat_seen=False
         self.minion_purchases={}
+        self.freeze_submitted_turns=set()
         self.gold_spent={}
         self.choice_sends={}
         self.market_debits={}
@@ -81,6 +82,8 @@ class LogReader:
         self.awaiting_debit=None
         self.encounter_turns={};self._encounter_recorded_turn=None
         self.connection='unknown'
+        self.network=None
+        self.created_at=None
         self.spectating=False
         self.start_latest=False;self.game_offset=0
         self.last_complete_poll_at=None
@@ -90,11 +93,18 @@ class LogReader:
         self._observation=None
         if 'Spectating' in line or 'Spectator Game' in line:self.spectating=True
         if source=='network':
+            if self.start_latest:
+                from network_lifecycle import NetworkLifecycle
+                if self.network is None:self.network=NetworkLifecycle()
+                self.network.feed(line,anchor if anchor is not None else time.time())
             if 'Network.OnGameServerDisconnectEvent()' in line:self.connection='disconnected'
             elif 'Network.GotoGameServe()' in line:self.connection='connecting'
-            elif 'Network.OnGameServerConnectEvent()' in line:
-                self.connection='connected' if 'ERROR_OK' in line else 'disconnected'
-            elif 'GameMgr.OnGameSetup()' in line:self.connection='connected'
+            elif 'Network.OnGameServerConnectEvent()' in line and 'error code ' in line:
+                # A separate "socket error: Success" diagnostic follows this
+                # event. Input becomes eligible only after the game setup.
+                self.connection='restoring' if 'error code ERROR_OK' in line else 'disconnected'
+            elif 'GameMgr.OnGameSetup()' in line and self.connection!='disconnected':
+                self.connection='connected'
             return
         if 'CREATE_GAME' in line and ('GameState.' in line or source=='power'):
             self.history_complete=True
@@ -109,8 +119,12 @@ class LogReader:
         old_used = int(debit_player.tags.get('RESOURCES_USED', 0)) if debit_player else None
         self.state.feed(line,source=source)
         if self._generation!=self.state.generation:
+            self.created_at=line_time(line,anchor if anchor is not None else time.time())
+            self.state.options_position=0
+            self.state.options_turn=None
             self._generation=self.state.generation;self.power_uses={};self.seen_boards={};self.last_opponent=None;self._receipt=None;self.combat_seen=False;self.trinket_slots={}
             self.minion_purchases.clear()
+            self.freeze_submitted_turns.clear()
             self.gold_spent.clear()
             self.choice_sends.clear()
             self.market_debits.clear()
@@ -120,6 +134,14 @@ class LogReader:
             slot=re.search(r'FULL_ENTITY - Creating ID=(\d+) CardID=BG30_Trinket_(1st|2nd)(?:\s|$)',line)
             if slot:self.trinket_slots[int(slot[1])]=0 if slot[2]=='1st' else 1
         game=self.state.entities.get(self.state.game_entity)
+        if source=='power' and 'GameState.SendOption()' in line:
+            sent=self.state.last_option_submission
+            turn=self.state.options_turn
+            if sent and sent['log_position']==self.state.power_lines and isinstance(turn,int):
+                entity=self.state.entities.get(sent['source'])
+                if (entity and 'lockall' in (entity.card_id or '').lower() and sent['sub_option_id']==-1
+                        and sent['target']==0 and sent['owner'] is not None and entity.card().controller==sent['owner']):
+                    self.freeze_submitted_turns.add(turn)
         if track_spend and owner and previous is not None and game and self.history_complete:
             turn = owner.tags.get('TURN')
             total = int(owner.tags.get('NUM_RESOURCES_SPENT_THIS_GAME', 0))
@@ -208,8 +230,10 @@ class LogReader:
         if not sessions: raise Blocked('no Hearthstone log session; enable client logs before testing')
         session=max(sessions,key=lambda p:p.name)
         if session!=self.session:
+            self.network=None;self.created_at=None
             self.session=session;self.state=RawState(self.player_id);self.epoch+=1
             self.minion_purchases.clear()
+            self.freeze_submitted_turns.clear()
             self._observation=None
             self.tails={};self.latest_time=None;self.history_complete=False
             self.power_uses={};self.seen_boards={};self.last_opponent=None;self._generation=0;self._receipt=None;self.trinket_slots={}
@@ -234,7 +258,9 @@ class LogReader:
             tail=self.tails[name]
             reset,rows,done=tail.poll()
             if reset:
+                self.network=None;self.created_at=None
                 self.state=RawState(self.player_id);self.epoch+=1
+                self.freeze_submitted_turns.clear()
                 self._observation=None
                 self.history_complete=False;self.latest_time=None
                 self._generation=0;self.power_uses={};self.seen_boards={};self.last_opponent=None
@@ -250,13 +276,21 @@ class LogReader:
             self.state.balanced_async_blocks=self.start_latest
             for row in rows: self.feed(row,source,anchor)
         self.caught_up=all_done
+        if self.network and self.network.reconnected:
+            # Setup precedes the rebuilt Power snapshot. A reconnect can also
+            # finish entirely between polls, with no observed offline frame.
+            self.connection='connected' if self.network.matches(self.created_at) else 'restoring'
         if all_done:self.last_complete_poll_at=time.monotonic()
         if self._observation is None:
             self.public_observation=self.state.observe(source_updated_at=self.latest_time)
             data=self.public_observation.to_dict()
             prefix=f'{session.name}:game@{self.game_offset}' if self.start_latest else session.name
             data['game_id']=f'{prefix}:{self.epoch}:{data["game_id"]}'
+            if self.network and self.network.matches(self.created_at):
+                data['network_match']=self.network.match
+                data['reconnected_setup']=self.network.setup_at if self.network.reconnected else None
             data['choice_sends']=dict(self.choice_sends)
+            data['freeze_submitted_this_turn']=data.get('turn') in self.freeze_submitted_turns
             data['market_debits']=dict(self.market_debits)
             self._observation=data
         # All logs were read and completeness was recomputed even when the

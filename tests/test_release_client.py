@@ -27,6 +27,37 @@ def test_hero_deity_follows_witnessed_tribes(bridge, monkeypatch):
     assert bridge.encode(view, {})["deity"] == "BGFYM_011"
 
 
+def test_hsrl_turn_budget_and_single_freeze_across_shop_changes(bridge, tmp_path, monkeypatch):
+    from types import SimpleNamespace
+    from legacy_client.live.contracts import Binding
+    from legacy_client.live.controller import Controller
+    control = Controller(SimpleNamespace(action_profile="37.2-hsrl"), None, None, tmp_path)
+    data = dict(game_id="g", turn=3, shop=[dict(entity_id=1)])
+    snap = dict(game_id="g", client=data)
+    freeze, end = Binding(2, "freeze"), Binding(0, "end")
+    assert control._guarded_bindings(snap, (freeze, end)) == (freeze, end)
+    control._note_action(("g", 3), 2)
+    data["shop"] = [dict(entity_id=2)]
+    assert control._guarded_bindings(snap, (freeze, end)) == (end,)
+    control._note_action(("g", 3), 1, steps=148)
+    assert control._policy_snapshot(snap)["remaining_actions"] == 1
+    control._note_action(("g", 3), 4)
+    assert control.budget_expired(data)
+    assert not control.budget_expired(dict(data, choices=[{}], local_player_id=1, interaction={"owner":1}))
+    control._note_action(("g", 3), 30)
+    state = control._policy_snapshot(snap)
+    assert (state["used_actions"], state["remaining_actions"], state["action_cap"]) == (151, 0, 150)
+    # Capture the actual values sent to the fixed-width model encoder.
+    monkeypatch.setattr(bridge, "release_encode", lambda view, vocabulary: view["action_budget"])
+    view = dict(pending=0, lobby_races=[False]*len(bridge.RACES), opponents=[], board=[], hand=[], shop=[], choices=[])
+    view["global"] = dict.fromkeys(bridge.GLOBAL_FIELD_NAMES, 0)
+    assert bridge.encode(view, {}, 1) == {"used_fraction":149/150, "remaining_fraction":1/150}
+    assert bridge.encode(view, {}, 0, used=151) == {"used_fraction":151/150, "remaining_fraction":0}
+    data["turn"] = 4
+    assert control._guarded_bindings(snap, (freeze, end)) == (freeze, end)
+    assert control._policy_snapshot(snap)["remaining_actions"] == 150
+
+
 def test_market_requires_currency_and_all_offered_cards(bridge):
     pytest.importorskip("cv2")
     from PIL import Image, ImageDraw
@@ -142,11 +173,11 @@ def test_timewarp_second_purchase_preserves_physical_and_model_slots(bridge, sou
         policy.enrich_snapshot(snapshot,reader,data)
         return snapshot
     initial = observation([11,12,13,14,15],2)
-    assert initial["view"]["choices"][-1] == dict(card_id=None, card_only=True)
+    assert [row["card_id"] for row in initial["view"]["choices"]] == ["11","12","13","14","15"]
     reader.market_debits["3"] = (13,1,100,101)
     second = observation([14,15],1)
     assert second["client"]["market_row_entities"] == [11,12,14,15]
-    assert [row["card_id"] for row in second["view"]["choices"]] == ["11","12","14","15",None]
+    assert [row["card_id"] for row in second["view"]["choices"]] == ["11","12","14","15"]
     assert [(b.action,b.source) for b in bind_actions(second)] == [(32,14),(33,15)]
     reader.market_debits["4"] = (14,1,120,121)
     from legacy_client.live.contracts import Blocked

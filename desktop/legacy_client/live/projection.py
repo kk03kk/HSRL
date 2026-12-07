@@ -20,6 +20,61 @@ def control_cost(card):
     # Client action-control quote overrides raw card COST; no universal price.
     return number(card['tags'],'INTERACTABLE_OBJECT_COST',card.get('cost'))
 
+
+def hand_item_evidence(card,controls,turn):
+    """Translate public locks into the distinct HandCard and Item::Spell fields."""
+    tags=card['tags']
+    result={}
+    if card['card_id']=='BG36_520t':
+        left=number(tags,'TAG_SCRIPT_DATA_NUM_1')
+        if left is not None and left>0:
+            result['MODEL_SPELL_DATA']=left
+    if tags.get('LITERALLY_UNPLAYABLE')!='1' or tags.get('UNPLAYABLE_VISUALS')!='1':
+        return result
+    creator=tags.get('CREATOR_DBID')
+    if creator in ('127288','127324'):  # Search Through Time, Timewarped Beanstalk
+        result['MODEL_LOCKED_TURNS']=1
+    if creator=='132581' and isinstance(turn,int) and 0<turn<7:
+        result['MODEL_LOCKED_TURNS']=7-turn
+    for enchant,key in (('TB_BaconShop_HP_068e3','MODEL_LOCKED_TURNS'),('BG27_HERO_801p2e','MODEL_HELD_GOLD')):
+        counters={number(c['tags'],'TAG_SCRIPT_DATA_NUM_1') for c in controls
+                  if c.get('card_id')==enchant and c.get('controller')==card.get('controller')
+                  and c.get('zone')=='PLAY' and c['tags'].get('ATTACHED')==str(card['entity_id'])}
+        if len(counters)==1:
+            value=counters.pop()
+            if value is not None and value>0:
+                result[key]=value
+                if key=='MODEL_HELD_GOLD':result['MODEL_LOCKED_TURNS']=1
+    return result
+
+def magnetic_sources(controls,owner):
+    """Active magnetic enchants prove at least this many distinct attached modules."""
+    hosts={}
+    for card in controls:
+        if card.get('card_type')!='ENCHANTMENT' or card.get('zone')!='PLAY' or card.get('controller')!=owner:
+            continue
+        tags=card['tags']
+        host,creator=tags.get('ATTACHED'),tags.get('CREATOR')
+        if tags.get('MAGNETIC')=='1' and str(host).isdecimal() and str(creator).isdecimal() and int(creator)>0:
+            hosts.setdefault(int(host),set()).add(int(creator))
+    return hosts
+
+
+def linked_shop_quotes(data):
+    """Build 258741 keeps each DragBuy quote attached to its shop entity while a choice suspends Options."""
+    if str(data.get('build'))!='258741':return {}
+    shop={card['entity_id'] for card in data['shop']}
+    quotes={}
+    for control in data['controls']:
+        if (control.get('controller')!=data['local_player_id'] or control.get('zone')!='PLAY'
+                or control.get('card_id') not in ('TB_BaconShop_DragBuy','TB_BaconShop_DragBuy_Spell')):
+            continue
+        target=control['tags'].get('2442')
+        if not str(target).isdecimal() or int(target) not in shop:continue
+        cost=control_cost(control)
+        if cost is not None and cost>=0:quotes.setdefault(int(target),set()).add(cost)
+    return {target:next(iter(values)) for target,values in quotes.items() if len(values)==1}
+
 def banked_refresh_count(controls, player_tags, owner):
     tag = 'BACON_FREE_REFRESH_COUNT'
 
@@ -144,6 +199,8 @@ class Projector:
             kept=number(t,'MODEL_KEPT_FROM_LAST_TURN') if zone=='shop' else False,
             marked=number(t,'MODEL_DARKMOON_TICKET') if zone=='shop' else number(t,'MODEL_LINKED_GROUP') if zone=='hand' else False,
             tier=c['tier'])
+        if zone=='hand' and 'MODEL_HELD_GOLD' in t:
+            result['held_gold']=number(t,'MODEL_HELD_GOLD')
         if is_minion:
             result['minion']=card_minion(c, self.info[card['card_id']].get('races', ()))
             if c['card_id'] in ('BG33_823', 'BG33_823_G'):
@@ -239,6 +296,7 @@ class Projector:
         view.pop('global_',None);view['global']=global_values
         view.update(hero=hero['card_id'] if hero else None,power0=powers[0]['card_id'] if powers else None,
             power1=powers[1]['card_id'] if len(powers)>1 else None,power_entities=[c['entity_id'] for c in powers])
+        choice_quotes=linked_shop_quotes(data) if data.get('choices') else {}
         for zone in ('board','hand','shop'):
             values=[]
             for c in data[zone]:
@@ -247,6 +305,7 @@ class Projector:
                 prices=slot_prices.get(c['entity_id'],set())
                 price=number(patched['tags'],'MODEL_PURCHASE_PRICE')
                 if len(prices)==1:price=next(iter(prices))
+                elif not prices and zone=='shop':price=choice_quotes.get(c['entity_id'],price)
                 value=self._item(patched,zone,price=price if zone=='shop' else 0)
                 values.append(value['minion'] if zone=='board' else value)
             view[zone]=values

@@ -42,7 +42,7 @@ def main(args):
     assert ctx.main_model_only and ctx.guide is None
     entry = read(args.work / "resume-entry.json")
     checkpoint = args.work / "training/latest.pt"
-    assert entry["iteration"] == ctx.parent["iteration"] == 5513
+    assert entry["iteration"] == ctx.parent["iteration"] == ctx.recipe["parent_iteration"]
     assert sha(checkpoint) == entry["checkpoint_sha256"]
     saved = torch.load(checkpoint, map_location="cpu", weights_only=False)
     restore(ctx, saved)
@@ -63,9 +63,12 @@ def main(args):
         torch.cuda.reset_peak_memory_stats()
         low = saved["next_game_seed"] + offset * ctx.games
         begin = time.perf_counter()
+        cpu_start = time.process_time()
         batch, sampling = play(ctx, low, args.output.with_suffix(".failure.json"))
+        returned = time.perf_counter()
         torch.cuda.synchronize()
         split = time.perf_counter()
+        sampling_cpu = time.process_time() - cpu_start
         if args.profile_decisions:
             assert args.profile_update and args.rounds == 1
             batch = {k: v[:args.profile_decisions] for k, v in batch.items()}
@@ -75,6 +78,8 @@ def main(args):
         with profile:
             stats = ctx.trainer.update(ctx.model, None, ctx.optimizer, batch, ctx.arguments, saved["iteration"] + offset)
         torch.cuda.synchronize()
+        if hasattr(ctx, "finish_rollout"):
+            ctx.finish_rollout(sampling)
         end = time.perf_counter()
         assert sampling["terminal_events"] == ctx.games
         assert stats["updated_decisions"] == len(batch["actions"])
@@ -92,6 +97,7 @@ def main(args):
             ctx.trainer.snapshot_checkpoint(target, iteration, ctx.config["snapshot_every"])
             checkpoint_seconds = time.perf_counter() - saving
         result = dict(sampling=sampling, update=stats, sampling_seconds=split - begin,
+                      sampling_cpu_seconds=sampling_cpu, sampling_sync_seconds=split - returned,
                       update_seconds=end - split, gpu_peak_bytes=torch.cuda.max_memory_allocated(),
                       checkpoint_seconds=checkpoint_seconds,
                       torch_rng=tensor_digest(torch.random.get_rng_state()),
@@ -108,10 +114,26 @@ def main(args):
                 kernels=[dict(name=e.key, calls=e.count, self_device_us=e.self_device_time_total,
                               self_cpu_us=e.self_cpu_time_total) for e in ordered[:30]],
             ))
+        if hasattr(ctx, "release_rollout"):
+            ctx.release_rollout(batch)
+        del batch
     output = dict(execution=execution, iteration=saved["iteration"], checkpoint_sha256=entry["checkpoint_sha256"],
                   gpu=ctx.gpu.name, gpu_memory=ctx.gpu.total_memory, rounds=rows,
                   weight_digest=state_digest(ctx.model.state_dict()),
                   optimizer_digest=state_digest(ctx.optimizer.state_dict()))
+    if args.checkpoint_io:
+        scratch = torch.load(args.output.with_suffix(".scratch.pt"), map_location="cpu", weights_only=False)
+        assert scratch["iteration"] == saved["iteration"] + args.rounds
+        assert scratch["next_game_seed"] == saved["next_game_seed"] + args.rounds * ctx.games
+        assert scratch["rollout_history"] == history
+        restore(ctx, scratch)
+        assert state_digest(ctx.model.state_dict()) == output["weight_digest"]
+        assert state_digest(ctx.optimizer.state_dict()) == output["optimizer_digest"]
+        assert tensor_digest(torch.random.get_rng_state()) == rows[-1]["torch_rng"]
+        assert tensor_digest(torch.cuda.get_rng_state()) == rows[-1]["cuda_rng"]
+        output["scratch_resume_verified"] = True
+    if hasattr(ctx, "bucket_stats"):
+        output["sampling_buckets"] = ctx.bucket_stats()
     assert sha(checkpoint) == entry["checkpoint_sha256"]
     ctx.trainer.json_file(args.output, output)
 

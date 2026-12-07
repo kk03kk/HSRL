@@ -6,7 +6,7 @@ server authorizations, identities, turn/playback and transaction gates stay real
 import copy
 from . import encoding as O
 from .contracts import Blocked
-from .projection import Projector,number,RACE_IDS,ordered_hero_powers
+from .projection import Projector,number,RACE_IDS,ordered_hero_powers,hand_item_evidence,magnetic_sources
 from .facts import context_facts
 from .choice_ui import plain_discovery
 from .lifecycle import server_single_request
@@ -18,6 +18,39 @@ class AdaptiveProjector(Projector):
         self.trained_cards=frozenset(info)
         self.lobby_game = None
         self.lobby_races = None
+        self.shop_turn = None
+        self.frozen_offers = {}
+        self.previous_frozen = {}
+
+    def kept_offers(self,data,entities):
+        game,turn=data['game_id'],data.get('turn')
+        if type(turn) is not int or turn<=0:
+            return set()
+        if self.shop_turn!=(game,turn):
+            self.previous_frozen=self.frozen_offers if self.shop_turn==(game,turn-1) else {}
+            self.shop_turn=(game,turn)
+            self.frozen_offers={}
+        kept=set()
+        for offer in data['shop']:
+            eid,cid=offer['entity_id'],offer['card_id']
+            identity=(cid,offer.get('controller'))
+            if self.previous_frozen.get(eid)==identity:
+                kept.add(eid)
+                continue
+            # Across combat the client can copy a frozen offer into a hidden
+            # entity, then copy it back to a new tavern entity next recruit.
+            origin=offer['tags'].get('COPIED_FROM_ENTITY_ID')
+            copy_entity=entities.get(int(origin)) if str(origin).isdecimal() else None
+            if copy_entity is None or copy_entity.card_id!=cid or copy_entity.tags.get('FROZEN')!='1':
+                continue
+            ancestor=copy_entity.tags.get('COPIED_FROM_ENTITY_ID')
+            if (str(ancestor).isdecimal() and self.previous_frozen.get(int(ancestor))==identity
+                    and copy_entity.tags.get('CONTROLLER')==str(offer.get('controller'))
+                    and copy_entity.card().zone=='REMOVEDFROMGAME'):
+                kept.add(eid)
+        self.frozen_offers={c['entity_id']:(c['card_id'],c.get('controller')) for c in data['shop']
+                            if c['tags'].get('FROZEN')=='1'}
+        return kept
 
     def observe_lobby(self, game_id, races):
         from .encoding import RACES
@@ -63,6 +96,8 @@ class AdaptiveProjector(Projector):
             estimate('opponents.seen_board',None,'unavailable pre-combat memory; unseen slots remain empty')
         g['alive']=sum(bool(o and o['alive']) for o in v['opponents'])+1 if any(v['opponents']) else 8
         g['trinket_count']=len(v['trinkets']);g['deity_present']=int(v['deity'] is not None)
+        modules=magnetic_sources(data.get('controls',()),data['local_player_id'])
+        retained=self.kept_offers(data,reader.state.entities)
         for z in ('board','hand','shop','choices'):
             for i,c in enumerate(data.get(z,[])):
                 cid=c['card_id'];t=c['tags']
@@ -72,8 +107,13 @@ class AdaptiveProjector(Projector):
                         hp=number(t,'HEALTH',1),cost=number(t,'COST',0),races=[],keywords=[])
                     estimate(z+'.'+str(i)+'.card_embedding',0,'out-of-vocabulary card: padding identity, live stats and legal entity retained')
                 info=self.info[cid];patch={}
+                if z=='shop' and c['entity_id'] in retained and 'MODEL_KEPT_FROM_LAST_TURN' not in t:
+                    patch['MODEL_KEPT_FROM_LAST_TURN']='1'
+                if z=='hand':
+                    patch.update({k:str(v) for k,v in hand_item_evidence(c,data.get('controls',()),data.get('turn')).items()
+                                  if k not in t})
                 def put(tag,value,reason):
-                    if tag not in t:patch[tag]=str(estimate(f'{z}.{i}.{tag}',value,reason))
+                    if tag not in t and tag not in patch:patch[tag]=str(estimate(f'{z}.{i}.{tag}',value,reason))
                 for tag in ('MODEL_LOCKED_TURNS','MODEL_TEMPORARY','MODEL_COMBINED','MODEL_DOOMED_THIS_TURN',
                             'MODEL_KEPT_FROM_LAST_TURN','MODEL_DARKMOON_TICKET','MODEL_LINKED_GROUP','MODEL_SPELL_DATA'):
                     put(tag,0,'missing private item state; neutral approximation')
@@ -91,7 +131,9 @@ class AdaptiveProjector(Projector):
                         if kw not in t and tag not in t:put(kw,int(kw in info.get('keywords',[])),'static keyword prior; unreported modifications omitted')
                     put('MODEL_SHIELD_HITS',number(t,'DIVINE_SHIELD',int('DIVINE_SHIELD' in info.get('keywords',[]))),
                         'explicit shield count or static prior')
-                    put('MODEL_ATTACHED_COUNT',0,'engine attachment count not reconstructed')
+                    sources=modules.get(c['entity_id'],())
+                    put('MODEL_ATTACHED_COUNT',len(sources),'distinct active magnetic sources; lower bound'
+                        if sources else 'no witnessed magnetic source; private attachments unknown')
                 entity_tags[str(c['entity_id'])]=patch
         for i,c in enumerate(ordered_hero_powers(data)):
             g[f'power{i}_price']=number(c['tags'],'INTERACTABLE_OBJECT_COST',number(c['tags'],'COST',
@@ -151,6 +193,12 @@ def direct_target_choice(snapshot, binding, *, hero_powers):
         return False
     if binding.kind == 'hero_power':
         return hero_powers and not binding.branches
+    if binding.kind == 'activate':
+        return (hero_powers and not binding.branches and binding.sub_option_id is None
+                and any(c['entity_id']==binding.source for c in snapshot['client'].get('board',()))
+                and any(o.get('id')==binding.option_id and o.get('entity')==binding.source
+                        and o.get('error')=='NONE' and set(o.get('targets',()))==set(binding.targets)
+                        for o in snapshot.get('options',())))
     if binding.kind == 'play':
         return any(c['entity_id'] == binding.source and c['card_type'] in ('SPELL','BATTLEGROUND_SPELL')
                    for c in snapshot['client']['hand'])

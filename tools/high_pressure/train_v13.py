@@ -2,6 +2,7 @@
 
 import argparse
 from copy import deepcopy
+import math
 from pathlib import Path
 import sys
 import time
@@ -74,7 +75,8 @@ def load_execution(work, release_file=Path('deploy/37.2-v1.3.json')):
     assert list(fields.spec) == ['seven'] and release['training']['train_pool_fraction'] == 1.0
     assert fields.identity['seven'] == dict(bank=fields.spec['seven']['bank'], mixed=True,
         seats=7, start=1, level=0, mode=arena['mode'], bank_sha256=arena['train_bank_sha256'])
-    assert Path(fields.spec['seven']['bank']).resolve() == (runtime / 'pools/train.jsonl').resolve()
+    field_root = project / arena.get('pool_root', arena['runtime'])
+    assert Path(fields.spec['seven']['bank']).resolve() == (field_root / 'pools/train.jsonl').resolve()
     assert release['training']['stop_at_focal_placement'] and recipe['terminal_at_focal_placement']
     assert recipe['ghost_policy'] == arena['ghost_policy'] == 'death-turn-board'
 
@@ -145,14 +147,47 @@ def load_execution(work, release_file=Path('deploy/37.2-v1.3.json')):
     elif boundary_width is not None:
         assert schema == 'unified-economy-2' and boundary_width == 2.0
         config['branch']['economy_boundary_width'] = boundary_width
-    assert config['branch']['temperature'] == recipe['temperature'] == 2.0
+    if overrides := recipe.get('natural_ppo'):
+        assert main_model_only and not preference and not exploration and recipe['full_h100']
+        assert config['branch']['policy_mode'] == 'main-model-only'
+        assert set(overrides) == {'temperature', 'entropy', 'continuation_lr', 'target_kl',
+                                  'rollback_kl', 'clip', 'gae_lambda', 'iteration_limit'}
+        assert all(math.isfinite(v) for v in overrides.values())
+        assert overrides['temperature'] == recipe['temperature'] > 0
+        assert overrides['entropy'] >= 0 and overrides['continuation_lr'] > 0
+        assert 0 <= overrides['target_kl'] < overrides['rollback_kl']
+        assert 0 < overrides['clip'] < 1 and 0 < overrides['gae_lambda'] <= 1
+        assert type(overrides['iteration_limit']) is int and overrides['iteration_limit'] > parent['iteration']
+        config['iterations'] = overrides['iteration_limit']
+        for key in ('temperature', 'entropy', 'continuation_lr', 'target_kl', 'rollback_kl'):
+            config['branch'][key] = overrides[key]
+        # The GAE sampler and captured PPO loss read module globals, not branch metadata.
+        for key in ('clip', 'gae_lambda', 'temperature', 'entropy', 'target_kl', 'rollback_kl'):
+            config['recipe'][key] = trainer.RECIPE[key] = overrides[key]
+        base_game_metrics = trainer.game_metrics
+
+        def game_metrics(records):
+            metrics = base_game_metrics(records)
+            phases = {turn: dict(reached=0, tier5_plus=0) for turn in (8, 10, 12, 14)}
+            for record in records:
+                for frame in record['rounds']:
+                    if frame['turn'] in phases:
+                        phase = phases[frame['turn']]
+                        phase['reached'] += 1
+                        phase['tier5_plus'] += int(frame['tier'] >= 5)
+            metrics['recruit_phases'] = phases
+            return metrics
+
+        trainer.game_metrics = game_metrics
+    else:
+        assert config['branch']['temperature'] == recipe['temperature'] == 2.0
     assert config['bc_kl_scale'] == 0 and config['actors'] == 1
 
-    population_manifest = runtime / 'pools/manifest.json'
-    seed_manifest = runtime / release['evaluation']['seed_manifest']
+    population_manifest = field_root / 'pools/manifest.json'
+    seed_manifest = field_root / release['evaluation']['seed_manifest']
     assert sha(population_manifest) == arena['pool_manifest_sha256']
     assert sha(seed_manifest) == release['evaluation']['seed_manifest_sha256']
-    protected = {entry['seed'] for entry in read(seed_manifest)}
+    protected = {entry if isinstance(entry, int) else entry['seed'] for entry in read(seed_manifest)}
     promotion = training_spec.get('protected_seed_manifest')
     if promotion:
         path = project / promotion['path']
@@ -256,7 +291,12 @@ def configure_execution(ctx, execution):
     if ctx.recipe.get('accelerator_profile'):
         receipt['accelerator'] = dict(profile=ctx.recipe['accelerator_profile'], name=ctx.gpu.name,
                                       memory_bytes=ctx.gpu.total_memory, sm_count=ctx.gpu.multi_processor_count)
-    if execution != 'baseline':
+    if execution == 'v3-throughput':
+        from v3_throughput import install
+        install(ctx)
+        for name in ('v3_throughput', 'v3_rollout_storage', 'v13_performance', 'ppo_microbatch_graph'):
+            receipt[name + '_sha256'] = sha(Path(__file__).with_name(name + '.py'))
+    elif execution != 'baseline':
         from v13_performance import (enable, enable_core_cache, enable_core_graph,
                                      enable_core_packed, enable_head_graph)
 
@@ -355,8 +395,14 @@ def main(work, stage, deadline, execution="baseline", release_file=Path('deploy/
         stats = trainer.update(ctx.model, None, ctx.optimizer, batch, ctx.arguments, i)
         if hasattr(ctx, 'rehearse'):
             stats['preference_rehearsal'] = ctx.rehearse(i + 1, batch)
+        if hasattr(ctx, 'finish_rollout'):
+            ctx.finish_rollout(metrics)
         metrics['update_seconds'] = time.monotonic() - update_start
         metrics['gpu_peak_allocated_bytes'] = torch.cuda.max_memory_allocated()
+        if hasattr(ctx, 'bucket_stats'):
+            metrics['sampling_buckets'] = ctx.bucket_stats()
+        if hasattr(ctx, 'release_rollout'):
+            ctx.release_rollout(batch)
         del batch
         history.append(dict(rollout_sha256=metrics['rollout_sha256'], optimizer_steps=stats['optimizer_steps']))
         completed = i+1
@@ -395,7 +441,7 @@ if __name__ == '__main__':
     parser.add_argument('work', type=Path)
     parser.add_argument('--deadline', type=float)
     parser.add_argument('--execution', choices=('baseline', 'coalesced-eager', 'core-graph', 'core-head-graph',
-                                                'core-packed', 'core-cache', 'microbatch-graph'),
+                                            'core-packed', 'core-cache', 'microbatch-graph', 'v3-throughput'),
                         default='baseline')
     parser.add_argument('--release', type=Path, default=Path('deploy/37.2-v1.3.json'))
     args = parser.parse_args()

@@ -114,7 +114,7 @@ class PolicyGraph:
         return self.output
 
 
-def enable_core_graph(ctx):
+def enable_core_graph(ctx, graph_factory=PolicyGraph):
     """Capture the base policy. The economic head retains its full eager batch."""
     model = ctx.model
     original = model.forward
@@ -133,10 +133,10 @@ def enable_core_graph(ctx):
         for start in range(0, len(features), width):
             data = tuple(value[start:start + width] for value in batch)
             count = len(data[0])
-            if count < width:
+            if count < width and not getattr(graph, "accepts_prefix", False):
                 data = tuple(F.pad(value, (0, 0, 0, width - count)) for value in data)
             if graph is None:
-                graph = graphs[key] = PolicyGraph(original, data)
+                graph = graphs[key] = graph_factory(original, data)
             result = graph(data)
             if len(features) <= width:
                 return type(result)(*(value[:count] for value in result))

@@ -8,7 +8,7 @@ from pathlib import Path
 import numpy as np
 import torch
 
-from taverngym import N_ACTIONS, OBS_CARDS, OBS_FLOATS, build_info, server_rules_version
+from taverngym import N_ACTIONS, OBS_CARDS, OBS_FLOATS, build_info, hsrl_recruit_action_cap, server_rules_version
 from taverngym._core import bc_teacher_name
 from taverngym.bc_train import ROW, Demonstrations, configure, emit, json_file, play
 from taverngym.entity_policy import EntityPolicy
@@ -118,7 +118,7 @@ def collect(args):
         "floats": OBS_FLOATS,
         "cards": OBS_CARDS,
         "actions": N_ACTIONS,
-        "turn_action_cap": 100,
+        "turn_action_cap": hsrl_recruit_action_cap(),
         "lobby": "five random of ten",
         "method": "dagger",
         "beta": args.beta,

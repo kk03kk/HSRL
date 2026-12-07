@@ -471,8 +471,16 @@ def settled_activation(decision,old,new,receipt,previous_options=()):
 def verify(decision,before,after,*,require_playback=True,allow_options_boundary=False):
     if before['game_id']!=after['game_id']: return 'context_changed'
     b=decision.binding;old=before['client'];new=after['client']
+    if (old.get('local_player_id') is not None and new.get('local_player_id') is not None
+            and new['local_player_id']!=old['local_player_id']):
+        return 'pending'
     if b.kind=='end':
-        return 'applied' if new['turn']!=old['turn'] or new['phase'] in ('combat','game_over') else 'pending'
+        if old.get('local_player_id') is not None and new.get('local_player_id') is None:return 'pending'
+        prior,current=old.get('turn'),new.get('turn')
+        if isinstance(prior,int) and isinstance(current,int) and current<prior:return 'pending'
+        advanced=isinstance(prior,int) and isinstance(current,int) and current>prior
+        combat_started=old.get('phase')!=new['phase'] and new['phase'] in ('combat','game_over')
+        return 'applied' if advanced or combat_started else 'pending'
     if require_playback and (new.get('client_task_list') is not None or new.get('options_pending')): return 'pending'
     if after['revision']<=before['revision']: return 'pending'
     if b.branches and b.sub_option_id is None:return 'pending'
@@ -582,10 +590,14 @@ def verify(decision,before,after,*,require_playback=True,allow_options_boundary=
         # can remain visually FROZEN for several seconds after that snapshot.
         if any(freeze_control_changed(r,b.source) for r in receipts):
             return 'applied'
-        frozen=lambda d:tuple(c['tags'].get('FROZEN','0') for c in d.get('shop',[]))
-        if frozen(new)!=frozen(old): return 'applied'
+        frozen=lambda d:{c['entity_id']:c['tags'].get('FROZEN','0') for c in d.get('shop',[])}
+        prior,current=frozen(old),frozen(new)
+        if new.get('turn')==old.get('turn') and any(current[e]!=prior[e] for e in prior.keys() & current.keys()):
+            return 'applied'
         control=lambda d:next((c.get('tags',{}).get('TAG_SCRIPT_DATA_NUM_1') for c in d.get('controls',[]) if c['entity_id']==b.source),None)
-        if control(new) is not None and control(old) is not None and control(new)!=control(old):return 'applied'
+        prior_count,new_count=control(old),control(new)
+        if (new.get('turn')==old.get('turn') and str(prior_count).isdigit() and str(new_count).isdigit()
+                and int(new_count)>int(prior_count)):return 'applied'
     elif b.kind=='move':
         # A source that is no longer on the board cannot be reordered; keep the
         # intent unresolved instead of raising out of the receipt poll.

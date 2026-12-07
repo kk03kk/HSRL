@@ -3,7 +3,9 @@ from hashlib import sha256
 from copy import deepcopy
 import numpy as np
 from .contracts import Blocked, Decision, state_stamp
+from .action_profiles import PROFILES
 from .encoding import GLOBAL, GLOBAL_FIELD_NAMES, RACES, encode
+from .projection import linked_shop_quotes
 from public_fields import recruit_fields
 from recruit_cards import MISSION_MINIONS, denied_purchase_resources, purchase_quotes, purchase_resource
 
@@ -69,26 +71,46 @@ class DesktopPolicy:
 
     def enrich_snapshot(self, snapshot, reader, data):
         view = snapshot["view"]
+        if getattr(getattr(self, "network", None), "panel_bf16", False):
+            snapshot["inference_precision"] = "cpu-bf16"
         estimates = snapshot["approximation"]["fields"]
         public = getattr(reader, "public_observation", None)
         denied_resources = {}
-        quotes = {}
+        quotes = linked_shop_quotes(data)
         if public is not None and public.revision == data["revision"]:
             scope = (data["game_id"], data.get("turn"))
             if scope != getattr(self, "payment_scope", None):
                 self.payment_scope = scope
                 self.purchase_controls = {}
             if not data.get("options_pending"):
-                quotes = purchase_quotes(reader.state, public)
+                quotes.update(purchase_quotes(reader.state, public))
                 denied_resources = denied_purchase_resources(reader.state, public, self.purchase_controls)
             witnessed, _, _ = recruit_fields(reader.state, public)
+            # Display only. The observed damage belongs to the preceding combat.
+            damage = getattr(reader.state, "combat_hero_damage", None)
+            if (damage and witnessed.get("lost_last") == 1 and isinstance(public.turn, int)
+                    and damage[:2] == (reader.state.players.get(data["local_player_id"]), public.turn - 1)):
+                snapshot["previous_combat_damage_taken"] = damage[2]
+            # The inventory enchantment outlives the current reroll button.
+            from .projection import banked_refresh_count
+            player = reader.state.entities.get(reader.state.players.get(data["local_player_id"]))
+            refreshes, source = banked_refresh_count(data["controls"], player.tags if player else {}, data["local_player_id"])
+            if source is None:
+                witnessed.pop("free_refreshes", None)
+            else:
+                witnessed["free_refreshes"] = refreshes
+            # Positive player tags can outlive the preview. Ownership and lobby
+            # membership are reconciled below once the deity identity is known.
+            for field in ("has_deity", "deity_attack", "deity_health"):
+                witnessed.pop(field, None)
             for (native, _), prior in zip(GLOBAL, GLOBAL_FIELD_NAMES, strict=True):
                 if native in witnessed:
                     view["global"][prior] = witnessed[native]
                     estimates.pop("global." + prior, None)
         if reader.history_complete and isinstance(data.get("turn"), int):
             view["global"]["minions_bought_turn"] = reader.minion_purchases.get(data["turn"], 0)
-            view["global"]["gold_spent_turn"] = getattr(reader, "gold_spent", {}).get(data["turn"], 0)
+            if hasattr(reader, "gold_spent"):
+                view["global"]["gold_spent_turn"] = reader.gold_spent.get(data["turn"], 0)
         for name in ("minions_bought_turn", "cards_discarded", "summoned_last_combat"):
             if name not in view["global"]:
                 estimates["global." + name] = dict(value=0, reason="not reconstructed from public history")
@@ -130,6 +152,9 @@ class DesktopPolicy:
                 core = row if zone == "board" else row.get("minion")
                 if core is None:
                     continue
+                if core["card_id"] == "BG32_236" and core.get("golden"):
+                    # The client keeps the base ID. The native create hook calls make_golden.
+                    core["model_card_id"] = "BG32_236_G"
                 definition = self.card_info.get(card["card_id"], {})
                 normal = definition.get("normal") or definition.get("id")
                 if normal == "BG33_823":
@@ -148,6 +173,10 @@ class DesktopPolicy:
                         core["mission_progress"] = (5 - int(remaining)) / 5
                     else:
                         estimates[f"{zone}.{card['position']}.mission_progress"] = dict(value=0, reason="mission progress unavailable")
+        for opponent in view.get("opponents", ()):
+            for core in (opponent or {}).get("seen_board", ()):
+                if core["card_id"] == "BG32_236" and core.get("golden"):
+                    core["model_card_id"] = "BG32_236_G"
         if view["pending"] == 1:
             view["choices"] = [row for card, row in zip(data["choices"], view["choices"], strict=True)
                                if str(card["tags"].get("BACON_LOCKED_MULLIGAN_HERO",0)) != "1"
@@ -178,9 +207,8 @@ class DesktopPolicy:
                     raise Blocked("Timewarp choices do not match remaining affordable cards")
                 for (entity,_),row in zip(offered,view["choices"],strict=True):
                     catalog[entity] = deepcopy(row)
-                # Native Pending::Timewarp retains unaffordable cards and appends
-                # a present, cardless leave slot. The client authorizes purchases only.
-                view["choices"] = [catalog[entity] for entity,_ in remaining] + [dict(card_id=None, card_only=True)]
+                # Unaffordable tiles retain physical positions but have no legal binding.
+                view["choices"] = [catalog[entity] for entity,_ in remaining]
                 view["pending"] = 8
                 snapshot["client"] = dict(snapshot["client"], timewarp_menu=True,
                                           market_row_entities=[entity for entity,_ in remaining])
@@ -193,14 +221,19 @@ class DesktopPolicy:
     def decide(self, snapshot, bindings):
         if not bindings:
             raise Blocked("no verified client options")
-        remaining = snapshot.get("remaining_actions", 100)
-        features, cards = encode(snapshot["view"], self.vocabulary, remaining)
+        cap = snapshot.get("action_cap", PROFILES[self.action_profile].actions)
+        features, cards = encode(snapshot["view"], self.vocabulary, snapshot.get("remaining_actions"),
+                                 action_cap=cap, used=snapshot.get("used_actions"))
         mask = np.zeros(self.network.engine.N_ACTIONS, dtype=bool)
         by_slot = {binding.action: binding for binding in bindings}
         if len(by_slot) != len(bindings) or any(n < 0 or n >= len(mask) or n == 7 or n >= 286 for n in by_slot):
             raise Blocked("ambiguous or forbidden client action")
         mask[list(by_slot)] = True
-        scores = self.network.scores(features, cards, mask)
+        # Archived decisions without a precision marker used FP32. Keep them reproducible.
+        if snapshot.get("inference_precision") == "cpu-bf16":
+            scores = self.network.scores(features, cards, mask, cpu_bf16=True)
+        else:
+            scores = self.network.scores(features, cards, mask)
         slot = int(scores.argmax())
         self.last_inputs = {"features": features, "cards": cards}
         return Decision(snapshot["game_id"], snapshot["revision"], state_stamp(snapshot), slot, by_slot[slot],

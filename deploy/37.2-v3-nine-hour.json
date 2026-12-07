@@ -1,0 +1,60 @@
+{
+  "version": "V3.0-9h-1",
+  "status": "prepared; awaiting confirmation",
+  "baseline": "deploy/37.2-v3.0.json",
+  "artifacts": "artifacts/audits/37.2-v3-nine-hour-GGtfN29I",
+  "source_preparation": "artifacts/audits/37.2-v3-h100-ready-sub6xi2r",
+  "parent_iteration": 8941,
+  "next_game_seed": "3722587467002288896",
+  "execution": "v3-throughput",
+  "hardware": "gpu:h100-96:1",
+  "slurm_partition": "gpu-long",
+  "segments": 3,
+  "window_seconds": 10800,
+  "saving_reserve_seconds": 60,
+  "natural_ppo": {
+    "temperature": 3,
+    "entropy": 0.003,
+    "continuation_lr": 0.00001,
+    "target_kl": 0,
+    "rollback_kl": 0.03,
+    "clip": 0.2,
+    "gae_lambda": 0.997,
+    "iteration_limit": 100000
+  },
+  "precision": "bf16",
+  "games": 256,
+  "workers": 8,
+  "minibatch": 2048,
+  "microbatch": 512,
+  "epochs_per_rollout": 1,
+  "discount": 1,
+  "grad_norm": 1,
+  "value": 0.5,
+  "placement": 0.05,
+  "bc_kl_scale": 0,
+  "placement_utility": [
+    1,
+    0.5,
+    0,
+    -0.1,
+    -0.2,
+    -0.4,
+    -0.7,
+    -1
+  ],
+  "checkpoint_hours": [
+    3,
+    6,
+    9
+  ],
+  "evaluation": {
+    "after_segment": 3,
+    "panel_games": 3000,
+    "precision": "CPU BF16 greedy",
+    "primary": "segment 3 vs 8941",
+    "secondary": "segments 1 and 2 vs 8941; paired between segments",
+    "promotion": "review only",
+    "routes": "locked terminal signatures, first/top4/all; report unassigned and matched champion sample size"
+  }
+}

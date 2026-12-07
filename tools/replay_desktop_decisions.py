@@ -1,6 +1,7 @@
 """Re-evaluate a real client's decision trace without opening or controlling the game."""
 import argparse
 from collections import Counter
+from dataclasses import replace
 import gzip
 import json
 from pathlib import Path, PureWindowsPath
@@ -12,10 +13,12 @@ sys.path[:0] = [str(PROJECT / "desktop"), str(PROJECT / "tools/live_replay")]
 from live_session import LiveLog
 from release_deployment import OfficialDeployment, ReleasePolicy, digest, read
 from legacy_client.live.actions import bind_actions
+from legacy_client.live.action_profiles import PROFILES
 from legacy_client.live.adaptive import AdaptiveProjector, direct_target_choice, prospective_target
 from legacy_client.live.contracts import Binding
 from legacy_client.live.logs import LogReader
 from legacy_client.live.policy import DesktopPolicy
+from legacy_client.live.practical import PracticalGeometry
 
 
 def decisions(folder):
@@ -50,10 +53,12 @@ def replay_gesture_target(policy, snapshot, decision, *, hero_powers):
         return None
     context = prospective_target(snapshot, decision)
     context["remaining_actions"] = max(0, snapshot["remaining_actions"] - 1)
+    if "used_actions" in snapshot:
+        context["used_actions"] = snapshot["used_actions"] + 1
     return policy.decide(context, bind_actions(context))
 
 
-def replay(folder, deployment, label, *, compare_head=False):
+def replay(folder, deployment, label, *, compare_head=False, audit_current_budget=False):
     policy = DesktopPolicy(ReleasePolicy(label, deployment), deployment, LiveLog(folder, deployment=deployment))
     if compare_head and not hasattr(policy.network.model, "head"):
         raise ValueError("Economic-head comparison requires a unified policy")
@@ -76,10 +81,14 @@ def replay(folder, deployment, label, *, compare_head=False):
     reader = LogReader(folder)
     reader.state.balanced_async_blocks = True
     lobby = read(folder / "lobby-observation.json")
-    projector = AdaptiveProjector(read(PROJECT / "desktop/legacy_client/258741.json"), policy.card_info)
+    profile = read(PROJECT / "desktop/legacy_client/258741.json")
+    projector = AdaptiveProjector(profile, policy.card_info)
+    geometry = PracticalGeometry(profile)
     projector.observe_lobby(lobby["game_id"], lobby["races"])
     count, same, identical, regenerated, changed_logits = 0, 0, 0, 0, 0
     verified_targets = Counter()
+    planned_targets = Counter()
+    budget_comparison = Counter()
     head_changes = Counter()
     kinds = Counter()
     public_coverage = Counter()
@@ -89,6 +98,9 @@ def replay(folder, deployment, label, *, compare_head=False):
     with power.open(encoding="utf-8-sig") as stream:
         for row in decisions(folder):
             snap = row["snapshot"]
+            # Traces written before the per-snapshot cap used 100 and may contain
+            # the historical cardless Timewarp slot in their recorded view.
+            snap.setdefault("action_cap", 100)
             original = row["decision"]
             data = snap["client"]
             position = data["log_position"]
@@ -151,14 +163,41 @@ def replay(folder, deployment, label, *, compare_head=False):
                     if target.binding.target != original["binding"]["target"]:
                         raise ValueError(f"Original pre-drag target not reproducible at {position}")
                     verified_targets[decision.binding.kind] += 1
+            elif direct_target_choice(snap, decision.binding, hero_powers=True):
+                selected = replay_gesture_target(policy, snap, decision, hero_powers=True).binding.target
+                if selected not in decision.binding.targets:
+                    raise ValueError(f"Target outside the server authorization at {position}")
+                bound = replace(decision, binding=replace(decision.binding, target=selected))
+                gesture = geometry.plan(bound, snap)[0]
+                hit = geometry.locations(snap)[0]["entity:"+str(selected)]
+                if gesture[0] != "drag" or tuple(gesture[2]) != tuple(hit):
+                    raise ValueError(f"Drag missed the chosen entity at {position}")
+                planned_targets[decision.binding.kind] += 1
             count += 1
             kinds[decision.binding.kind] += 1
             seen_turns.add(data["turn"])
+            if audit_current_budget:
+                cap = PROFILES[policy.action_profile].actions
+                used = snap.get("used_actions", snap["action_cap"] - snap["remaining_actions"])
+                adjusted = dict(snap, action_cap=cap, used_actions=used, remaining_actions=max(0,cap-used))
+                already_frozen = data["turn"] in reader.freeze_submitted_turns
+                candidates = [b for b in available if not (already_frozen and b.kind == "freeze")]
+                budget_comparison["freeze_removed_rows"] += int(len(candidates) != len(available))
+                # Hold all other historical legal options and public inputs fixed.
+                # This isolates the effect of these two rules on the root choice.
+                if not candidates or used >= cap:
+                    budget_comparison["outside_comparison"] += 1
+                else:
+                    revised = policy.decide(adjusted, candidates)
+                    budget_comparison["decisions"] += 1
+                    budget_comparison["different_greedy_action"] += int(revised.action != decision.action)
     result = dict(model=label, checkpoint_sha256=policy.sha, engine=policy.network.engine.build_info()["source_hash"],
                 mode="original-policy-replay" if own else "counterfactual-on-recorded-trajectory",
                 real_source_sha256=source_sha, final_placement=archived.get("placement"), archived_match_passed=receipt.get("passed",False), decisions=count,
                 rebuilt_public_views=regenerated, same_actions=same, identical_inputs=identical,
                 verified_spell_targets=verified_targets["play"], verified_power_targets=verified_targets["hero_power"],
+                offline_targeted_drags=dict(planned_targets),
+                observed_freeze_submission_turns=sorted(reader.freeze_submitted_turns),
                 changed_logits=changed_logits, public_coverage=dict(public_coverage), turns=sorted(seen_turns,key=lambda x:x or 0), predicted_kinds=kinds)
     if compare_head:
         result["economic_head_changed_actions"] = sum(head_changes.values())
@@ -166,6 +205,8 @@ def replay(folder, deployment, label, *, compare_head=False):
             dict(bare=policy.network.engine.action_name(a), guided=policy.network.engine.action_name(b), count=n)
             for (a,b),n in head_changes.most_common()
         ]
+    if audit_current_budget:
+        result["current_budget_and_freeze_comparison"] = dict(budget_comparison)
     return result
 
 
@@ -175,7 +216,9 @@ if __name__ == "__main__":
     parser.add_argument("--bundle", type=Path)
     parser.add_argument("--model")
     parser.add_argument("--compare-head", action="store_true")
+    parser.add_argument("--audit-current-budget", action="store_true",
+                        help="Rescore recorded decisions with the current cap and observed client freeze submissions")
     args = parser.parse_args()
     deployment = OfficialDeployment.open(args.bundle)
     print(json.dumps(replay(args.match, deployment, args.model or deployment.default_model(),
-                           compare_head=args.compare_head), ensure_ascii=False))
+                           compare_head=args.compare_head, audit_current_budget=args.audit_current_budget), ensure_ascii=False))

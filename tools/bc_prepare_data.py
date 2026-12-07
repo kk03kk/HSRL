@@ -58,7 +58,7 @@ def audit(split, source_commit):
     expected = {
         "format": 2, "teacher": bc_teacher_name(), "rules": taverngym.server_rules_version(),
         "row_bytes": ROW.itemsize, "floats": A["OBS_FLOATS"], "cards": A["OBS_CARDS"],
-        "actions": A["N_ACTIONS"], "turn_action_cap": 100, "allow_move": False,
+        "actions": A["N_ACTIONS"], "turn_action_cap": taverngym.hsrl_recruit_action_cap(), "allow_move": False,
         "allow_cancel": False, "lobby": "five random of ten",
     }
     if any(m.get(key) != value for key, value in expected.items()):

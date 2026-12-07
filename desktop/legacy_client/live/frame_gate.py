@@ -232,7 +232,7 @@ class FrameGate:
         hand=snapshot['client']['hand']
         hand_slot=next((i for i,card in enumerate(hand,1) if card['entity_id']==binding.source),None)
         sample='branch' if binding.kind=='branch' else (
-            f'hand-{len(hand)}' if binding.kind in ('play','magnetize') and hand_slot and 7<=len(hand)<=10 else None)
+            f'hand-{len(hand)}' if binding.kind in ('play','magnetize') and hand_slot and 7<=len(hand)<=12 else None)
         if sample and sample not in self.saved_dispatch_layouts:
             metadata.update(hand_count=len(hand),hand_slot=hand_slot)
             archive(folder/(sample+'.jpg'))
@@ -262,7 +262,18 @@ class FrameGate:
         data=snapshot['client']
         if data.get('timewarp_menu'):
             return self.direct_market_frame(snapshot)
+        if (pending and pending[0].binding.targets and pending[0].binding.target is None
+                and pending[0].binding.kind in ('play','activate') and not pending[0].binding.branches
+                and (not data.get('interaction') and not data.get('choices')
+                     or (data.get('interaction') or {}).get('mode')=='target')):
+            # The source gesture has already been sent. Use its bound target
+            # list and the current board, including the battlecry insertion.
+            window=self.direct_window()
+            return dict(window_token=window.token(),phase=data['phase'],target_open=True,
+                        observed_at=self.clock()),None
         if pending and pending[0].binding.targets and not data.get('interaction') and not data.get('choices'):
+            # A combined source/target gesture already attempted the click.
+            # Only a still-open arrow can justify a recovery attempt.
             image,window,now=self.capture_direct(snapshot)
             visual=interpret_frame(image,window,self.profile,data,pending)
             arrow=visual.get('local_targeting_arrow')
@@ -308,24 +319,92 @@ class FrameGate:
             return bool(data.get('timewarp_menu') or plain_discovery(data))
         if binding.kind=='target':
             request=data.get('interaction') or {}
-            if not (pending and request.get('authority')=='pinned_server_option'
-                    and binding.target==binding.source and binding.source in pending[0].binding.targets):
-                return False
-            return (any(c['entity_id']==binding.source for c in data['board'])
-                    or (pending[0].binding.kind=='hero_power' and request.get('source_entity')==pending[0].binding.source
-                        and any(c['entity_id']==binding.source for c in data['shop'])))
-        if snapshot['view']['pending'] or data['phase']!='recruit' or binding.branches:
+            return bool(pending and binding.target==binding.source and binding.target in pending[0].binding.targets
+                        and request.get('mode')=='target' and request.get('owner')==data.get('local_player_id')
+                        and request.get('request_id')==binding.choice_id
+                        and any(c['entity_id']==binding.target for c in data.get('choices',())))
+        if snapshot['view']['pending'] or data['phase']!='recruit':
+            return False
+        if binding.branches and not (minion_insertion(data,binding) and not binding.targets):
             return False
         if binding.kind=='buy':
             return len(data['shop'])<=7
-        if binding.kind=='play' and len(data['hand'])>=7 and any(c['entity_id']==binding.target for c in data['hand']):
+        if (binding.kind=='play' and len(data['hand'])>=7 and len(data['hand']) not in (11,12)
+                and any(c['entity_id']==binding.target for c in data['hand'])):
             return False
-        return binding.kind in ('sell','play','magnetize','activate','refresh','upgrade','hero_power','dark_gift')
+        return binding.kind in ('sell','play','magnetize','activate','refresh','freeze','upgrade','hero_power','dark_gift')
+
+    def expanded_hand_evidence(self,image,snapshot,binding):
+        from .hand_hover import calibrated_fan
+        hand=snapshot['client']['hand']
+        entities=[card['entity_id'] for card in hand]
+        if (not binding or (len(hand) not in (11,12) and not (len(hand)==10 and binding.kind=='target'))
+                or (binding.source not in entities and binding.target not in entities)):
+            return None
+        if len(set(entities))!=len(hand) or [c['position'] for c in hand]!=list(range(1,len(hand)+1)):
+            raise HandGripUnavailable('expanded hand entity order is incomplete')
+        hand_drag=binding.kind=='play' and binding.target in entities
+        if hand_drag:
+            source=next((c for c in hand if c['entity_id']==binding.source),{})
+            options=[o for o in snapshot.get('options',()) if o.get('entity')==binding.source
+                     and o.get('error')=='NONE']
+            authorized=(all(o.get('has_targets') is True for o in options)
+                        and any(o.get('id')==binding.option_id and binding.target in o.get('targets',())
+                                for o in options))
+            if (source.get('card_type') not in ('SPELL','BATTLEGROUND_SPELL') or binding.source==binding.target
+                    or binding.target not in binding.targets or not authorized or binding.branches
+                    or binding.sub_option_id is not None):
+                raise HandGripUnavailable('expanded hand spell target lacks exact server authorization')
+        if preview:=snapshot.get('target_preview'):
+            # The previewed battlecry minion already occupies its board slot
+            # while the server hand still contains its uncommitted source.
+            source=preview['source']['entity_id']
+            entities=[eid for eid in entities if eid!=source]
+        count=len(entities)
+        badges=calibrated_fan(image,self.profile,count)
+        grips=self.profile.get('crowded_hand_grips',{}).get(str(count)) if badges else None
+        sample=('expanded-hand',count,bool(grips))
+        if self.out and self.frame_writer and sample not in self.saved_dispatch_layouts:
+            from pathlib import Path
+            path=Path(self.out)/'dispatch'/f'expanded-hand-{count}-{"measured" if grips else "unresolved"}.jpg'
+            self.frame_writer(path,image,dict(entities=entities,grips=grips,source=binding.source,
+                target=binding.target,turn=snapshot['client'].get('turn')),quality=95)
+            self.saved_dispatch_layouts.add(sample)
+        if not grips:
+            raise HandGripUnavailable('visible expanded hand does not match the complete client row')
+        proof=dict(entities=entities,grips=grips)
+        if hand_drag:
+            proof['drag']=dict(source=binding.source,target=binding.target,badges=badges)
+        return proof
+
+    def held_hand_target(self,snapshot,*,targeting_witness=False):
+        """Identify the authorized target in the fan actually rendered while held."""
+        from .hand_hover import calibrated_fan
+        from .target_ui import targeting_arrow
+        row=snapshot['visual']['expanded_hand']
+        source,target=(row['drag'][k] for k in ('source','target'))
+        entities=row['entities']
+        if entities!=[c['entity_id'] for c in snapshot['client']['hand']]:
+            raise HandGripUnavailable('expanded hand changed during drag')
+        image,window=self.backend.capture(park_pointer=False)
+        if (window.token()!=snapshot['visual']['window_token'] or window.dpi!=self.profile['dpi']
+                or list(image.size)!=self.profile['client_size']):
+            raise HandGripUnavailable('window changed while locating the held hand target')
+        # A client may close the gap, or retain the held card's original slot.
+        # In the latter case an unchanged resting frame cannot witness pickup.
+        for remove_source in (True,False):
+            surviving=[(e,b) for e,b in zip(entities,row['drag']['badges']) if not remove_source or e!=source]
+            ids,expected=zip(*surviving)
+            n=len(ids)
+            if (calibrated_fan(image,self.profile,n)==expected
+                    and (remove_source or targeting_witness or targeting_arrow(image))):
+                x,y=self.profile['crowded_hand_grips'][str(n)][ids.index(target)]
+                return dict(entity=target,position=ids.index(target)+1,count=n,point=(x/image.width,y/image.height))
+        raise HandGripUnavailable('held spell has no uniquely witnessed hand target')
 
     def direct_admit(self,snapshot,pending,binding):
         from .choice_ui import inspect
         from .hand_hover import calibrated_fan,visible_hand_grip
-        from .target_ui import preview_pose,targeting_arrow
 
         old=snapshot['visual']
         data=snapshot['client']
@@ -357,15 +436,28 @@ class FrameGate:
         landing=snapshot.get('new_hand_source')==binding.source and kind in ('play','magnetize')
         visual=dict(old,direct_dispatch=True,admitted=True,evidence='current client authorization and calibrated hit',
                     phase='discover' if choice else data['phase'])
-        if choice or target or dense or landing:
-            prior=self.direct_frame
-            reuse_target_frame=(target and prior and prior[0]==layout_key(snapshot)
-                                and old.get('observed_at')==prior[3] and self.clock()-prior[3]<self.max_age)
-            if reuse_target_frame:
-                _,image,window,now=prior
+        visual.pop('expanded_hand',None)
+        visual.pop('hand_source_proof',None)
+        hand_ids={c['entity_id'] for c in hand}
+        expanded=(len(hand) in (11,12) or (len(hand)==10 and target)) and (binding.source in hand_ids or binding.target in hand_ids)
+        if target:
+            if expanded:
+                image,window,_=self.capture_direct(snapshot)
+                visual['expanded_hand']=self.expanded_hand_evidence(image,snapshot,binding)
             else:
-                image,window,now=self.capture_direct(snapshot)
-            points,_=self.geometry.locations(snapshot)
+                window=self.direct_window()
+            points,_=self.geometry.locations(dict(snapshot,visual=visual))
+            hit=points.get('entity:'+str(binding.target))
+            if hit is None:
+                raise Blocked('selected target has no slot in the current client layout')
+            visual.update(activation_target_hit=hit,model_target_click=True,window_token=window.token(),
+                          observed_at=self.clock())
+            return visual
+        if choice or dense or landing or expanded:
+            image,window,now=self.capture_direct(snapshot)
+            if expanded:
+                visual['expanded_hand']=self.expanded_hand_evidence(image,snapshot,binding)
+            points,_=self.geometry.locations(dict(snapshot,visual=visual))
             source=points.get('entity:'+str(binding.source))
             if choice:
                 proof=inspect(image,self.profile,data,selected_entity=binding.source)
@@ -381,26 +473,14 @@ class FrameGate:
                 if [i for i,box in enumerate(proof['boxes']) if inside_hit(hit,box)]!=[index]:
                     raise Blocked('discovery hit does not uniquely identify the model-selected slot')
                 visual.update(choice_ui=proof,discover_direct_hit=hit,confirm_enabled=False)
-            elif target:
-                arrow=old.get('local_targeting_arrow') if reuse_target_frame else targeting_arrow(image)
-                if not source or not arrow:
-                    raise Blocked('waiting for active targeting preview')
-                if snapshot.get('target_preview'):
-                    pose=preview_pose(image,snapshot,binding,self.geometry)
-                    if not pose:
-                        raise Blocked('target or preview is outside its calibrated slot')
-                    visual['target_preview_hit'],visual['target_preview_centers']=pose
-                else:
-                    # The pinned cursor mode cannot select a different slot.
-                    # The arrow is measured before moving onto the target.
-                    visual['activation_target_hit']=source
             else:
                 if dense:
-                    if binding.target in {c['entity_id'] for c in hand} or not calibrated_fan(image,self.profile,len(hand)):
+                    if ((binding.target in hand_ids and not (visual.get('expanded_hand') or {}).get('drag'))
+                            or not (expanded or calibrated_fan(image,self.profile,len(hand)))):
                         raise HandGripUnavailable('waiting for calibrated hand grip')
                     card=next(c for c in hand if c['entity_id']==binding.source)
                     visual['hand_source_proof']=dict(entity=binding.source,position=card['position'],
-                        count=len(hand),point=source,method='calibrated_fan')
+                        count=len(hand),point=source,method='measured_expanded_fan' if expanded else 'calibrated_fan')
                 elif landing and not visible_hand_grip(image,source):
                     raise Blocked('waiting for the new hand card at its drag slot')
                 if landing:
@@ -409,6 +489,9 @@ class FrameGate:
         else:
             window=self.direct_window()
             visual.update(window_token=window.token(),observed_at=self.clock())
+        if kind=='activate' and binding.target is not None and binding.target in binding.targets:
+            points,_=self.geometry.locations(snapshot)
+            visual['activation_followup_hit']=points['entity:'+str(binding.target)]
         return visual
 
     def observe(self,snapshot,pending=None,binding=None,*,revalidate=False):
@@ -502,7 +585,7 @@ class FrameGate:
             if (not proof.get('visible') and d.binding.sub_option_id is None and not data.get('choices')
                     and data.get('game_id')==d.game_id and data.get('turn')==pending[1]['client']['turn']):
                 self.previous=None;self.admitted=None
-                if self.interruptions:self.interruptions.check(image,data,pending,choice_regions=choice_regions,
+                if self.interruptions and self.clock()-pending[2]>=1.2:self.interruptions.check(image,data,pending,choice_regions=choice_regions,
                     choice_visible=bool((visual.get('choice_ui') or {}).get('visible') or (visual.get('hero_ui') or {}).get('visible')))
                 raise Blocked('waiting for complete visible branch row; no branch input sent')
             if proof.get('visible') and not self.branch_occlusion:
@@ -516,7 +599,14 @@ class FrameGate:
                 raise Blocked('model-selected branch is not visibly enabled')
             self.check_branch_occlusion(image,snapshot,pending,binding)
         else:self.branch_occlusion=None
-        def check(frame):
+        def check(frame,branch=None):
+            # The pinned two-card row checks both rails, both hits and the
+            # original card/owner. A changed frame must establish that again.
+            # While these controls are visibly available, running full-screen
+            # OCR can take longer than the entire lifetime of the admission.
+            if (branch and pending and branch.get('visible') and
+                    len(branch.get('entities',()))==2 and not getattr(self.interruptions,'blocked',None)):
+                return
             if self.interruptions:self.interruptions.check(frame,data,pending,choice_regions=choice_regions,
                 choice_visible=bool((visual.get('choice_ui') or {}).get('visible') or (visual.get('hero_ui') or {}).get('visible')))
             if binding and binding.kind=='end':
@@ -528,7 +618,7 @@ class FrameGate:
                 visual['end_control']=probe
                 if probe.get('countdown') and not probe.get('ready'):
                     raise Blocked('recruiting timer still running; no end-turn input sent')
-        check(image)
+        check(image,visual.get('branch_ui'))
         # OCR can be slower than the evidence age budget. Refresh afterwards;
         # never timestamp an old pre-OCR frame as a fresh mouse admission.
         if self.clock()-now>self.max_age:
@@ -591,6 +681,10 @@ class FrameGate:
             raise Blocked('waiting for second stability frame')
         from .interactions import branch_snapshot,target_snapshot
         stage=target_snapshot(branch_snapshot(snapshot,pending,visual),pending,visual,allow_public_hero=True)
+        measured_hand=self.expanded_hand_evidence(image,stage,binding)
+        if measured_hand:
+            visual['expanded_hand']=measured_hand
+            stage=dict(stage,visual=visual)
         current_choice=visual.get('choice_ui') or {};old_choice=old[4] if len(old)>4 else None
         measured_choice=bool(binding and binding.kind=='choose' and current_choice.get('visible') and old_choice
             and old_choice.get('visible') and current_choice['entities']==old_choice['entities']
@@ -689,7 +783,7 @@ class FrameGate:
             visual['evidence']='two complete owned rows; selected hit inside both card rectangles'
         if preview_pose is not None:
             visual['target_preview_hit'],visual['target_preview_centers']=preview_pose
-            visual['evidence']='two owned target frames; preview and target are in their measured board slots'
+            visual['evidence']='two owned target frames with the target in its measured post-insertion slot'
         if (pending and pending[0].binding.kind=='activate' and binding and binding.kind=='target'
                 and visual.get('local_targeting_arrow')
                 and (stage['client'].get('interaction') or {}).get('authority')=='pinned_server_option'):

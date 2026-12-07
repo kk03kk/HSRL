@@ -1,0 +1,23 @@
+{
+  "parent": 8941,
+  "parent_sha256": "926ff711702fccaf02adc6413cc3c5f3e9788d4b22261899132686a3cf112ef2",
+  "prepared_checkpoint_sha256": "599ec3086afae35c6b394f66dce800842793257758dc4e8a74af2a7cb2dc8273",
+  "hardware": [
+    "NVIDIA H100 NVL"
+  ],
+  "native_memory_bytes": 99949674496,
+  "optimizer_states": 127,
+  "rng_restored": true,
+  "optimizer_updates": 0,
+  "matching_rollout_sha256": "20fba8388164b59b07484e7485b393f415b1f96cd7ba1d4699fecad7eb9019bd",
+  "verified_games": 256,
+  "decisions": 58750,
+  "seed_range": [
+    "3722587467002288896",
+    "3722587467002289152"
+  ],
+  "log_ratio_rms": 1.7206735012215713e-07,
+  "recipe_sha256": "8f0f8f19c2738b3f913800508454bb7051885871ccfe2954dcea7a02bd217e97",
+  "training_inputs_sha256": "e9ed495779edad97f4a3d73016eb1fa09b940f4cb1c8f2b19970c62fa922416d",
+  "evaluation_inputs_sha256": "05e3f92f5bbb0cb69ac501425aeebdd3a35923c68d3dd6e44f0076b0511f6f0d"
+}

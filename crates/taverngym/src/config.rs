@@ -199,6 +199,9 @@ pub struct RulesConfig {
     /// their own turns, and effects can still Discover Timewarp cards.
     #[serde(default = "season_timewarp")]
     pub timewarp_enabled: bool,
+    /// A visit ends automatically when no purchase remains. There is no manual exit.
+    #[serde(default, skip_serializing_if = "std::ops::Not::not")]
+    pub timewarp_purchase_only: bool,
     /// Experimental mode: a global turn-four Quest, Buddies and Timewarp, with the extra actions
     /// of `Game::extra_action`. Off by default.
     #[serde(default, skip_serializing_if = "std::ops::Not::not")]
@@ -313,6 +316,7 @@ impl Default for RulesConfig {
             dark_gift_late_t6_pct: 50,
             volumizer_attached_grow: false,
             timewarp_enabled: season_timewarp(),
+            timewarp_purchase_only: false,
             experimental_mode: false,
             timewarp_turns: timewarp_turns(),
             timewarp_chronum: 2,
@@ -332,7 +336,7 @@ impl Default for RulesConfig {
 }
 
 impl RulesConfig {
-    pub const HSRL_RECRUIT_ACTIONS: u32 = 100;
+    pub const HSRL_RECRUIT_ACTIONS: u32 = if SEASON15 { 150 } else { 100 };
 
     /// Shared HSRL profile for the teacher, scripted opponents and learning seats.
     pub fn hsrl() -> Self {
@@ -341,6 +345,10 @@ impl RulesConfig {
             ..Self::default()
         };
         if SEASON15 {
+            rules.turn_action_caps = vec![Self::HSRL_RECRUIT_ACTIONS];
+            rules.max_actions_per_turn = Self::HSRL_RECRUIT_ACTIONS;
+            rules.freeze_presses_per_turn = 1;
+            rules.timewarp_purchase_only = true;
             // Resistance on a golden Tarecgosa can leave a low-Attack survivor with
             // millions of Health. Allow the opposing board to die from chip damage
             // while preserving a bounded attack budget for pathological combats.
@@ -352,8 +360,9 @@ impl RulesConfig {
     /// The most actions a seat may take in `turn`: its entry of `turn_action_caps` (at most
     /// `max_actions_per_turn`); `u32::MAX`, no cap, when the table is empty.
     pub fn action_cap(&self, turn: u32) -> u32 {
-        if self.hsrl_actions {
-            return Self::HSRL_RECRUIT_ACTIONS;
+        if self.hsrl_actions && self.turn_action_caps.is_empty() {
+            // Historical HSRL snapshots used an empty table and a fixed 100-action cap.
+            return 100;
         }
         match self.turn_action_caps.as_slice() {
             [] => u32::MAX,
@@ -386,13 +395,14 @@ impl RulesConfig {
 
     /// The fields that are not written while they have their default (the default config
     /// stays the same): `from_json` knows them by name.
-    const UNWRITTEN_AT_DEFAULT: [&'static str; 6] = [
+    const UNWRITTEN_AT_DEFAULT: [&'static str; 7] = [
         "hero_bans",
         "freeze_presses_per_turn",
         "experimental_mode",
         "player_view_150",
         "player150_order_guard",
         "hsrl_actions",
+        "timewarp_purchase_only",
     ];
 
     pub fn validate(&self) -> Result<(), String> {

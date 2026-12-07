@@ -8,7 +8,7 @@ from types import SimpleNamespace
 import sys
 import traceback
 
-from live_session import CLIENT_BUILD, RELEASE, ROOT
+from live_session import CLIENT_BUILD, RELEASE, REPLAY_TOOLS, ROOT
 
 
 def status_text(status):
@@ -20,6 +20,8 @@ def status_text(status):
              "match_finished":"对局已结束", "matchmaking":"正在匹配", "receipt":"正在等待操作回执",
              "receipt_overdue":"上一笔操作回执延迟，正在继续核对",
              "choice_unsent_attempts_exhausted":"选牌多次未送出，可手动选择后继续"}
+    if state == "waiting" and status.get("detail") == "action_retry":
+        return "等待当前动作可执行后重试"
     if state == "waiting":
         return waits.get(status.get("detail"), "正在核对客户端状态")
     return states.get(state, status.get("detail") or state)
@@ -29,17 +31,20 @@ def play(runner, game_dir, model, count):
     from client_window import installation_build
     if installation_build(game_dir) != CLIENT_BUILD:
         raise ValueError("客户端版本与 37.2 发布合同不同")
-    policy = runner.load_policy(model)
-    log = runner.new_log(game_dir)
     ocr_site = str(RELEASE / "ocr-site")
     if ocr_site not in sys.path:
         sys.path.append(ocr_site)
+    # The live policy imports the observation encoder before the deferred LiveLog is built.
+    if str(REPLAY_TOOLS) not in sys.path:
+        sys.path.insert(0, str(REPLAY_TOOLS))
     from legacy_client.live.policy import DesktopPolicy
     from legacy_client.live.practical import autoplay
     from legacy_client.live.runtime import save
     from legacy_client.live.operator_control import read_state
 
-    bridge = DesktopPolicy(policy, runner.deployment, log)
+    def load_desktop_policy():
+        return DesktopPolicy(runner.load_policy(model), runner.deployment, runner.new_log(game_dir))
+
     root = ROOT / "runs/live/client"
     folder = root / "artifacts/runs" / datetime.now().strftime("%Y%m%d-%H%M%S-%f")
     folder.mkdir(parents=True)
@@ -47,7 +52,8 @@ def play(runner, game_dir, model, count):
                            profile=Path(__file__).parent / "legacy_client/258741.json", player_id=None, device="cpu",
                            desktop_control=True, shadow=False, no_queue=False, no_auto_focus=False,
                            facts=None, seconds=0, timing="rapid", inference_threads=4,
-                           preloaded_policy=bridge, archive_run_root=root/"artifacts/runs")
+                           preloaded_policy=None, load_desktop_policy=load_desktop_policy,
+                           archive_run_root=root/"artifacts/runs")
     commands = folder / "command.json"
     def command():
         return "stop" if runner.stop.is_set() else "pause" if runner.pause.is_set() else "run"

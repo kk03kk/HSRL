@@ -1,5 +1,8 @@
 {
-  "simulation_release": "deploy/37.2-v2.1.json",
+  "simulation_release": "deploy/37.2-v3.0.json",
+  "next_training": "deploy/37.2-v3-13030-nine-hour.json",
+  "previous_simulation_release": "deploy/37.2-v2.1.json",
+  "development_recruit_rules": "deploy/37.2-recruit-150.json",
   "audit": "artifacts/audits/37.2-official-258741-SgCc8Jbh",
   "model": "B24-P6",
   "engine": "607cc8252519601f",

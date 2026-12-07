@@ -9,7 +9,6 @@ from statistics import median
 from threading import Event, Thread
 from time import monotonic, perf_counter_ns
 import tkinter as tk
-from tkinter import ttk
 
 from client_window import ClientWindow, installation_build
 from live_capture import CaptureJournal, capture_client
@@ -17,12 +16,6 @@ from live_session import B24, GAME_DIR, LiveLog, ROOT
 from release_deployment import OfficialDeployment, ReleasePolicy
 
 
-BACKGROUND = "#111821"
-PANEL = "#1b2733"
-TEXT = "#f1f4f7"
-MUTED = "#aab9c6"
-GOLD = "#eabb72"
-FONT = "Microsoft YaHei UI"
 CLIENT = "实机日志监看"
 LIVE = "实机对局"
 PRACTICE = "模拟练习"
@@ -407,63 +400,16 @@ class Desktop:
         self.status = tk.StringVar(value="就绪")
         self.detail = tk.StringVar()
 
-        window.title("HSRL Desktop")
-        window.geometry("650x425")
-        window.minsize(605, 400)
-        window.configure(bg=BACKGROUND)
-        window.columnconfigure(0, weight=1)
+        from console_view import ConsoleView
         window.protocol("WM_DELETE_WINDOW", self.close)
         window.bind("<space>", self.space)
-        style = ttk.Style(window)
-        style.theme_use("clam")
-        style.configure("TCombobox", fieldbackground=PANEL, background=PANEL, foreground=TEXT,
-                        bordercolor="#425365", lightcolor=PANEL, darkcolor=PANEL, padding=6,
-                        font=(FONT, 10))
-        style.map("TCombobox", fieldbackground=[("readonly", PANEL)],
-                  foreground=[("readonly", TEXT)], selectbackground=[("readonly", PANEL)])
-        self.label(window, "HSRL Desktop", 24, TEXT, bold=True).grid(row=0, column=0, padx=26, pady=(20, 2), sticky="w")
-        self.label(window, f"37.2.0.258741  ·  {mode}", 11, GOLD).grid(row=1, column=0, padx=28, pady=(0, 18), sticky="w")
-        panel = tk.Frame(window, bg=PANEL, padx=16, pady=12, highlightthickness=1, highlightbackground="#334454")
-        panel.grid(row=2, column=0, padx=26, sticky="ew")
-        for column in range(3):
-            panel.columnconfigure(column, weight=1)
-        self.selectors = []
-        selectors = (("模型", self.model, models), ("局数（可输入）", self.scope, ("单局", "3", "5", "10", "连续")))
-        for column, (title, variable, values) in enumerate(selectors):
-            self.label(panel, title, 10, MUTED, bg=PANEL).grid(row=0, column=column, padx=5, pady=(1, 5), sticky="w")
-            widget = ttk.Combobox(panel, state="normal" if variable is self.scope else "readonly",
-                                  textvariable=variable, values=values, width=18)
-            widget.grid(row=1, column=column, padx=5, pady=(0, 11), sticky="ew")
-            self.selectors.append(widget)
+        self.view = ConsoleView(self, models, ROOT / "runs/live/client/artifacts/runs")
+        self.last_history_match = None
         self.select_mode()
-        self.label(panel, "运行状态", 10, MUTED, bg=PANEL).grid(row=2, column=0, columnspan=3, padx=5, pady=(8, 3), sticky="w")
-        tk.Label(panel, textvariable=self.status, bg=PANEL, fg=TEXT, anchor="w", wraplength=540,
-                 justify="left", font=(FONT, 13, "bold")).grid(row=3, column=0, columnspan=3, padx=5, sticky="ew")
-        tk.Label(panel, textvariable=self.detail, bg=PANEL, fg=MUTED, anchor="w", wraplength=540,
-                 justify="left", font=(FONT, 10)).grid(row=4, column=0, columnspan=3, padx=5, pady=(6, 6), sticky="ew")
-
-        buttons = tk.Frame(window, bg=BACKGROUND)
-        buttons.grid(row=3, column=0, padx=26, pady=(13, 0), sticky="w")
-        self.start_button = self.button(buttons, "启动", self.start, primary=True)
-        self.pause_button = self.button(buttons, "暂停", self.toggle, state="disabled")
-        self.stop_button = self.button(buttons, "停止", self.halt, state="disabled")
         self.hotkey_stop = Event()
         from desktop_hotkey import listen
         Thread(target=listen, args=(self.messages, self.hotkey_stop), daemon=True).start()
         window.after(100, self.receive)
-
-    @staticmethod
-    def label(parent, content, size, colour, bg=BACKGROUND, bold=False):
-        return tk.Label(parent, text=content, font=(FONT, size, "bold" if bold else "normal"), fg=colour, bg=bg)
-
-    def button(self, parent, content, callback, primary=False, state="normal"):
-        button = tk.Button(parent, text=content, command=callback, state=state, relief="flat",
-                           bg=GOLD if primary else PANEL, fg=BACKGROUND if primary else TEXT,
-                           activebackground="#f3cf9b" if primary else "#354759", activeforeground=TEXT,
-                           disabledforeground="#738392", padx=19, pady=5, font=(FONT, 11))
-        button.pack(side="left", padx=(0, 8))
-        button.bind("<space>", self.space)
-        return button
 
     def start(self):
         if self.worker is not None and self.worker.is_alive():
@@ -477,6 +423,7 @@ class Desktop:
         self.detail.set("正在读取当前运行条件。")
         self.runner.pause.clear()
         self.runner.stop.clear()
+        self.last_history_match = None
         self.start_button["state"] = "disabled"
         self.pause_button["state"] = "normal"
         self.stop_button["state"] = "normal"
@@ -509,7 +456,7 @@ class Desktop:
             self.status.set("等待当前操作完成")
 
     def space(self, event):
-        if event.widget == self.window or event.widget.winfo_class() == "Button":
+        if event.widget in (self.window, self.pause_button):
             self.toggle()
             return "break"
 
@@ -539,7 +486,11 @@ class Desktop:
                     fields.append(connection)
                 if fields:
                     self.detail.set("   ·   ".join(fields))
+                if self.mode.get() == LIVE and value.get("match") is not None and value["match"] != self.last_history_match:
+                    self.last_history_match = value["match"]
+                    self.view.refresh()
                 if value.get("done"):
+                    self.view.refresh()
                     self.start_button["state"] = "normal"
                     self.pause_button.configure(state="disabled", text="暂停")
                     self.stop_button["state"] = "disabled"
@@ -587,7 +538,7 @@ def main():
                           "policy_schema": policy.policy_schema, "policy_sha256": deployment.model_spec(model)["sha256"],
                           "first_practice_action": action, "installed": installation_build(args.game_dir),
                           "client_window": ClientWindow(args.game_dir).current(), "live_probe": runner.new_log(args.game_dir).poll()},
-                         ensure_ascii=False))
+                         ensure_ascii=True))
         return
     if args.capture:
         Runner(None, deployment).watch(args.game_dir, continuous=False)
@@ -595,6 +546,8 @@ def main():
     from desktop_hotkey import open_console
     if not open_console():
         return
+    from console_view import enable_dpi
+    enable_dpi()
     window = tk.Tk()
     mode = CLIENT if args.watch else PRACTICE if args.practice else LIVE
     desktop = Desktop(window, args.game_dir, deployment, model, mode=mode)

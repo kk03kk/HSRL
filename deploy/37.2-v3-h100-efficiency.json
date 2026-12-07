@@ -1,0 +1,623 @@
+{
+  "model": "V3.0",
+  "iteration": 8941,
+  "formal_training_started": false,
+  "torch": "2.10.0+cu128",
+  "release_checkpoint_sha256": "926ff711702fccaf02adc6413cc3c5f3e9788d4b22261899132686a3cf112ef2",
+  "engine": "94e161e04efe2e96",
+  "train_bank_sha256": "2f3249b9eba55b1f9e48e3e137668de1d4b7f01d3fef988c0f9237aa2234fc10",
+  "start_checkpoint_sha256": "e29ce25ab2c900084acffa752dd465f20dbb6d22593ec9399002078a07528048",
+  "execution": "v3-throughput",
+  "selected": "encoder_only_buckets",
+  "source": {
+    "mode": "v3-throughput",
+    "v3_throughput_sha256": "01b5e1f7a1eb230a50e69d3a1bb47279335bb7696aa76e821fbc0206634264d9",
+    "v3_rollout_storage_sha256": "2e1f4d2a1541157e570d42e3848e57e9c7f520e181b9890fa7b4bc3c09705c44",
+    "v13_performance_sha256": "8104f170054fc893dca2bce7a8ffc12c7c23bd3709217833bbaf785959e17b6d",
+    "ppo_microbatch_graph_sha256": "005302b7f56c62a88e03384005040e1651faff6da5938bf9be327b377a5e177b"
+  },
+  "audit_artifacts": "artifacts/audits/37.2-v3-h100-speed-3zrDx1cY",
+  "hardware": {
+    "gpu": "NVIDIA H100 NVL",
+    "count": 1,
+    "mig": "Disabled",
+    "workers": 8,
+    "per_batch_games": 256
+  },
+  "timing": "Per-process first batch omitted. Aggregate all remaining batches (sampling, PPO, complete rollout digest, checkpoint I/O) including stalls. Initialization, Slurm queue, periodic snapshots not exercised and final evaluation excluded from projection.",
+  "tests": {
+    "profile": 1271332,
+    "direct_and_casts": 1271377,
+    "ten_batch": 1271392,
+    "contiguous": 1271471,
+    "contiguous_restart": 1271533,
+    "whole_model_buckets_rejected": 1271493,
+    "trace_rounding": 1271532,
+    "reproduce_rounding": 1271551,
+    "encoder_only": 1271582,
+    "encoder_restart": 1271583,
+    "learner_clip": 1271618,
+    "report_and_snapshot_io": 1271725
+  },
+  "paired_benchmarks": {
+    "sampler_direct": {
+      "baseline": {
+        "warm_batches": 8,
+        "games": 2048,
+        "stage_profiles": {
+          "sampling": {
+            "observe": 0.5778750574099831,
+            "inference": 4.312592769245384,
+            "prepare_inputs": 0.14413819203036837,
+            "forward_readback": 4.136705956392689,
+            "simulator_step": 0.4714858437946532
+          },
+          "update": {
+            "staging": 0.03546553585329093,
+            "initial_kl": 0.08365505022811703,
+            "minibatch_kl": 0.0,
+            "terminal_kl": 1.1750787911005318
+          }
+        },
+        "cold_inclusive_games_per_second": 21.431421889663838,
+        "games_per_second": 21.34004386442492,
+        "decisions_per_second": 4720.609429767386,
+        "sample": 6.0607640657399315,
+        "update": 5.432390592584852,
+        "checkpoint": 0.5030718549096491,
+        "median_batch_seconds": 12.030938395531848,
+        "slowest_batch_seconds": 13.479400700889528,
+        "measured_seconds": 95.96981210587546,
+        "optimizer_steps": 278,
+        "peak_gib": 4.964470863342285
+      },
+      "candidate": {
+        "warm_batches": 8,
+        "games": 2048,
+        "stage_profiles": {
+          "sampling": {
+            "observe": 0.6461104842601344,
+            "inference": 3.8698602357471827,
+            "prepare_inputs": 0.09509107223129831,
+            "forward_readback": 3.746703365817666,
+            "simulator_step": 0.4625157197297085
+          },
+          "update": {
+            "staging": 0.03646956160082482,
+            "initial_kl": 0.07865053837304004,
+            "minibatch_kl": 0.0,
+            "terminal_kl": 1.1217767000489403
+          }
+        },
+        "cold_inclusive_games_per_second": 17.603744422325306,
+        "games_per_second": 16.583212468310986,
+        "decisions_per_second": 3668.3555877899103,
+        "sample": 9.61574635677971,
+        "update": 5.299157907167682,
+        "checkpoint": 0.5223941780277528,
+        "median_batch_seconds": 11.137923553586006,
+        "slowest_batch_seconds": 33.9796371741686,
+        "measured_seconds": 123.49838753580116,
+        "optimizer_steps": 278,
+        "peak_gib": 4.996290683746338
+      },
+      "ratio": 0.7770936448709065,
+      "blocks": [
+        0.6001011003768877,
+        1.0955845953693646
+      ],
+      "full_batches_in_each_arm": 10,
+      "matched": true,
+      "last_logp_rms_max": 1.6214315918265423e-07,
+      "largest_preupdate_log_ratio": 9.5367431640625e-07,
+      "scratch_reload": true,
+      "final_weight_hashes": [
+        "c9464c2597f83d9c6f166687359a1eae4defb9142aaf207ff6113ca0e5f13613",
+        "c9464c2597f83d9c6f166687359a1eae4defb9142aaf207ff6113ca0e5f13613"
+      ],
+      "bucket_usage": [
+        null,
+        null
+      ]
+    },
+    "sampler_and_learner_casts": {
+      "baseline": {
+        "warm_batches": 8,
+        "games": 2048,
+        "stage_profiles": {
+          "sampling": {
+            "observe": 0.5778750574099831,
+            "inference": 4.312592769245384,
+            "prepare_inputs": 0.14413819203036837,
+            "forward_readback": 4.136705956392689,
+            "simulator_step": 0.4714858437946532
+          },
+          "update": {
+            "staging": 0.03546553585329093,
+            "initial_kl": 0.08365505022811703,
+            "minibatch_kl": 0.0,
+            "terminal_kl": 1.1750787911005318
+          }
+        },
+        "cold_inclusive_games_per_second": 21.431421889663838,
+        "games_per_second": 21.34004386442492,
+        "decisions_per_second": 4720.609429767386,
+        "sample": 6.0607640657399315,
+        "update": 5.432390592584852,
+        "checkpoint": 0.5030718549096491,
+        "median_batch_seconds": 12.030938395531848,
+        "slowest_batch_seconds": 13.479400700889528,
+        "measured_seconds": 95.96981210587546,
+        "optimizer_steps": 278,
+        "peak_gib": 4.964470863342285
+      },
+      "candidate": {
+        "warm_batches": 8,
+        "games": 2048,
+        "stage_profiles": {
+          "sampling": {
+            "observe": 0.5602978014503606,
+            "inference": 3.867619087017374,
+            "prepare_inputs": 0.09454206738155335,
+            "forward_readback": 3.7454735220817383,
+            "simulator_step": 0.4996396584028844
+          },
+          "update": {
+            "staging": 0.765222174115479,
+            "initial_kl": 0.07862912546261214,
+            "minibatch_kl": 0.0,
+            "terminal_kl": 1.127828839875292
+          }
+        },
+        "cold_inclusive_games_per_second": 22.118583973263064,
+        "games_per_second": 21.849293691804842,
+        "decisions_per_second": 4833.260066875244,
+        "sample": 5.18751793098636,
+        "update": 6.01909239651286,
+        "checkpoint": 0.5100155557447579,
+        "median_batch_seconds": 11.036461760522798,
+        "slowest_batch_seconds": 18.233598754974082,
+        "measured_seconds": 93.73300706595182,
+        "optimizer_steps": 278,
+        "peak_gib": 4.996429443359375
+      },
+      "ratio": 1.0238635792229496,
+      "blocks": [
+        0.9516083243122953,
+        1.1066877173074465
+      ],
+      "full_batches_in_each_arm": 10,
+      "matched": true,
+      "last_logp_rms_max": 1.6214315918265423e-07,
+      "largest_preupdate_log_ratio": 9.5367431640625e-07,
+      "scratch_reload": true,
+      "final_weight_hashes": [
+        "c9464c2597f83d9c6f166687359a1eae4defb9142aaf207ff6113ca0e5f13613",
+        "c9464c2597f83d9c6f166687359a1eae4defb9142aaf207ff6113ca0e5f13613"
+      ],
+      "bucket_usage": [
+        null,
+        null
+      ]
+    },
+    "ten_batch_confirmation": {
+      "baseline": {
+        "warm_batches": 9,
+        "games": 2304,
+        "stage_profiles": {
+          "sampling": {
+            "observe": 0.5612365294299606,
+            "inference": 3.8361929864622653,
+            "prepare_inputs": 0.13757775416080323,
+            "forward_readback": 3.6681233806949525,
+            "simulator_step": 0.477721084581895
+          },
+          "update": {
+            "staging": 0.03554129458239509,
+            "initial_kl": 0.08376539048428337,
+            "minibatch_kl": 0.0,
+            "terminal_kl": 1.1847533549492557
+          }
+        },
+        "cold_inclusive_games_per_second": 22.28495175605802,
+        "games_per_second": 22.344293466924057,
+        "decisions_per_second": 4944.285906331434,
+        "sample": 5.580248154441102,
+        "update": 5.368810012962462,
+        "checkpoint": 0.5080058198266973,
+        "median_batch_seconds": 11.259069656953216,
+        "slowest_batch_seconds": 13.577828092034906,
+        "measured_seconds": 103.11357588507235,
+        "optimizer_steps": 280,
+        "peak_gib": 4.964470863342285
+      },
+      "candidate": {
+        "warm_batches": 9,
+        "games": 2304,
+        "stage_profiles": {
+          "sampling": {
+            "observe": 0.5394059040894111,
+            "inference": 3.4313231038395315,
+            "prepare_inputs": 0.08755988107683758,
+            "forward_readback": 3.3169612724644444,
+            "simulator_step": 0.4513716354397022
+          },
+          "update": {
+            "staging": 0.036231045223151646,
+            "initial_kl": 0.07869100692268047,
+            "minibatch_kl": 0.0,
+            "terminal_kl": 1.1314034845628258
+          }
+        },
+        "cold_inclusive_games_per_second": 24.484909652454927,
+        "games_per_second": 24.61715888292461,
+        "decisions_per_second": 5447.2195282852745,
+        "sample": 4.616763747090267,
+        "update": 5.287978556446938,
+        "checkpoint": 0.49450812245615655,
+        "median_batch_seconds": 10.266429657815024,
+        "slowest_batch_seconds": 12.24970222893171,
+        "measured_seconds": 93.59325383394025,
+        "optimizer_steps": 280,
+        "peak_gib": 4.996429443359375
+      },
+      "ratio": 1.1017201738495355,
+      "blocks": [
+        1.1017201738495355
+      ],
+      "full_batches_in_each_arm": 10,
+      "matched": true,
+      "last_logp_rms_max": 1.6214315918265423e-07,
+      "largest_preupdate_log_ratio": 9.5367431640625e-07,
+      "scratch_reload": true,
+      "final_weight_hashes": [
+        "468116fdaea488e7027819d3fb43893f98c84b5c235169ac634a6aaa321c58d2"
+      ],
+      "bucket_usage": [
+        null
+      ]
+    },
+    "contiguous_host_batch": {
+      "baseline": {
+        "warm_batches": 12,
+        "games": 3072,
+        "stage_profiles": {
+          "sampling": {
+            "observe": 0.5719047366874292,
+            "inference": 3.9996224861824885,
+            "prepare_inputs": 0.13956873454541588,
+            "forward_readback": 3.8286518588429317,
+            "simulator_step": 0.4943104124783228
+          },
+          "update": {
+            "staging": 0.5381981429915564,
+            "initial_kl": 0.08368227250563602,
+            "minibatch_kl": 0.0,
+            "terminal_kl": 1.1806861561490223
+          }
+        },
+        "cold_inclusive_games_per_second": 21.167973494196797,
+        "games_per_second": 21.08654061213084,
+        "decisions_per_second": 4658.917392225012,
+        "sample": 5.772745857674939,
+        "update": 5.861986909546734,
+        "checkpoint": 0.5057128710128987,
+        "median_batch_seconds": 11.45960121799726,
+        "slowest_batch_seconds": 19.694062491878867,
+        "measured_seconds": 145.68534765881486,
+        "optimizer_steps": 390,
+        "peak_gib": 4.964470863342285
+      },
+      "candidate": {
+        "warm_batches": 12,
+        "games": 3072,
+        "stage_profiles": {
+          "sampling": {
+            "observe": 0.47835914517054334,
+            "inference": 3.6348227573325858,
+            "prepare_inputs": 0.13659526341749975,
+            "forward_readback": 3.4657213229026334,
+            "simulator_step": 0.4385178935093184
+          },
+          "update": {
+            "staging": 0.03607768060949942,
+            "initial_kl": 0.07887205363173659,
+            "minibatch_kl": 0.0,
+            "terminal_kl": 1.1317508251134616
+          }
+        },
+        "cold_inclusive_games_per_second": 24.440497229812117,
+        "games_per_second": 24.509966577022837,
+        "decisions_per_second": 5415.298396686905,
+        "sample": 4.637550161278341,
+        "update": 5.300278970253809,
+        "checkpoint": 0.5069015536573716,
+        "median_batch_seconds": 10.259210743941367,
+        "slowest_batch_seconds": 12.219458524137735,
+        "measured_seconds": 125.33676822227426,
+        "optimizer_steps": 390,
+        "peak_gib": 4.996290683746338
+      },
+      "ratio": 1.1623512375909846,
+      "blocks": [
+        1.1155252469453594,
+        1.2090798398316498
+      ],
+      "full_batches_in_each_arm": 14,
+      "matched": true,
+      "last_logp_rms_max": 1.6214315918265423e-07,
+      "largest_preupdate_log_ratio": 9.5367431640625e-07,
+      "scratch_reload": true,
+      "final_weight_hashes": [
+        "ec442d89314041c18d28a70825146202b22599cbcf7786f9e1b9330acaa82ab0",
+        "ec442d89314041c18d28a70825146202b22599cbcf7786f9e1b9330acaa82ab0"
+      ],
+      "bucket_usage": [
+        null,
+        null
+      ]
+    },
+    "encoder_only_buckets": {
+      "baseline": {
+        "warm_batches": 14,
+        "games": 3584,
+        "stage_profiles": {
+          "sampling": {
+            "observe": 0.7235854214855603,
+            "inference": 3.992656923830509,
+            "prepare_inputs": 0.14631015927131688,
+            "forward_readback": 3.814031844958663,
+            "simulator_step": 0.5221048460475036
+          },
+          "update": {
+            "staging": 0.035034888557025363,
+            "initial_kl": 0.08349508699029684,
+            "minibatch_kl": 0.0,
+            "terminal_kl": 1.1608260377709354
+          }
+        },
+        "cold_inclusive_games_per_second": 21.466382096975504,
+        "games_per_second": 21.505097973123235,
+        "decisions_per_second": 4755.65680676906,
+        "sample": 5.969522201056991,
+        "update": 5.351365541374045,
+        "checkpoint": 0.5832663479128054,
+        "median_batch_seconds": 11.665069132111967,
+        "slowest_batch_seconds": 13.906262902542949,
+        "measured_seconds": 166.65815726481378,
+        "optimizer_steps": 447,
+        "peak_gib": 4.964470863342285
+      },
+      "candidate": {
+        "warm_batches": 14,
+        "games": 3584,
+        "stage_profiles": {
+          "sampling": {
+            "observe": 0.6510341566588197,
+            "inference": 2.2906446059101393,
+            "prepare_inputs": 0.13387964013963938,
+            "forward_readback": 2.125227613507637,
+            "simulator_step": 0.4600258558722479
+          },
+          "update": {
+            "staging": 0.035256132882620604,
+            "initial_kl": 0.07833442916827542,
+            "minibatch_kl": 0.0,
+            "terminal_kl": 1.1047734223040087
+          }
+        },
+        "cold_inclusive_games_per_second": 27.1868791716955,
+        "games_per_second": 27.49932319438678,
+        "decisions_per_second": 6081.2251910859195,
+        "sample": 3.4824351269219602,
+        "update": 5.278690584669156,
+        "checkpoint": 0.5481943102287394,
+        "median_batch_seconds": 9.236877853050828,
+        "slowest_batch_seconds": 10.072649022564292,
+        "measured_seconds": 130.33048030547798,
+        "optimizer_steps": 447,
+        "peak_gib": 5.133148670196533
+      },
+      "ratio": 1.2787350808052602,
+      "blocks": [
+        1.2980248953310567,
+        1.2678552383859014
+      ],
+      "full_batches_in_each_arm": 16,
+      "matched": true,
+      "last_logp_rms_max": 1.6214315918265423e-07,
+      "largest_preupdate_log_ratio": 9.5367431640625e-07,
+      "scratch_reload": true,
+      "final_weight_hashes": [
+        "0216f136831ad26555ed0acbd26691f4edf132d03c7723474404c4753c52552f",
+        "468116fdaea488e7027819d3fb43893f98c84b5c235169ac634a6aaa321c58d2"
+      ],
+      "bucket_usage": [
+        {
+          "hits": {
+            "32": 2359,
+            "64": 230,
+            "96": 185,
+            "224": 618
+          },
+          "checks": {
+            "32": 6,
+            "64": 6,
+            "96": 6,
+            "224": 6
+          },
+          "disabled": []
+        },
+        {
+          "hits": {
+            "32": 3383,
+            "64": 396,
+            "96": 302,
+            "224": 989
+          },
+          "checks": {
+            "32": 10,
+            "64": 10,
+            "96": 10,
+            "224": 10
+          },
+          "disabled": []
+        }
+      ]
+    },
+    "clip_graph_increment": {
+      "baseline": {
+        "warm_batches": 6,
+        "games": 1536,
+        "stage_profiles": {
+          "sampling": {
+            "observe": 0.6507157972082496,
+            "inference": 4.105005622530977,
+            "prepare_inputs": 0.1444698367267847,
+            "forward_readback": 3.9259176483998695,
+            "simulator_step": 0.49856229592114687
+          },
+          "update": {
+            "staging": 0.03684715988735358,
+            "initial_kl": 0.07848213116327922,
+            "minibatch_kl": 0.0,
+            "terminal_kl": 1.1037847452486556
+          }
+        },
+        "cold_inclusive_games_per_second": 23.051765004827537,
+        "games_per_second": 22.937555968899627,
+        "decisions_per_second": 5063.823879446607,
+        "sample": 5.340480310531954,
+        "update": 5.272495379050572,
+        "checkpoint": 0.5477600203206142,
+        "median_batch_seconds": 11.678974716924131,
+        "slowest_batch_seconds": 12.48799815773964,
+        "measured_seconds": 66.96441425941885,
+        "optimizer_steps": 222,
+        "peak_gib": 4.996290683746338
+      },
+      "candidate": {
+        "warm_batches": 6,
+        "games": 1536,
+        "stage_profiles": {
+          "sampling": {
+            "observe": 0.6207979309062163,
+            "inference": 4.1175356426586704,
+            "prepare_inputs": 0.14974129976083836,
+            "forward_readback": 3.9325096498553953,
+            "simulator_step": 0.5168467117473483
+          },
+          "update": {
+            "staging": 0.03585254494100809,
+            "initial_kl": 0.07847219457228978,
+            "minibatch_kl": 0.0,
+            "terminal_kl": 1.104201049854358
+          }
+        },
+        "cold_inclusive_games_per_second": 23.12563515309692,
+        "games_per_second": 22.983621188873926,
+        "decisions_per_second": 5073.993496524995,
+        "sample": 5.342736894885699,
+        "update": 5.264115721608202,
+        "checkpoint": 0.5315140445406238,
+        "median_batch_seconds": 11.73154241591692,
+        "slowest_batch_seconds": 12.42881186120212,
+        "measured_seconds": 66.83019996620715,
+        "optimizer_steps": 222,
+        "peak_gib": 4.996290683746338
+      },
+      "ratio": 1.0020082880685612,
+      "blocks": [
+        1.000322121401096,
+        1.00370009652927
+      ],
+      "full_batches_in_each_arm": 8,
+      "matched": true,
+      "last_logp_rms_max": 1.6214315918265423e-07,
+      "largest_preupdate_log_ratio": 9.5367431640625e-07,
+      "scratch_reload": true,
+      "final_weight_hashes": [
+        "1650447c0e6c31fe17d5ea4937fe73e2bd25912ec46a208039464103c087114b",
+        "1650447c0e6c31fe17d5ea4937fe73e2bd25912ec46a208039464103c087114b"
+      ],
+      "bucket_usage": [
+        null,
+        null
+      ]
+    }
+  },
+  "restart": {
+    "iteration": 8951,
+    "optimizer_updates": 0,
+    "games": 256,
+    "decisions": 54069,
+    "rollout_sha256": "2799f74eb57ac9cdff91ad9872d7745671e9c61f71fad2df0e0f2c1f758f40f5",
+    "log_ratio_rms": 1.564878189010475e-07,
+    "max_abs_log_ratio": 9.5367431640625e-07,
+    "different_physical_h100": true
+  },
+  "cpu_replay": {
+    "games": 256,
+    "steps": 545,
+    "mean_seconds": {
+      "1": 1.038240463938564,
+      "2": 0.8396450327709317,
+      "4": 0.7069789255037904,
+      "8": 0.6709569678641856,
+      "16": 0.6908430969342589
+    }
+  },
+  "report_and_snapshot_io": {
+    "report_and_flush_seconds": {
+      "count": 32,
+      "median": 0.002800893969833851,
+      "p95": 0.003521980717778206,
+      "maximum": 0.009567730128765106
+    },
+    "snapshot_hardlink_seconds": {
+      "count": 32,
+      "median": 0.001231611706316471,
+      "p95": 0.0019746224861592054,
+      "maximum": 0.002151457592844963
+    }
+  },
+  "checkpoint_median_seconds": {
+    "direct": 0.36472428869456053,
+    "buffer": 0.4895379631780088,
+    "local": 0.4628229006193578
+  },
+  "whole_model_width_experiment": {
+    "matched": false,
+    "first_mismatched_batch": 2,
+    "observed_mismatching_rows": {
+      "32": 3,
+      "64": 1
+    },
+    "reproduced_cases": {
+      "32": {
+        "changed_input_components": 1,
+        "max_input_delta": 0.001953125,
+        "encoder_changes_given_identical_tokens": 0
+      },
+      "64": {
+        "changed_input_components": 1,
+        "max_input_delta": 0.000244140625,
+        "encoder_changes_given_identical_tokens": 0
+      }
+    }
+  },
+  "warm_rate_projection": {
+    "3h_games_with_60s_reserve": 295168,
+    "24h_uninterrupted_games": 2375942,
+    "168h_uninterrupted_games": 16631591,
+    "saved_gpu_hours_per_previous_168h_of_work": 36.620168069366606,
+    "snapshot_gib_per_24h": 19.995757668679374
+  },
+  "paired_card_telemetry": {
+    "job": 1271582,
+    "sample_count": 905,
+    "visible_card_count": 1,
+    "mig": "Disabled",
+    "peak_device_used_gib_all_arms": 18.8271484375
+  }
+}

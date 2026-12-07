@@ -1,6 +1,7 @@
 """Research capture of the complete frozen PPO microbatch, including its loss."""
 
 import ast
+from contextlib import nullcontext
 from pathlib import Path
 from textwrap import dedent, indent
 
@@ -42,6 +43,9 @@ class MicrobatchGraph:
             target.copy_(value)
         for key, target in self.y.items():
             target.copy_(y[key])
+        return self.replay(first)
+
+    def replay(self, first):
         if first:
             self.first_graph.replay()
             for parameter, grad in zip(self.parameters, self.gradients, strict=True):
@@ -52,7 +56,7 @@ class MicrobatchGraph:
         return self.add_metrics
 
 
-def enable_microbatch_graph(ctx):
+def enable_microbatch_graph(ctx, *, indexed_inputs=False, weight_casts=None, strict_replay=False):
     if not ctx.main_model_only or ctx.arguments.precision != "bf16":
         raise ValueError("PPO microbatch capture requires a headless BF16 policy")
     trainer = ctx.trainer
@@ -60,6 +64,10 @@ def enable_microbatch_graph(ctx):
     source = path.read_text(encoding="utf-8")
     node = next(n for n in ast.parse(source).body if isinstance(n, ast.FunctionDef) and n.name == "update")
     body = "\n".join(source.splitlines()[node.lineno - 1:node.end_lineno])
+    if strict_replay:
+        guard = 'before["log_ratio_rms"] > 0.03 or before["max_abs_log_ratio"] > 0.15'
+        assert body.count(guard) == 1
+        body = body.replace(guard, 'before["log_ratio_rms"] >= 1e-5 or before["max_abs_log_ratio"] >= 5e-4')
     assert body.count(START) == 1
     begin = body.index(START)
     finish = body.index(END, begin)
@@ -74,11 +82,36 @@ def enable_microbatch_graph(ctx):
         nonlocal graph
         if anchor or len(rows) != args.minibatch or len(x[0]) != args.microbatch:
             return eager(model, reference, x, y, args, anchor, rows)
+        if weight_casts is not None:
+            weight_casts.refresh()
         if graph is None:
             assert first
-            graph = MicrobatchGraph(model, eager, args, x, y, rows)
+            with weight_casts if weight_casts is not None else nullcontext():
+                graph = MicrobatchGraph(model, eager, args, x, y, rows)
         return graph(x, y, first)
 
     trainer._captured_micro = micro
     dispatch = "            n, values = _captured_micro(model, reference, x, y, args, anchor, rows, start == 0)\n"
+    if indexed_inputs:
+        # For a resident rollout the gather can write straight into the captured
+        # graph inputs. A partial minibatch still needs its actual loss divisor.
+        def indexed(model, reference, batch, ids, args, anchor, rows, first):
+            if (graph is None or anchor or not isinstance(ids, torch.Tensor)
+                    or len(ids) != args.microbatch or len(rows) != args.minibatch):
+                x, y = trainer.index_tensors(batch, ids)
+                return micro(model, reference, x, y, args, anchor, rows, first)
+            if weight_casts is not None:
+                weight_casts.refresh()
+            for key, target in zip(("features", "cards", "mask"), graph.x, strict=True):
+                torch.index_select(batch[key], 0, ids, out=target)
+            for key, target in graph.y.items():
+                torch.index_select(batch[key], 0, ids, out=target)
+            return graph.replay(first)
+
+        gather = "            x, y = index_tensors(batch, rows[start : start + args.microbatch])\n"
+        assert body[:begin].endswith(gather)
+        begin -= len(gather)
+        trainer._indexed_micro = indexed
+        dispatch = ("            n, values = _indexed_micro(model, reference, batch, "
+                    "rows[start : start + args.microbatch], args, anchor, rows, start == 0)\n")
     exec(compile(body[:begin] + dispatch + body[finish:], str(path), "exec"), vars(trainer))

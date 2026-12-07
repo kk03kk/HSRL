@@ -18,8 +18,8 @@ def direct_layout_zones(snapshot,binding):
     if binding.kind=='choose' and data.get('timewarp_menu'):
         return ()  # The server-owned market row has its own readiness check.
     if binding.kind=='target':
-        return tuple(zone for zone in ('board','shop') if any(
-            c['entity_id']==binding.target for c in data[zone]))
+        return tuple(zone for zone in ('board','shop','hand') if any(
+            c['entity_id']==binding.target for c in data.get(zone,())))
     if binding.kind=='hero_power' and binding.target is not None:
         return tuple(zone for zone in ('board','shop','hand') if any(
             c['entity_id']==binding.target for c in data.get(zone,())))
@@ -29,7 +29,7 @@ def direct_layout_zones(snapshot,binding):
         return ('hand',)+tuple(zone for zone in ('board','shop')
                               if any(c['entity_id']==binding.target for c in data[zone]))
     return {'buy':('shop',),'sell':('board',),'activate':('board',),
-            'magnetize':('hand','board'),'refresh':(),'upgrade':(),
+            'magnetize':('hand','board'),'refresh':(),'freeze':(),'upgrade':(),
             'hero_power':(),'dark_gift':()}.get(binding.kind)
 
 
@@ -40,7 +40,7 @@ def require_playback_objects(snapshot,binding,*,direct=False):
         zones=direct_layout_zones(snapshot,binding)
     else:
         zones=PLAYBACK_DEPENDENCIES.get(binding.kind) if binding else None
-    if (zones is None or binding.branches or (binding.targets and not direct)
+    if (zones is None or (binding.branches and not direct) or (binding.targets and not direct)
             or any(not proof[zone]['ready'] for zone in zones)):
         raise Blocked('waiting for action-local client objects to match the server options')
     if direct or snapshot.get('fast_playback_retry') and binding.kind in ('refresh','play'):
@@ -94,8 +94,9 @@ def bind_unknown_cards(view,policy,approximation):
 
 
 class LivePipeline:
-    FIRST_RECRUIT_PRESS_GRACE = .22
-    FIRST_RECRUIT_BUTTON_GRACE = .45
+    FIRST_RECRUIT_PRESS_GRACE = .55
+    FIRST_RECRUIT_BUTTON_GRACE = .70
+    BOARD_ACTIVATION_GRACE = .80
     AFTER_REFRESH_GRACE = {'refresh': .66, 'buy': .72}
     NEW_HAND_VISUAL_WINDOW = 1.25
 
@@ -107,11 +108,14 @@ class LivePipeline:
             self.gate.recheck_attempts=4
         self.direct_dispatch=getattr(policy,"direct_dispatch",False)
         self.last_pressed_layout=None
+        self.unsettled_rows={}
         self.recruit_key=None
         self.first_press_at=None
         self.first_press_due=False
         self.refresh_settle=None
         self.hand_entities=set()
+        self.board_layout=None
+        self.board_changed_at=None
         self.new_hand_since={}
         self.metrics=Measurements();self.saved_key=None
         self.admission=None
@@ -131,13 +135,15 @@ class LivePipeline:
         self.overdue_evidence=deque(maxlen=2);self.overdue_saves=0
         self.archive_run_root=archive_run_root
         self.lobby_lookup_game=None
+        self.live_lobby=None
 
     def recover_archived_lobby(self,data):
         game=data.get('game_id')
+        lookup=(game,data.get('network_match'),data.get('local_player_id'))
         if (self.archive_run_root is None or data.get('phase')!='recruit' or not game
-                or self.lobby_lookup_game==game or self.projector.lobby_game==game):
+                or self.lobby_lookup_game==lookup or self.projector.lobby_game==game):
             return
-        self.lobby_lookup_game=game
+        self.lobby_lookup_game=lookup
         from .runtime import load,save
         from .vision import races_from_hero_banner,races_from_recruit_tooltip
         for path in sorted(self.archive_run_root.glob('20*/match-*/lobby-observation.json'),reverse=True)[:16]:
@@ -147,8 +153,19 @@ class LivePipeline:
                 receipt=load(path)
             except (ValueError,OSError):
                 continue
-            if receipt.get('game_id')!=game or not isinstance(receipt.get('rows'),list):
+            if not isinstance(receipt.get('rows'),list):
                 continue
+            if receipt.get('game_id')!=game:
+                match=data.get('network_match')
+                seat=data.get('local_player_id')
+                if not match or seat is None:
+                    continue
+                identity=receipt
+                if not identity.get('network_match'):
+                    try:identity=load(path.with_name('status.json')).get('client') or {}
+                    except (ValueError,OSError):continue
+                    if identity.get('game_id')!=receipt.get('game_id'):continue
+                if (identity.get('network_match'),identity.get('local_player_id'))!=(match,seat):continue
             source=receipt.get('source')
             if source=='verified_hero_banner_crop':
                 races=races_from_hero_banner(receipt['rows'])
@@ -158,7 +175,8 @@ class LivePipeline:
                 continue
             if races and set(races)==set(receipt.get('races',())):
                 self.projector.observe_lobby(game,races)
-                save(self.out/'lobby-observation.json',{**receipt,'restored_from':str(path)})
+                save(self.out/'lobby-observation.json',{**receipt,'game_id':game,'network_match':data.get('network_match'),
+                     'local_player_id':data.get('local_player_id'),'restored_from':str(path)})
                 return
     def record_overdue(self,data):
         """Passive diagnostics once per uncertain stage, never input admission."""
@@ -185,6 +203,15 @@ class LivePipeline:
         save(folder/(name+'.json'),evidence)
     def project(self,data):
         if self.reader.connection!='connected':raise Blocked('client connection is not confirmed connected')
+        match=data.get('network_match')
+        seat=data.get('local_player_id')
+        if match and seat is not None and data.get('build'):
+            identity=(match,seat,data['build'])
+            saved=getattr(self,'live_lobby',None)
+            if self.projector.lobby_game==data['game_id'] and self.projector.lobby_races:
+                self.live_lobby=(identity,self.projector.lobby_races)
+            elif data.get('reconnected_setup') and saved and saved[0]==identity:
+                self.projector.observe_lobby(data['game_id'],saved[1])
         self.recover_archived_lobby(data)
         lobby=(getattr(self.projector,'lobby_game',None),getattr(self.projector,'lobby_races',None))
         shareable=(getattr(self.reader,'_observation',None) is data
@@ -283,7 +310,8 @@ class LivePipeline:
                  turn=current['turn'], rows=rows, frame_sha256=hashlib.sha256(image.tobytes()).hexdigest()))
             return current
         self.projector.observe_lobby(current['game_id'], races)
-        evidence = dict(game_id=current['game_id'], turn=current['turn'], revision=current['revision'], races=races,
+        evidence = dict(game_id=current['game_id'],network_match=current.get('network_match'),local_player_id=current.get('local_player_id'),
+                        turn=current['turn'], revision=current['revision'], races=races,
                         source='reviewed_recruit_tavern_tooltip', rows=rows,
                         frame_sha256=hashlib.sha256(image.tobytes()).hexdigest())
         save(self.out/'lobby-observation.json', evidence)
@@ -340,6 +368,7 @@ class LivePipeline:
         if job.get('races') and not self.projector.lobby_races:
             self.projector.observe_lobby(game,job['races'])
             save(self.out/'lobby-observation.json',dict(game_id=game,revision=data['revision'],
+                 network_match=data.get('network_match'),local_player_id=data.get('local_player_id'),
                  races=job['races'],source='verified_hero_banner_crop',crop_sha256=job['sha256'], rows=job['rows']))
             return True
         if job['done'] and job['attempt'] >= 2 and not job.get('recorded') and not job.get('races'):
@@ -408,8 +437,12 @@ class LivePipeline:
         same_game=self.recruit_key is not None and self.recruit_key[0]==key[0]
         if self.recruit_key!=key:
             self.first_press_at=None
-            self.first_press_due=same_game or key[1]==1
+            self.first_press_due=same_game or key[1]==1 or bool(data.get('reconnected_setup'))
             self.recruit_key=key
+        layout=tuple(c['entity_id'] for c in data.get('board',()))
+        if self.board_layout!=layout or not same_game:
+            self.board_changed_at=now
+            self.board_layout=layout
         hand={c['entity_id'] for c in data['hand']}
         self.new_hand_since={eid:since for eid,since in self.new_hand_since.items()
                              if same_game and eid in hand and now-since<self.NEW_HAND_VISUAL_WINDOW}
@@ -435,11 +468,18 @@ class LivePipeline:
             if now-self.first_press_at<grace:
                 raise Blocked('waiting briefly for the first recruit action')
             self.first_press_due=False
+        if (binding.kind=='activate' and self.board_changed_at is not None
+                and binding.source in self.board_layout and now-self.board_changed_at<self.BOARD_ACTIVATION_GRACE):
+            raise Blocked('waiting briefly for the activated minion to settle on board')
         if self.refresh_settle and self.refresh_settle[0]==key:
             if now-self.refresh_settle[1]<self.AFTER_REFRESH_GRACE.get(binding.kind,0):
                 raise Blocked('waiting briefly for the refreshed tavern')
 
     def check_action(self,old,binding=None):
+        if (self.direct_dispatch and binding and binding.kind=='target'
+                and self.gate.supports_direct(old,self.pending(),binding)):
+            visual=self.gate.direct_admit(old,self.pending(),binding)
+            return {**old,'visual':visual}
         with self.metrics.measure('pre_dispatch'):
             data=self.reader.poll();new=self.project(data)
             # Synthetic branch/target stages come from the same pinned protocol
@@ -520,6 +560,21 @@ class LivePipeline:
 
     def check_direct_authorization(self,old,new,binding):
         data=new['client']
+        if new.get('playback_task_list') is None:
+            self.unsettled_rows.clear()
+        else:
+            # Roster convergence can precede the end of the shift animation.
+            # Remember only a moving row on which this particular gesture lands.
+            for zone in direct_layout_zones(new,binding) or ():
+                key=(new['game_id'],data['turn'],tuple(c['entity_id'] for c in data[zone]))
+                for snapshot in (old,new):
+                    proof=(snapshot.get('playback_objects') or {}).get(zone,{})
+                    if proof.get('ready') is False and (zone=='shop' or
+                            (proof.get('observed') and proof.get('expected') and proof['observed']!=proof['expected'])):
+                        self.unsettled_rows[zone]=key
+                if self.unsettled_rows.get(zone)==key:
+                    if binding.kind=='buy':raise Blocked('waiting for tavern playback to finish before buying')
+                    raise Blocked('waiting for moving '+zone+' slots to settle')
         submission=data.get('client_submission_position')
         if submission!=old['client'].get('client_submission_position'):
             raise Blocked('a client submission arrived before the next press')
@@ -533,6 +588,10 @@ class LivePipeline:
         self.check_playback_layout(new,binding)
 
     def pre_press(self,old):
+        if old['visual'].get('model_target_click'):
+            # Windows checks the foreground window, user input and stop key.
+            # The client receipt determines whether the selected target took.
+            return
         direct=old['visual'].get('direct_dispatch',False)
         old_stamp=old['visual'].get('admitted_stamp') if direct else execution_stamp(old)
         if not self.admission or self.admission[0]!=old_stamp:raise Blocked('no matching visual admission for mouse down')

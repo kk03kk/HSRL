@@ -42,8 +42,24 @@ def calibrated_fan(frame, profile, count):
     expected = layouts.get(str(count), ())
     if frame.size != tuple(profile['client_size']) or len(expected) != count:
         return None
-    signature = badge_signature(frame, expected)
-    if signature and not any(badge_row_present(frame, badges) for n,badges in layouts.items() if n != str(count)):
+    def signature_for(n, badges):
+        if n not in ('11','12'):
+            return badge_signature(frame,badges)
+        # A zero-cost badge tilts with the card. A few pixels of white digit
+        # or ring at its centre can differ even between JPEG decoders. Keep
+        # every ordinal mandatory and stay inside its own calibrated badge.
+        signature=[]
+        for x,y in badges:
+            for dx,dy in ((0,0),(0,-4),(0,4),(-4,0),(4,0),(-4,-4),(4,-4),(-4,4),(4,4)):
+                result=badge_signature(frame,[(x+dx,y+dy)])
+                if result:
+                    signature.extend(result)
+                    break
+            else:
+                return None
+        return tuple(signature)
+    signature = signature_for(str(count),expected)
+    if signature and not any(signature_for(n,badges) for n,badges in layouts.items() if n != str(count)):
         return signature
     return None
 

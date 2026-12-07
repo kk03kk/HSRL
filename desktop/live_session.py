@@ -73,9 +73,11 @@ class B24:
                            self.np.frombuffer(cards, dtype="<i4").copy(), mask)
 
     def choose(self, features, cards, mask):
+        if getattr(self, "panel_bf16", False):
+            return int(self.scores(features, cards, mask, cpu_bf16=True).argmax())
         return int(self.scores(features, cards, mask).argmax())
 
-    def scores(self, features, cards, mask):
+    def scores(self, features, cards, mask, *, cpu_bf16=False):
         shapes = (features.shape, cards.shape, mask.shape)
         if shapes != ((self.engine.OBS_FLOATS,), (self.engine.OBS_CARDS,), (self.engine.N_ACTIONS,)):
             raise ValueError("模型观测、卡牌或动作尺寸不一致")
@@ -87,7 +89,11 @@ class B24:
             raise ValueError("模型决策状态没有可用动作")
         tensors = [self.torch.from_numpy(array[None, :]) for array in (features, cards, mask)]
         with self.torch.inference_mode():
-            scores = self.model(*tensors).logits[0]
+            if cpu_bf16:
+                with self.torch.autocast("cpu", dtype=self.torch.bfloat16):
+                    scores = self.model(*tensors).logits[0].float()
+            else:
+                scores = self.model(*tensors).logits[0]
         valid = tensors[2][0]
         if not self.torch.isfinite(scores[valid]).all():
             raise ValueError("合法动作分数存在无效值")
@@ -355,7 +361,8 @@ class LiveLog:
                     witnessed.update(won_last=0, lost_last=0, summoned_last_combat=0)
             values = seen.global_values.copy()
             merge_fields(values, witnessed, GLOBAL_KEYS, 'global')
-            seen = replace(seen, used_actions=used, global_values=values)
+            seen = replace(seen, used_actions=used, global_values=values,
+                           freeze_presses=controller.budget.freeze_presses if used is not None else None)
         project = discover_inputs if discover else ordinary_inputs
         return project(self.state, current, frame, replace(facts, recruit=seen) if discover else seen,
                        self.layout, self.index, self.definitions, foreground=foreground, now=monotonic_now,

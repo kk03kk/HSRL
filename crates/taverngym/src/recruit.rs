@@ -2500,10 +2500,11 @@ impl Game {
             Some(Pending::Trinket { options, free, .. }) => options
                 .get(i)
                 .is_some_and(|t| *free || self.trinket_price(p, *t) <= pl.gold),
-            // The last index leaves the Timewarped Tavern; a card needs its Chronum.
+            // Legacy visits can also be closed using the slot after the last offer.
             Some(Pending::Timewarp {
                 options, chronum, ..
-            }) => i == options.len() || options.get(i).is_some_and(|o| o.1 <= *chronum),
+            }) => (!self.cfg.timewarp_purchase_only && i == options.len())
+                || options.get(i).is_some_and(|o| o.1 <= *chronum),
             Some(top) => i < top.len(),
         }
     }

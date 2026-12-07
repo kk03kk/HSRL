@@ -558,7 +558,7 @@ class PracticeTable:
                     fill="x", pady=(4, 0)
                 )
         entries = []
-        if kind == "timewarp":
+        if kind == "timewarp" and pending.get("leave") is not None:
             entries.append(("离开时空扭曲酒馆", s.choice(pending["leave"])))
         if self.available(s.actions["CANCEL"]):
             entries.append(("取消", s.actions["CANCEL"]))

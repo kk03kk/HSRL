@@ -671,14 +671,12 @@ def test_archived_scrap_scraper_preview_keeps_its_target_and_transaction(monkeyp
         unauthorized = replace(child.binding, source=shop_entity, target=shop_entity)
         assert stable_preview_pose(baseline, active, stage, unauthorized, geometry) is None
 
-        window=SimpleNamespace(token=lambda:'game-window',dpi=profile['dpi'])
-        direct=FrameGate(SimpleNamespace(capture=lambda:(active,window)),profile)
+        window=SimpleNamespace(token=lambda:'game-window',dpi=profile['dpi'],rect=(0,0,*profile['client_size']))
+        direct=FrameGate(SimpleNamespace(window=lambda:window),profile)
         assert direct.supports_direct(stage,(parent,before,0),child.binding)
         direct_ready=direct.direct_admit(stage,(parent,before,0),child.binding)
-        assert direct_ready['target_preview_hit']==point and direct.captures==1
-        direct.backend.capture=lambda:(idle,window)
-        with pytest.raises(Blocked,match='active targeting preview'):
-            direct.direct_admit(stage,(parent,before,0),child.binding)
+        assert direct_ready['activation_target_hit']==point and direct.captures==0
+        assert not direct.supports_direct(stage,(parent,before,0),replace(child.binding,choice_id='different'))
 
         gate = FrameGate(SimpleNamespace(), profile)
         gate.admitted_binding = child.binding
@@ -801,7 +799,7 @@ def test_magnetic_attachment_tags_must_name_same_enchantment(monkeypatch):
     assert not root_attaches_source_to_target([tags[0],(5001,*tags[1][1:])],4575,3811)
 
 
-def test_hsrl_freeze_matches_engine_immediate_reversal_rule(monkeypatch,tmp_path):
+def test_hsrl_freeze_requires_fresh_turn_even_after_purchase(monkeypatch,tmp_path):
     monkeypatch.syspath_prepend(str(Path(__file__).resolve().parents[1]/"desktop"))
     from legacy_client.live.action_profiles import hsrl_can_freeze, shop_freeze_state
     def shop(*flags):
@@ -824,11 +822,17 @@ def test_hsrl_freeze_matches_engine_immediate_reversal_rule(monkeypatch,tmp_path
     bindings=(Binding(0,"end"),Binding(2,"freeze"))
     decision=Decision("game",1,"original",2,bindings[1],"model","logits")
     assert controller._guarded_bindings(snapshot([0,0]),bindings)==bindings
+    manual=snapshot([0,0])
+    manual['client']['freeze_submitted_this_turn']=True
+    assert controller._guarded_bindings(manual,bindings)==bindings[:1]
     controller._charge_receipt(("game",12),decision,snapshot([0,0]))
     assert controller._guarded_bindings(snapshot([1,1]),bindings)==bindings[:1]
     purchase=Decision("game",2,"purchase",8,Binding(8,"buy"),"model","logits")
     controller._charge_receipt(("game",12),purchase,snapshot([1,1]))
-    assert controller._guarded_bindings(snapshot([1,1]),bindings)==bindings
+    assert controller._guarded_bindings(snapshot([1,1]),bindings)==bindings[:1]
+    next_turn=snapshot([1,1])
+    next_turn['client']['turn']=13
+    assert controller._guarded_bindings(next_turn,bindings)==bindings
 
 
 def test_power_exhausted_after_options_waits_for_new_server_rows(monkeypatch):
@@ -926,6 +930,67 @@ def test_playback_allows_unaffected_shop_but_waits_for_a_different_shop(monkeypa
     with pytest.raises(Blocked,match='slots changed'):
         pipeline.check_playback_layout(state,buy)
 
+    # The T7 consume animation still occupied the old slots after the entity
+    # list converged. A fresh decision on the same row must also wait.
+    state['playback_task_list']=2599
+    moving={**state,'playback_objects':{'shop':{'ready':False}}}
+    with pytest.raises(Blocked,match='tavern playback'):
+        pipeline.check_direct_authorization(moving,state,buy)
+    with pytest.raises(Blocked,match='tavern playback'):
+        pipeline.check_direct_authorization(state,state,buy)
+    settled={k:v for k,v in state.items() if k not in ('playback_task_list','playback_objects')}
+    pipeline.check_direct_authorization(state,settled,buy)
+
+    sell=Binding(16,'sell',source=25,option_id=3)
+    board={**state,'client':{**state['client'],'board':[card(25,1),card(26,2)]},
+           'playback_objects':{'board':dict(ready=True)}}
+    shifted={**board,'playback_objects':{'board':dict(ready=False,observed=[(25,2,'MINION'),(26,1,'MINION')],
+                                                      expected=[(25,1,'MINION'),(26,2,'MINION')])}}
+    with pytest.raises(Blocked,match='moving board slots'):
+        pipeline.check_direct_authorization(shifted,board,sell)
+    pipeline.check_direct_authorization(shifted,board,Binding(2,'freeze',source=42,option_id=4))
+
+
+def test_fixed_freeze_and_choose_one_minion_use_direct_root_only(monkeypatch):
+    monkeypatch.syspath_prepend(str(Path(__file__).resolve().parents[1] / 'desktop'))
+    from legacy_client.live.contracts import Binding
+    from legacy_client.live.frame_gate import FrameGate
+    from legacy_client.live.pipeline import direct_layout_zones
+
+    gate=FrameGate(SimpleNamespace(),{})
+    state=dict(view=dict(pending=0),client=dict(phase='recruit',hand=[dict(entity_id=17,card_type='MINION')],board=[]))
+    freeze=Binding(2,'freeze',source=40,option_id=1)
+    play=Binding(46,'play',source=17,position=0,option_id=2,branches=((18,0,'NONE',()),(19,1,'NONE',())))
+    assert gate.supports_direct(state,None,freeze) and direct_layout_zones(state,freeze)==()
+    assert gate.supports_direct(state,None,play) and direct_layout_zones(state,play)==('hand','board')
+    branch=Binding(30,'branch',source=18,sub_option_id=0)
+    assert not gate.supports_direct({**state,'view':{'pending':3}},None,branch)
+
+
+def test_wrong_buy_requires_its_own_completed_receipt_and_new_options(monkeypatch,tmp_path):
+    monkeypatch.syspath_prepend(str(Path(__file__).resolve().parents[1] / 'desktop'))
+    from legacy_client.live.contracts import Binding,Decision
+    from legacy_client.live.controller import Controller
+
+    ctrl=Controller(SimpleNamespace(direct_dispatch=True),None,None,tmp_path,practical=True,clock=lambda:1.)
+    d=Decision('g',1,'p',8,Binding(8,'buy',source=20,option_id=4),'test','a','b')
+    old=dict(game_id='g',client=dict(turn=7,local_player_id=5,log_position=50,shop=[{'entity_id':20},{'entity_id':21}]),
+             options=[dict(id=3,entity=40,error='NONE',targets=[21])])
+    send=dict(owner=5,source=40,option_id=3,log_position=51,target=21)
+    new=dict(game_id='g',client=dict(turn=7,local_player_id=5,phase='recruit',ready=True,client_submission_position=51),
+             recovery_submissions=[send],recovery_options_position=50)
+    ctrl.pending=(d,old,0.)
+    assert ctrl.reconcile_wrong_purchase(d,old,new,0.)=='waiting_receipt'
+    receipt=dict(source=21,kind='buy',complete=True,submission=send,log_position=54,zone_transitions=[[21,'PLAY','HAND']])
+    new['client']['resolutions']=[receipt]
+    assert ctrl.reconcile_wrong_purchase(d,old,new,0.)=='waiting_receipt'
+    new['recovery_options_position']=55
+    assert ctrl.reconcile_wrong_purchase(d,old,{**new,'game_id':'other'},0.) is None
+    assert ctrl.reconcile_wrong_purchase(d,old,new,0.)=='reconciled_wrong_purchase'
+    assert ctrl.pending is None and ctrl.reconcile_wrong_purchase(d,old,new,0.) is None
+    record=json.loads(next((tmp_path/'wrong-purchases').glob('*.json')).read_bytes())
+    assert record['actual']==21 and not record['intended_action_applied']
+
 
 def test_direct_recruit_grace_and_fast_new_hand_admission(monkeypatch, tmp_path):
     from PIL import Image
@@ -958,10 +1023,10 @@ def test_direct_recruit_grace_and_fast_new_hand_admission(monkeypatch, tmp_path)
     candidate,_ = pipeline.prepare(client)
     with pytest.raises(Blocked,match='first recruit action'):
         pipeline.check_action(candidate,refresh)
-    now[0] += .23
+    now[0] += pipeline.FIRST_RECRUIT_BUTTON_GRACE / 2
     with pytest.raises(Blocked,match='first recruit action'):
         pipeline.check_action(candidate,refresh)
-    now[0] += .23
+    now[0] += pipeline.FIRST_RECRUIT_BUTTON_GRACE / 2 + .001
     pipeline.check_action(candidate,refresh)
     pipeline.check_action(candidate,refresh)
     assert pipeline.gate.captures == 0
@@ -1075,7 +1140,7 @@ def test_direct_retry_retires_only_complete_unchanged_no_submit_and_rejects_wron
     now[0]=.60
     assert controller.recover_direct_miss(current)
     assert controller.pending is None
-    assert controller.direct_misses[controller.direct_action_key(buy,prior)]==1
+    assert controller.action_retries[controller.direct_action_key(buy,prior)] == (1, now[0] + .5)
 
 
 def test_first_local_submission_is_not_replaced_by_the_next_action(monkeypatch,tmp_path):
@@ -1149,14 +1214,11 @@ def test_discover_retry_waits_for_request_proof_and_keeps_all_model_options(monk
         now[0]+=.09
         assert controller.recover_direct_miss(after)
         assert controller.pending is None
-        if attempt==1:assert controller.tick(before)=='dry_run'
-        if attempt==2:
-            assert controller.tick(before)=='waiting_for_choice_retry'
-            now[0]+=.81
-            assert controller.tick(before)=='dry_run'
+        assert controller.tick(before)=='waiting_for_action_retry'
         if attempt==3:
-            assert controller.tick(before)=='choice_unsent_attempts_exhausted'
             assert controller.tick(dict(before,client=single_choice_client(13)))=='dry_run'
+        now[0]+=(.5,1.,2.)[attempt-1]+.01
+        assert controller.tick(before)=='dry_run'
 
 
 def test_unsubmitted_market_choice_requires_same_offers_quotes_balance_and_no_debit(monkeypatch):
@@ -1304,7 +1366,7 @@ def test_direct_discovery_clicks_one_measured_frame_and_rejects_entrance_only(mo
 
 
 
-def test_direct_target_retries_the_same_selection_once_and_only_without_a_submission(monkeypatch,tmp_path):
+def test_direct_target_retries_the_same_selection_only_without_a_submission(monkeypatch,tmp_path):
     monkeypatch.syspath_prepend(str(Path(__file__).resolve().parents[1] / 'desktop'))
     from legacy_client.live.contracts import Binding, Decision
     from legacy_client.live.controller import Controller
@@ -1314,8 +1376,9 @@ def test_direct_target_retries_the_same_selection_once_and_only_without_a_submis
     client=dict(game_id='g',turn=8,phase='recruit',local_player_id=1,gold=5,ready=True,
                 log_position=100,client_submission_position=98)
     original=dict(game_id='g',client=client,visual={'aimed_at':21})
+    now=[.6]
     controller=Controller(SimpleNamespace(direct_dispatch=True),SimpleNamespace(plan=lambda d,s:[d.binding.target]),
-                          None,tmp_path,practical=True,clock=lambda:.6)
+                          None,tmp_path,practical=True,clock=lambda:now[0])
     controller.direct_target=(selected,original,0,1)
     monkeypatch.setattr('legacy_client.live.controller.bind_actions',lambda s:(target,))
     monkeypatch.setattr('legacy_client.live.controller.execution_stamp',lambda s:s['visual']['aimed_at'])
@@ -1332,3 +1395,66 @@ def test_direct_target_retries_the_same_selection_once_and_only_without_a_submis
     assert controller.retry_direct_target(original,complete,parent,None)
     assert not controller.retry_direct_target(original,complete,parent,None)
     assert clicks==[21]
+    now[0]+=1.01
+    assert not controller.retry_direct_target(late,complete,parent,None)
+    assert controller.retry_direct_target(original,complete,parent,None)
+    assert clicks==[21,21]
+
+
+def test_t10_other_hand_play_waits_for_actual_server_resolution(monkeypatch,tmp_path):
+    root=Path(__file__).resolve().parents[1]
+    monkeypatch.syspath_prepend(str(root/'desktop'))
+    monkeypatch.syspath_prepend(str(root/'tools/live_replay'))
+    from legacy_client.live.contracts import Binding, Decision
+    from legacy_client.live.controller import Controller
+    from legacy_client.live.logs import LogReader
+
+    path=root/'runs/live/client/artifacts/runs/20261207-164148-480675/match-0001'
+    logs=list((path/'session-archives').glob('*/raw/*/Power.log'))
+    if not logs:pytest.skip('private 13030 live match is not installed')
+    ledger=json.loads((path/'unresolved-input.json').read_bytes())
+    raw=dict(ledger['decision'])
+    binding=dict(raw.pop('binding'))
+    binding.update(targets=tuple(binding['targets']),branches=tuple(binding['branches']))
+    decision=Decision(binding=Binding(**binding),**raw)
+    before=ledger['before']
+    # Replay an unaccepted drag + target with identical public options. An
+    # open arrow or an unobserved frame must keep the source gesture pending.
+    clock=[.6]
+    retry=Controller(SimpleNamespace(direct_dispatch=True),None,None,tmp_path/'retry',
+                     practical=True,clock=lambda:clock[0])
+    retry.pending=(decision,before,0.)
+    retry.target_sent=True
+    retry.direct_released=0.
+    retry.direct_target=(None,before,0.,1)
+    for visual in ({},{'local_targeting_arrow':True}):
+        assert not retry.recover_direct_miss(dict(before,visual=visual))
+    idle=dict(before,visual={'local_targeting_arrow':False})
+    assert not retry.recover_direct_miss(idle)
+    clock[0]+=.2
+    assert retry.recover_direct_miss(idle)
+    assert retry.pending is None
+
+    ctl=Controller(SimpleNamespace(direct_dispatch=True),None,None,tmp_path,practical=True,clock=lambda:9.)
+    ctl.pending=(decision,before,0.);ctl.direct_released=0.;ctl.target_sent=True
+    reader=LogReader(path,player_id=before['client']['local_player_id'])
+    reader.state.balanced_async_blocks=True
+    anchor=logs[0].stat().st_mtime
+    results=[]
+    with logs[0].open(encoding='utf-8-sig') as stream:
+        for line in stream:
+            reader.feed(line.rstrip(),anchor=anchor)
+            cursor=reader.state.power_lines
+            if cursor<212017:continue
+            if cursor!=212017 and reader.state.options_position<=212017:continue
+            current=reader.state.observe().to_dict()
+            current['game_id']=before['game_id']
+            snap=dict(game_id=before['game_id'],client=current,recovery_submissions=reader.state.recent_option_submissions,
+                      recovery_options_position=reader.state.options_position)
+            results.append(ctl.poll_pending(snap))
+            if results[-1]!='waiting_receipt':break
+    assert results[0]=='waiting_receipt'
+    assert results[-1]=='externally_reconciled'
+    assert ctl.pending is None and not ctl.halted
+    record=json.loads(next((tmp_path/'other-hand-plays').glob('*.json')).read_bytes())
+    assert (decision.binding.source,record['actual'],record['model_choice_applied'])==(8313,10510,False)

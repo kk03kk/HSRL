@@ -21,7 +21,7 @@ def wait_code(reason):
     if ('row' in text or 'layout' in text or 'stability' in text or 'visual' in text or 'covered' in text
             or 'first recruit action' in text or 'new hand card at its drag slot' in text):return 'visual_readiness'
     if 'highlight' in text or 'slot was' in text:return 'choice_highlight'
-    if text=='waiting_for_choice_retry':return 'choice_retry'
+    if text=='waiting_for_action_retry':return 'action_retry'
     if text in ('choice_unsent_attempts_exhausted','waiting_for_choice_to_change_after_unsent_inputs'):return 'unresolved'
     if 'duplicate gesture' in text:return 'duplicate_gesture'
     if 'stale' in text:return 'stale_decision'

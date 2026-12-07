@@ -335,6 +335,7 @@ class GameTrace:
             "pre": pre,
             "inferred_view": {
                 "pending": view.get("pending"),
+                "action_cap": snapshot.get("action_cap"),
                 **({"market_row_entities": client["market_row_entities"]} if client.get("timewarp_menu") else {}),
                 "unknown": view.get("unknown"),
                 "approximation_fields": sorted(approximation.get("fields", {})),
@@ -671,9 +672,12 @@ def summarize(out: Path, *, side: str | None = None) -> dict:
     side = side or (decisions[0].get("side") if decisions else (executions[0].get("side") if executions else "live"))
     physical = [a for a in executions if a.get("physical")]
     applied = [a for a in executions if a.get("outcome") == "applied"]
+    pre_gesture_waits = sum(a.get("status") == "blocked_before_gesture" and a.get("outcome") == "not_pressed"
+                            for a in executions)
     failures = [
         a for a in executions
-        if a.get("status") in ("cancelled_before_press", "delivery_unknown", "failed", "blocked_before_gesture")
+        if a.get("status") in ("cancelled_before_press", "delivery_unknown", "failed")
+        or (a.get("status") == "blocked_before_gesture" and a.get("outcome") != "not_pressed")
         or a.get("outcome") in ("rejected", "halted", "blocked")
     ]
     real = [d for d in decisions if not d.get("reused")]
@@ -697,6 +701,7 @@ def summarize(out: Path, *, side: str | None = None) -> dict:
         "receipts": sum(a.get("status")=="receipt" for a in executions),
         "applied": len(applied),
         "failed_or_rejected": len(failures),
+        "pre_gesture_waits": pre_gesture_waits,
         "action_success_rate": (len(applied) / len(physical)) if physical else None,
         "input_elapsed_ms": _percentiles([
             (o.get("timing") or {}).get("elapsed_ms") for o in physical
@@ -722,6 +727,7 @@ def summarize(out: Path, *, side: str | None = None) -> dict:
             "executions": len(physical),
             "applied": len(applied),
             "failed_or_rejected": len(failures),
+            "pre_gesture_waits": pre_gesture_waits,
             "unresolved": audit["unresolved_execution"],
         },
         "action_kinds": {},
@@ -780,6 +786,7 @@ def _write_report(out: Path, summary: dict, performance: dict, audit: dict) -> N
         f"- 真实决策：{performance['decisions']}（其中重新推理 {performance['decisions_with_inference']}，等待轮询 {performance['waits']}）",
         f"- 推理耗时 p50/p90：{performance['inference_ms']['p50']} / {performance['inference_ms']['p90']} ms",
         f"- 执行阶段：{performance['executions']}，已确认 {performance['applied']}，失败/拒绝 {performance['failed_or_rejected']}",
+        f"- 手势发出前的等待采样：{performance['pre_gesture_waits']}",
         f"- 动作成功率：{performance['action_success_rate']}",
         f"- 输入耗时 p50/p90：{performance['input_elapsed_ms']['p50']} / {performance['input_elapsed_ms']['p90']} ms",
         "",

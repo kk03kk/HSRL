@@ -357,6 +357,9 @@ pub fn open(c: &mut Ctx, side: Side, major: bool) {
     } else {
         c.g.cfg.timewarp_chronum + saved
     };
+    if c.g.cfg.timewarp_purchase_only && !options.iter().any(|(_, cost)| *cost <= chronum) {
+        return;
+    }
     let kind = if major { "Major" } else { "Minor" };
     c.g.log(|| format!("p{p} visits the {kind} Timewarp with {chronum} Chronum"));
     c.g.players[p].pending.push(Pending::Timewarp {

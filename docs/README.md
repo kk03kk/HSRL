@@ -2,6 +2,8 @@
 
 首次从 [HSRL 研发入口](HSRL.md) 进入，随后阅读 [研究流程](WORKFLOW.md) 和 [项目目录](PROJECT_LAYOUT.md)。
 
+[当前模型与续训交接](CURRENT.md) · [全项目审计](reports/37.2-global-audit-20261207.md) · [真实棋力研究路线](REAL_PLAY_ROADMAP.md)
+
 ## 执行与验收
 
 | 文档 | 用途 |

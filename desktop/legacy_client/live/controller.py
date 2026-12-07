@@ -7,7 +7,7 @@ import json
 from pathlib import Path
 import time
 from .actions import bind_actions
-from .action_profiles import hsrl_can_freeze, shop_freeze_state
+from .action_profiles import PLAYER150, hsrl_can_freeze, shop_freeze_state
 from .contracts import Blocked,HandGripUnavailable,InputNotSent,Binding,Decision,state_stamp,execution_stamp,replace_file,remove_file,compact_snapshot,digest
 from .lifecycle import server_single_request
 from .choice_ui import plain_discovery
@@ -16,8 +16,7 @@ from .verification import verify
 
 DIRECT_MISS_GRACE = .40
 DIRECT_IDLE_CONFIRM = .08
-CHOICE_RECOVERY_COOLDOWN = .8
-CHOICE_MAX_MISSES = 3
+RETRY_DELAYS = (.5, 1., 2.)
 
 
 def board_order(snapshot):
@@ -51,7 +50,7 @@ class Controller:
         self.out.mkdir(parents=True,exist_ok=True);self.enable_input=enable_input
         self.clock=clock;self.timeout=timeout;self.pending=None;self.ended=None;self.halted=None
         self.practical=practical;self.turn_counts={}
-        from .action_profiles import PEER_R1,PLAYER150,PROFILES
+        from .action_profiles import PEER_R1,PROFILES
         self.peer_round=getattr(policy, 'peer_round', False)
         self.action_profile=getattr(policy,'action_profile',PEER_R1 if self.peer_round else None)
         self.rules=PROFILES[self.action_profile]
@@ -74,9 +73,7 @@ class Controller:
         self.direct_released=None
         self.direct_idle=None
         self.direct_target=None
-        self.direct_misses={}
-        self.choice_misses={}
-        self.hand_grip_misses={}
+        self.action_retries={}
         self.trace=trace
         self.current_decision_id=None
         self.current_trace_stages=[]
@@ -147,6 +144,7 @@ class Controller:
         'suspend_for_server_choice','confirm_model_choice','model_target','model_branch',
         'model_prospective_target','cancelled_before_press','retried_unsent_input',
         'expired_unsent_input','expired_unresolved_move','expired_unverified_purchase','retired_externally_resolved_play',
+        'retired_externally_resolved_activation',
         'expired_closed_turn_input',
         'retired_externally_resolved_choice','reselect_unsubmitted_hero',
         'duplicate_gesture_suppressed','waiting_control_settle','activation_temporarily_unavailable','halted'))
@@ -243,7 +241,7 @@ class Controller:
         out=[]
         for binding in bindings:
             action=int(binding.action)
-            if self.activation_misses.get(activation_context(binding,snapshot),0)>=2:
+            if action==2 and self.action_profile=='37.2-hsrl' and snapshot['client'].get('freeze_submitted_this_turn'):
                 continue
             if action==2 and self.rules.freezes is not None and counts.get('freezes',0)>=self.rules.freezes:
                 continue
@@ -302,7 +300,7 @@ class Controller:
                     history['confirmed_orders']=[*prior,list(result)][-4:]
             charged.add(charge)
 
-    def remaining_actions(self,data,*,reserved=0):
+    def _used_actions(self,data):
         turn=(data['game_id'],data.get('turn'))
         spent=self.turn_counts.get(turn,{}).get('actions',0)
         if self.pending:
@@ -315,14 +313,24 @@ class Controller:
             if (before['game_id'],before['client'].get('turn'))==turn:
                 spent+=self._transaction_steps(Binding(**parent['decision']['binding']),
                                                 parent['target_sent'],parent['branch_sent'])
-        return max(0,self.rules.actions-spent-reserved)
+        return spent
+
+    def remaining_actions(self,data,*,reserved=0):
+        return max(0,self.rules.actions-self._used_actions(data)-reserved)
 
     def budget_expired(self,data):
+        from .lifecycle import owned_selection
+        # In-flight transactions can still need UI evidence before their owned
+        # target/branch choices appear in the projected frame.
+        if self.action_profile == '37.2-hsrl' and (self.pending is not None or owned_selection(data)):
+            return False
         return (self.player150 or self.recurrent_policy) and self.remaining_actions(data)==0
 
     def _policy_snapshot(self,snapshot,*,reserved=0):
         if not (self.player150 or self.recurrent_policy):return snapshot
-        return dict(snapshot,remaining_actions=self.remaining_actions(snapshot['client'],reserved=reserved))
+        used = self._used_actions(snapshot['client']) + reserved
+        return dict(snapshot,action_cap=self.rules.actions,used_actions=used,
+                    remaining_actions=max(0,self.rules.actions-used))
     def _fresh(self,snapshot,before_send,binding=None):
         if self.enable_input and self.practical and snapshot.get('comparison')=='semantic-v1' and before_send is None:
             raise Blocked('semantic runtime requires a pre-dispatch admission guard')
@@ -360,7 +368,7 @@ class Controller:
                 native=snapshot
             if self.pending and not self.target_sent:
                 activation=activation_context(self.pending[0].binding,snapshot)
-                if activation is not None and self.activation_misses.get(activation)==1:
+                if activation is not None and self.activation_misses.get(activation,0)>=1:
                     native={**native,'visual':{**native['visual'],'activation_retry':True}}
             self.backend.execute(plan,native)
             physical=True
@@ -397,12 +405,41 @@ class Controller:
         from .lifecycle import continuations
         steps=continuations(self.pending[0].binding,data,confirm_sent=self.confirm_sent,
             target_sent=self.target_sent,branch_sent=self.branch_sent)
-        retry_target=(self.direct_target is not None and self.direct_target[3]==1
-                      and self.clock()-self.direct_target[2]>=DIRECT_MISS_GRACE+DIRECT_IDLE_CONFIRM
+        retry_target=(self.direct_target is not None and self.target_retry_due()
                       and self.direct_no_submission(data,self.direct_target[1]['client'],
                                                     self.pending[0].binding.source))
-        return bool(retry_target or steps and (not self.budget_expired(data) or 'selection_confirmation' in steps))
-    def retire_stale_inflight(self,snapshot):
+        return bool(retry_target or self.awaiting_drag_target(data)
+                    or steps and (not self.budget_expired(data) or 'selection_confirmation' in steps))
+
+    def awaiting_drag_target(self,data):
+        if not self.pending or self.target_sent or self.direct_released is None:
+            return False
+        root,before,_=self.pending
+        b=root.binding
+        return (b.kind in ('hero_power','play') and b.target is not None and b.target in b.targets
+                and self.clock()-self.direct_released>=DIRECT_MISS_GRACE
+                and self.direct_no_submission(data,before['client'],b.source))
+    def waiting_for_reconnect_turn(self,snapshot):
+        if not self.pending or self.recurrent_policy:return False
+        decision,before,_=self.pending
+        old=before['client'];new=snapshot['client']
+        if (decision.game_id==snapshot['game_id'] or not new.get('reconnected_setup')
+                or not old.get('network_match') or old['network_match']!=new.get('network_match')):
+            return False
+        if new.get('local_player_id') is None or not new.get('build'):
+            return True
+        if (old.get('local_player_id') is None or old['local_player_id']!=new.get('local_player_id')
+                or not old.get('build') or old['build']!=new.get('build')):
+            return False
+        if (isinstance(old.get('turn'),int) and isinstance(new.get('turn'),int)
+                and new['turn']>old['turn'] and new.get('phase')=='recruit' and new.get('ready')
+                and not new.get('options_pending') and new.get('client_task_list') is None
+                and snapshot.get('recovery_options_turn')==new['turn']
+                and (snapshot.get('recovery_options_position') or 0)>0 and not new.get('warnings')):
+            self.retire_stale_inflight(snapshot,reconnect=True)
+        return True
+
+    def retire_stale_inflight(self,snapshot,*,reconnect=False):
         """A ledger restored from a previous run cannot outlive its turn.
 
         ``inflight.json`` exists so a restart inside the *same* turn never
@@ -414,7 +451,8 @@ class Controller:
         """
         if not self.pending:return False
         d,before,_=self.pending;new=snapshot['client']
-        if d.game_id!=snapshot.get('game_id'):reason='different game'
+        if reconnect:reason='confirmed same match, new recruit turn after reconnect; prior outcome unknown'
+        elif d.game_id!=snapshot.get('game_id'):reason='different game'
         elif isinstance(new.get('turn'),int) and isinstance(before['client'].get('turn'),int) \
                 and new['turn']>before['client']['turn']:
             if self.practical and verify(d,before,snapshot,require_playback=False,allow_options_boundary=True)=='applied':
@@ -428,7 +466,8 @@ class Controller:
         archive=self.out/'retired-stale'/(digest(asdict(d))+'.json')
         if not archive.exists():
             save(archive,dict(decision=asdict(d),before=before,parents=self.parents,reason=reason,
-                outcome='restored_ledger_expired_before_any_input_no_resend'))
+                outcome=('previous_turn_outcome_unknown_after_reconnect_no_resend' if reconnect
+                         else 'restored_ledger_expired_before_any_input_no_resend')))
         self.event('retired_stale_inflight',game_id=d.game_id,action=d.action,reason=reason,archive=str(archive))
         self.parents=[];self.halted=None;self.clear();return True
     def can_recheck_playback_retry(self,snapshot):
@@ -506,25 +545,34 @@ class Controller:
     @staticmethod
     def direct_action_key(binding,snapshot):
         data=snapshot['client']
+        if binding.kind=='play' and binding.targets and any(
+                c['entity_id']==binding.source and c.get('card_type')=='MINION' for c in data.get('hand',())):
+            # Battlecry targets are scored after insertion. Back off the root
+            # drag as well when the completed two-step gesture was swallowed.
+            binding=replace(binding,target=None)
         # Ignore unrelated log/image churn. A real change to local slots,
         # resources, the request, or this binding enables another model choice.
         rows=tuple(tuple((c['entity_id'],c.get('position')) for c in data.get(z, ()))
                    for z in ('hand','board','shop','choices'))
-        return (snapshot['game_id'],data.get('turn'),binding,rows,data.get('gold'),
+        return (snapshot['game_id'],data.get('turn'),replace(binding,option_id=None),rows,data.get('gold'),
                 (data.get('interaction') or {}).get('request_id'))
 
-    @staticmethod
-    def hand_grip_key(binding,snapshot):
-        data=snapshot['client']
-        return (snapshot['game_id'],data.get('turn'),binding.source,
-                tuple(c['entity_id'] for c in data.get('hand',())))
+    def wait_before_retry(self,binding,snapshot):
+        key=self.direct_action_key(binding,snapshot)
+        misses=self.action_retries.get(key,(0,0))[0]+1
+        delay=RETRY_DELAYS[min(misses,len(RETRY_DELAYS))-1]
+        self.action_retries[key]=(misses,self.clock()+delay)
 
     @staticmethod
     def direct_no_submission(new,old,source):
         cutoff=old.get('log_position')
         submitted=new.get('client_submission_position')
-        return (isinstance(cutoff,int) and isinstance(submitted,int)
-                and submitted==old.get('client_submission_position') and submitted<=cutoff
+        first_after_restore=(submitted is None and 'client_submission_position' in new and
+                             'client_submission_position' in old and old['client_submission_position'] is None
+                             and old.get('reconnected_setup') and old['reconnected_setup']==new.get('reconnected_setup')
+                             and old.get('network_match') and old['network_match']==new.get('network_match'))
+        return (isinstance(cutoff,int) and (first_after_restore or isinstance(submitted,int)
+                and submitted==old.get('client_submission_position') and submitted<=cutoff)
                 and (new.get('log_position') or 0)>=cutoff
                 and all(new.get(k)==old.get(k) for k in ('game_id','turn','local_player_id','gold'))
                 and new.get('ready') and not new.get('warnings') and not new.get('options_pending')
@@ -591,9 +639,89 @@ class Controller:
             return True
         return binding.kind!='magnetize' and binding.target is not None and submission['target']!=binding.target
 
+    def reconcile_wrong_purchase(self,decision,before,after,started):
+        """Resume once from a proved purchase of a different tavern entity."""
+        b=decision.binding
+        old,new=before['client'],after['client']
+        if (b.kind!='buy' or self.parents or self.recurrent_policy or not self.practical
+                or before['game_id']!=after['game_id'] or old.get('turn')!=new.get('turn')
+                or old.get('local_player_id') is None or old['local_player_id']!=new.get('local_player_id')):
+            return None
+        cutoff=old.get('log_position') or 0
+        sends=[s for s in after.get('recovery_submissions',()) if s['owner']==old['local_player_id']
+               and cutoff<s['log_position']<=(new.get('client_submission_position') or 0)]
+        if len(sends)!=1:return None
+        send=sends[0]; actual=send['target']
+        if (actual==b.source or actual not in {c['entity_id'] for c in old['shop']} or not any(
+                o.get('id')==send['option_id'] and o.get('entity')==send['source'] and o.get('error')=='NONE'
+                and actual in o.get('targets',()) for o in before.get('options',()))):
+            return None
+        path=self.out/'wrong-purchases'/(digest(before['game_id'])+'.json')
+        if path.exists():return None
+        proof=next((r for r in new.get('resolutions',()) if r.get('complete') and r.get('kind')=='buy'
+                    and r.get('source')==actual and r.get('submission')==send
+                    and any(tuple(z)==(actual,'PLAY','HAND') for z in r.get('zone_transitions',()))),None)
+        if (proof is None or not new.get('ready') or new.get('phase')!='recruit' or new.get('warnings')
+                or new.get('options_pending') or new.get('client_task_list') is not None
+                or (after.get('recovery_options_position') or 0)<=send['log_position']):
+            return 'waiting_receipt' if self.clock()-started<self.timeout else None
+        from .runtime import save
+        path.parent.mkdir(exist_ok=True)
+        save(path,dict(decision=asdict(decision),actual=actual,submission=send,receipt_position=proof['log_position'],
+                       intended_action_applied=False))
+        self.event('retired_wrong_purchase',requested=b.source,actual=actual,model_choice_applied=False,archive=str(path))
+        if self.trace and self.current_decision_id:
+            self.trace.execution(self.current_decision_id,snapshot=before,plan=[],status='failed',
+                                 outcome='wrong_entity',after=new)
+        self.clear()
+        return 'reconciled_wrong_purchase'
+
+    def reconcile_other_hand_play(self,decision,before,after,started):
+        """A different card resolved while the requested card remained in hand."""
+        b=decision.binding
+        old,new=before['client'],after['client']
+        if (not self.direct_dispatch or self.recurrent_policy or self.parents or b.kind!='play'
+                or before['game_id']!=after['game_id'] or old.get('turn')!=new.get('turn')
+                or old.get('local_player_id') is None or old['local_player_id']!=new.get('local_player_id')):
+            return None
+        cutoff=old.get('log_position') or 0
+        sends=[s for s in after.get('recovery_submissions',()) if s['owner']==old['local_player_id']
+               and cutoff<s['log_position']<=(new.get('client_submission_position') or 0)]
+        if len(sends)!=1:return None
+        send=sends[0]
+        actual=send['source']
+        old_hand={c['entity_id'] for c in old.get('hand',())}
+        if (b.source not in old_hand or actual not in old_hand or actual==b.source
+                or b.source not in {c['entity_id'] for c in new.get('hand',())}):
+            return None
+        roots=[r for r in new.get('resolutions',()) if (r.get('log_position') or 0)>cutoff]
+        if any(r.get('source')==b.source for r in roots):return None
+        root=next((r for r in roots if r.get('source')==actual and r.get('kind')=='play'
+                   and r.get('submission')==send and (r.get('complete') or r.get('closed_by')=='next_options')
+                   and any(e==actual and a=='HAND' and z!='HAND' for e,a,z in r.get('zone_transitions',()))),None)
+        if (root is None or actual in {c['entity_id'] for c in new.get('hand',())}
+                or (after.get('recovery_options_position') or 0)<=send['log_position']
+                or new.get('phase')!='recruit' or not new.get('ready') or new.get('warnings')
+                or new.get('options_pending') or new.get('client_task_list') is not None
+                or new.get('choices') or new.get('interaction')):
+            return 'waiting_receipt' if self.clock()-started<self.recovery_timeout else None
+        from .runtime import save
+        archive=self.out/'other-hand-plays'/(digest(asdict(decision))+'.json')
+        save(archive,dict(decision=asdict(decision),submission=send,receipt_position=root['log_position'],
+                          actual=actual,model_choice_applied=False))
+        self.event('retired_other_hand_play',requested=b.source,actual=actual,archive=str(archive),
+                   model_choice_applied=False)
+        if self.trace and self.current_decision_id:
+            self.trace.execution(self.current_decision_id,snapshot=before,plan=[],status='failed',
+                                 outcome='wrong_entity',after=new)
+        self.candidate=None
+        self.clear()
+        return 'externally_reconciled'
+
     def direct_miss_candidate(self,data):
         if (not self.pending or self.direct_released is None or self.halted
-                or self.target_sent or self.confirm_sent or self.branch_sent
+                or self.target_sent and not (self.direct_target and self.target_retry_due())
+                or self.confirm_sent or self.branch_sent
                 or self.clock()-self.direct_released<DIRECT_MISS_GRACE):
             return False
         decision,before,_=self.pending
@@ -606,11 +734,18 @@ class Controller:
             self.direct_idle=None
             return False
         decision,before,_=self.pending
+        if self.target_sent and (snapshot.get('visual',{}).get('local_targeting_arrow') is not False
+                or snapshot['client'].get('interaction') or snapshot['client'].get('choices')):
+            self.direct_idle=None
+            return False
         if self.unresolved_minion_preview(decision,before,snapshot):
+            return False
+        if self.awaiting_drag_target(snapshot['client']) and snapshot.get('visual',{}).get('local_targeting_arrow'):
             return False
         choice_key=self.direct_choice_key(before) if decision.binding.kind=='choose' else None
         stamp=server_single_request(snapshot['client']) if choice_key else execution_stamp(snapshot)
         if not choice_key and stamp!=execution_stamp(before):
+            self.direct_idle=None
             return False
         selected=decision.binding
         legal=next((b for b in bind_actions(snapshot) if b.action==selected.action),None)
@@ -618,6 +753,7 @@ class Controller:
         # gesture while the root option retains the full candidate list.
         if legal is None or (legal!=selected and not (
                 selected.target in legal.targets and replace(selected,target=legal.target)==legal)):
+            self.direct_idle=None
             return False
         now=self.clock()
         if not self.direct_idle or self.direct_idle[0]!=stamp:
@@ -628,19 +764,45 @@ class Controller:
         proof='choice_request_without_submission' if choice_key else 'direct_complete_log_without_submission'
         if not self.unsent_reconciliation(snapshot,playback_verified=True,proof_kind=proof):
             return False
-        if choice_key:
-            misses=self.choice_misses.get(choice_key,(0,0))[0]+1
-            self.choice_misses[choice_key]=(misses,now+CHOICE_RECOVERY_COOLDOWN if misses==2 else now)
-        else:
-            key=self.direct_action_key(legal,before)
-            self.direct_misses[key]=self.direct_misses.get(key,0)+1
         return True
 
+    def target_retry_due(self):
+        _,_,released,attempts=self.direct_target
+        return self.clock()-released>=RETRY_DELAYS[min(attempts,len(RETRY_DELAYS))-1]
+
     def retry_direct_target(self,snapshot,before_send,rollback,flags):
-        if not self.direct_target or before_send is None or not hasattr(before_send,'tail_current'):
+        if before_send is None or not hasattr(before_send,'tail_current'):
             return False
+        if not self.direct_target:
+            root,before,_=rollback
+            b=root.binding
+            data=snapshot['client']
+            request=data.get('interaction') or {}
+            if (not self.awaiting_drag_target(data)
+                    or self.clock()-self.direct_released<DIRECT_MISS_GRACE+DIRECT_IDLE_CONFIRM
+                    or not snapshot.get('visual',{}).get('local_targeting_arrow')
+                    or request.get('authority')!='pinned_server_option' or request.get('mode')!='target'
+                    or request.get('source_entity')!=b.source or request.get('owner')!=data.get('local_player_id')
+                    or request.get('request_id')!='target:'+root.stamp
+                    or not before_send.tail_current()):
+                return False
+            if not any(row.get('id')==b.option_id and row.get('entity')==b.source and row.get('error')=='NONE'
+                       and set(row.get('targets',()))==set(b.targets) for row in snapshot['options']):
+                return False
+            # Unity kept the source on its targeting arrow after button-up.
+            # Finish the existing drag at the previously scored entity.
+            hit=next((a for a in bind_actions(snapshot) if a.kind=='target' and a.target==b.target),None)
+            if hit is None:return False
+            fresh=self._fresh(snapshot,before_send,hit)
+            self.target_sent=True
+            self.persist()
+            selected=replace(root,action=hit.action,binding=hit)
+            self._execute(self.geometry.plan(selected,fresh),fresh,rollback=rollback,flags=flags)
+            self.direct_target=(selected,fresh,self.clock(),1)
+            self.event('completed_open_drag_target_click',source=b.source,target=b.target)
+            return True
         selected,prior,released,attempts=self.direct_target
-        if (attempts!=1 or self.clock()-released<DIRECT_MISS_GRACE+DIRECT_IDLE_CONFIRM
+        if (not self.target_retry_due()
                 or not before_send.tail_current()
                 or not self.direct_no_submission(snapshot['client'],prior['client'],rollback[0].binding.source)
                 or execution_stamp(snapshot)!=execution_stamp(prior)
@@ -649,7 +811,7 @@ class Controller:
         fresh=self._fresh(snapshot,before_send,selected.binding)
         self._execute(self.geometry.plan(selected,fresh),fresh,rollback=rollback,flags=flags,
                       stage_trace_id=self.current_trace_stages[-1] if self.current_trace_stages else None)
-        self.direct_target=(selected,prior,self.clock(),2)
+        self.direct_target=(selected,prior,self.clock(),attempts+1)
         self.event('retried_unsent_target',source=selected.binding.source,target=selected.binding.target)
         return True
 
@@ -689,7 +851,9 @@ class Controller:
             # transaction until a branch can be submitted or the turn changes.
             return None
         submitted=new.get('client_submission_position')
-        if submitted is None and proof_kind!='choice_request_without_submission':return None
+        if submitted is None and proof_kind!='choice_request_without_submission':
+            if not (playback_verified and proof_kind=='direct_complete_log_without_submission'
+                    and self.direct_no_submission(new,old,d.binding.source)):return None
         if (submitted or 0)>(old.get('log_position') or 0):return None
         from .runtime import save
         proof=proof_kind or ('post_playback_without_submission' if playback_verified else 'client_never_submitted')
@@ -723,9 +887,10 @@ class Controller:
             self.activation_misses={k:n for k,n in self.activation_misses.items() if k[:2]==activation[:2]}
             attempts=self.activation_misses.get(activation,0)+1
             self.activation_misses[activation]=attempts
-            if attempts==2:
-                self.event('activation_temporarily_unavailable',action=d.action,source=d.binding.source,
-                           attempts=attempts,turn=new.get('turn'),proof=proof)
+        if self.direct_dispatch:
+            self.wait_before_retry(d.binding,before)
+        if self.halted=='input interrupted; delivery unknown':
+            self.halted=None
         self.clear();return True
 
     @staticmethod
@@ -799,6 +964,8 @@ class Controller:
                 outcome='submitted_option_still_authorized_archived_not_applied'))
         self.event('expired_unsent_input',action=d.action,action_kind=d.binding.kind,
             source=d.binding.source,proof='server_did_not_take_still_legal',archive=str(archive))
+        if self.direct_dispatch:
+            self.wait_before_retry(d.binding,before)
         self.clear();return True
 
     def needs_closed_turn_spell_check(self,snapshot):
@@ -1090,6 +1257,9 @@ class Controller:
         if self.practical and snapshot['client'].get('choices') and (snapshot['client'].get('interaction') or {}).get('owner')==snapshot['client'].get('local_player_id'):
             check={**snapshot,'client':{**snapshot['client'],'options_pending':False,'client_task_list':None}}
         if self.wrong_direct_submission(d,before,snapshot):
+            recovery=self.reconcile_wrong_purchase(d,before,snapshot,started)
+            if not recovery:recovery=self.reconcile_other_hand_play(d,before,snapshot,started)
+            if recovery:return recovery
             self.halted='observed client submission differs from the model-selected entity'
             self.event('halted',reason=self.halted,action=d.action)
             return 'halted'
@@ -1104,6 +1274,8 @@ class Controller:
         if outcome=='applied':
             recovered=self.halted=='input interrupted; delivery unknown'
             if recovered:self.halted=None
+            if self.action_retries:
+                self.action_retries.pop(self.direct_action_key(d.binding,before),None)
             self.candidate=None
             if self.pending_gesture_key:
                 state=self.gesture_state.get(self.pending_gesture_key)
@@ -1168,6 +1340,7 @@ class Controller:
         if self.retire_resolved_hero(snapshot):return 'externally_resolved_hero'
         if self.retire_resolved_choice(snapshot):return 'externally_resolved_choice'
         if self.retire_resolved_play(snapshot):return 'externally_resolved_play'
+        if self.retire_resolved_activation(snapshot):return 'externally_resolved_activation'
         # A new turn may open a server choice before it publishes Options.
         # Retire the prior turn before considering this choice a nested effect.
         if live_tail_current is not None and self.wait_for_closed_turn(snapshot):
@@ -1450,6 +1623,36 @@ class Controller:
                      proof.get('evidence') in ('persistent_outline_after_pointer_exit','measured_hero_halo_and_confirm',
                                                'confirm_control_changed_after_selection'))
                 and bool(proof.get('image_sha256')))
+    def retire_resolved_activation(self,snapshot):
+        """Release an unmatched parent after the client completed its own target choice."""
+        if not self.practical or not self.pending:return False
+        d,before,_=self.pending
+        b=d.binding
+        new=snapshot['client']
+        old=before['client']
+        if (b.kind!='activate' or not b.targets or b.target is not None or b.branches
+                or b.option_id is None or b.sub_option_id is not None
+                or snapshot['game_id']!=before['game_id'] or old.get('local_player_id') is None
+                or new.get('local_player_id')!=old['local_player_id']):return False
+        matches=[]
+        for r in new.get('resolutions',()):
+            s=r.get('submission') or {}
+            if (r.get('complete') and r.get('kind')=='activate' and r.get('block_type')=='PLAY'
+                    and r.get('source')==s.get('source')==b.source and r.get('target') in b.targets
+                    and s.get('target')==r['target'] and s.get('owner')==old['local_player_id']
+                    and s.get('option_id')==b.option_id and s.get('sub_option_id')==-1
+                    and (old.get('log_position') or 0)<s.get('log_position',0)<r.get('started_at_log_position',0)
+                    <r.get('log_position',0)<=(new.get('log_position') or 0)):
+                matches.append(r)
+        if len(matches)!=1:return False
+        from .runtime import save
+        path=self.out/'retired-activations'/(digest(asdict(d))+'.json')
+        save(path,dict(decision=asdict(d),before=before,receipt=matches[0],model_choice_applied=False))
+        self.event('retired_externally_resolved_activation',source=b.source,target=matches[0]['target'],
+                   archive=str(path),model_choice_applied=False)
+        self.clear()
+        return True
+
     def retire_resolved_play(self,snapshot):
         """Retire an unfinished model continuation only after its real server play.
 
@@ -1567,32 +1770,21 @@ class Controller:
         if (self.practical or self.peer_round) and not snapshot['client'].get('choices') and not snapshot['client'].get('interaction'):
             bindings=self._guarded_bindings(snapshot,bindings)
         if self.direct_dispatch:
-            self.direct_misses={key:count for key,count in self.direct_misses.items() if key[:2]==turn}
-            now=self.clock()
-            self.choice_misses={key:miss for key,miss in self.choice_misses.items() if key[:2]==turn}
-            if owned_choice and (choice_key:=self.direct_choice_key(snapshot)) is not None:
-                misses,retry_at=self.choice_misses.get(choice_key,(0,0))
-                if misses>=CHOICE_MAX_MISSES:return 'choice_unsent_attempts_exhausted'
-                if now<retry_at:return 'waiting_for_choice_retry'
-            self.hand_grip_misses={key:miss for key,miss in self.hand_grip_misses.items() if key[:2]==turn and miss[1]>now}
-            bindings=tuple(b for b in bindings if self.direct_misses.get(self.direct_action_key(b,snapshot),0)<2
-                and (b.kind not in ('play','magnetize') or self.hand_grip_misses.get(self.hand_grip_key(b,snapshot),(0,0))[0]<2))
-            if not bindings and owned_choice:
-                return 'waiting_for_choice_to_change_after_unsent_inputs'
+            self.action_retries={k:v for k,v in self.action_retries.items() if k[:2]==turn}
         if self.recurrent_policy:
             remaining = snapshot['remaining_actions']
             bindings=tuple(b for b in bindings if b.kind=='end' or (
                 1 + bool(b.branches) + bool(
                     b.kind!='magnetize' and (b.targets or any(branch[3] for branch in b.branches))
                 ) <= remaining))
-        elif self.player150 and snapshot['remaining_actions']==1:
+        elif self.action_profile == PLAYER150 and snapshot['remaining_actions']==1:
             targeted_spells={c['entity_id'] for c in snapshot['client'].get('hand',[])
                              if c['card_type'] in ('SPELL','BATTLEGROUND_SPELL')}
             bindings=tuple(b for b in bindings if not (b.targets and (
                 b.kind=='play' and b.source in targeted_spells or self.direct_dispatch and b.kind=='hero_power')))
         budget_end = (self.peer_round and self.turn_counts.get(turn, {}).get('actions', 0) >= self.rules.actions
                       and bool(bindings) and all(b.kind == 'end' for b in bindings))
-        cache_key=(state_stamp(snapshot),tuple(bindings))
+        cache_key=(state_stamp(snapshot),tuple(bindings),snapshot.get('used_actions'),snapshot.get('remaining_actions'))
         reused=bool(self.practical and snapshot.get('comparison')=='semantic-v1' and self.candidate and self.candidate[0]==cache_key)
         if reused and self.recurrent_policy:
             can_reuse=getattr(self.policy,'can_reuse_decision',None)
@@ -1621,6 +1813,10 @@ class Controller:
             if hasattr(self.policy,'sha') and decision.checkpoint_sha256!=self.policy.sha:
                 raise Blocked('decision checkpoint identity differs from loaded policy')
         if self.practical:self.candidate=(cache_key,decision,model_inputs)
+        if self.direct_dispatch and self.action_retries:
+            retry_at=self.action_retries.get(self.direct_action_key(decision.binding,snapshot),(0,0))[1]
+            if self.clock()<retry_at:
+                return 'waiting_for_action_retry'
         if (self.practical and not self.direct_dispatch and self.same_unsent_count>=2 and self.last_unsent_authorization is not None
                 and self.unsent_authorization(decision,snapshot)==self.last_unsent_authorization):
             # Both attempts had zero client submissions. Reconsider immediately
@@ -1672,17 +1868,13 @@ class Controller:
             snapshot=self._fresh(snapshot,before_send,decision.binding)
         except Blocked as exc:
             if self.direct_dispatch and isinstance(exc,HandGripUnavailable):
-                key=self.hand_grip_key(decision.binding,snapshot)
-                count, _=self.hand_grip_misses.get(key,(0,0))
-                self.hand_grip_misses[key]=(count+1,self.clock()+.45)
+                self.wait_before_retry(decision.binding,snapshot)
             if self.trace is not None and self.current_decision_id:
                 self.trace.execution(self.current_decision_id,snapshot=snapshot,plan=plan,
                                      status='blocked_before_gesture',error=str(exc),outcome='not_pressed')
             raise
-        if decision.binding.kind=='choose':
-            # The admission frame can refine a runtime-derived 5/6-card row.
-            # Recompute the click from the final measured boxes, not from the
-            # speculative pre-admission frame.
+        if decision.binding.kind=='choose' or snapshot['visual'].get('expanded_hand'):
+            # The admission frame measures expanded hands and discovery rows.
             plan=self.geometry.plan(decision,snapshot)
         if not snapshot['visual'].get('admitted_stamp'):
             if self.practical and snapshot.get('comparison')=='semantic-v1':

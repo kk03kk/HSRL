@@ -84,13 +84,15 @@ def preview_pose(image, snapshot, binding, geometry):
             or not any(c['entity_id'] == binding.target for c in data.get('choices', ()))):
         return None
     points, _ = geometry.locations(snapshot)
-    keys = ['entity:' + str(eid) for eid in (binding.target, request['source_entity'])]
-    if not all(key in points for key in keys):
+    hit = points.get('entity:' + str(binding.target))
+    if hit is None:
         return None
-    centers = tuple(board_body(image, points[key]) for key in keys)
-    if any(center is None for center in centers):
+    # The inserted card animates under the arrow. Its border is not needed:
+    # the hit itself must contain a body centred on the post-insertion slot.
+    center = board_body(image, hit)
+    if center is None:
         return None
-    return points[keys[0]], centers
+    return hit, (center,)
 
 
 def matching_centers(prior, current, width):

@@ -1,0 +1,212 @@
+{
+  "version": "V3.0",
+  "iteration": 8941,
+  "purpose": "next-stage simulation reference",
+  "artifacts": "artifacts/audits/37.2-v3-baseline-q0RUEHjs",
+  "policy": {
+    "path": "artifacts/audits/37.2-v21-system-audit/priority-search-s1/universal-8617-r1/ppo-v2/final-policy.pt",
+    "schema": "main-model-only",
+    "sha256": "c4cbb3a5e81941ca1487e33d253aa161095577ee826b5fa25ce2bdcc7f681733"
+  },
+  "checkpoint": {
+    "path": "artifacts/audits/37.2-v21-system-audit/priority-search-s1/universal-8617-r1/ppo-v2/training/latest.pt",
+    "sha256": "926ff711702fccaf02adc6413cc3c5f3e9788d4b22261899132686a3cf112ef2"
+  },
+  "arena": {
+    "runtime": "artifacts/audits/37.2-action-rules-150-RwprjuQ9",
+    "engine": "94e161e04efe2e96",
+    "wheel_sha256": "b8400afa8ec84ee5166f39486778c33a9b43e9b3044cdc3e59dd24dd131393b7",
+    "native_sha256": "cd6effaecee04e26e230301efb4440a4cbe50464cb09ace8344048677aec1334",
+    "rules_sha256": "ef2fe701ba910adc638d14b86016dc3deb52caf1bb784a09d7bf09c361ed9446",
+    "rules_registration": "deploy/37.2-recruit-150.json",
+    "mode": "board-replay-t1",
+    "replay_seats": 7,
+    "train": "pools/train.jsonl",
+    "holdout": "pools/holdout.jsonl",
+    "train_bank_sha256": "2f3249b9eba55b1f9e48e3e137668de1d4b7f01d3fef988c0f9237aa2234fc10",
+    "holdout_bank_sha256": "41fd1b97593e29676b0a223dbcab5fd7ee31cba452886f44dd2c0f22c17293e5",
+    "pool_manifest_sha256": "bed0260c73023ac08f24de19cc5de7244876653ace05194ff63d9c002a6d132f",
+    "late_source_rounds": [
+      18,
+      19,
+      20
+    ],
+    "ranges": [
+      [
+        3,
+        6
+      ],
+      [
+        3,
+        7
+      ],
+      [
+        11,
+        21
+      ],
+      [
+        20,
+        36
+      ],
+      [
+        36,
+        64
+      ],
+      [
+        73,
+        114
+      ],
+      [
+        115,
+        226
+      ],
+      [
+        205,
+        500
+      ],
+      [
+        460,
+        1250
+      ],
+      [
+        1000,
+        2950
+      ],
+      [
+        2050,
+        6500
+      ],
+      [
+        4700,
+        13300
+      ],
+      [
+        8300,
+        26600
+      ],
+      [
+        15000,
+        40000
+      ],
+      [
+        22000,
+        65000
+      ],
+      [
+        30000,
+        90000
+      ],
+      [
+        40000,
+        115000
+      ],
+      [
+        50000,
+        140000
+      ],
+      [
+        60000,
+        160000
+      ],
+      [
+        70000,
+        180000
+      ]
+    ]
+  },
+  "evaluation": {
+    "seeds": "seeds.json",
+    "seeds_sha256": "fb87357b7282cc2430cbdb403373cd1f39f9e86e22e734163ae7f0ca5674a25d",
+    "games": 3000,
+    "shard_size": 30,
+    "lobbies": 252,
+    "greedy": true,
+    "inference": "CPU BF16 greedy, 8 threads, 30-game dynamic batch",
+    "score_weights": [
+      1,
+      0.5,
+      0,
+      -0.1,
+      -0.2,
+      -0.4,
+      -0.7,
+      -1
+    ],
+    "placements": "placements.json",
+    "placement_fields": [
+      "seed",
+      "seat",
+      "lobby",
+      "rank",
+      "actions",
+      "budget_turns"
+    ],
+    "placements_sha256": "a17b0ab1a2d4a2f9122ec186dadba3b969fb531c8c2db82b11c477228321bf39",
+    "results": "evaluation.json",
+    "results_sha256": "2866427bf87ae837f6bea418b008bbe0c1a49f0c460d4edbc41bae0ab58f2897",
+    "rank_counts": [
+      306,
+      483,
+      414,
+      382,
+      376,
+      341,
+      337,
+      361
+    ],
+    "metrics": {
+      "score": {
+        "value": -0.09973333333333227,
+        "low": -0.13156869333645013,
+        "high": -0.06813086166591883
+      },
+      "rank": {
+        "value": 4.405,
+        "low": 4.278025999356064,
+        "high": 4.534679990604376
+      },
+      "top1": {
+        "value": 0.102,
+        "low": 0.0892242150806788,
+        "high": 0.11524410494852208
+      },
+      "top2": {
+        "value": 0.263,
+        "low": 0.2409018404128219,
+        "high": 0.2842055302941561
+      },
+      "top4": {
+        "value": 0.5283333333333333,
+        "low": 0.5004950118970124,
+        "high": 0.5555202539386703
+      },
+      "bottom2": {
+        "value": 0.23266666666666666,
+        "low": 0.2131874912249229,
+        "high": 0.2536187628959139
+      }
+    },
+    "bootstrap": {
+      "unit": "five-tribe lobby",
+      "resamples": 6000,
+      "seed": 3728941
+    }
+  },
+  "evidence": {
+    "bank-audit.json": "b0c3bdb78e6267252b8c9c420e7f061ffd2e758e4d7373ad10ed86482e1afa85",
+    "human.json": "4e79fd4894f0bd754a5d705ea14cba2f47b602f102fdb80932e688f60e5547ad",
+    "validation.json": "32d90e9d61cccd66f7854ef414cdda841cdeb08e051fd160c33e3e46e1d82056",
+    "paired-and-forks.json": "6b29d8152ce46a436629c860823fa121d49148ea4d39df9cdfa9eb4a2f4af42d",
+    "evidence.sha256": "914580183f1d5ae1f1df17890cb8a5c71ba2da5e04118680695a60896a63bb4d"
+  },
+  "jobs": {
+    "build": 1270765,
+    "baseline": 1270837,
+    "draw_validation": 1270885,
+    "score": 1270918,
+    "trajectory_forks": 1270919,
+    "freeze_forks": 1270943,
+    "prior_bank_control": 1270912,
+    "pressure_summary": 1270940
+  }
+}

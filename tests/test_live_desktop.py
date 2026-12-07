@@ -6,6 +6,22 @@ from pathlib import Path
 import pytest
 
 
+def test_slow_ocr_accepts_only_consecutive_completed_result_frames(monkeypatch):
+    monkeypatch.syspath_prepend(str(Path(__file__).resolve().parents[1] / 'desktop'))
+    from legacy_client.live.lobby import LobbyAction, LobbyFlow, screen_hint
+    from legacy_client.live.contracts import Blocked
+
+    rows = [dict(text="第一名！！", point=(.50, .61), confidence=.99)]
+    assert screen_hint(rows)
+    flow = LobbyFlow()
+    with pytest.raises(Blocked):
+        flow.inspect(rows, "window", 0., completed_gameplay=False)
+    assert flow.inspect(rows, "window", 1., completed_gameplay=True) is None
+    assert flow.inspect([], "window", 5., completed_gameplay=True) is None
+    assert flow.inspect(rows, "window", 11., completed_gameplay=True) is None
+    assert flow.inspect(rows, "window", 18., completed_gameplay=True) == LobbyAction("dismiss_result", (.50, .61))
+
+
 def test_result_fade_waits_for_two_lobby_observations(monkeypatch):
     monkeypatch.syspath_prepend(str(Path(__file__).resolve().parents[1] / 'desktop'))
     from legacy_client.live.lobby import LobbyAction, LobbyFlow
@@ -141,6 +157,7 @@ def test_targeted_activation_recovers_after_two_proven_missed_clicks(monkeypatch
         before = {'game_id': 'test', 'client': {'turn': 14, 'log_position': cursor, 'local_player_id': 7,
                   'client_submission_position': 437999, 'board': [{'entity_id': 16810}]}}
         control.pending = (Decision('test', cursor, str(cursor), 28, activate, 'model', 'ckpt'), before, now[0])
+        control.halted = 'input interrupted; delivery unknown'
         now[0] += 3.
         assert control.unsent_reconciliation(before) is None
         arrow = {**before, 'visual': {'local_targeting_arrow': True, 'observed_at': now[0]}}
@@ -150,7 +167,8 @@ def test_targeted_activation_recovers_after_two_proven_missed_clicks(monkeypatch
         now[0] += .15
         idle['visual']['observed_at'] = now[0]
         assert control.unsent_reconciliation(idle) is True
-    assert control._guarded_bindings(before, (activate, end)) == (end,)
+        assert control.halted is None
+    assert control._guarded_bindings(before, (activate, end)) == (activate, end)
     next_turn = {**before, 'client': {**before['client'], 'turn': 15}}
     assert control._guarded_bindings(next_turn, (activate, end)) == (activate, end)
 
@@ -216,6 +234,16 @@ def test_targeted_hero_power_scores_legal_entities_then_dispatches(monkeypatch, 
     assert visual['target_open'] is True
     stage = {**target_snapshot(before, pending, visual), 'visual': visual}
     stage['playback_objects'] = {zone: {'ready': True}}
+    # Once a target is chosen, even an expired arrow frame must not cancel
+    # the click. This backend deliberately has no image capture interface.
+    from legacy_client.live.pipeline import LivePipeline
+    blind_gate = FrameGate(SimpleNamespace(window=lambda: SimpleNamespace(
+        dpi=96, rect=(0, 0, 1000, 625), token=lambda: 'window')), gate.profile)
+    blind_gate.geometry = geometry
+    chosen = bind_actions(stage)[1]
+    admission = blind_gate.direct_admit({**stage, 'visual': {'observed_at': -100}}, pending, chosen)
+    assert admission['activation_target_hit'] == geometry_points['entity:29']
+    LivePipeline.pre_press(None, {**stage, 'visual': admission})
     calls = []
     def decide(snapshot, bindings):
         calls.append((snapshot['view']['pending'], [b.target for b in bindings]))
@@ -243,6 +271,41 @@ def test_targeted_hero_power_scores_legal_entities_then_dispatches(monkeypatch, 
     assert worker.pending[0].binding.target == 29
     with pytest.raises(Blocked, match='authorization changed'):
         target_snapshot({**before, 'options': []}, pending, visual)
+
+    # A submitted direct drag and a drag which only opened the Unity targeting
+    # cursor have identical geometry. Only the latter can receive a repair click.
+    original = replace(root, binding=replace(source, target=29))
+    data['ready'] = True
+    worker.pending = (original, before, 0.)
+    worker.target_sent = False
+    worker.direct_target = None
+    worker.direct_released = 0.
+    guard = SimpleNamespace(tail_current=lambda: True, check_action=lambda snap, _: snap)
+    current = {**target_snapshot(before, worker.pending, visual), 'visual': visual}
+    assert worker.needs_ui(data)
+    flags = (False, False, False)
+    for update in ({'client_submission_position': 301}, {'local_player_id': 7}, {'options_pending': True}):
+        stale = {**current, 'client': {**current['client'], **update}}
+        assert not worker.retry_direct_target(stale, guard, worker.pending, flags)
+    assert not worker.retry_direct_target({**current, 'options': []}, guard, worker.pending, flags)
+    assert not worker.retry_direct_target({**current, 'visual': idle}, guard, worker.pending, flags)
+    assert worker.retry_direct_target(current, guard, worker.pending, flags)
+    assert sent[-1] == ('click', [.54, .30]) and len(sent) == 2
+    assert not worker.retry_direct_target(current, guard, worker.pending, flags)
+    assert worker.pending[0] == original
+
+
+def test_first_unsent_gesture_after_manual_reconnect(monkeypatch):
+    monkeypatch.syspath_prepend(str(Path(__file__).resolve().parents[1] / 'desktop'))
+    from legacy_client.live.controller import Controller
+    before = dict(game_id='generation-2', turn=11, local_player_id=2, gold=13, log_position=218566,
+                  network_match='same-match', reconnected_setup=123., client_submission_position=None)
+    idle = dict(before, ready=True, log_position=218582)
+    assert Controller.direct_no_submission(idle, before, 12455)
+    for change in ({'client_submission_position':218591}, {'network_match':'other'},
+                   {'reconnected_setup':124.}, {'game_id':'generation-3'}, {'options_pending':True}):
+        assert not Controller.direct_no_submission(dict(idle, **change), before, 12455)
+    assert not Controller.direct_no_submission({k:v for k,v in idle.items() if k!='client_submission_position'}, before, 12455)
 
 
 def test_inges_native_power_count_survives_form_changes(monkeypatch):

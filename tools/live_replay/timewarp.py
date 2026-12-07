@@ -30,7 +30,7 @@ class TimewarpOffer:
     revision: int
     balance: int
     quotes: tuple[Quote, ...]
-    leave: Action
+    leave: Action | None = None
 
 
 def observed_timewarp_menu(state, observation):
@@ -148,8 +148,9 @@ class TimewarpFrame:
                 or self.offer.revision != observation.revision or self.frame.match_token is None):
             raise ValueError("Timewarp evidence belongs to another client capture")
         regions = self.frame.regions
-        required = ("control:chronum", f"entity:{self.offer.leave.source}",
-                    *(f"entity:{quote.source}" for quote in self.offer.quotes))
+        required = ["control:chronum", *(f"entity:{quote.source}" for quote in self.offer.quotes)]
+        if self.offer.leave is not None:
+            required.append(f"entity:{self.offer.leave.source}")
         if any(key not in regions or not regions[key].within(*self.frame.viewport) for key in required):
             raise ValueError("Timewarp evidence lacks a visible balance, offer tile, or exit")
         return self.offer
@@ -172,6 +173,8 @@ class TimewarpPayment:
 
 def timewarp_inputs(view, observation, offer, vocabulary, layout):
     """An unavailable quote remains in its slot, while the mask excludes it."""
+    from recruit_inputs import recruit_rules
+    purchase_only = recruit_rules().get("timewarp_purchase_only", False)
     if (observation.mode != "GT_BATTLEGROUNDS" or observation.phase not in (Phase.CHOICE, Phase.RECRUIT)
             or not observation.ready or observation.options_pending or observation.local_player_id is None
             or observation.game_id != offer.game_id or observation.revision != offer.revision
@@ -179,25 +182,29 @@ def timewarp_inputs(view, observation, offer, vocabulary, layout):
         raise ValueError("Timewarp quote does not match a complete owned live frame")
     if type(offer.balance) is not int or offer.balance < 0:
         raise ValueError("Current timewarp token balance is unknown")
-    if not 0 < len(offer.quotes) < layout["N_CHOICE"]:
+    if not 0 < len(offer.quotes) <= layout["N_CHOICE"] - int(not purchase_only):
         raise ValueError("Timewarp candidate count is out of range")
     leave = offer.leave
-    if (leave.kind not in (Kind.CHOOSE, Kind.ACTIVATE) or leave.source is None
-            or leave.target is not None or leave.sub_option_id is not None or observation.actions.count(leave) != 1):
+    if (leave is None and not purchase_only) or (leave is not None and (
+            leave.kind not in (Kind.CHOOSE, Kind.ACTIVATE) or leave.source is None or leave.target is not None
+            or leave.sub_option_id is not None or observation.actions.count(leave) != 1)):
         raise ValueError("Timewarp exit is not independently authorized")
     if observation.phase == Phase.CHOICE:
         context = observation.interaction
         if (context is None or context.owner != observation.local_player_id or context.request_id is None
-                or context.choice_type == "MULLIGAN" or leave.kind != Kind.CHOOSE or leave.choice_id != context.request_id):
+                or context.choice_type == "MULLIGAN"
+                or leave is not None and (leave.kind != Kind.CHOOSE or leave.choice_id != context.request_id)):
             raise ValueError("Timewarp choices do not share an owned server request")
         cards = observation.choices
         purchase_kind = Kind.CHOOSE
+        request = context.request_id
     else:
-        if observation.interaction is not None or leave.kind != Kind.ACTIVATE:
+        if observation.interaction is not None or (leave is not None and leave.kind != Kind.ACTIVATE):
             raise ValueError("Timewarp shop has no independently authorized exit control")
         cards = observation.shop
         purchase_kind = Kind.BUY
-    sources = {card.entity_id: card for card in cards if card.entity_id != leave.source}
+        request = None
+    sources = {card.entity_id: card for card in cards if leave is None or card.entity_id != leave.source}
     ids = [quote.source for quote in offer.quotes]
     if len({card.entity_id for card in cards}) != len(cards) or ids != list(sources):
         raise ValueError("Timewarp quotes do not match the complete visible offer in order")
@@ -215,15 +222,18 @@ def timewarp_inputs(view, observation, offer, vocabulary, layout):
         matching = tuple(candidate for candidate in observation.actions
                          if candidate.kind == purchase_kind and candidate.source == quote.source
                          and candidate.target is None and candidate.sub_option_id is None
-                         and candidate.choice_id == leave.choice_id)
+                         and candidate.choice_id == request)
         if matching != (() if action is None else (action,)):
             raise ValueError("Timewarp purchase lacks current matching authorization")
         if action is not None:
             if quote.price > offer.balance:
                 raise ValueError("Timewarp purchase quote exceeds the witnessed token budget")
             bindings[choose + slot] = action
-    rows.append({"card_id": None, "card_only": True})
-    bindings[choose + len(offer.quotes)] = offer.leave
+    if not purchase_only:
+        rows.append({"card_id": None, "card_only": True})
+        bindings[choose + len(offer.quotes)] = leave
+    if not bindings:
+        raise ValueError("Waiting for the exhausted Timewarp menu to close")
     timewarp = {**view, "global": {**view["global"], "chronum": offer.balance}, "pending": 8, "choices": rows}
     features, cards = encode(timewarp, vocabulary)
     mask = np.zeros(layout["N_ACTIONS"], dtype=bool)
@@ -244,7 +254,8 @@ def open_purchase_confirmed(action, before, after, previous_offer, current_offer
     held = [(quote.source, quote.data["card_id"], quote.price) for quote in current_offer.quotes]
     previous = [(quote.source, quote.data["card_id"], quote.price) for quote in previous_offer.quotes]
     observed = after.choices if after.phase == Phase.CHOICE else after.shop
-    visible = [(card.entity_id, card.card_id) for card in observed if card.entity_id != current_offer.leave.source]
+    visible = [(card.entity_id, card.card_id) for card in observed
+               if current_offer.leave is None or card.entity_id != current_offer.leave.source]
     return (visible == [(entity, card_id) for entity, card_id, _ in held]
             and remaining_quotes_match(held, previous, spent[0].source, current_offer.balance))
 
@@ -254,12 +265,14 @@ def purchase_covered_by_followup(action, before, after, offer, paid, outcome):
     if (after.phase != Phase.CHOICE or after.turn != before.turn or not after.ready or after.options_pending
             or after.client_task_list is not None or context is None or context.choice_type != "GENERAL"
             or context.protocol != "server_single" or context.owner != after.local_player_id
-            or context.request_id is None or context.request_id == offer.leave.choice_id
+            or context.request_id is None or context.request_id == action.choice_id
             or context.source_entity is None or not after.choices
             or (outcome.status != Status.CONFIRMED and "matching_receipt" not in outcome.proofs)):
         return False
     spent = [quote.price for quote in offer.quotes if quote.authorized == action]
-    covered = {offer.leave.source, *(quote.source for quote in offer.quotes)}
+    covered = {quote.source for quote in offer.quotes}
+    if offer.leave is not None:
+        covered.add(offer.leave.source)
     return len(spent) == 1 and paid == offer.balance - spent[0] and not any(
         card.entity_id in covered for card in after.choices)
 

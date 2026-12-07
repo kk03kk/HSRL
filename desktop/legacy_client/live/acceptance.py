@@ -203,6 +203,7 @@ def check_match(folder, result):
     offered = {d.get("choice_id") for d in decisions.values() if d["inferred_view"]["pending"] == 8}
     purchased = set()
     previous_freeze = {}
+    freeze_turns = set()
     illegal_freezes = []
     for receipt in receipts:
         d = decisions.get(receipt.get("decision_id"))
@@ -220,8 +221,10 @@ def check_match(folder, result):
             receipt["model_position"]=d.get("position")
         if d["kind"] == "freeze":
             shop=d["pre"]["shop"]
-            if not hsrl_can_freeze(shop,previous_freeze.get(d["turn"], ())):
+            if ((d["inferred_view"].get("action_cap") == 150 and d["turn"] in freeze_turns)
+                    or not hsrl_can_freeze(shop,previous_freeze.get(d["turn"], ()))):
                 illegal_freezes.append(d["sequence"])
+            freeze_turns.add(d["turn"])
             previous_freeze[d["turn"]]=shop_freeze_state(shop)
         else:
             previous_freeze.pop(d["turn"],None)

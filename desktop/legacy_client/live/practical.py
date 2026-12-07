@@ -54,6 +54,14 @@ class PracticalGeometry(Geometry):
             layouts.append(dict(family='recruit',zone='shop',count=8,regions={},
                 model=dict(kind='centered_row',cx=sum(xs)/len(xs),cy=sum(y for x,y in points)/len(points),pitch=(xs[-1]-xs[0])/6),
                 provenance='seven-slot row spacing extended to eight; real layout qualification pending'))
+        for count in (11,12):
+            grips=p.get('crowded_hand_grips',{}).get(str(count),())
+            if len(grips)!=count or existing('recruit','hand',count):continue
+            width,height=p['client_size']
+            regions={f'slot:{i}':[x/width-.005,y/height-.005,.01,.01]
+                     for i,(x,y) in enumerate(grips,1)}
+            layouts.append(dict(family='recruit',zone='hand',count=count,regions=regions,
+                provenance='258741 Timewarp recruit capture; verify visible ordinal badges before input'))
         super().__init__(p)
     def family(self,snapshot):
         pending=snapshot['view']['pending']
@@ -66,7 +74,7 @@ class PracticalGeometry(Geometry):
     def locations(self,snapshot):
         preview=snapshot.get('target_preview')
         if preview:
-            client=copy.deepcopy(snapshot['client'])
+            client=dict(snapshot['client'])
             # Observation.to_dict() publishes zone containers as tuples; the
             # preview needs an ordered mutable copy. Mutating the published
             # tuple raised AttributeError at a real targeted battlecry and the
@@ -74,20 +82,23 @@ class PracticalGeometry(Geometry):
             board=list(client['board'])
             # The preview source is shared with the pinned pre-action snapshot;
             # renumbering it in place would corrupt that pinned identity.
-            source=copy.deepcopy(preview['source']);position=preview.get('position')
+            source=preview['source'];position=preview.get('position')
             if position is None or not 0<=position<=len(board):raise Blocked('target preview insertion is unlocated')
             board.insert(position,source)
-            for i,c in enumerate(board):c['position']=i+1
-            client['board']=board
-            client['hand']=[c for c in client['hand'] if c['entity_id']!=source['entity_id']]
-            for i,c in enumerate(client['hand']):c['position']=i+1
+            client['board']=[dict(c,position=i) for i,c in enumerate(board,1)]
+            hand=(c for c in client['hand'] if c['entity_id']!=source['entity_id'])
+            client['hand']=[dict(c,position=i) for i,c in enumerate(hand,1)]
             snapshot={**snapshot,'client':client}
         points,zones=super().locations(snapshot)
         # The lower text boxes overlap in a crowded fan. The upper artwork
         # slices retain separate grab areas even with mixed minions and spells.
         hand=snapshot['client']['hand']
         grips=self.profile.get('crowded_hand_grips',{}).get(str(len(hand)))
-        if grips and not preview:
+        measured_hand=(snapshot.get('visual') or {}).get('expanded_hand')
+        measured=bool(measured_hand and measured_hand['entities']==[c['entity_id'] for c in hand])
+        if measured:
+            grips=measured_hand['grips']
+        if grips and (not preview or measured):
             if len(grips)!=len(hand) or [c['position'] for c in hand]!=list(range(1,len(hand)+1)):
                 raise Blocked('crowded hand does not match calibrated slot order')
             width,height=self.profile['client_size']
@@ -141,7 +152,15 @@ class PracticalGeometry(Geometry):
             if hit is None or not all(0 < v < 1 for v in hit):
                 raise Blocked('hero power target is outside the current client layout')
             return [('drag',source,list(hit))]
-        if b.kind == 'hero_power' and b.targets and b.target is None:
+        if b.kind=='activate' and b.target is not None:
+            points,_=self.locations(snapshot)
+            source=points.get('entity:'+str(b.source))
+            target=points.get('entity:'+str(b.target))
+            if b.target not in b.targets or not source or not target:
+                raise Blocked('activated minion or authorized target is missing from the current layout')
+            # Release on the minion before travelling to the target; holding across slots reorders the board.
+            return [('click',list(source)),('click',list(target))]
+        if b.kind in ('hero_power','activate','play') and b.targets and b.target is None:
             # Keep the targeting arrow in the frame, with the pointer clear
             # of the hand and the calibrated target slots.
             return [*super().plan(decision,snapshot),('move_pointer',[.84,.42])]
@@ -152,7 +171,7 @@ class PracticalGeometry(Geometry):
             source=next(c for c in snapshot['client']['hand'] if c['entity_id']==b.source)
             if source['card_type'] in ('SPELL','BATTLEGROUND_SPELL'):
                 p,_=self.locations(snapshot)
-                return [('drag',list(p['entity:'+str(b.source)]),list(p['entity:'+str(b.target)])),('move_pointer',[.96,.91])]
+                return [('drag',list(p['entity:'+str(b.source)]),list(p['entity:'+str(b.target)]))]
         if b.kind=='magnetize':
             p,_=self.locations(snapshot);x,y=p['entity:'+str(b.target)]
             pitch=self.profile['board_pitch']
@@ -261,20 +280,15 @@ def interpret_frame(image,after,profile,data,pending=None):
         return result
     try:result['choice_green_scores']=choice_green_scores(image,profile,data)
     except Blocked:result['choice_green_scores']=[]
-    button=confirm_button_stats(image,profile,data)
+    button=confirm_button_stats(image,profile,data) if choices else None
     if button is not None:result['confirm_button']=button
     if pending:
         d,before,_=pending
         same=data['game_id']==before['client']['game_id'] and data['turn']==before['client']['turn']
         if same and d.binding.targets:
-            result['target_open']=True
-            if d.binding.kind=='activate' or (d.binding.kind=='play' and any(
-                    c['entity_id']==d.binding.source and c['card_type']=='MINION'
-                    for c in before['client'].get('hand',()))):
-                from .target_ui import targeting_arrow
-                result['local_targeting_arrow']=targeting_arrow(image)
-                if d.binding.kind=='activate':
-                    result['target_open']=result['local_targeting_arrow']
+            from .target_ui import targeting_arrow
+            result['local_targeting_arrow']=targeting_arrow(image)
+            result['target_open']=result['local_targeting_arrow']
         if same and d.binding.branches:
             from .branch_ui import inspect
             proof=inspect(image,profile,data,pending);result['branch_ui']=proof
@@ -375,6 +389,8 @@ def _autoplay_locked(root,args):
         # Reuse the pinned, immutable inference model between matches. The
         # reader, controller and visual evidence remain new per match.
         if getattr(child,'preloaded_policy',None):args.preloaded_policy=child.preloaded_policy
+        for key in ('prewarmed_ocr','hero_ocr_ready'):
+            if getattr(child,key,None):setattr(args,key,getattr(child,key))
         result=load(p) if p.exists() else None
         if control and result and result.get('terminal') and getattr(child.preloaded_policy,'action_profile',None)=='37.2-hsrl':
             check=check_match(p.parent,result)

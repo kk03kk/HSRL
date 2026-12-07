@@ -27,6 +27,7 @@ class RecruitBudget:
         self.observation = None
         self.used = None
         self.minions_bought = None
+        self.freeze_presses = 0
 
     def observe(self, observation, *, session, match_token, pending=None, result=None):
         current_scope = (session, match_token, observation.build, observation.game_id,
@@ -46,6 +47,7 @@ class RecruitBudget:
                       and observation.turn == prior.turn + 1 and submissions_since(observation, prior.log_position) == ())
         if fresh_turn:
             self.used = self.minions_bought = 0
+            self.freeze_presses = 0
             return self.used
 
         transaction = pending.transaction if pending is not None else None
@@ -55,6 +57,7 @@ class RecruitBudget:
                           and before.interaction.choice_type == "MULLIGAN")
         if confirmed_hero and opens and observation.turn == 1 and matching_submission(observation, transaction):
             self.used = self.minions_bought = 0
+            self.freeze_presses = 0
             return self.used
         if observation.turn is None or observation.turn != prior.turn:
             self.used = self.minions_bought = None
@@ -63,6 +66,8 @@ class RecruitBudget:
         if received and transaction.action.kind != Kind.END:
             if before.turn == observation.turn and matching_submission(observation, transaction):
                 self.used += pending.decision_cost
+                if transaction.action.kind == Kind.FREEZE:
+                    self.freeze_presses += 1
                 if (self.minions_bought is not None and transaction.action.kind == Kind.BUY
                         and transaction.timewarp is None):
                     kind = next((card.card_type for card in before.shop if card.entity_id == transaction.action.source), None)

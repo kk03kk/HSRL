@@ -2,6 +2,8 @@
 
 from collections import defaultdict
 from dataclasses import dataclass, replace
+from functools import cache
+import json
 
 import numpy as np
 
@@ -34,6 +36,7 @@ class RecruitFacts:
     shared: dict
     zones: dict
     used_actions: int | None
+    freeze_presses: int | None = None
 
 
 @dataclass(frozen=True)
@@ -54,9 +57,22 @@ def discover_source(state, observation, vocabulary, definitions):
     return source if (definition.get("normal") or definition.get("id")) in DISCOVER_SOURCES else None
 
 
+@cache
+def recruit_rules():
+    from taverngym import hsrl_config_json
+    return json.loads(hsrl_config_json())
+
+
+def action_cap():
+    cfg = recruit_rules()
+    caps = cfg["turn_action_caps"]
+    return min(caps[0], cfg["max_actions_per_turn"]) if caps else 100
+
+
 def action_budget(used):
-    return {"used_fraction": np.float32(used) / np.float32(100),
-            "remaining_fraction": np.float32(max(0, 100 - used)) / np.float32(100)}
+    cap = action_cap()
+    return {"used_fraction": np.float32(used) / np.float32(cap),
+            "remaining_fraction": np.float32(max(0, cap - used)) / np.float32(cap)}
 
 
 def merge_fields(known, added, allowed, path):
@@ -187,10 +203,17 @@ def ordinary_inputs(state, observation, frame, facts, layout, vocabulary, defini
         raise ValueError("Normal recruitment requires the current timer, log and evidence")
     view = recruit_view(state, observation, layout, vocabulary, definitions, facts, combat_memory=combat_memory)
     actions = tuple(action for action in observation.actions if action.kind not in (Kind.REORDER, Kind.CANCEL, Kind.END))
-    if facts.used_actions < 100 and not actions:
+    cap = action_cap()
+    if facts.used_actions < cap and not actions:
         raise ValueError("The complete ordinary recruit options have not arrived")
+    if facts.used_actions < cap and recruit_rules().get("freeze_presses_per_turn") == 1 and any(
+            a.kind == Kind.FREEZE for a in actions):
+        if facts.freeze_presses is None and facts.used_actions:
+            raise ValueError("Freeze quota requires the turn's verified button receipts")
+        if facts.freeze_presses:
+            actions = tuple(a for a in actions if a.kind != Kind.FREEZE)
     wait = Action(Kind.END, evidence="verified_phase_wait")
-    selected = (wait,) if facts.used_actions >= 100 else (*actions, wait)
+    selected = (wait,) if facts.used_actions >= cap else (*actions, wait)
     current = replace(observation, actions=selected)
     bindings = intents(current, layout)
     unbound = set(selected) - {intent.action for intent in bindings.values()}

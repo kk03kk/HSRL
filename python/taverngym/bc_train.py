@@ -11,7 +11,7 @@ import numpy as np
 import torch
 from torch.nn import functional as F
 
-from taverngym import N_ACTIONS, OBS_CARDS, OBS_FLOATS, build_info, layout, server_rules_version
+from taverngym import N_ACTIONS, OBS_CARDS, OBS_FLOATS, build_info, hsrl_recruit_action_cap, layout, server_rules_version
 from taverngym._core import BcArena, bc_teacher_name
 from taverngym.entity_policy import EntityPolicy
 
@@ -70,7 +70,7 @@ class Demonstrations:
                 "floats": OBS_FLOATS,
                 "cards": OBS_CARDS,
                 "actions": N_ACTIONS,
-                "turn_action_cap": 100,
+                "turn_action_cap": hsrl_recruit_action_cap(),
             }
             if any(manifest.get(k) != v for k, v in expected.items()):
                 raise ValueError(f"Incompatible demonstration manifest {directory}")

@@ -287,6 +287,7 @@ def _run(root,args,run_token):
             backend.pre_press=fast.pre_press
             backend.locate_hand_grip=fast.gate.locate_hand_grip
             backend.locate_hand_press=fast.gate.locate_hand_press
+            backend.held_hand_target=fast.gate.held_hand_target
             from .interruptions import InterruptionGuard
             ocr=getattr(args,'lobby_ocr',None)
             if ocr is None and getattr(args,'prewarmed_ocr',None) is not None:
@@ -472,7 +473,7 @@ def _run(root,args,run_token):
                         time.sleep(.15);continue
                     while controller.pending:
                         outcome=controller.poll_pending(dict(game_id=data['game_id'],revision=data['revision'],client=data))
-                        if outcome not in ('applied','expired_unsent_input','externally_resolved_choice','externally_resolved_hero','externally_resolved_play'):break
+                        if outcome not in ('applied','expired_unsent_input','externally_resolved_choice','externally_resolved_hero','externally_resolved_play','externally_resolved_activation'):break
                     unresolved=bool(controller.pending)
                     closed_unresolved=unresolved
                     if unresolved:controller.close_game(data,out,proof)
@@ -538,6 +539,17 @@ def _run(root,args,run_token):
                              recovery_choice=reader.state.choice,
                              recovery_submission=reader.state.last_option_submission,
                              recovery_submissions=reader.state.recent_option_submissions)
+                    if (data.get('reconnected_setup') and controller.pending[0].game_id!=data['game_id']
+                            and not reader.live_tail_current()):
+                        time.sleep(.02)
+                        continue
+                    if controller.waiting_for_reconnect_turn(raw):
+                        reset_admission(controller,fast)
+                        last_decision=None
+                        if controller.pending:
+                            report('waiting for new recruit after reconnect; previous input retained',data)
+                            time.sleep(.08)
+                        continue
                     pending_kind=controller.pending[0].binding.kind
                     outcome=controller.poll_pending(raw,live_tail_current=reader.live_tail_current)
                     if fast and pending_kind=='refresh' and outcome=='applied':
@@ -601,9 +613,9 @@ def _run(root,args,run_token):
                     if outcome=='duplicate_gesture_suppressed':
                         report(outcome,data);time.sleep(.25);continue
                     if outcome in ('applied','context_changed','expired_unsent_input','expired_unresolved_move','expired_closed_turn_spell',
-                                   'expired_closed_turn_input',
+                                   'expired_closed_turn_input','reconciled_wrong_purchase',
                                    'externally_reconciled','expired_unverified_purchase',
-                                   'externally_resolved_hero','externally_resolved_choice','externally_resolved_play'):
+                                   'externally_resolved_hero','externally_resolved_choice','externally_resolved_play','externally_resolved_activation'):
                         if getattr(policy,'fresh_match_only',False) and outcome.startswith('externally_resolved'):
                             policy.invalidate(outcome)
                         last_decision=None
@@ -634,7 +646,7 @@ def _run(root,args,run_token):
                     new_action=True
                     try:outcome=controller.tick(snapshot,before_send=guard)
                     finally:new_action=False
-                    if outcome in ('duplicate_gesture_suppressed','waiting_control_settle','waiting_for_choice_retry'):
+                    if outcome in ('duplicate_gesture_suppressed','waiting_control_settle','waiting_for_action_retry'):
                         # This state may become dispatchable as the cooldown elapses.
                         last_decision=None
                     elif outcome!='dry_run' or not args.enable_input:
@@ -644,8 +656,8 @@ def _run(root,args,run_token):
                     if control and requested=='run':
                         control.publish('running','match',turn=data.get('turn'))
                 if outcome=='retry_unsent':last_decision=None
-                if outcome=='choice_unsent_attempts_exhausted' and control and requested=='run':
-                    control.publish('waiting',outcome,pending=bool(controller.pending),turn=data.get('turn'))
+                if outcome=='waiting_for_action_retry' and control and requested=='run':
+                    control.publish('waiting','action_retry',pending=bool(controller.pending),turn=data.get('turn'))
                 report(controller.halted if outcome=='halted' and controller.halted else outcome,data,snapshot)
                 if controller.halted and controller.halted!='input interrupted; delivery unknown':break
                 if overlap_receipts and outcome in ('sent','branch_sent','target_sent','confirm_sent'):

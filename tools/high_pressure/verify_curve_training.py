@@ -55,6 +55,8 @@ def main(work, release, execution, single_execution=False, receipt_file="preflig
         ctx.trainer.game_metrics = count_games
         began = time.monotonic()
         batch, metrics = play(ctx, state['next_game_seed'], work / f'verify-{mode}-failure.json')
+        if hasattr(ctx, 'finish_rollout'):
+            ctx.finish_rollout(metrics)
         seconds = time.monotonic() - began
         ctx.trainer.game_metrics = measure
         final_rng = torch.random.get_rng_state(), torch.cuda.get_rng_state()
@@ -102,7 +104,7 @@ if __name__ == '__main__':
     parser.add_argument('work', type=Path)
     parser.add_argument('--release', type=Path, required=True)
     parser.add_argument('--execution', choices=('core-graph', 'core-head-graph', 'coalesced-eager', 'core-packed',
-                                                'core-cache', 'microbatch-graph'),
+                                                'core-cache', 'microbatch-graph', 'v3-throughput'),
                         default='core-graph')
     parser.add_argument('--single-execution', action='store_true')
     parser.add_argument('--receipt', default='preflight.json')
