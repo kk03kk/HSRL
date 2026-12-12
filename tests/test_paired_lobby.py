@@ -42,3 +42,21 @@ def test_hero_comparison_stays_within_seat():
     assert hero_transitions({0: dict(warband=dict(installed=frames))}) == {
         3: {"pairs": 2, "changed": 1}
     }
+
+
+def test_clustered_interval():
+    rows = {i: dict(seat=0, lobby=mask, rank=4, rounds=[])
+            for i, mask in enumerate([31, 31, 47, 47])}
+    after = {i: dict(row, rank=3 if i < 2 else 5) for i, row in rows.items()}
+    groups = compare(rows, after)
+    assert groups["all"]["lobby_ci95"] == pytest.approx([-1.96, 1.96])
+    assert groups["mech"]["lobby_ci95"] is None
+
+
+def test_focal_poison_excludes_opponent_events():
+    from tools.hsrl_score.replay_exposure import summarize
+
+    board = [{"kw": 48, "bonus_kw": 16}, {"kw": 0, "bonus_kw": 32}, {"kw": 2, "bonus_kw": 8}]
+    rows = {1: {"seat": 0, "rank": 1, "terminal": {"board": board},
+                "warband": {"installed": [], "focal_combats": []}}}
+    assert summarize(rows)["terminal_poison_histogram"] == {2: 1}

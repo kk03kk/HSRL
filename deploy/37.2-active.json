@@ -1,7 +1,7 @@
 {
-  "simulation_release": "deploy/37.2.2-lv5-eval.json",
+  "simulation_release": "deploy/37.2.2-human-40909.json",
   "next_training": null,
-  "previous_simulation_release": "deploy/37.2.1-v40-nine.json",
+  "previous_simulation_release": "deploy/37.2.2-lv5-eval.json",
   "development_recruit_rules": "deploy/37.2-recruit-150.json",
   "audit": "artifacts/audits/37.2-official-258741-SgCc8Jbh",
   "model": "B24-P6",
@@ -14,5 +14,5 @@
   "development_audit": "artifacts/audits/37.2-calibrated-development-HD4QsyHM",
   "development_banks_sha256": "d14e4b8b4f08a202d70f819a1518a4356ba57486337dc0a625c1830ca3a109a8",
   "development_seeds_sha256": "49696f7d92d7c4935a95a60db333f557f3fe316716efcde8f6b81bee5ed84d42",
-  "research_status": "deploy/37.2.2-lv5.json"
+  "research_status": "deploy/37.2.2-human-40909.json"
 }

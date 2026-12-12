@@ -100,6 +100,16 @@ def compare(left, right):
         result[group] = dict(before=describe([left[s] for s in seeds]),
                              after=describe([right[s] for s in seeds]),
                              gain=mean(diff), ci95=[mean(diff)-half, mean(diff)+half])
+        # Intercept-only sandwich variance with finite-cluster correction.
+        gain = mean(diff)
+        residuals = Counter()
+        for seed, delta in zip(seeds, diff):
+            residuals[left[seed]["lobby"]] += delta - gain
+        n = len(residuals)
+        result[group].update(lobbies=n, lobby_ci95=None)
+        if n > 1:
+            width = 1.96 * sqrt(n / (n - 1) * sum(x*x for x in residuals.values())) / len(diff)
+            result[group]["lobby_ci95"] = [gain - width, gain + width]
     return result
 
 
