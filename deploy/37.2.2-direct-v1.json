@@ -6,7 +6,7 @@
     335
   ],
   "rules": "37.2.2-hsrl",
-  "training_submitted": false,
+  "training_submitted": true,
   "private_root": "artifacts/audits/37.2.2-direct-v1",
   "source_counts": {
     "holdout": 651,
@@ -3004,7 +3004,9 @@
     "smoke": 1312240,
     "assembly": 1312237,
     "cpu_optimizer": 1312215,
-    "missing_provenance_preflight": 1312175
+    "missing_provenance_preflight": 1312175,
+    "preflight": 1313142,
+    "train": 1313144
   },
   "stage": "train-ready",
   "parent": 40909,
@@ -3048,5 +3050,13 @@
     "games_per_second": 24.974846618479148,
     "combat_cutoff_replacements": 0,
     "turn_limit_replacements": 0
+  },
+  "submission": {
+    "time": "2026-12-12T18:11:35+08:00",
+    "state_at_handoff": "PENDING",
+    "reason": "Resources",
+    "limit_seconds": 10800,
+    "source_commit": "46ef777de425f63cfcbb5803c93cd1a32e61a702",
+    "monitor": "user"
   }
 }
