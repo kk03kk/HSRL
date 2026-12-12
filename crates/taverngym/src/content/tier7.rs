@@ -270,7 +270,11 @@ pub fn scripts() -> Vec<(&'static str, Script)> {
                         m.counter = 1 - armed;
                     }
                     let mult = if me.golden { 3 } else { 2 };
-                    let base = if crate::config::SEASON15 { 30i32 } else { 20i32 };
+                    let base = if crate::config::SEASON15 {
+                        30i32
+                    } else {
+                        20i32
+                    };
                     let extra = |v: i32| {
                         base.saturating_add(v.saturating_add(base).saturating_mul(mult - 1))
                     };

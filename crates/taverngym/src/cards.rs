@@ -67,6 +67,18 @@ pub type CardRepr = u32;
 pub struct CardId(pub CardRepr);
 
 impl CardId {
+    /// Preserve the instance bits in either wire format.
+    pub fn raw_u32(self) -> u32 {
+        #[cfg(feature = "season15")]
+        {
+            self.0
+        }
+        #[cfg(not(feature = "season15"))]
+        {
+            u32::from(self.0)
+        }
+    }
+
     // The 37.0.3 wire encoding stays 12+4 bits. Season 15 uses 16+4 bits,
     // because 4,288 definitions no longer fit in 12 bits.
     const BASE_BITS: u32 = if crate::config::SEASON15 { 16 } else { 12 };
@@ -324,12 +336,23 @@ impl CardDb {
         for (i, c) in raw.cards.iter().enumerate() {
             by_id.insert(c.id.clone(), CardId(i as CardRepr));
         }
-        for (i, c) in raw.cards.iter().enumerate().filter(|(_, c)| !c.official_id.is_empty()) {
-            by_id.entry(c.official_id.clone()).or_insert(CardId(i as CardRepr));
+        for (i, c) in raw
+            .cards
+            .iter()
+            .enumerate()
+            .filter(|(_, c)| !c.official_id.is_empty())
+        {
+            by_id
+                .entry(c.official_id.clone())
+                .or_insert(CardId(i as CardRepr));
         }
         for (alias, stable) in &raw.aliases {
             let id = *by_id.get(stable).expect("release alias has no stable card");
-            assert_eq!(*by_id.entry(alias.clone()).or_insert(id), id, "ambiguous release alias {alias}");
+            assert_eq!(
+                *by_id.entry(alias.clone()).or_insert(id),
+                id,
+                "ambiguous release alias {alias}"
+            );
         }
         let lookup = |s: &str| {
             if s.is_empty() {
@@ -370,8 +393,16 @@ impl CardDb {
                     tier: c.tier,
                     atk: c.atk,
                     hp: c.hp,
-                    armor: if crate::config::SEASON15 && c.id == "TB_BaconShop_HERO_29" { 12 } else { c.armor },
-                    cost: if crate::config::SEASON15 && c.id == "TB_BaconShop_HP_104" { 0 } else { c.cost },
+                    armor: if crate::config::SEASON15 && c.id == "TB_BaconShop_HERO_29" {
+                        12
+                    } else {
+                        c.armor
+                    },
+                    cost: if crate::config::SEASON15 && c.id == "TB_BaconShop_HP_104" {
+                        0
+                    } else {
+                        c.cost
+                    },
                     races,
                     assoc,
                     lobby_req: c

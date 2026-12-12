@@ -42,6 +42,23 @@ def describe(rows):
     return result
 
 
+def hero_transitions(rows):
+    """Compare the same replay seat across consecutive turns in a game."""
+    counts = {}
+    for row in rows.values():
+        frames = row["warband"]["installed"]
+        heroes = {(f["turn"], f["seat"]): f["hero"] for f in frames}
+        if len(heroes) != len(frames):
+            raise ValueError("Duplicate installed seat and turn")
+        for (turn, seat), hero in heroes.items():
+            prior = heroes.get((turn - 1, seat))
+            if prior is not None and hero is not None:
+                c = counts.setdefault(turn, Counter())
+                c["pairs"] += 1
+                c["changed"] += int(hero != prior)
+    return counts
+
+
 def installed_specialists(rows, manifest):
     """Count installed boards, including seats the focal player never fought."""
     turns = manifest["splits"]["holdout"]["turns"]
@@ -96,6 +113,7 @@ if __name__ == "__main__":
     if a[0] != b[0] or len(a[2]) != args.games or args.games < 2:
         parser.error("Different contracts or unexpected game count")
     result = dict(contract=a[0], policies=[a[1], b[1]], groups=compare(a[2], b[2]))
+    result["hero_transitions"] = hero_transitions(b[2])
     if args.manifest:
         manifest = json.loads(args.manifest.read_bytes())
         if manifest["splits"]["holdout"]["sha256"] != b[0][1]:

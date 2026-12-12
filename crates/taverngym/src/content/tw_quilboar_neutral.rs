@@ -136,7 +136,11 @@ pub fn scripts() -> Vec<(&'static str, Script)> {
                         && played.source != me.eid
                         && played.races.intersects(Races::ELEMENTAL)
                     {
-                        let (a, h) = if crate::config::SEASON15 { (6, 6) } else { (4, 3) };
+                        let (a, h) = if crate::config::SEASON15 {
+                            (6, 6)
+                        } else {
+                            (4, 3)
+                        };
                         tavern_this_game(c, me.side, a * me.g(), h * me.g());
                     }
                 }),
@@ -413,23 +417,27 @@ pub fn scripts() -> Vec<(&'static str, Script)> {
         (
             "BG34_Giant_605",
             Script {
-                avenge: Some(if crate::config::SEASON15 { (3, 3, |c, me| {
-                    let own = db().normal_of(me.card);
-                    let cands = minor_timewarp(c, |d| d.cost == 1 && d.cid != own);
-                    for _ in 0..me.g() {
-                        if let Some(&card) = c.g.rng.pick(&cands) {
-                            c.give_card(me.side, card);
+                avenge: Some(if crate::config::SEASON15 {
+                    (3, 3, |c, me| {
+                        let own = db().normal_of(me.card);
+                        let cands = minor_timewarp(c, |d| d.cost == 1 && d.cid != own);
+                        for _ in 0..me.g() {
+                            if let Some(&card) = c.g.rng.pick(&cands) {
+                                c.give_card(me.side, card);
+                            }
                         }
-                    }
-                }) } else { (4, 4, |c, me| {
-                    let own = db().normal_of(me.card);
-                    let cands = minor_timewarp(c, |d| d.cost == 1 && d.cid != own);
-                    for _ in 0..me.g() {
-                        if let Some(&card) = c.g.rng.pick(&cands) {
-                            c.give_card(me.side, card);
+                    })
+                } else {
+                    (4, 4, |c, me| {
+                        let own = db().normal_of(me.card);
+                        let cands = minor_timewarp(c, |d| d.cost == 1 && d.cid != own);
+                        for _ in 0..me.g() {
+                            if let Some(&card) = c.g.rng.pick(&cands) {
+                                c.give_card(me.side, card);
+                            }
                         }
-                    }
-                }) }),
+                    })
+                }),
                 ..E
             },
         ),
@@ -474,7 +482,8 @@ pub fn scripts() -> Vec<(&'static str, Script)> {
                     }
                     let own = db().normal_of(me.card);
                     let cands = minor_timewarp(c, |d| {
-                        d.kind == crate::cards::CardKind::Minion && d.cid != own
+                        d.kind == crate::cards::CardKind::Minion
+                            && d.cid != own
                             && d.id != "PRE15_135968"
                             && !d.text.contains("Mission:")
                     });

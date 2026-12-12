@@ -165,8 +165,8 @@ impl Game {
         {
             return Err("not enough recruitment actions to choose the spell target");
         }
-        let hand_was_full = crate::config::SEASON15
-            && self.players[p].hand.len() >= self.cfg.hand_size;
+        let hand_was_full =
+            crate::config::SEASON15 && self.players[p].hand.len() >= self.cfg.hand_size;
         self.players[p].actions_this_turn += 1;
         let r = self.apply_inner(p, a);
         if r.is_err() {

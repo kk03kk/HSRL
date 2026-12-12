@@ -133,9 +133,16 @@ pub enum Event {
         eid: EntityId,
     },
     /// Damage absorbed by a Divine Shield hit (including non-final hits).
-    DamagePrevented { side: Side, eid: EntityId, amount: i32 },
+    DamagePrevented {
+        side: Side,
+        eid: EntityId,
+        amount: i32,
+    },
     /// A minion remained on the board when a real combat ended.
-    CombatSurvived { side: Side, eid: EntityId },
+    CombatSurvived {
+        side: Side,
+        eid: EntityId,
+    },
     /// A summon could not fit the warband.
     ExcessSummon {
         side: Side,

@@ -35,7 +35,11 @@ fn mission_goal(card: CardId) -> Option<i32> {
 
 pub(crate) fn mission_progress(m: &Minion) -> f32 {
     mission_goal(m.card).map_or(0.0, |goal| {
-        if m.counter < 0 { 1.0 } else { m.counter.clamp(0, goal) as f32 / goal as f32 }
+        if m.counter < 0 {
+            1.0
+        } else {
+            m.counter.clamp(0, goal) as f32 / goal as f32
+        }
     })
 }
 
@@ -46,7 +50,9 @@ fn merge_mission(golden: &mut Minion, parts: &[Minion]) {
 }
 
 fn mission(c: &mut Ctx, me: Me, progress: i32) -> bool {
-    let Some(goal) = mission_goal(me.card) else { return false };
+    let Some(goal) = mission_goal(me.card) else {
+        return false;
+    };
     let Some(before) = c.minion(me.eid).map(|m| m.counter) else {
         return false;
     };
@@ -288,10 +294,13 @@ pub(super) fn scripts() -> Vec<(&'static str, Script)> {
         ("PRE15_136260", E), // The alternate cost is in Game::shop_minion_price.
         (
             BLESSING,
-            spell(|c, me, _| {
-                let stats = 1i32.saturating_add(c.spell_bonus);
-                grow_beasts(c, me.side, stats, stats);
-            }, TargetSpec::None),
+            spell(
+                |c, me, _| {
+                    let stats = 1i32.saturating_add(c.spell_bonus);
+                    grow_beasts(c, me.side, stats, stats);
+                },
+                TargetSpec::None,
+            ),
         ),
         (
             DRAGONSTORM,
@@ -362,7 +371,11 @@ pub(super) fn scripts() -> Vec<(&'static str, Script)> {
                     let tier = c.tier(me.side);
                     for _ in 0..2 {
                         if let Some(card) = c.random_spell_to_cast(|d| d.tier <= tier) {
-                            let bonus = if is_stat_tavern_spell(card) { c.spell_bonus } else { 0 };
+                            let bonus = if is_stat_tavern_spell(card) {
+                                c.spell_bonus
+                            } else {
+                                0
+                            };
                             cast_prefer(c, me.side, card, 0, eid, bonus);
                         }
                     }
@@ -487,7 +500,8 @@ fn minion_scripts() -> Vec<(&'static str, Script)> {
             "PRE15_135479",
             Script {
                 activate: Some((0, TargetSpec::HandStatSpell, |c, me, target| {
-                    if let Some(hand) = c.player(me.side)
+                    if let Some(hand) = c
+                        .player(me.side)
                         .and_then(|p| p.hand.iter_mut().find(|h| h.hid == target))
                     {
                         hand.spell_bonus = hand.spell_bonus.saturating_add(3 * me.g());
@@ -663,8 +677,9 @@ fn minion_scripts() -> Vec<(&'static str, Script)> {
                 on_event: Some(|c, me, e| {
                     let advances = match e {
                         Event::GemPlayed { side, target } => *side == me.side && *target == me.eid,
-                        Event::SpellCast { side, card, target, .. } =>
-                            *side == me.side && *target == me.eid && !super::is_blood_gem(*card),
+                        Event::SpellCast {
+                            side, card, target, ..
+                        } => *side == me.side && *target == me.eid && !super::is_blood_gem(*card),
                         _ => false,
                     };
                     if advances && mission(c, me, 1) {

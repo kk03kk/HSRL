@@ -278,7 +278,7 @@ impl<'a> Plan<'a> {
             TICH => {
                 24.0 + 4.0 * f32::from(self.rewinds > 0)
                     + 6.0 * f32::from(self.judge > 0)
-                    + 3.0 * m.counter.max(0).min(14) as f32
+                    + 3.0 * m.counter.clamp(0, 14) as f32
             }
             DRAKKARI if self.tich || self.ready(TICH) => {
                 18.0 + if self.game.turn <= 11 { 7.0 } else { 0.0 } + 3.0 * f32::from(m.golden)
@@ -777,7 +777,7 @@ impl<'a> Plan<'a> {
         }
         match normal_id(m.card) {
             PRIVATEER if self.rogers => 36.0,
-            TICH => 30.0 + m.counter.max(0).min(12) as f32,
+            TICH => 30.0 + m.counter.clamp(0, 12) as f32,
             JUDGE if self.rewinds > 0 => 35.0,
             ROGERS => 33.0,
             ASHEN if self.batty => 32.0,

@@ -505,12 +505,28 @@ pub fn scripts() -> Vec<(&'static str, Script)> {
         (
             "TB_BaconShop_HP_104",
             Script {
-                flags: if crate::config::SEASON15 { flag::PASSIVE } else { 0 },
-                hero_power: if crate::config::SEASON15 { None } else { Some(|_, _, _| {}) },
-                hero_power_uses: if crate::config::SEASON15 { 0 } else { E.hero_power_uses },
+                flags: if crate::config::SEASON15 {
+                    flag::PASSIVE
+                } else {
+                    0
+                },
+                hero_power: if crate::config::SEASON15 {
+                    None
+                } else {
+                    Some(|_, _, _| {})
+                },
+                hero_power_uses: if crate::config::SEASON15 {
+                    0
+                } else {
+                    E.hero_power_uses
+                },
                 end_of_turn: Some(|c, me| {
-                    if !crate::config::SEASON15 && !c.player_ref(me.side)
-                        .and_then(|p| p.power_of(me.card)).is_some_and(|h| h.uses_turn > 0) {
+                    if !crate::config::SEASON15
+                        && !c
+                            .player_ref(me.side)
+                            .and_then(|p| p.power_of(me.card))
+                            .is_some_and(|h| h.uses_turn > 0)
+                    {
                         return;
                     }
                     for _ in 0..c.g.turn {

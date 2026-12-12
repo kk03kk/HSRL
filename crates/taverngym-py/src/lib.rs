@@ -62,12 +62,14 @@ impl PyWarbandBank {
         py.detach(|| {
             let path = std::path::Path::new(&path);
             match t12_pool.as_deref() {
-                Some(pool) => taverngym::warband::Bank::open_with_t12(path, std::path::Path::new(pool)),
+                Some(pool) => {
+                    taverngym::warband::Bank::open_with_t12(path, std::path::Path::new(pool))
+                }
                 None => taverngym::warband::Bank::open(path),
             }
         })
-            .map(|bank| Self(std::sync::Arc::new(bank)))
-            .map_err(PyValueError::new_err)
+        .map(|bank| Self(std::sync::Arc::new(bank)))
+        .map_err(PyValueError::new_err)
     }
 }
 
@@ -108,11 +110,16 @@ impl PyBcArena {
         let lobby_masks = match lobby_masks {
             Some(masks) => {
                 if fixed_lobby.is_some() || masks.len() != seeds.len() {
-                    return Err(PyValueError::new_err("provide one lobby mask per game, without fixed_lobby"));
+                    return Err(PyValueError::new_err(
+                        "provide one lobby mask per game, without fixed_lobby",
+                    ));
                 }
-                let indexed: std::collections::HashMap<_, _> = seeds.iter().copied().zip(masks).collect();
+                let indexed: std::collections::HashMap<_, _> =
+                    seeds.iter().copied().zip(masks).collect();
                 if indexed.len() != seeds.len() {
-                    return Err(PyValueError::new_err("duplicate game seed in lobby mapping"));
+                    return Err(PyValueError::new_err(
+                        "duplicate game seed in lobby mapping",
+                    ));
                 }
                 Some(std::sync::Arc::new(indexed))
             }

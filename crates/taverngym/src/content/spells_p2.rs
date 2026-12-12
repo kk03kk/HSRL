@@ -421,7 +421,11 @@ pub fn scripts() -> Vec<(&'static str, Script)> {
                     .find(|m| m.alive())
                     .map(|m| (m.atk, m.hp));
                 if let (Some(t), Some((a, h))) = (c.leftmost(me.side), foe) {
-                    c.buff(t, a.saturating_add(c.spell_bonus), h.saturating_add(c.spell_bonus));
+                    c.buff(
+                        t,
+                        a.saturating_add(c.spell_bonus),
+                        h.saturating_add(c.spell_bonus),
+                    );
                 }
             }),
         ),

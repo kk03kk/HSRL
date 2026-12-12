@@ -630,7 +630,7 @@ impl<'a> Plan<'a> {
                             + 10.0 * f32::from(pirate_demon_formation(p).is_some())
                     }
                     Pirate => {
-                        p.stats.gold_spent_turn.saturating_sub(10).min(12).max(0) as f32
+                        p.stats.gold_spent_turn.saturating_sub(10).clamp(0, 12) as f32
                             + 12.0 * f32::from(on(p, "BG33_823") && on(p, "BG33_825"))
                     }
                     _ => 0.0,

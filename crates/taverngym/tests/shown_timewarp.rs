@@ -96,7 +96,14 @@ fn jungle_king_shows_its_improved_buff() {
     // The text is what the next Beast gets (a 1/1 Tabbycat).
     give(&mut g, 0, "BG_CFM_315t");
     play_last(&mut g, 0);
-    assert_eq!(stats(&g, 0)[1], if cfg!(feature = "season15") { (1 + 8, 1 + 8) } else { (1 + 8, 1 + 6) });
+    assert_eq!(
+        stats(&g, 0)[1],
+        if cfg!(feature = "season15") {
+            (1 + 8, 1 + 8)
+        } else {
+            (1 + 8, 1 + 6)
+        }
+    );
 
     set_board(&mut g, 0, &["BG34_PreMadeChamp_004_G"]);
     give(&mut g, 0, "BG28_810");
@@ -108,10 +115,7 @@ fn jungle_king_shows_its_improved_buff() {
     } else {
         "Stealth After you summon a Beast, give it +24/+18. Improves after you cast a spell."
     };
-    assert_eq!(
-        board_text(&mut g, 0).as_deref(),
-        Some(gwant)
-    );
+    assert_eq!(board_text(&mut g, 0).as_deref(), Some(gwant));
 }
 
 #[test]
@@ -291,10 +295,18 @@ fn timewarp_spells_show_the_tavern_spell_bonus() {
     set_board(&mut g, 0, &[SKELETON, LUBBER]);
     let extra = i32::from(cfg!(feature = "season15"));
     let (attack, hp) = (5 + extra, 4 + extra);
-    assert_eq!(spell_text(&mut g, RAT),
-        Some(format!("Give a minion +{attack}/+{hp}, then double its stats.")));
-    assert_eq!(spell_text(&mut g, NEW_RECRUIT),
-        Some(format!("Give minions in the Tavern +{attack}/+{hp} this game. The Tavern always has 7 cards this game.")));
+    assert_eq!(
+        spell_text(&mut g, RAT),
+        Some(format!(
+            "Give a minion +{attack}/+{hp}, then double its stats."
+        ))
+    );
+    assert_eq!(
+        spell_text(&mut g, NEW_RECRUIT),
+        Some(format!(
+            "Give minions in the Tavern +{attack}/+{hp} this game. The Tavern always has 7 cards this game."
+        ))
+    );
     give(&mut g, 0, RAT);
     cast_on(&mut g, 0, 0);
     assert_eq!(stats(&g, 0)[0], (2 * (1 + attack), 2 * (1 + hp)));
@@ -346,11 +358,22 @@ fn progress_counters_show_what_is_left() {
         )
     );
     let threshold = if cfg!(feature = "season15") { 7 } else { 8 };
-    let (norm, gold) = if cfg!(feature = "season15") { (4, 8) } else { (3, 6) };
-    for (card, spent, buff) in [(IMPFILTRATOR, 5, norm), ("BG34_PreMadeChamp_013_G", 7, gold)] {
+    let (norm, gold) = if cfg!(feature = "season15") {
+        (4, 8)
+    } else {
+        (3, 6)
+    };
+    for (card, spent, buff) in [
+        (IMPFILTRATOR, 5, norm),
+        ("BG34_PreMadeChamp_013_G", 7, gold),
+    ] {
         let left = threshold - spent;
-        assert_eq!(counter_text(&mut g, card, spent),
-            Some(format!("After you spend {threshold} Gold, give minions in the Tavern +{buff}/+{buff} this game. ({left} Gold left!)")));
+        assert_eq!(
+            counter_text(&mut g, card, spent),
+            Some(format!(
+                "After you spend {threshold} Gold, give minions in the Tavern +{buff}/+{buff} this game. ({left} Gold left!)"
+            ))
+        );
     }
 }
 
@@ -360,17 +383,23 @@ fn improved_amounts_follow_the_counter() {
     let v = if cfg!(feature = "season15") { 33 } else { 21 };
     assert_eq!(
         counter_text(&mut g, "BG34_Giant_313_G", 1).as_deref(),
-        Some(format!(
-            "The Tavern offers two extra Demons with +{v}/+{v} whenever it is Refreshed. \
+        Some(
+            format!(
+                "The Tavern offers two extra Demons with +{v}/+{v} whenever it is Refreshed. \
              (Upgrades each turn!)"
-        ).as_str())
+            )
+            .as_str()
+        )
     );
     assert_eq!(
         counter_text(&mut g, KILJAEDEN, 2).as_deref(),
-        Some(format!(
-            "The Tavern offers two extra Demons with +{v}/+{v} whenever it is Refreshed. \
+        Some(
+            format!(
+                "The Tavern offers two extra Demons with +{v}/+{v} whenever it is Refreshed. \
              (Upgrades each turn!)"
-        ).as_str())
+            )
+            .as_str()
+        )
     );
     assert_eq!(
         counter_text(&mut g, PROMO_DRAKE, 2).as_deref(),

@@ -41,7 +41,14 @@ fn sindorei_removes_only_taunt_reborn_and_resilient() {
     set_board(&mut g, 1, &["BG36_345"]);
     let eid0 = g.players[0].board[0].eid;
     let target = &mut g.players[1].board[0];
-    target.give(Kw::TAUNT.union(Kw::REBORN).union(Kw::RESILIENT).union(Kw::DIVINE_SHIELD).union(Kw::WINDFURY).union(Kw::VENOMOUS));
+    target.give(
+        Kw::TAUNT
+            .union(Kw::REBORN)
+            .union(Kw::RESILIENT)
+            .union(Kw::DIVINE_SHIELD)
+            .union(Kw::WINDFURY)
+            .union(Kw::VENOMOUS),
+    );
     let eid1 = target.eid;
     {
         let mut c = combat_ctx(&mut g);

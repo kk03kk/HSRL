@@ -111,7 +111,10 @@ fn a_gem_can_finish_the_quest_before_buffing_a_generic_body() {
     let a = choose(&g);
     g.apply(0, a).unwrap();
     assert!(g.players[0].board[0].counter < 0);
-    assert_eq!(g.players[0].stats.gem_hp, if cfg!(feature = "season15") { 8 } else { 9 });
+    assert_eq!(
+        g.players[0].stats.gem_hp,
+        if cfg!(feature = "season15") { 8 } else { 9 }
+    );
 }
 
 #[test]

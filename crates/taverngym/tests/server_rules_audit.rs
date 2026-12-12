@@ -35,7 +35,10 @@ fn november_4_server_bans_are_default_but_historical_override_is_explicit() {
     );
     for id in ["BG36_MagicItem_412", "BG36_MagicItem_412t2"] {
         // Both versions were removed from the underlying pool in Season 15.
-        assert_eq!(historical.trinket_universe.contains(&cid(id)), !cfg!(feature = "season15"));
+        assert_eq!(
+            historical.trinket_universe.contains(&cid(id)),
+            !cfg!(feature = "season15")
+        );
     }
 }
 

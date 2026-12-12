@@ -345,7 +345,11 @@ fn timewarped_evolution_takes_spell_bonus_as_well_as_target_context() {
     g.apply(0, Action::Choose(0)).unwrap();
     assert_eq!(
         (g.players[0].board[0].atk, g.players[0].board[0].max_hp),
-        if cfg!(feature = "season15") { (43, 44) } else { (33, 34) }
+        if cfg!(feature = "season15") {
+            (43, 44)
+        } else {
+            (33, 34)
+        }
     );
 }
 

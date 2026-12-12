@@ -219,7 +219,8 @@ fn purchases_expand_actual_hand_and_extra_actions_can_play_eleventh_card() {
         g.apply(0, play).unwrap();
     } else {
         assert_eq!(view["me"]["hand"][10]["extra_play_positions"][0], 0);
-        g.extra_action(0, ExtraAction::Play { hid, pos: 0 }).unwrap();
+        g.extra_action(0, ExtraAction::Play { hid, pos: 0 })
+            .unwrap();
     }
     assert_eq!(g.players[0].board.len(), 1);
     assert_eq!(g.players[0].hand.len(), 10);
@@ -272,10 +273,10 @@ fn timewarp_takes_precedence_over_retained_turn_six_trinket() {
     );
     let n = g.players[0].pending.last().unwrap().len() - 1;
     g.apply(0, Action::Choose(n)).unwrap();
-    assert_eq!(matches!(
-        g.players[0].pending.last(),
-        Some(Pending::Trinket { .. })
-    ), !taverngym::config::SEASON15);
+    assert_eq!(
+        matches!(g.players[0].pending.last(), Some(Pending::Trinket { .. })),
+        !taverngym::config::SEASON15
+    );
 }
 
 #[test]
@@ -403,7 +404,8 @@ fn minor_visit_includes_second_power_and_offers_have_fixed_shape() {
                     .iter()
                     .filter(|x| {
                         let card = db().get(x.0.card());
-                        card.id.starts_with("BG34_HeroPowerSpell_") || card.name.starts_with("Power of ")
+                        card.id.starts_with("BG34_HeroPowerSpell_")
+                            || card.name.starts_with("Power of ")
                     })
                     .count(),
                 usize::from(!major)

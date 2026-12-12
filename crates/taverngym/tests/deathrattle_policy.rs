@@ -82,7 +82,11 @@ fn golden_macaw_and_titus_trigger_a_golden_wolf_six_times() {
             g.players[0].stats.beast_bonus_atk,
             g.players[0].stats.beast_bonus_hp
         ),
-        if cfg!(feature = "season15") { (72, 72) } else { (60, 60) }
+        if cfg!(feature = "season15") {
+            (72, 72)
+        } else {
+            (60, 60)
+        }
     );
 }
 
@@ -118,11 +122,19 @@ fn full_board_rituals_turn_each_failed_summon_into_permanent_growth() {
     // Three attachments x one Skeleton (37.2.2) x two Macaw firings x three Titus triggers = 18.
     assert_eq!(
         g.players[0].board[0].atk - before[0].0,
-        if cfg!(feature = "season15") { 18 * 6 } else { 36 * 4 }
+        if cfg!(feature = "season15") {
+            18 * 6
+        } else {
+            36 * 4
+        }
     );
     assert_eq!(
         g.players[0].board[3].atk - before[3].0,
-        if cfg!(feature = "season15") { 18 * (6 + 9) } else { 36 * (4 + 6) }
+        if cfg!(feature = "season15") {
+            18 * (6 + 9)
+        } else {
+            36 * (4 + 6)
+        }
     );
 }
 

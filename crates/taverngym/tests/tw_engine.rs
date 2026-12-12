@@ -12,7 +12,10 @@ fn lubber_adds_to_the_tavern_spell_bonus() {
     set_board(&mut g, 0, &["BG34_Giant_066"]);
     assert_eq!(g.with_recruit(0, |c| c.spell_extra(0)), (bonus, bonus));
     set_board(&mut g, 0, &["BG34_Giant_066_G", "BG34_Giant_066"]);
-    assert_eq!(g.with_recruit(0, |c| c.spell_extra(0)), (3*bonus, 3*bonus));
+    assert_eq!(
+        g.with_recruit(0, |c| c.spell_extra(0)),
+        (3 * bonus, 3 * bonus)
+    );
 }
 
 #[test]

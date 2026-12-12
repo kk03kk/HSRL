@@ -3,7 +3,7 @@ import json
 
 import pytest
 
-from tools.hsrl_score.paired_lobby import compare, installed_specialists, load_panel
+from tools.hsrl_score.paired_lobby import compare, hero_transitions, installed_specialists, load_panel
 
 
 def test_grouping_and_survivors():
@@ -34,3 +34,11 @@ def test_specialist_source_turn():
     rows = {mask: dict(lobby=mask, warband=dict(installed=[board])) for mask in (31, 271)}
     counts = installed_specialists(rows, dict(splits=dict(holdout=dict(turns=turns))))
     assert counts[11] == {"outside": 1, "total": 2, "undead": 2}
+
+
+def test_hero_comparison_stays_within_seat():
+    frames = [dict(turn=t, seat=s, hero=h) for t, s, h in
+              [(2, 1, 8), (2, 2, 3), (3, 1, 3), (3, 2, 3), (5, 2, 4)]]
+    assert hero_transitions({0: dict(warband=dict(installed=frames))}) == {
+        3: {"pairs": 2, "changed": 1}
+    }

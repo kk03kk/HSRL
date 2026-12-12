@@ -69,7 +69,11 @@ pub fn scripts() -> Vec<(&'static str, Script)> {
             Script {
                 on_event: Some(|c, me, e| {
                     if matches!(e, Event::DeathrattleTriggered { side, .. } if *side == me.side) {
-                        let base = if crate::config::SEASON15 { (5, 4) } else { (3, 2) };
+                        let base = if crate::config::SEASON15 {
+                            (5, 4)
+                        } else {
+                            (3, 2)
+                        };
                         c.buff_perm(me.side, me.eid, base.0 * me.g(), base.1 * me.g());
                     }
                 }),

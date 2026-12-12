@@ -811,7 +811,7 @@ impl<'a> Plan<'a> {
         if self.invested && self.remaining <= CHURN_BUDGET {
             return -1.0;
         }
-        if self.cycling() && (self.player.gold >= price + 1 || self.bounty_on_spend(price)) {
+        if self.cycling() && (self.player.gold > price || self.bounty_on_spend(price)) {
             return base.max(2.5);
         }
         base

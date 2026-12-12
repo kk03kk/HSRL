@@ -692,11 +692,18 @@ pub struct PlayerEffect {
 
 impl PlayerEffect {
     pub fn new(card: CardId, stacks: i32) -> Self {
-        Self { card, stacks, spell_bonuses: Vec::new() }
+        Self {
+            card,
+            stacks,
+            spell_bonuses: Vec::new(),
+        }
     }
 
     pub(crate) fn spell_bonus(&self, stack: i32) -> i32 {
-        self.spell_bonuses.iter().find(|entry| entry.0 == stack).map_or(0, |entry| entry.1)
+        self.spell_bonuses
+            .iter()
+            .find(|entry| entry.0 == stack)
+            .map_or(0, |entry| entry.1)
     }
 }
 

@@ -355,7 +355,11 @@ pub fn scripts() -> Vec<(&'static str, Script)> {
                     {
                         let mut all = c.friendly(me.side);
                         all.extend(hand_stats(c, me.side).into_iter().map(|x| x.0));
-                        let (a, h) = if crate::config::SEASON15 { (3, 2) } else { (2, 2) };
+                        let (a, h) = if crate::config::SEASON15 {
+                            (3, 2)
+                        } else {
+                            (2, 2)
+                        };
                         for t in all {
                             c.buff(t, a * me.g(), h * me.g());
                         }

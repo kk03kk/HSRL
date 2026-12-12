@@ -303,7 +303,9 @@ fn ordinary() -> Vec<(&'static str, Script)> {
             "PRE15_136346",
             Script {
                 end_of_turn: Some(|c, me| {
-                    let n = me.g().saturating_add(c.minion(me.eid).map_or(0, |m| m.counter));
+                    let n = me
+                        .g()
+                        .saturating_add(c.minion(me.eid).map_or(0, |m| m.counter));
                     menagerie_buff(c, me, n.saturating_mul(4), n.saturating_mul(3), false);
                     c.counter_perm(me.side, me.eid, me.g());
                 }),
@@ -749,7 +751,9 @@ fn timewarped() -> Vec<(&'static str, Script)> {
             Script {
                 start_of_turn: Some(reset_counter),
                 on_event: Some(|c, me, e| {
-                    if let Event::SpellCast { side, card, target, .. } = e
+                    if let Event::SpellCast {
+                        side, card, target, ..
+                    } = e
                         && *side == me.side
                         && c.cast_from_hand
                         && !c.cast_hand_repeat
@@ -903,7 +907,9 @@ fn returning() -> Vec<(&'static str, Script)> {
             "BG24_003",
             Script {
                 end_of_turn: Some(|c, me| {
-                    let n = me.g().saturating_add(c.minion(me.eid).map_or(0, |m| m.counter));
+                    let n = me
+                        .g()
+                        .saturating_add(c.minion(me.eid).map_or(0, |m| m.counter));
                     buff_type(c, me.side, Races::DRAGON, n.saturating_mul(2), n);
                     c.counter_perm(me.side, me.eid, me.g());
                 }),
@@ -986,7 +992,9 @@ fn returning() -> Vec<(&'static str, Script)> {
             Script {
                 innate: Kw::CLEAVE,
                 rally: Some(|c, me, _| {
-                    if !c.friendly_where(me.side, |m| m.eid != me.eid && m.golden).is_empty()
+                    if !c
+                        .friendly_where(me.side, |m| m.eid != me.eid && m.golden)
+                        .is_empty()
                     {
                         c.give_kw(me.eid, Kw::DIVINE_SHIELD);
                     }
@@ -1125,8 +1133,7 @@ pub(super) fn historical() -> Vec<(&'static str, Script)> {
                             3
                         }
                         Event::ExcessSummon { side, races }
-                            if *side == me.side
-                                && races.intersects(Races::UNDEAD) =>
+                            if *side == me.side && races.intersects(Races::UNDEAD) =>
                         {
                             9
                         }
@@ -1190,7 +1197,9 @@ pub(super) fn historical() -> Vec<(&'static str, Script)> {
                 }),
                 listens: ev::SPELL_CAST,
                 start_of_combat: Some(|c, me| {
-                    let n = me.g().saturating_add(c.minion(me.eid).map_or(0, |m| m.counter));
+                    let n = me
+                        .g()
+                        .saturating_add(c.minion(me.eid).map_or(0, |m| m.counter));
                     let amount = n.saturating_mul(2);
                     buff_type(c, me.side, Races::DRAGON, amount, amount);
                 }),
@@ -1579,13 +1588,21 @@ fn special() -> Vec<(&'static str, Script)> {
             Script {
                 flags: flag::TURN_IN_HAND,
                 start_of_turn: Some(|c, me| {
-                    let cap = if c.player_ref(me.side).is_some_and(|p| p.tier7) { 5 } else { 4 };
+                    let cap = if c.player_ref(me.side).is_some_and(|p| p.tier7) {
+                        5
+                    } else {
+                        4
+                    };
                     if let Some(m) = c.find_any_mut(me.eid) {
                         m.counter = (m.counter + 1).min(cap);
                     }
                 }),
                 on_sell: Some(|c, me| {
-                    let cap = if c.player_ref(me.side).is_some_and(|p| p.tier7) { 7 } else { 6 };
+                    let cap = if c.player_ref(me.side).is_some_and(|p| p.tier7) {
+                        7
+                    } else {
+                        6
+                    };
                     let tier = (2 + me.data).clamp(2, cap) as u8;
                     for _ in 0..me.g() {
                         gifted(c, me, |d| d.tier == tier);
@@ -1698,9 +1715,7 @@ fn interactions() -> Vec<(&'static str, Script)> {
                         c.buff(t, 0, n);
                     }
                 }),
-                shown: Some(|_, sh| {
-                    vec![sh.g().saturating_add(sh.counter()).saturating_mul(3)]
-                }),
+                shown: Some(|_, sh| vec![sh.g().saturating_add(sh.counter()).saturating_mul(3)]),
                 flags: flag::IMPROVES,
                 ..E
             },

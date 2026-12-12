@@ -263,11 +263,25 @@ fn peggy_buffs_pirates_when_a_card_is_added() {
     let busker = db().get(cid(BUSKER));
     set_board(&mut g, 0, &[PEGGY, BUSKER, DEVILSAUR]);
     give(&mut g, 0, STRIKE_OIL);
-    let (oa, oh, da, dh) = if cfg!(feature = "season15") { (10, 7, 2, 3) } else { (10, 6, 1, 1) };
-    assert_eq!(stats(&g, 0), vec![(oa, oh), (busker.atk + da, busker.hp + dh), (8, 8)]);
+    let (oa, oh, da, dh) = if cfg!(feature = "season15") {
+        (10, 7, 2, 3)
+    } else {
+        (10, 6, 1, 1)
+    };
+    assert_eq!(
+        stats(&g, 0),
+        vec![(oa, oh), (busker.atk + da, busker.hp + dh), (8, 8)]
+    );
     set_board(&mut g, 0, &["BG34_Giant_327_G", BUSKER, DEVILSAUR]);
     give(&mut g, 0, STRIKE_OIL);
-    assert_eq!(stats(&g, 0), vec![(2 * oa, 2 * oh), (busker.atk + 2 * da, busker.hp + 2 * dh), (8, 8)]);
+    assert_eq!(
+        stats(&g, 0),
+        vec![
+            (2 * oa, 2 * oh),
+            (busker.atk + 2 * da, busker.hp + 2 * dh),
+            (8, 8)
+        ]
+    );
 }
 
 #[test]
@@ -326,7 +340,10 @@ fn collector_cleaves_and_shields_with_four_goldens() {
                 let col = g.players[0].board[0].eid;
                 let mut c = combat_ctx(&mut g);
                 run_rally(&mut c, 0, col, foe);
-                assert_eq!(c.minion(col).unwrap().has(Kw::DIVINE_SHIELD), other == golden_busker);
+                assert_eq!(
+                    c.minion(col).unwrap().has(Kw::DIVINE_SHIELD),
+                    other == golden_busker
+                );
             }
         }
     }
@@ -370,7 +387,10 @@ fn duskmaw_and_prismscale_avenge() {
         c.resolve_deaths();
         assert_eq!(st(&c, ids[0]), (18, 22));
     }
-    assert_eq!(hand_count(&g, 0, AZERITE), usize::from(!cfg!(feature = "season15")));
+    assert_eq!(
+        hand_count(&g, 0, AZERITE),
+        usize::from(!cfg!(feature = "season15"))
+    );
     if cfg!(feature = "season15") {
         let before = stats(&g, 0);
         g.apply(0, Action::EndTurn).unwrap();
@@ -400,7 +420,10 @@ fn duskmaw_and_prismscale_avenge() {
         // Two deaths: Avenge (1) twice.
         assert_eq!(c.minion(ids[0]).map(|m| (m.atk, m.hp)), Some((36, 44)));
     }
-    assert_eq!(hand_count(&g, 0, AZERITE), if cfg!(feature = "season15") { 0 } else { 2 });
+    assert_eq!(
+        hand_count(&g, 0, AZERITE),
+        if cfg!(feature = "season15") { 0 } else { 2 }
+    );
 }
 
 #[test]
@@ -418,17 +441,34 @@ fn raider_buffs_pirates_after_a_tier_4_plus_card() {
     } else {
         (14, 3, 2, 28, 12)
     };
-    assert_eq!(stats(&g, 0), vec![(base, 6), (8, 8), (busker.atk, busker.hp)]);
+    assert_eq!(
+        stats(&g, 0),
+        vec![(base, 6), (8, 8), (busker.atk, busker.hp)]
+    );
     // Tier 5 minion (a Pirate: it is in play when the effect resolves).
     give(&mut g, 0, PLUNDERER);
     play_last(&mut g, 0);
-    assert_eq!(stats(&g, 0), vec![(base + ba, 6 + bh), (8, 8), (busker.atk + ba, busker.hp + bh), (15 + ba, 5 + bh)]);
+    assert_eq!(
+        stats(&g, 0),
+        vec![
+            (base + ba, 6 + bh),
+            (8, 8),
+            (busker.atk + ba, busker.hp + bh),
+            (15 + ba, 5 + bh)
+        ]
+    );
     // Playing a Raider doesn't trigger itself, only the one already in play.
     give(&mut g, 0, "BG34_PreMadeChamp_065_G");
     play_last(&mut g, 0);
     assert_eq!(
         stats(&g, 0),
-        vec![(base + 2 * ba, 6 + 2 * bh), (8, 8), (busker.atk + 2 * ba, busker.hp + 2 * bh), (15 + 2 * ba, 5 + 2 * bh), (ga + ba, gh + bh)]
+        vec![
+            (base + 2 * ba, 6 + 2 * bh),
+            (8, 8),
+            (busker.atk + 2 * ba, busker.hp + 2 * bh),
+            (15 + 2 * ba, 5 + 2 * bh),
+            (ga + ba, gh + bh)
+        ]
     );
     // Tier 6 spell (Azerite: +2/+2 twice to all); normal Raider once, golden twice.
     give(&mut g, 0, AZERITE);

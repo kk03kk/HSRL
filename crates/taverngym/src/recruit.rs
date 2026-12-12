@@ -76,7 +76,8 @@ impl Ctx<'_> {
         let nzoth = crate::cardid!("TB_BaconShop_HERO_93_Buddy");
         match self.minion(eid) {
             Some(m) if db().normal_of(m.card) == apprentice && m.counter > 0 => {
-                script(CardId((m.counter - 1) as crate::cards::CardRepr)).map_or(TargetSpec::None, |x| x.spell_target)
+                script(CardId((m.counter - 1) as crate::cards::CardRepr))
+                    .map_or(TargetSpec::None, |x| x.spell_target)
             }
             Some(m) if m.golden && db().normal_of(m.card) == nzoth => TargetSpec::None,
             _ => s.battlecry_target,
@@ -398,12 +399,21 @@ impl Ctx<'_> {
 
     fn replace_low_tier_with_bounties(&mut self, side: Side) {
         let Some(p) = self.owner[side] else { return };
-        let tier = if self.boards[side].iter().any(|m| m.golden && m.is_card("PRE15_136304")) { 3 } else { 2 };
+        let tier = if self.boards[side]
+            .iter()
+            .any(|m| m.golden && m.is_card("PRE15_136304"))
+        {
+            3
+        } else {
+            2
+        };
         for slot in &mut self.g.players[p].shop {
             if !slot.kept && slot.item.as_minion().is_some_and(|m| m.tier <= tier) {
                 let id = crate::content::BOUNTIES[self.g.rng.below(crate::content::BOUNTIES.len())];
                 let old = std::mem::replace(&mut slot.item, Item::spell(db().id(id)));
-                if let Item::Minion(m) = old { self.g.pool.return_minion(&m); }
+                if let Item::Minion(m) = old {
+                    self.g.pool.return_minion(&m);
+                }
             }
         }
     }
@@ -662,8 +672,14 @@ impl Ctx<'_> {
             .chain(m.attached.iter().copied())
             .collect();
         let capture = crate::config::SEASON15
-            && cards.iter().any(|&c| db().normal_of(c) == crate::cardid!("PRE15_136276"));
-        let previous_sold = if capture { self.sold_minion.replace(m.clone()) } else { None };
+            && cards
+                .iter()
+                .any(|&c| db().normal_of(c) == crate::cardid!("PRE15_136276"));
+        let previous_sold = if capture {
+            self.sold_minion.replace(m.clone())
+        } else {
+            None
+        };
         for c in cards {
             if let Some(fx) = script(c).and_then(|s| s.on_sell) {
                 let golden = if c == m.card {
@@ -685,7 +701,9 @@ impl Ctx<'_> {
                 self.src = prev_src;
             }
         }
-        if capture { self.sold_minion = previous_sold; }
+        if capture {
+            self.sold_minion = previous_sold;
+        }
         self.pass_hats(side, m.eid);
         self.emit(Event::Sold {
             side,
@@ -1577,8 +1595,12 @@ impl Game {
                     return Some((price, true, Some(tapestry)));
                 }
                 if crate::config::SEASON15 && db().get(card).mech.has(Mech::BATTLECRY) {
-                    let aura: i32 = pl.board.iter().filter(|m| m.is_card("PRE15_136409"))
-                        .map(|m| if m.golden { 2 } else { 1 }).sum();
+                    let aura: i32 = pl
+                        .board
+                        .iter()
+                        .filter(|m| m.is_card("PRE15_136409"))
+                        .map(|m| if m.golden { 2 } else { 1 })
+                        .sum();
                     price = (price - pl.stats.battlecry_buy_discount - aura).max(0);
                 }
                 Some((price, health || crate::content::sargeras_ready(pl), None))
@@ -1733,9 +1755,14 @@ impl Game {
                 .find(|x| x.0 == reserve)
                 .map_or(0, |x| x.1);
         let concierge = if crate::config::SEASON15 && crate::content::is_stat_tavern_spell(card) {
-            pl.board.iter().filter(|m| m.is_card("PRE15_136300"))
-                .map(|m| if m.golden { 2 } else { 1 }).sum()
-        } else { 0 };
+            pl.board
+                .iter()
+                .filter(|m| m.is_card("PRE15_136300"))
+                .map(|m| if m.golden { 2 } else { 1 })
+                .sum()
+        } else {
+            0
+        };
         (db().get(card).cost - pl.stats.spell_discount_next - mirage - concierge).max(0)
     }
     pub fn hero_power_price(&self, p: PlayerId, slot: usize) -> Option<i32> {
@@ -2205,9 +2232,11 @@ impl Game {
         let next_frozen = !pl.shop.iter().all(|slot| slot.frozen);
         !pl.shop.is_empty()
             && !(pl.freeze_before.len() == pl.shop.len()
-                && pl.shop.iter().zip(&pl.freeze_before).all(|(slot, &(id, frozen))| {
-                    slot.sid == id && frozen == next_frozen
-                }))
+                && pl
+                    .shop
+                    .iter()
+                    .zip(&pl.freeze_before)
+                    .all(|(slot, &(id, frozen))| slot.sid == id && frozen == next_frozen))
     }
 
     pub fn freeze(&mut self, p: PlayerId) -> ActResult {
@@ -2504,8 +2533,10 @@ impl Game {
             // Legacy visits can also be closed using the slot after the last offer.
             Some(Pending::Timewarp {
                 options, chronum, ..
-            }) => (!self.cfg.timewarp_purchase_only && i == options.len())
-                || options.get(i).is_some_and(|o| o.1 <= *chronum),
+            }) => {
+                (!self.cfg.timewarp_purchase_only && i == options.len())
+                    || options.get(i).is_some_and(|o| o.1 <= *chronum)
+            }
             Some(top) => i < top.len(),
         }
     }
@@ -2734,7 +2765,7 @@ const GIFT_SELL_OR_HAND: [&str; 31] = [
 
 /// Merge a Magnetic minion into `host`: stats, keywords and scripts transfer.
 pub fn magnetize_onto(ctx: &mut Ctx, side: Side, host: EntityId, m: Minion) {
-    ctx.guard(crate::guard::Site::Magnetize, u32::from(m.card.0));
+    ctx.guard(crate::guard::Site::Magnetize, m.card.raw_u32());
     // What the magnet only has "this turn" / "until next turn" stays temporary on the host (a
     // triple inherits it the same way).
     let mut kw = Kw(m.kw.0 & !m.temp_kw.0);
@@ -2808,10 +2839,13 @@ pub fn magnetize_onto(ctx: &mut Ctx, side: Side, host: EntityId, m: Minion) {
             hm.attach(m.card, data);
             hm.extend_attachments_from(&m);
             hm.gained_dr.extend(m.gained_dr.iter().copied());
-            hm.temporary_deathrattles.extend(m.temporary_deathrattles.iter().copied());
+            hm.temporary_deathrattles
+                .extend(m.temporary_deathrattles.iter().copied());
             hm.grave_summons.extend(m.grave_summons.iter().copied());
         }
-        if crate::config::SEASON15 && let Some(hm) = ctx.minion(host) {
+        if crate::config::SEASON15
+            && let Some(hm) = ctx.minion(host)
+        {
             ctx.announce_bonus_keywords(host, Kw(hm.kw.0 & !prior.0));
         }
         // The magnet's stats are stats gained by the host.
@@ -2903,7 +2937,8 @@ pub fn discard_effects(ctx: &mut Ctx, side: Side, h: HandCard) {
 /// Lockbox, whose countdown is its spell data while `locked` stays 0 (strictly forbidden). Discard
 /// targets and random discards choose among these only.
 pub(crate) fn stat_spell_target(h: &HandCard) -> bool {
-    h.locked == 0 && matches!(h.item, Item::Spell { card, data }
+    h.locked == 0
+        && matches!(h.item, Item::Spell { card, data }
         if crate::content::is_stat_tavern_spell(card)
             || (crate::content::is_blood_gem(card) && crate::content::is_tavern_spell_instance(card, data)))
 }

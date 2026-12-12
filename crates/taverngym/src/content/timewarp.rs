@@ -50,18 +50,18 @@ fn card_ok(c: &Ctx, side: Side, d: &CardDef) -> bool {
             .any(|id| pl.has_power_id(crate::cards::db().id(id)))
     };
     const BAN_SIX: [&str; 6] = [
-        "BG26_HERO_104p", // Rock Master Voone
+        "BG26_HERO_104p",      // Rock Master Voone
         "TB_BaconShop_HP_046", // Reno Jackson
-        "BG31_HERO_005p", // Zerek, Master Cloner
-        "PRE15_136237",   // Eternus
-        "BG34_HERO_004p", // Morchie
-        "BG23_HERO_306p", // Sylvanas Windrunner
+        "BG31_HERO_005p",      // Zerek, Master Cloner
+        "PRE15_136237",        // Eternus
+        "BG34_HERO_004p",      // Morchie
+        "BG23_HERO_306p",      // Sylvanas Windrunner
     ];
     const BAN_FUTURE_FIGHTER: [&str; 9] = [
-        "BG26_HERO_104p", // Voone
+        "BG26_HERO_104p",      // Voone
         "TB_BaconShop_HP_046", // Reno
-        "BG31_HERO_005p", // Zerek
-        "BG23_HERO_306p", // Sylvanas
+        "BG31_HERO_005p",      // Zerek
+        "BG23_HERO_306p",      // Sylvanas
         "TB_BaconShop_HP_008", // Gallywix
         "TB_BaconShop_HP_054", // Millhouse
         "TB_BaconShop_HP_056", // Flurgl
@@ -115,7 +115,12 @@ fn card_ok(c: &Ctx, side: Side, d: &CardDef) -> bool {
 
 /// The cards a visit could offer this player, and the player's most common minion type
 /// (warband and hand; ties random; `Races::NONE` without typed minions).
-fn eligible(c: &mut Ctx, side: Side, major: bool, revelation: bool) -> (Vec<&'static CardDef>, Races) {
+fn eligible(
+    c: &mut Ctx,
+    side: Side,
+    major: bool,
+    revelation: bool,
+) -> (Vec<&'static CardDef>, Races) {
     let Some(p) = c.owner[side] else {
         return (vec![], Races::NONE);
     };
@@ -165,10 +170,15 @@ fn eligible(c: &mut Ctx, side: Side, major: bool, revelation: bool) -> (Vec<&'st
 
     let cands: Vec<&CardDef> = db()
         .iter()
-        .filter(|d| (d.pools.timewarp || (revelation && d.id == "BG34_Giant_207"))
-            && d.normal.is_none() && d.tier == tier)
-        .filter(|d| all || script(d.cid).is_some()
-            || (crate::config::SEASON15 && d.is_minion() && crate::script::implemented(d.cid)))
+        .filter(|d| {
+            (d.pools.timewarp || (revelation && d.id == "BG34_Giant_207"))
+                && d.normal.is_none()
+                && d.tier == tier
+        })
+        .filter(|d| {
+            all || script(d.cid).is_some()
+                || (crate::config::SEASON15 && d.is_minion() && crate::script::implemented(d.cid))
+        })
         .filter(|d| {
             // One and the same type must be in the lobby and one the player is in.
             d.tw_types.is_none() || d.tw_types.intersects(Races(lobby.0 & in_types.0))
@@ -224,7 +234,8 @@ pub fn discover_cards_from(
     minions_only: bool,
     source: Option<CardId>,
 ) -> Vec<CardId> {
-    let revelation = crate::config::SEASON15 && source.is_some_and(|id| db().normal_of(id) == cid("BG34_Treasure_953"));
+    let revelation = crate::config::SEASON15
+        && source.is_some_and(|id| db().normal_of(id) == cid("BG34_Treasure_953"));
     let (cands, most) = eligible(c, side, major, revelation);
     let cands: Vec<&CardDef> = cands
         .into_iter()
@@ -293,7 +304,9 @@ pub fn offer(c: &mut Ctx, side: Side, major: bool) -> Vec<(Item, i32)> {
             .copied()
             .filter(|d| d.kind == CardKind::Minion && d.tw_types.intersects(most))
             .filter(|d| !lead.iter().any(|x| x.cid == d.cid))
-            .filter(|d| !limit_starcraft || !is_starcraft(d) || !lead.iter().any(|x| is_starcraft(x)))
+            .filter(|d| {
+                !limit_starcraft || !is_starcraft(d) || !lead.iter().any(|x| is_starcraft(x))
+            })
             .collect();
         let Some(d) = draw(c, pool) else { break };
         lead.push(d);
@@ -360,7 +373,10 @@ pub fn offer(c: &mut Ctx, side: Side, major: bool) -> Vec<(Item, i32)> {
         }
         let has_power = |offer: &[&CardDef]| offer.iter().any(|d| is_power(d));
         let quality = |offer: &[&CardDef]| {
-            (offer.len(), crate::config::SEASON15 && !major && has_power(offer))
+            (
+                offer.len(),
+                crate::config::SEASON15 && !major && has_power(offer),
+            )
         };
         if quality(&picked) > quality(&best) {
             best = picked;
@@ -439,8 +455,8 @@ fn bought_inner(c: &mut Ctx, side: Side, item: Item) {
         return;
     }
     if c.g.cfg.experimental_mode || crate::config::SEASON15 {
-        let eternus = crate::config::SEASON15 && c.g.turn == 1
-            && c.g.players[p].hero_is("PRE15_136236");
+        let eternus =
+            crate::config::SEASON15 && c.g.turn == 1 && c.g.players[p].hero_is("PRE15_136236");
         if let Some(hid) = c.add_timewarp_purchase(side, item)
             && eternus
         {

@@ -217,7 +217,7 @@ fn play(seed: u64, bot: Bot, panel: &str, forced_races: &[&str]) -> Result<Outco
     let mut steps = 0;
     while !game.is_over() {
         let mut visited = false;
-        for p in 0..8 {
+        for (p, policy) in teacher.iter_mut().enumerate() {
             if !game.players[p].alive || game.players[p].ended_turn {
                 continue;
             }
@@ -238,8 +238,8 @@ fn play(seed: u64, bot: Bot, panel: &str, forced_races: &[&str]) -> Result<Outco
             let choice = match action {
                 Bot::Original => Some(taverngym::bot::choose_action(&mut game, p)),
                 Bot::LegacyTeacher => {
-                    teacher[p].update(&game, p);
-                    teacher[p].choose(&mut game, p, None)
+                    policy.update(&game, p);
+                    policy.choose(&mut game, p, None)
                 }
                 Bot::Warped(approach) => season15::choose(&game, p, approach),
             };

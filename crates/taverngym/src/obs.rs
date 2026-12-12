@@ -11,12 +11,14 @@ use crate::engine::{Game, Phase};
 use crate::state::{Item, Minion, Pending};
 use crate::types::{Kw, PlayerId, Races};
 
-pub const MINION_F: usize = 8 + Kw::NAMES.len() + Races::COUNT + 4 * crate::config::SEASON15 as usize;
+pub const MINION_F: usize =
+    8 + Kw::NAMES.len() + Races::COUNT + 4 * crate::config::SEASON15 as usize;
 /// Item header: present, is-minion, cost, locked, temporary, Choose-One-combined, frozen
 /// (Tavern: frozen; hand: dies if played this turn, Tomb Turning), kept from last turn
 /// (Tavern), marked (Tavern: Darkmoon Ticket; hand: linked group).
 pub const ITEM_F: usize = 9 + MINION_F + 4 * crate::config::SEASON15 as usize;
-pub const GLOBAL_F: usize = 42 - 3 * crate::config::SEASON15 as usize + Races::COUNT + 6 * crate::config::SEASON15 as usize;
+pub const GLOBAL_F: usize =
+    42 - 3 * crate::config::SEASON15 as usize + Races::COUNT + 6 * crate::config::SEASON15 as usize;
 /// Active Quests shown (present, progress / goal each).
 pub const N_QUESTS: usize = 3;
 pub const QUEST_F: usize = 2;
@@ -93,16 +95,27 @@ fn push_minion(f: &mut Vec<f32>, m: Option<&Minion>) {
         let shown = if card == crate::cardid!("BG33_823") {
             Some((10 - m.counter).max(0))
         } else if card == crate::cardid!("BG32_822") || card == crate::cardid!("BG26_523") {
-            Some((1 + i32::from(m.golden)).saturating_add(m.counter).saturating_mul(2))
+            Some(
+                (1 + i32::from(m.golden))
+                    .saturating_add(m.counter)
+                    .saturating_mul(2),
+            )
         } else {
             None
         };
-        f.extend([f32::from(shown.is_some()), shown.unwrap_or_default() as f32 / 10.0]);
+        f.extend([
+            f32::from(shown.is_some()),
+            shown.unwrap_or_default() as f32 / 10.0,
+        ]);
     }
 }
 
 fn push_item(
-    f: &mut Vec<f32>, it: Option<&Item>, cost: i32, hand: Option<&crate::state::HandCard>, flags: [bool; 5],
+    f: &mut Vec<f32>,
+    it: Option<&Item>,
+    cost: i32,
+    hand: Option<&crate::state::HandCard>,
+    flags: [bool; 5],
     costs_health: Option<bool>,
 ) {
     let locked = hand.map_or(0, |h| h.locked);
@@ -142,7 +155,10 @@ fn push_item(
     if crate::config::SEASON15 {
         f.push(hand.map_or(0, |h| h.held_gold) as f32 / 45.0);
         f.push(hand.map_or(0, |h| h.spell_bonus) as f32 / 6.0);
-        f.extend([f32::from(costs_health.is_some()), f32::from(costs_health.unwrap_or(false))]);
+        f.extend([
+            f32::from(costs_health.is_some()),
+            f32::from(costs_health.unwrap_or(false)),
+        ]);
     }
 }
 
@@ -347,7 +363,14 @@ pub fn observe_view(g: &Game, p: PlayerId, all: bool) -> Observation {
                 tickets.contains(&(s.sid as i32)),
             ]
         });
-        push_item(&mut f, s.map(|s| &s.item), price.map_or(0, |x| x.0), None, flags, price.map(|x| x.1));
+        push_item(
+            &mut f,
+            s.map(|s| &s.item),
+            price.map_or(0, |x| x.0),
+            None,
+            flags,
+            price.map(|x| x.1),
+        );
         c.push(s.map(|s| card_index(s.item.card())).unwrap_or(0));
     }
     // ---- pending options
@@ -419,11 +442,19 @@ pub fn observe_view(g: &Game, p: PlayerId, all: bool) -> Observation {
             f.extend(v);
         } else {
             let hand = match pl.pending.last() {
-                Some(Pending::Target { options, .. }) => options.get(i)
+                Some(Pending::Target { options, .. }) => options
+                    .get(i)
                     .and_then(|eid| pl.hand.iter().find(|h| h.hid == *eid)),
                 _ => None,
             };
-            push_item(&mut f, item, o.map(|x| x.2).unwrap_or(0), hand, [false; 5], None);
+            push_item(
+                &mut f,
+                item,
+                o.map(|x| x.2).unwrap_or(0),
+                hand,
+                [false; 5],
+                None,
+            );
         }
         c.push(o.map(|x| x.1).unwrap_or(0));
     }
@@ -446,7 +477,14 @@ pub fn observe_view(g: &Game, p: PlayerId, all: bool) -> Observation {
         if crate::config::SEASON15 {
             let seen = pl.scouted.get(other).map_or(0, |s| s.turn);
             let known = seen > 0 && seen <= g.turn;
-            floats.extend([f32::from(known), if known { (g.turn - seen) as f32 / 10.0 } else { 0.0 }]);
+            floats.extend([
+                f32::from(known),
+                if known {
+                    (g.turn - seen) as f32 / 10.0
+                } else {
+                    0.0
+                },
+            ]);
         }
     };
     for i in 0..N_OPP {
@@ -485,7 +523,9 @@ pub fn observe_view(g: &Game, p: PlayerId, all: bool) -> Observation {
                     0.0,
                     0.0,
                 ]);
-                if crate::config::SEASON15 { f.extend([0.0, 0.0]); }
+                if crate::config::SEASON15 {
+                    f.extend([0.0, 0.0]);
+                }
                 c.push(0);
             }
             Some(o) => {

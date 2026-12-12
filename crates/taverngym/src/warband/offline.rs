@@ -32,9 +32,12 @@ impl Continuation {
     fn new(track: &Track) -> Result<Self, String> {
         let frame = track.frames.last().ok_or("empty prefix")?;
         let mut rules = RulesConfig::hsrl();
-        rules.lobby_types = Races::NAMES.iter().enumerate()
+        rules.lobby_types = Races::NAMES
+            .iter()
+            .enumerate()
             .filter(|(i, _)| track.lobby & (1 << i) != 0)
-            .map(|(_, name)| (*name).to_owned()).collect();
+            .map(|(_, name)| (*name).to_owned())
+            .collect();
         let mut game = Game::new(mix(track.seed ^ 0x9b7e_9612_a770), rules);
         if game.lobby_races.0 != track.lobby {
             return Err(format!("lobby mismatch for source {}", track.seed));
@@ -57,12 +60,23 @@ impl Continuation {
         let p = &mut game.players[0];
         p.health = 9 + (mix(track.seed) % 21) as i32;
         p.armor = 0;
-        let tier_turns = track.frames.iter().rev()
-            .take_while(|f| f.player.tier == p.tier).count() as i32;
+        let tier_turns = track
+            .frames
+            .iter()
+            .rev()
+            .take_while(|f| f.player.tier == p.tier)
+            .count() as i32;
         let price = game.cfg.upgrade_costs[usize::from(p.tier.saturating_sub(1)).min(5)];
         p.upgrade_cost = (price - (tier_turns - 1) * game.cfg.upgrade_discount_per_turn).max(0);
         game.warband_capture = Some(Default::default());
-        Ok(Self { game, evidence: Evidence { seed: track.seed, anchor: frame.turn, ..Evidence::default() } })
+        Ok(Self {
+            game,
+            evidence: Evidence {
+                seed: track.seed,
+                anchor: frame.turn,
+                ..Evidence::default()
+            },
+        })
     }
 
     fn recruit(&mut self) -> Result<Frame, String> {
@@ -70,7 +84,9 @@ impl Continuation {
         let turn = initial.turn;
         let recorded = self.play_recruit(None);
         match recorded {
-            _ if self.game.phase == Phase::GameOver && (recorded.is_err() || !self.game.players[0].alive) => {
+            _ if self.game.phase == Phase::GameOver
+                && (recorded.is_err() || !self.game.players[0].alive) =>
+            {
                 // This source is used only if it is still alive in the sampled lobby.
                 // Replay its recruit with the same shop and RNG, choosing a legal
                 // survival alternative at the first lethal purchase, spell or power.
@@ -86,7 +102,9 @@ impl Continuation {
                     last = self.play_recruit(Some(minimum));
                     if last.is_ok() {
                         if hp != health {
-                            self.evidence.recruit_health_conditioning.push((turn, health, hp));
+                            self.evidence
+                                .recruit_health_conditioning
+                                .push((turn, health, hp));
                         }
                         break;
                     }
@@ -110,20 +128,30 @@ impl Continuation {
             let legal = game.legal_mask(0);
             if !legal[chosen.encode()] {
                 let action = chosen;
-                return Err(format!("offline continuation chose illegal {action:?} at T{turn}"));
+                return Err(format!(
+                    "offline continuation chose illegal {action:?} at T{turn}"
+                ));
             }
             let action = if let Some(floor) = reserve_health {
                 let must_choose = !game.players[0].pending.is_empty();
                 let try_action = |candidate: Action, start: &Game, minimum: i32| {
                     let mut trial = start.clone();
-                    if trial.apply(0, candidate).is_err() || !trial.players[0].alive { return None; }
+                    if trial.apply(0, candidate).is_err() || !trial.players[0].alive {
+                        return None;
+                    }
                     let p = &trial.players[0];
-                    (candidate == Action::EndTurn || (!trial.is_over() && p.health + p.armor >= minimum))
+                    (candidate == Action::EndTurn
+                        || (!trial.is_over() && p.health + p.armor >= minimum))
                         .then_some((candidate, trial))
                 };
-                let alternatives = || [chosen, Action::EndTurn].into_iter().chain(
-                    legal.iter().enumerate().filter_map(|(i, &allowed)| allowed.then(|| Action::decode(i)).flatten())
-                ).filter(|a| legal[a.encode()]);
+                let alternatives = || {
+                    [chosen, Action::EndTurn]
+                        .into_iter()
+                        .chain(legal.iter().enumerate().filter_map(|(i, &allowed)| {
+                            allowed.then(|| Action::decode(i)).flatten()
+                        }))
+                        .filter(|a| legal[a.encode()])
+                };
                 let mut next = alternatives().find_map(|action| try_action(action, game, floor));
                 if next.is_none() && must_choose {
                     next = alternatives().find_map(|action| try_action(action, game, 1));
@@ -131,9 +159,12 @@ impl Continuation {
                         let previous_health = game.players[0].health;
                         let mut alternate = game.clone();
                         alternate.players[0].health = 30;
-                        next = alternatives().find_map(|action| try_action(action, &alternate, floor));
+                        next =
+                            alternatives().find_map(|action| try_action(action, &alternate, floor));
                         if next.is_some() {
-                            self.evidence.mandatory_choice_conditioning.push((turn, previous_health));
+                            self.evidence
+                                .mandatory_choice_conditioning
+                                .push((turn, previous_health));
                             conditioned_choice = true;
                         }
                     }
@@ -143,15 +174,21 @@ impl Continuation {
                 *game = trial;
                 action
             } else {
-                game.apply(0, chosen).map_err(|e| format!("T{turn} {chosen:?}: {e}"))?;
+                game.apply(0, chosen)
+                    .map_err(|e| format!("T{turn} {chosen:?}: {e}"))?;
                 chosen
             };
             if action == Action::EndTurn {
                 break;
             }
         }
-        if game.turn != turn || game.stopped_reason.is_some() || game.truncated_recruit_contexts != 0 {
-            return Err(format!("offline recruitment did not resolve normally at T{turn}"));
+        if game.turn != turn
+            || game.stopped_reason.is_some()
+            || game.truncated_recruit_contexts != 0
+        {
+            return Err(format!(
+                "offline recruitment did not resolve normally at T{turn}"
+            ));
         }
         let mut frame = game.warband_capture.as_mut().and_then(|frames| frames[0].pop())
             .filter(|f| f.turn == turn).ok_or_else(|| {
@@ -189,17 +226,33 @@ impl Continuation {
         game.players[1].ended_turn = false;
         game.players[1].health = 30;
         game.players[1].armor = 0;
-        game.install_warband(1, opponent).map_err(|e| format!("T{} reference {opponent_seed}: {e}, phase {:?}, alive {:?}",
-            game.turn, game.phase, game.players.iter().map(|p| p.alive).collect::<Vec<_>>()))?;
-        game.turn_alive = match game.turn { 0..=10 => 6, 11..=12 => 4, 13..=14 => 3, _ => 2 };
+        game.install_warband(1, opponent).map_err(|e| {
+            format!(
+                "T{} reference {opponent_seed}: {e}, phase {:?}, alive {:?}",
+                game.turn,
+                game.phase,
+                game.players.iter().map(|p| p.alive).collect::<Vec<_>>()
+            )
+        })?;
+        game.turn_alive = match game.turn {
+            0..=10 => 6,
+            11..=12 => 4,
+            13..=14 => 3,
+            _ => 2,
+        };
         let outcome = game.simulate_combat(0, Some(1), None);
         if outcome.truncated {
-            return Err(format!("combat guard at T{} against {opponent_seed}", game.turn));
+            return Err(format!(
+                "combat guard at T{} against {opponent_seed}",
+                game.turn
+            ));
         }
         game.last_combats.clear();
         game.apply_combat_result(0, Some(1), outcome);
         let damage = game.last_combats[0].damage;
-        self.evidence.combats.push((game.turn, opponent_seed, outcome.winner, damage));
+        self.evidence
+            .combats
+            .push((game.turn, opponent_seed, outcome.winner, damage));
         if game.players[0].health <= 0 {
             self.evidence.survival_assumptions.push(game.turn);
             game.players[0].health = 1 + (mix(game.seed ^ u64::from(game.turn)) % 8) as i32;
@@ -209,7 +262,9 @@ impl Continuation {
         game.players[1].health = 30;
         game.players[1].armor = 0;
         game.players[0].last_opponent = Some(1);
-        game.players[1].seen_board.clone_from(&opponent.player.board);
+        game.players[1]
+            .seen_board
+            .clone_from(&opponent.player.board);
         game.note_scouted(0, 1);
         game.release_warband_offers(1);
         game.start_turn();
@@ -222,13 +277,23 @@ impl Continuation {
 
 fn complete(tracks: &mut [Track]) -> Result<Vec<Evidence>, String> {
     let mut players: Vec<Option<Continuation>> = (0..tracks.len()).map(|_| None).collect();
-    let first = tracks.iter().map(|t| t.frames.len()).min().ok_or("empty warband lobby")? as u32;
+    let first = tracks
+        .iter()
+        .map(|t| t.frames.len())
+        .min()
+        .ok_or("empty warband lobby")? as u32;
     for turn in first..=LOCKED_HORIZON {
         for (track, player) in tracks.iter_mut().zip(&mut players) {
             if let Some(player) = player {
-                track.frames.push(player.recruit().map_err(|e| format!("source {}: {e}", track.seed))?);
+                track.frames.push(
+                    player
+                        .recruit()
+                        .map_err(|e| format!("source {}: {e}", track.seed))?,
+                );
             } else if track.frames.len() == turn as usize && turn < LOCKED_HORIZON {
-                *player = Some(Continuation::new(track).map_err(|e| format!("source {}: {e}", track.seed))?);
+                *player = Some(
+                    Continuation::new(track).map_err(|e| format!("source {}: {e}", track.seed))?,
+                );
             }
         }
         if turn == LOCKED_HORIZON {
@@ -238,9 +303,16 @@ fn complete(tracks: &mut [Track]) -> Result<Vec<Evidence>, String> {
         let frame = |i: usize| &tracks[i].frames[turn as usize - 1];
         order.sort_by(|&a, &b| frame(a).power().total_cmp(&frame(b).power()));
         for (rank, &index) in order.iter().enumerate() {
-            let Some(player) = &mut players[index] else { continue };
-            let mut nearby: Vec<_> = order.iter().copied().skip(rank.saturating_sub(4))
-                .take(9).filter(|i| *i != index).collect();
+            let Some(player) = &mut players[index] else {
+                continue;
+            };
+            let mut nearby: Vec<_> = order
+                .iter()
+                .copied()
+                .skip(rank.saturating_sub(4))
+                .take(9)
+                .filter(|i| *i != index)
+                .collect();
             // Vary the matchup around this board's strength. All candidates are same-turn
             // native boards, including their exact positions, summons, attachables and keywords.
             if nearby.is_empty() {
@@ -251,8 +323,14 @@ fn complete(tracks: &mut [Track]) -> Result<Vec<Evidence>, String> {
             let mut last = None;
             for enemy in nearby {
                 match player.fight(tracks[enemy].seed, frame(enemy)) {
-                    Ok(()) => { last = None; break; }
-                    Err(error) => { last = Some(error); *player = baseline.clone(); }
+                    Ok(()) => {
+                        last = None;
+                        break;
+                    }
+                    Err(error) => {
+                        last = Some(error);
+                        *player = baseline.clone();
+                    }
                 }
             }
             if let Some(error) = last {
@@ -261,34 +339,78 @@ fn complete(tracks: &mut [Track]) -> Result<Vec<Evidence>, String> {
         }
     }
     for track in tracks.iter() {
-        if track.frames.len() != LOCKED_HORIZON as usize || track.frames.iter().any(|frame| {
-            frame.player.hero != track.frames[0].player.hero
-        }) {
-            return Err(format!("incomplete trajectory or changed hero from seed {}", track.seed));
+        if track.frames.len() != LOCKED_HORIZON as usize
+            || track
+                .frames
+                .iter()
+                .any(|frame| frame.player.hero != track.frames[0].player.hero)
+        {
+            return Err(format!(
+                "incomplete trajectory or changed hero from seed {}",
+                track.seed
+            ));
         }
     }
-    Ok(tracks.iter().zip(players).map(|(track, player)| player.map_or_else(|| Evidence {
-        seed: track.seed, anchor: LOCKED_HORIZON, ..Evidence::default()
-    }, |player| player.evidence)).collect())
+    Ok(tracks
+        .iter()
+        .zip(players)
+        .map(|(track, player)| {
+            player.map_or_else(
+                || Evidence {
+                    seed: track.seed,
+                    anchor: LOCKED_HORIZON,
+                    ..Evidence::default()
+                },
+                |player| player.evidence,
+            )
+        })
+        .collect())
 }
 
-pub fn build(bank: Bank, workers: usize, mut output: impl Write, mut report: impl Write) -> Result<(), String> {
+pub fn build(
+    bank: Bank,
+    workers: usize,
+    mut output: impl Write,
+    mut report: impl Write,
+) -> Result<(), String> {
     if bank.locked || workers == 0 {
         return Err("offline completion needs a v4 bank and at least one worker".into());
     }
     let mut tracks: Vec<_> = bank.tracks.into_iter().map(Some).collect();
-    let mut groups: Vec<Vec<_>> = bank.by_lobby.values().map(|ids| ids.iter()
-        .map(|&id| tracks[id].take().unwrap()).collect()).collect();
+    let mut groups: Vec<Vec<_>> = bank
+        .by_lobby
+        .values()
+        .map(|ids| ids.iter().map(|&id| tracks[id].take().unwrap()).collect())
+        .collect();
     let per_worker = groups.len().div_ceil(workers).max(1);
     let receipts = std::thread::scope(|scope| {
-        groups.chunks_mut(per_worker).map(|chunk| scope.spawn(move || {
-            chunk.iter_mut().map(|tracks| complete(tracks)).collect::<Result<Vec<_>, _>>()
-        })).collect::<Vec<_>>().into_iter().map(|task| {
-            task.join().map_err(|_| "offline continuation worker panicked".to_owned())?
-        }).collect::<Result<Vec<_>, _>>()
+        groups
+            .chunks_mut(per_worker)
+            .map(|chunk| {
+                scope.spawn(move || {
+                    chunk
+                        .iter_mut()
+                        .map(|tracks| complete(tracks))
+                        .collect::<Result<Vec<_>, _>>()
+                })
+            })
+            .collect::<Vec<_>>()
+            .into_iter()
+            .map(|task| {
+                task.join()
+                    .map_err(|_| "offline continuation worker panicked".to_owned())?
+            })
+            .collect::<Result<Vec<_>, _>>()
     })?;
-    serde_json::to_writer(&mut output, &Header { schema: 2, patch: crate::server_rules_version().into(),
-        card_table: crate::cards::db().fingerprint }).map_err(|e| e.to_string())?;
+    serde_json::to_writer(
+        &mut output,
+        &Header {
+            schema: 2,
+            patch: crate::server_rules_version().into(),
+            card_table: crate::cards::db().fingerprint,
+        },
+    )
+    .map_err(|e| e.to_string())?;
     writeln!(output).map_err(|e| e.to_string())?;
     for (group, records) in groups.iter().zip(receipts.into_iter().flatten()) {
         for (track, evidence) in group.iter().zip(records) {
@@ -298,5 +420,8 @@ pub fn build(bank: Bank, workers: usize, mut output: impl Write, mut report: imp
             writeln!(report).map_err(|e| e.to_string())?;
         }
     }
-    output.flush().and_then(|()| report.flush()).map_err(|e| e.to_string())
+    output
+        .flush()
+        .and_then(|()| report.flush())
+        .map_err(|e| e.to_string())
 }

@@ -178,7 +178,6 @@ fn continuation_requires_an_explicit_valid_first_side_and_acknowledges_mode() {
     assert_eq!(run_debug(&mut game, cmd).unwrap()["after_start"], true);
 }
 
-
 #[cfg(feature = "season15")]
 #[test]
 fn hsrl_resolves_chip_damage_past_the_old_cutoff() {
@@ -202,6 +201,13 @@ fn hsrl_resolves_chip_damage_past_the_old_cutoff() {
     assert!(!resolved.truncated);
     assert_eq!(resolved.winner, 1);
     assert_eq!(resolved.damage, 8);
-    assert!(resolved.stats.iter().map(|s| u32::from(s.attacks)).sum::<u32>() > 400);
+    assert!(
+        resolved
+            .stats
+            .iter()
+            .map(|s| u32::from(s.attacks))
+            .sum::<u32>()
+            > 400
+    );
     assert_eq!(game.players[1].board[0].max_hp, 39_681_657);
 }

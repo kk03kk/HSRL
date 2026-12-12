@@ -118,7 +118,11 @@ impl Kw {
         Kw::REBORN,
         Kw::VENOMOUS,
         Kw::WINDFURY,
-        if crate::config::SEASON15 { Kw::RESILIENT } else { Kw::STEALTH },
+        if crate::config::SEASON15 {
+            Kw::RESILIENT
+        } else {
+            Kw::STEALTH
+        },
     ];
     pub const NAMES: [&'static str; 12 + crate::config::SEASON15 as usize] = [
         "TAUNT",

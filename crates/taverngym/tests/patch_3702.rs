@@ -652,7 +652,11 @@ fn golden_last_one_repeats_on_one_target_group_and_does_not_keep_combat_improvem
             taverngym::combat::attack_now(&mut c, 0, eid);
             let mut gains: Vec<_> = (1..3).map(|i| c.boards[0][i].atk - initial[i]).collect();
             gains.sort();
-            let expect = if cfg!(feature = "season15") { [0, 24] } else { [0, 30] };
+            let expect = if cfg!(feature = "season15") {
+                [0, 24]
+            } else {
+                [0, 30]
+            };
             assert_eq!(gains, expect);
             assert_eq!(c.boards[0][0].counter, 2);
             assert_eq!(c.g.players[0].board[0].counter, 0);

@@ -26,8 +26,10 @@ pub const LIVE_BANNED_CARDS: &[&str] = &[
 
 /// December 1 launch bans, as published in Blizzard forum topic 151289.
 pub const LAUNCH_BANNED_CARDS: &[&str] = &[
-    "BG36_MagicItem_412", "BG36_MagicItem_412t2",
-    "BG34_HeroPowerSpell_017", "PRE15_136304",
+    "BG36_MagicItem_412",
+    "BG36_MagicItem_412t2",
+    "BG34_HeroPowerSpell_017",
+    "PRE15_136304",
 ];
 
 /// Which content may appear in pools.
@@ -281,10 +283,14 @@ impl Default for RulesConfig {
             pool_copies_by_tier: [15, 15, 13, 11, 9, 7, 5],
             spell_copies_by_tier: spell_copies(),
             strict_pool_tag: true,
-            excluded_cards: (if SEASON15 { LAUNCH_BANNED_CARDS } else { LIVE_BANNED_CARDS })
-                .iter()
-                .map(|id| (*id).to_owned())
-                .collect(),
+            excluded_cards: (if SEASON15 {
+                LAUNCH_BANNED_CARDS
+            } else {
+                LIVE_BANNED_CARDS
+            })
+            .iter()
+            .map(|id| (*id).to_owned())
+            .collect(),
             hero_power_discover_excluded: hero_power_discover_excluded(),
             silas_ticket_pct: 30,
             lobby_races: 5,

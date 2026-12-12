@@ -168,8 +168,16 @@ fn kthir_discards_actual_tavern_spells_and_leaves_the_goldenizer() {
 #[test]
 fn bought_ashen_stats_persist_but_frozen_tavern_stats_expire() {
     for (corruptor, ka, kh) in [
-        ("BG32_873", 1, if cfg!(feature = "season15") { 1 } else { 2 }),
-        ("BG32_873_G", 2, if cfg!(feature = "season15") { 2 } else { 4 }),
+        (
+            "BG32_873",
+            1,
+            if cfg!(feature = "season15") { 1 } else { 2 },
+        ),
+        (
+            "BG32_873_G",
+            2,
+            if cfg!(feature = "season15") { 2 } else { 4 },
+        ),
     ] {
         let mut g = fixture(4710);
         set_board(&mut g, 0, &[corruptor]);

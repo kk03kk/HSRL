@@ -116,5 +116,12 @@
       ],
       "seed_manifest": "acd0214824869d0ad2dc378a03d345b6af70d09197245cc5f1d2e83a3cd78a41"
     }
-  ]
+  ],
+  "verification_jobs": {
+    "train_holdout_and_checkpoint_sha256": 1310990,
+    "template_overlap": 1310993,
+    "rust_runtime": 1310979,
+    "rust_development": 1311077,
+    "checkpoint_and_combat_inputs": 1310995
+  }
 }

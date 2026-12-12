@@ -8,6 +8,10 @@ fn main() -> Result<(), String> {
     };
     let bank = Bank::open(Path::new(source))?;
     let workers = workers.parse().map_err(|_| "invalid worker count")?;
-    let writer = |path| File::create_new(path).map(BufWriter::new).map_err(|e| e.to_string());
+    let writer = |path| {
+        File::create_new(path)
+            .map(BufWriter::new)
+            .map_err(|e| e.to_string())
+    };
     offline::build(bank, workers, writer(target)?, writer(receipt)?)
 }

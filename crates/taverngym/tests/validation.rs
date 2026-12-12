@@ -181,7 +181,11 @@ fn t20_yshaarj_lobby_bans() {
         // The forms are banned by Tavern Tier, not by id suffix: Tier 5 = BG36_360t4 (3-hit
         // Divine Shield), Tier 6 = BG36_360t9 (Deathrattle Golem).
         let paradox = db().get(g.paradox.unwrap());
-        assert_eq!(g.universe.contains(&paradox.cid), !cfg!(feature = "season15"), "seed {seed}");
+        assert_eq!(
+            g.universe.contains(&paradox.cid),
+            !cfg!(feature = "season15"),
+            "seed {seed}"
+        );
         if deity == cid("BGFYM_011") {
             yshaarj += 1;
             assert!(
@@ -391,7 +395,8 @@ fn timewarp_offer_follows_the_official_rules() {
                 .iter()
                 .filter(|o| {
                     let card = db().get(o.0.card());
-                    card.id.starts_with("BG34_HeroPowerSpell_") || card.name.starts_with("Power of ")
+                    card.id.starts_with("BG34_HeroPowerSpell_")
+                        || card.name.starts_with("Power of ")
                 })
                 .count();
             assert_eq!(powers, usize::from(!major), "seed {seed} major {major}");

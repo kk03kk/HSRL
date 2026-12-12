@@ -46,9 +46,9 @@ mod neutral;
 mod pirates;
 mod pirates_p1;
 mod quests;
-mod secrets;
 #[cfg(feature = "season15")]
 mod season15;
+mod secrets;
 #[cfg(feature = "season15")]
 pub(crate) use season15::mission_progress;
 #[cfg(feature = "season15")]
@@ -123,7 +123,8 @@ pub const BLOOD_GEM: &str = "BG20_GEM";
 
 /// A triple keeps the best unfinished copy's progress and resets completed copies.
 pub(crate) fn merge_single_reward(golden: &mut Minion, parts: &[Minion], goal: i32) {
-    golden.counter = parts.iter()
+    golden.counter = parts
+        .iter()
         .map(|m| m.counter)
         .filter(|counter| (0..goal).contains(counter))
         .max()
@@ -135,16 +136,60 @@ pub(crate) fn merge_single_reward(golden: &mut Minion, parts: &[Minion], goal: i
 /// The preview client does not supply the stat-spell tag. Explicitly list the
 /// direct buffs and stat-granting effects shown in the preview card catalog.
 pub fn is_stat_tavern_spell(card: CardId) -> bool {
-    is_tavern_spell(card) && matches!(db().get(card).id.as_str(),
-        "BG28_168" | "BG28_169" | "BG28_503" | "BG28_520" | "BG28_607" | "BG28_698"
-        | "BG28_814" | "BG28_825" | "BG28_838" | "BG28_845" | "BG28_886" | "BG28_888"
-        | "BG28_897" | "BG28_966" | "BG31_881" | "BG31_886" | "BG31_889" | "BG32_337"
-        | "BG33_811" | "BG33_812" | "BG33_813" | "BG33_817" | "BG34_272" | "BG34_444"
-        | "BG34_889" | "BG34_990" | "BG35_149" | "BG35_912" | "BG35_951" | "BG36_624"
-        | "BG36_880" | "BG36_883" | "EBG_Spell_014" | "EBG_Spell_032" | "PRE15_136104"
-        | "PRE15_136015" | "PRE15_135223" | "PRE15_135224" | "PRE15_135225" | "PRE15_135222"
-        | "BG28_604" | "BG31_880" | "BG34_689" | "BG35_910" | "BG35_911"
-        | "BG36_246" | "BG36_301t" | "BG36_371" | "BG_TB_006" | "PRE15_136070")
+    is_tavern_spell(card)
+        && matches!(
+            db().get(card).id.as_str(),
+            "BG28_168"
+                | "BG28_169"
+                | "BG28_503"
+                | "BG28_520"
+                | "BG28_607"
+                | "BG28_698"
+                | "BG28_814"
+                | "BG28_825"
+                | "BG28_838"
+                | "BG28_845"
+                | "BG28_886"
+                | "BG28_888"
+                | "BG28_897"
+                | "BG28_966"
+                | "BG31_881"
+                | "BG31_886"
+                | "BG31_889"
+                | "BG32_337"
+                | "BG33_811"
+                | "BG33_812"
+                | "BG33_813"
+                | "BG33_817"
+                | "BG34_272"
+                | "BG34_444"
+                | "BG34_889"
+                | "BG34_990"
+                | "BG35_149"
+                | "BG35_912"
+                | "BG35_951"
+                | "BG36_624"
+                | "BG36_880"
+                | "BG36_883"
+                | "EBG_Spell_014"
+                | "EBG_Spell_032"
+                | "PRE15_136104"
+                | "PRE15_136015"
+                | "PRE15_135223"
+                | "PRE15_135224"
+                | "PRE15_135225"
+                | "PRE15_135222"
+                | "BG28_604"
+                | "BG31_880"
+                | "BG34_689"
+                | "BG35_910"
+                | "BG35_911"
+                | "BG36_246"
+                | "BG36_301t"
+                | "BG36_371"
+                | "BG_TB_006"
+                | "PRE15_136070"
+        )
 }
 
 pub fn is_tavern_spell(card: CardId) -> bool {

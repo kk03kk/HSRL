@@ -338,8 +338,15 @@ fn festergut_summons_and_gets_creations() {
 
 #[test]
 fn ghoul_acabra_buffs_after_deathrattles() {
-    let (a_base, h_base) = if cfg!(feature = "season15") { (4, 3) } else { (3, 2) };
-    for (id, a, h) in [(GHOUL, a_base, h_base), ("BG34_Giant_609_G", 2 * a_base, 2 * h_base)] {
+    let (a_base, h_base) = if cfg!(feature = "season15") {
+        (4, 3)
+    } else {
+        (3, 2)
+    };
+    for (id, a, h) in [
+        (GHOUL, a_base, h_base),
+        ("BG34_Giant_609_G", 2 * a_base, 2 * h_base),
+    ] {
         let mut g = game(12);
         set_board(&mut g, 0, &[id, GEIST, SKELETON]);
         let base = stats(&g, 0);
@@ -402,7 +409,10 @@ fn deadstomper_buffs_after_summons() {
 #[test]
 fn anubarak_after_you_play_an_undead() {
     let base_buff = if cfg!(feature = "season15") { 5 } else { 3 };
-    for (id, n) in [(ANUBARAK, base_buff), ("BG34_PreMadeChamp_083_G", 2 * base_buff)] {
+    for (id, n) in [
+        (ANUBARAK, base_buff),
+        ("BG34_PreMadeChamp_083_G", 2 * base_buff),
+    ] {
         let mut g = game(15);
         // Playing it doesn't count.
         give(&mut g, 0, id);

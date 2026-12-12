@@ -297,5 +297,9 @@ pub fn scripts() -> Vec<(&'static str, Script)> {
 }
 
 fn aphlass_attack(amount: i32) -> i32 {
-    if crate::config::SEASON15 { amount } else { 2 * amount }
+    if crate::config::SEASON15 {
+        amount
+    } else {
+        2 * amount
+    }
 }

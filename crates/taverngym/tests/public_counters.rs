@@ -22,9 +22,12 @@ fn public_counters_separate_equal_bodies_and_preserve_opponent_visibility() {
     let board = obs::GLOBAL_F + obs::N_QUESTS * obs::QUEST_F + obs::PENDING_KINDS;
     for (i, value) in [0.2, 0.8, 1.2].into_iter().enumerate() {
         let tail = board + (i + 1) * obs::MINION_F;
-        assert_eq!(&after.floats[tail-2..tail], &[1., value]);
+        assert_eq!(&after.floats[tail - 2..tail], &[1., value]);
     }
-    assert_eq!(&after.floats[obs::GLOBAL_F-3..obs::GLOBAL_F], &[0.7, 0.4, 0.3]);
+    assert_eq!(
+        &after.floats[obs::GLOBAL_F - 3..obs::GLOBAL_F],
+        &[0.7, 0.4, 0.3]
+    );
     assert_eq!(before.cards, after.cards);
     game.players[1].board[0].counter = 5;
     assert_eq!(observe(&game, 0).floats, after.floats);
@@ -33,6 +36,11 @@ fn public_counters_separate_equal_bodies_and_preserve_opponent_visibility() {
     let old = observe(&game, 0);
     game.players[0].scouted[1].turn = 8;
     let recent = observe(&game, 0);
-    let diff: Vec<_> = old.floats.iter().zip(recent.floats).filter(|(a,b)| **a != *b).collect();
+    let diff: Vec<_> = old
+        .floats
+        .iter()
+        .zip(recent.floats)
+        .filter(|(a, b)| **a != *b)
+        .collect();
     assert_eq!(diff, vec![(&0.7, 0.1)]);
 }

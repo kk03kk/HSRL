@@ -270,8 +270,16 @@ fn ashen_corruptor_rewinds_hero_damage_and_buffs_the_tavern() {
     // "After your hero takes damage, rewind it and give minions in the Tavern +1/+2 this
     // turn." Golden: "... +2/+4 this turn."
     for (corruptor, ka, kh) in [
-        ("BG32_873", 1, if cfg!(feature = "season15") { 1 } else { 2 }),
-        ("BG32_873_G", 2, if cfg!(feature = "season15") { 2 } else { 4 }),
+        (
+            "BG32_873",
+            1,
+            if cfg!(feature = "season15") { 1 } else { 2 },
+        ),
+        (
+            "BG32_873_G",
+            2,
+            if cfg!(feature = "season15") { 2 } else { 4 },
+        ),
     ] {
         let mut g = game(36_210);
         set_board(&mut g, 0, &[corruptor, WRATH_WEAVER]);
@@ -652,14 +660,22 @@ fn spark_snapper_magnetizes_a_satellite_to_a_played_mech_and_improves() {
         give(&mut g, 0, RESCUE_BOT);
         play_last(&mut g, 0);
         let m = &g.players[0].board[2];
-        assert_eq!((m.atk, m.hp), (bot.atk + 2 * k, bot.hp + 2 * k), "{snapper}");
+        assert_eq!(
+            (m.atk, m.hp),
+            (bot.atk + 2 * k, bot.hp + 2 * k),
+            "{snapper}"
+        );
         assert_eq!(m.attached.len(), 1, "{snapper}");
         assert_eq!(db().get(m.attached[0]).name, "Satellite", "{snapper}");
         // Improved: the next Satellite is one printed amount larger.
         give(&mut g, 0, RESCUE_BOT);
         play_last(&mut g, 0);
         let m = &g.players[0].board[3];
-        assert_eq!((m.atk, m.hp), (bot.atk + 4 * k, bot.hp + 4 * k), "{snapper}");
+        assert_eq!(
+            (m.atk, m.hp),
+            (bot.atk + 4 * k, bot.hp + 4 * k),
+            "{snapper}"
+        );
         // The Snapper itself gets nothing.
         assert_eq!(stats(&g, 0)[0], own, "{snapper}");
     }
@@ -712,10 +728,21 @@ fn sky_admiral_rogers_gives_a_bounty_for_nine_gold_spent() {
             assert_eq!(g.players[0].gold, thresh - spent, "{rogers}");
             assert_eq!(bounties_in_hand(&g), 0, "{rogers}: {spent} Gold spent");
         }
-        g.apply(0, if g.players[0].gold >= 3 { Action::Buy(0) } else { Action::Refresh }).unwrap();
+        g.apply(
+            0,
+            if g.players[0].gold >= 3 {
+                Action::Buy(0)
+            } else {
+                Action::Refresh
+            },
+        )
+        .unwrap();
         assert_eq!(g.players[0].gold, 0, "{rogers}");
         assert_eq!(bounties_in_hand(&g), n, "{rogers}");
-        assert_eq!(g.players[0].board[0].counter, 0, "{rogers}: {thresh} left again");
+        assert_eq!(
+            g.players[0].board[0].counter, 0,
+            "{rogers}: {thresh} left again"
+        );
     }
 }
 

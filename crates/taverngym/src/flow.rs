@@ -55,14 +55,13 @@ fn hero_fits_from(
 ) -> bool {
     let aberrations = lobby.intersects(Races::ABERRATION);
     let id = c.id.as_str();
-    !HERO_BANNED_WITH[..bans]
-        .iter()
-        .any(|(h, r)| {
-            *h == id && lobby.intersects(*r)
-                && !(SEASON15 && matches!(id, "BG34_HERO_000" | "BG34_HERO_004"))
-        })
-        && !(SEASON15 && lobby.intersects(Races::PIRATE)
-            && matches!(id, "TB_BaconShop_HERO_27" | "TB_BaconShop_HERO_49"))
+    !HERO_BANNED_WITH[..bans].iter().any(|(h, r)| {
+        *h == id
+            && lobby.intersects(*r)
+            && !(SEASON15 && matches!(id, "BG34_HERO_000" | "BG34_HERO_004"))
+    }) && !(SEASON15
+        && lobby.intersects(Races::PIRATE)
+        && matches!(id, "TB_BaconShop_HERO_27" | "TB_BaconShop_HERO_49"))
         && !(aberrations && yshaarj && YSHAARJ_HERO_BANS.contains(&id))
         && !cfg.hero_bans.iter().any(|b| b == id)
         && (!cfg.hero_type_filter || c.assoc.is_none() || c.assoc.intersects(lobby))
@@ -388,15 +387,19 @@ impl Game {
         self.turn_alive = self.alive_count();
         self.decide_pairs();
         if let Some(handoffs) = self.warband_handoff {
-            for (p, (last, turns_at_tier)) in handoffs.into_iter().enumerate().take(self.players.len()) {
+            for (p, (last, turns_at_tier)) in
+                handoffs.into_iter().enumerate().take(self.players.len())
+            {
                 if self.players[p].alive && last != 0 && t > last && self.warband_seat(p) {
                     self.warband_seats &= !(1 << p);
                     // Older captures lack this field. Apply the ordinary tier price and
                     // the observed discounts before start_turn_player applies today's.
                     let pl = &mut self.players[p];
-                    let base = self.cfg.upgrade_costs[usize::from(pl.tier.saturating_sub(1)).min(5)];
+                    let base =
+                        self.cfg.upgrade_costs[usize::from(pl.tier.saturating_sub(1)).min(5)];
                     let days = turns_at_tier.saturating_sub(1);
-                    pl.upgrade_cost = (base - days as i32 * self.cfg.upgrade_discount_per_turn).max(0);
+                    pl.upgrade_cost =
+                        (base - days as i32 * self.cfg.upgrade_discount_per_turn).max(0);
                 }
             }
         }
@@ -561,8 +564,8 @@ impl Game {
         };
         // Two separate tests: a Greater offer moved onto the Lesser turn (Marin with Ornate
         // Clock) comes that turn too, on top of the Lesser one.
-        let greater_due = (!SEASON15 || pl.greater_turn > 0)
-            && turn >= greater && !pl.greater_offered;
+        let greater_due =
+            (!SEASON15 || pl.greater_turn > 0) && turn >= greater && !pl.greater_offered;
         if !SEASON15 && turn == lesser {
             self.offer_trinkets(p, CardKind::TrinketLesser);
         }
@@ -924,7 +927,10 @@ impl Game {
         self.fight_when_all_ended_with_ghost(None);
     }
 
-    pub(crate) fn fight_when_all_ended_with_ghost(&mut self, override_ghost: Option<(&[Minion], u8)>) {
+    pub(crate) fn fight_when_all_ended_with_ghost(
+        &mut self,
+        override_ghost: Option<(&[Minion], u8)>,
+    ) {
         if self.players.iter().any(|p| p.alive && p.health <= 0) {
             self.recruit_deaths();
         } else if self.players.iter().all(|p| !p.alive || p.ended_turn) {
@@ -1058,7 +1064,11 @@ impl Game {
                         hero: pl.hero,
                         tier: pl.tier,
                         effective_health: pl.health + pl.armor,
-                        power: pl.board.iter().map(|m| i64::from(m.atk) + i64::from(m.hp)).sum(),
+                        power: pl
+                            .board
+                            .iter()
+                            .map(|m| i64::from(m.atk) + i64::from(m.hp))
+                            .sum(),
                         cards: pl.board.iter().map(|m| m.card.base()).collect(),
                     });
                 }
@@ -1095,12 +1105,17 @@ impl Game {
                 None => {
                     // Ghost: the most recently eliminated player's final warband (the exact
                     // ghost policy is unpublished).
-                    let ghost = override_ghost.map_or_else(|| {
-                        self.eliminated
-                            .last()
-                            .map(|g| (self.players[*g].last_board.clone(), self.players[*g].tier))
-                            .unwrap_or((vec![], 1))
-                    }, |(board, tier)| (board.to_vec(), tier));
+                    let ghost = override_ghost.map_or_else(
+                        || {
+                            self.eliminated
+                                .last()
+                                .map(|g| {
+                                    (self.players[*g].last_board.clone(), self.players[*g].tier)
+                                })
+                                .unwrap_or((vec![], 1))
+                        },
+                        |(board, tier)| (board.to_vec(), tier),
+                    );
                     let ghost_id = self.eliminated.last().copied();
                     self.ghost_player = ghost_id;
                     // Use a temporary owner for Avenge hand references and Reborn.
@@ -1110,7 +1125,9 @@ impl Game {
                         let (ba, bh) = self.replay_beast.map_or((0, 0), |v| v[p]);
                         (u > 0 || ba > 0 || bh > 0).then_some((p, u, ba, bh))
                     });
-                    let out = if let Some((dead, u, ba, bh)) = aura.filter(|_| override_ghost.is_none()) {
+                    let out = if let Some((dead, u, ba, bh)) =
+                        aura.filter(|_| override_ghost.is_none())
+                    {
                         let saved = self.players[dead].clone();
                         self.players[dead].board = ghost.0;
                         self.players[dead].tier = ghost.1;
@@ -1461,7 +1478,8 @@ mod pending_safety_audit {
         for turn in [10, 12] {
             game.turn = turn;
             let board = game.players[ghost].last_board.clone();
-            let mut combat = crate::engine::Ctx::new(&mut game, [vec![], board], [Some(0), None], true);
+            let mut combat =
+                crate::engine::Ctx::new(&mut game, [vec![], board], [Some(0), None], true);
             combat.ghost_of[1] = Some(ghost);
             combat.buff_perm(1, eid, 20, 20);
             combat.give_kw_perm(1, eid, Kw::DIVINE_SHIELD);

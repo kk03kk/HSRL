@@ -162,7 +162,11 @@ pub fn scripts() -> Vec<(&'static str, Script)> {
             Script {
                 on_event: Some(|c, me, e| {
                     if matches!(e, Event::CardAdded { side, .. } if *side == me.side) {
-                        let (a, h) = if crate::config::SEASON15 { (2, 3) } else { (1, 1) };
+                        let (a, h) = if crate::config::SEASON15 {
+                            (2, 3)
+                        } else {
+                            (1, 1)
+                        };
                         for _ in 0..me.g() {
                             buff_pirates(c, me.side, a, h);
                         }
@@ -234,7 +238,11 @@ pub fn scripts() -> Vec<(&'static str, Script)> {
                         && *eid != me.eid
                         && db().get(*card).tier >= 4
                     {
-                        let (a, h) = if crate::config::SEASON15 { (5, 4) } else { (3, 2) };
+                        let (a, h) = if crate::config::SEASON15 {
+                            (5, 4)
+                        } else {
+                            (3, 2)
+                        };
                         for _ in 0..me.g() {
                             buff_pirates(c, me.side, a, h);
                         }

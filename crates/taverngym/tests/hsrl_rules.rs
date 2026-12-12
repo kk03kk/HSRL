@@ -55,7 +55,10 @@ fn research_budget_allows_menus_then_only_end_turn() {
     assert!(g.apply(0, Action::EndTurn).is_err());
     assert_eq!(g.legal_actions(0), [Action::Choose(0).encode()]);
     g.apply(0, Action::Choose(0)).unwrap();
-    assert_eq!(budget(&g)[if cfg!(feature = "season15") { 0 } else { 1 }], 0.0);
+    assert_eq!(
+        budget(&g)[if cfg!(feature = "season15") { 0 } else { 1 }],
+        0.0
+    );
     assert_eq!(g.legal_actions(0), [A_END]);
     g.apply(0, Action::EndTurn).unwrap();
     assert!(!g.needs_action(0));
@@ -124,7 +127,10 @@ fn research_timewarp_has_only_affordable_purchases_and_closes_automatically() {
         chronum: 1,
         major: false,
     });
-    assert_eq!(g.legal_actions(0), [Action::Choose(1).encode(), Action::Choose(2).encode()]);
+    assert_eq!(
+        g.legal_actions(0),
+        [Action::Choose(1).encode(), Action::Choose(2).encode()]
+    );
     let before = serde_json::to_vec(&g).unwrap();
     assert!(g.apply(0, Action::Choose(3)).is_err());
     assert_eq!(serde_json::to_vec(&g).unwrap(), before);
@@ -132,7 +138,15 @@ fn research_timewarp_has_only_affordable_purchases_and_closes_automatically() {
     g.cfg.timewarp_purchase_only = false;
     let legacy = obs::observe(&g, 0);
     assert!(g.option_legal(0, 3));
-    assert_eq!(legacy.floats.iter().zip(&modern.floats).filter(|(a,b)| a != b).count(), 1);
+    assert_eq!(
+        legacy
+            .floats
+            .iter()
+            .zip(&modern.floats)
+            .filter(|(a, b)| a != b)
+            .count(),
+        1
+    );
     g.cfg.timewarp_purchase_only = true;
     g.apply(0, Action::Choose(1)).unwrap();
     assert_eq!(g.legal_actions(0), [Action::Choose(1).encode()]);

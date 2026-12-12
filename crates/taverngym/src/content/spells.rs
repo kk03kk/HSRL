@@ -193,8 +193,13 @@ pub fn scripts() -> Vec<(&'static str, Script)> {
                         c.play_gem(me.side, t);
                     } else {
                         let (a, h) = c.gem_stats(me.side);
-                        c.play_gem_sized(me.side, t, a.saturating_add(c.spell_bonus),
-                            h.saturating_add(c.spell_bonus), false);
+                        c.play_gem_sized(
+                            me.side,
+                            t,
+                            a.saturating_add(c.spell_bonus),
+                            h.saturating_add(c.spell_bonus),
+                            false,
+                        );
                     }
                     // Jewelry Box gems (data 1..3): a Quilboar also gets Taunt / Divine Shield
                     // / Reborn.

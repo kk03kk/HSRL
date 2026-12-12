@@ -51,7 +51,7 @@ fn boosted_demons(g: &Game, v: i32) -> usize {
 fn rewinder_and_archimonde_rewind_hero_damage() {
     let mut g = game(9100);
     set_board(&mut g, 0, &["BG34_Giant_300", "BG34_Giant_596", SNAKE]);
-    let health_bonus = if cfg!(feature = "season15") { 1 } else { 1 };
+    let health_bonus = 1;
     let mut expected = stats(&g, 0);
     expected[0].1 += health_bonus;
     expected[1].1 += health_bonus;
@@ -196,18 +196,39 @@ fn overfiend_buffs_demons_after_buying_a_card() {
     g.players[0].gold = 10;
     set_board(&mut g, 0, &["BG34_PreMadeChamp_011", IMP, SNAKE]);
     g.apply(0, Action::Buy(0)).unwrap();
-    let (oa, oh, da, dh, ia, ih) = if cfg!(feature = "season15") { (5, 13, 5, 5, 1, 1) } else { (7, 13, 4, 4, 2, 2) };
-    let imp_base = if cfg!(feature = "season15") { (1, 1) } else { (1, 1) };
-    assert_eq!(stats(&g, 0), vec![(oa + da, oh + dh), (imp_base.0 + da, imp_base.1 + dh), (2, 2)]);
+    let (oa, oh, da, dh, ia, ih) = if cfg!(feature = "season15") {
+        (5, 13, 5, 5, 1, 1)
+    } else {
+        (7, 13, 4, 4, 2, 2)
+    };
+    let imp_base = (1, 1);
+    assert_eq!(
+        stats(&g, 0),
+        vec![
+            (oa + da, oh + dh),
+            (imp_base.0 + da, imp_base.1 + dh),
+            (2, 2)
+        ]
+    );
     set_board(&mut g, 0, &["BG34_PreMadeChamp_011_G", IMP]);
     g.apply(0, Action::Buy(0)).unwrap();
-    assert_eq!(stats(&g, 0), vec![(2 * (oa + da), 2 * (oh + dh)), (ia + 2 * da, ih + 2 * dh)]);
+    assert_eq!(
+        stats(&g, 0),
+        vec![(2 * (oa + da), 2 * (oh + dh)), (ia + 2 * da, ih + 2 * dh)]
+    );
 }
 
 #[test]
 fn imp_filtrator_buffs_the_tavern_per_8_gold_spent() {
-    let (thresh, buff) = if cfg!(feature = "season15") { (7, 4) } else { (8, 3) };
-    for (id, v) in [("BG34_PreMadeChamp_013", buff), ("BG34_PreMadeChamp_013_G", 2 * buff)] {
+    let (thresh, buff) = if cfg!(feature = "season15") {
+        (7, 4)
+    } else {
+        (8, 3)
+    };
+    for (id, v) in [
+        ("BG34_PreMadeChamp_013", buff),
+        ("BG34_PreMadeChamp_013_G", 2 * buff),
+    ] {
         let mut g = game(9180);
         set_board(&mut g, 0, &[id]);
         g.players[0].gold = 20;

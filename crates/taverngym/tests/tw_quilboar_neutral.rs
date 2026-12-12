@@ -66,7 +66,11 @@ fn nomi_buffs_the_tavern_this_game() {
         .iter()
         .filter_map(|s| s.item.as_minion().map(|m| (m.atk, m.hp)))
         .collect();
-    let bonus = if cfg!(feature = "season15") { (18, 18) } else { (12, 9) };
+    let bonus = if cfg!(feature = "season15") {
+        (18, 18)
+    } else {
+        (12, 9)
+    };
     for (b, a) in before.iter().zip(&after) {
         assert_eq!((a.0 - b.0, a.1 - b.1), bonus);
     }
@@ -158,7 +162,10 @@ fn piper_and_gemsplitter_improve_blood_gem_attack() {
         for _ in 0..5 {
             c.damage(0, piper, 1);
         }
-        assert_eq!(c.minion(piper).unwrap().hp, if cfg!(feature = "season15") { 5 } else { 3 });
+        assert_eq!(
+            c.minion(piper).unwrap().hp,
+            if cfg!(feature = "season15") { 5 } else { 3 }
+        );
     }
     assert_eq!(g.players[0].stats.gem_atk, 3);
     assert_eq!(g.players[0].stats.gem_hp, 0);
@@ -172,7 +179,10 @@ fn piper_and_gemsplitter_improve_blood_gem_attack() {
     // The bonus shows on the next Blood Gem.
     give(&mut g, 0, GEM);
     cast_on(&mut g, 0, 0);
-    assert_eq!(stats(&g, 0)[0], (2 + 7, if cfg!(feature = "season15") { 10 } else { 8 } + 1));
+    assert_eq!(
+        stats(&g, 0)[0],
+        (2 + 7, if cfg!(feature = "season15") { 10 } else { 8 } + 1)
+    );
 }
 
 #[test]
@@ -248,7 +258,11 @@ fn geomancer_and_jazzer_improve_blood_gems() {
     assert_eq!(hand_cards(&g, 0), vec![cid(GEM)]);
     // Jazzers: 4 x +2 Health and +4 from the golden; Geomancer: +1/+1.
     assert_eq!(g.players[0].stats.gem_atk, 1);
-    let jazzer_hp = if cfg!(feature = "season15") { 18 + 1 } else { 12 + 1 };
+    let jazzer_hp = if cfg!(feature = "season15") {
+        18 + 1
+    } else {
+        12 + 1
+    };
     assert_eq!(g.players[0].stats.gem_hp, jazzer_hp);
 }
 
@@ -266,7 +280,10 @@ fn lil_quilboar_gems_your_quilboar() {
     let m = c.minion(nalaa).unwrap();
     let received = if cfg!(feature = "season15") { 3 } else { 0 };
     let base = db().get(cid(NALAA));
-    assert_eq!((m.atk, m.hp, m.gems), (base.atk + received, base.hp + received, received as u16));
+    assert_eq!(
+        (m.atk, m.hp, m.gems),
+        (base.atk + received, base.hp + received, received as u16)
+    );
     // Reborn comes back after the Deathrattle: no gems on it.
     assert_eq!(c.boards[0].len(), 3);
     assert_eq!((c.boards[0][0].atk, c.boards[0][0].hp), (5, 1));
@@ -359,7 +376,14 @@ fn traveler_gets_a_minor_timewarp_card() {
         for (i, j) in jazzers.iter().enumerate() {
             c.destroy(*j);
             c.resolve_deaths();
-            assert_eq!(c.g.players[0].hand.len(), usize::from(if cfg!(feature = "season15") { i >= 2 } else { i == 3 }));
+            assert_eq!(
+                c.g.players[0].hand.len(),
+                usize::from(if cfg!(feature = "season15") {
+                    i >= 2
+                } else {
+                    i == 3
+                })
+            );
         }
     }
     let hand = hand_cards(&g, 0);
@@ -405,7 +429,9 @@ fn zerus_transforms_and_keeps_its_stats() {
     assert_eq!(g.players[0].hand.len(), 10);
     let m = &g.players[0].board[0];
     let d = db().get(m.card);
-    assert!(d.is_golden() && db().get(d.normal.unwrap()).pools.timewarp && d.name != "Timewarped Zerus");
+    assert!(
+        d.is_golden() && db().get(d.normal.unwrap()).pools.timewarp && d.name != "Timewarped Zerus"
+    );
     assert_eq!((m.atk, m.hp), (12, 12));
 }
 
@@ -480,15 +506,33 @@ fn bloodbinder_gives_gems_and_bandit_discards_one() {
     assert_eq!(g.players[0].stats.cards_discarded, 1);
     assert_eq!(
         stats(&g, 0),
-        if cfg!(feature = "season15") { vec![(15, 11), (11, 17)] } else { vec![(16, 12), (11, 17)] }
+        if cfg!(feature = "season15") {
+            vec![(15, 11), (11, 17)]
+        } else {
+            vec![(16, 12), (11, 17)]
+        }
     );
     // The marked gems are still Blood Gems when played.
     cast_on(&mut g, 0, 0);
-    assert_eq!(stats(&g, 0)[0], if cfg!(feature = "season15") { (16, 12) } else { (17, 13) });
+    assert_eq!(
+        stats(&g, 0)[0],
+        if cfg!(feature = "season15") {
+            (16, 12)
+        } else {
+            (17, 13)
+        }
+    );
 
     // No spell in hand: the Bandit does nothing.
     let mut g = game(15);
     set_board(&mut g, 0, &[BANDIT]);
     end_turn_all(&mut g);
-    assert_eq!(stats(&g, 0), if cfg!(feature = "season15") { vec![(8, 14)] } else { vec![(7, 13)] });
+    assert_eq!(
+        stats(&g, 0),
+        if cfg!(feature = "season15") {
+            vec![(8, 14)]
+        } else {
+            vec![(7, 13)]
+        }
+    );
 }

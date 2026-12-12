@@ -179,7 +179,12 @@ fn external_pending_discover_is_resolved_without_occupying_the_pool() {
     game.turn = 1;
     let seat = 1;
     game.players[seat].pending.clear();
-    let index = game.pool.counts.iter().position(|&count| count > 0).unwrap();
+    let index = game
+        .pool
+        .counts
+        .iter()
+        .position(|&count| count > 0)
+        .unwrap();
     let card = CardId(index.try_into().unwrap());
     let initial = game.pool.counts[card.0 as usize];
     assert!(game.pool.take(card));
@@ -817,8 +822,11 @@ impl Game {
         frame: &crate::warband::board::BoardFrame,
     ) -> Result<(), String> {
         let p = &self.players[seat];
-        if self.phase != Phase::Recruit || !self.warband_seat(seat) || !p.alive
-            || p.ended_turn || !p.pending.is_empty()
+        if self.phase != Phase::Recruit
+            || !self.warband_seat(seat)
+            || !p.alive
+            || p.ended_turn
+            || !p.pending.is_empty()
         {
             return Err(format!("cannot install replay board at seat {seat}"));
         }
@@ -836,7 +844,10 @@ impl Game {
             self.players[seat].stats.undead_atk = frame.undead_atk;
             self.players[seat].hand.clear();
         }
-        if frame.beast_atk > 0 || frame.beast_hp > 0 || self.replay_beast.is_some_and(|v| v[seat] != (0, 0)) {
+        if frame.beast_atk > 0
+            || frame.beast_hp > 0
+            || self.replay_beast.is_some_and(|v| v[seat] != (0, 0))
+        {
             self.replay_beast.get_or_insert([(0, 0); 8])[seat] = (frame.beast_atk, frame.beast_hp);
             self.players[seat].hand.clear();
         }

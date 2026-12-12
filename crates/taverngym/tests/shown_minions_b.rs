@@ -137,7 +137,10 @@ fn hackerfin_counts_the_bonus_keywords_of_the_warband() {
     let expected = db().get(cid(HACKERFIN)).text.replace("+3/+2", "+9/+6");
     assert_eq!(hand_text(&mut g, 0).as_deref(), Some(expected.as_str()));
     let golden = db().get(cid("BG31_148_G")).text.replace("+6/+4", "+18/+12");
-    assert_eq!(fresh_text(&mut g, "BG31_148_G").as_deref(), Some(golden.as_str()));
+    assert_eq!(
+        fresh_text(&mut g, "BG31_148_G").as_deref(),
+        Some(golden.as_str())
+    );
     play_last(&mut g, 0);
     assert_eq!(stats(&g, 0)[..2], [(14, 11), (14, 11)]);
 }
@@ -362,9 +365,15 @@ fn hooktusk_shows_the_golden_minions_played() {
         play_last(&mut g, 0);
     }
     assert_eq!(g.players[0].stats.golden_played, 2);
-    let (who, normal) = if taverngym::config::SEASON15 { ("other ", 6) } else { ("", 3) };
+    let (who, normal) = if taverngym::config::SEASON15 {
+        ("other ", 6)
+    } else {
+        ("", 3)
+    };
     for (index, bonus) in [(0, normal), (1, 2 * normal)] {
-        let want = format!("After you Discover a card, give your {who}Pirates +{bonus}/+{bonus}. (Improved by Golden minions you played this game!)");
+        let want = format!(
+            "After you Discover a card, give your {who}Pirates +{bonus}/+{bonus}. (Improved by Golden minions you played this game!)"
+        );
         assert_eq!(board_text(&mut g, index).as_deref(), Some(want.as_str()));
     }
 }

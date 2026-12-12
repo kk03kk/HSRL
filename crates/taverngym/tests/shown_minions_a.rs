@@ -129,7 +129,9 @@ fn leviathan_shows_its_improved_attack() {
     }
     let _seasonal = taverngym::config::SEASON15;
     let improved = 9;
-    let want = format!("Whenever you summon a Beast, give it +{improved} Attack and improve this permanently.");
+    let want = format!(
+        "Whenever you summon a Beast, give it +{improved} Attack and improve this permanently."
+    );
     assert_eq!(board_text(&mut g, 0), txt(&want));
     // The debug view carries it, in both languages.
     let v = taverngym::debug::view(&g, 0);
@@ -149,7 +151,9 @@ fn leviathan_shows_its_improved_attack() {
     play_last(&mut g);
     assert_eq!(
         board_text(&mut g, 0),
-        txt(&format!("Whenever you summon a Beast, give it +{golden} Attack and improve this permanently."))
+        txt(&format!(
+            "Whenever you summon a Beast, give it +{golden} Attack and improve this permanently."
+        ))
     );
 }
 
@@ -456,7 +460,9 @@ fn counters_on_the_minion_and_on_the_player_scale_the_amounts() {
     let attack = if taverngym::config::SEASON15 { 2 } else { 4 };
     assert_eq!(
         board_text(&mut g, 2),
-        txt(&format!("Whenever you discard a card, give your Deity +{attack}/+2 and improve this."))
+        txt(&format!(
+            "Whenever you discard a card, give your Deity +{attack}/+2 and improve this."
+        ))
     );
     assert_eq!(
         board_text(&mut g, 3),

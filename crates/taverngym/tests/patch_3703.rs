@@ -19,7 +19,11 @@ fn duplicate_sous_chef_stickers_grant_only_one_extra_hero_power_use() {
     let sticker = cid("BG35_MagicItem_801");
     for copies in 0..=2 {
         g.players[0].trinkets = vec![sticker; copies];
-        let extra = if cfg!(feature = "season15") { copies as u32 } else { u32::from(copies > 0) };
+        let extra = if cfg!(feature = "season15") {
+            copies as u32
+        } else {
+            u32::from(copies > 0)
+        };
         g.players[0].powers[0].uses_turn = extra;
         assert!(g.can_hero_power(0, 0));
         g.players[0].powers[0].uses_turn = extra + 1;
@@ -47,14 +51,26 @@ fn urzul_sticker_consume_does_not_trigger_consuming_claw() {
     play_last(&mut g, 0);
     assert!(g.players[0].shop.is_empty());
     let sticker_bonus = if cfg!(feature = "season15") { 5 } else { 0 };
-    assert_eq!(stats(&g, 0)[0], (a0 + a1 + sticker_bonus, h0 + h1 + sticker_bonus));
-    assert_eq!(g.players[0].board[0].has(Kw::DIVINE_SHIELD), cfg!(feature = "season15"));
+    assert_eq!(
+        stats(&g, 0)[0],
+        (a0 + a1 + sticker_bonus, h0 + h1 + sticker_bonus)
+    );
+    assert_eq!(
+        g.players[0].board[0].has(Kw::DIVINE_SHIELD),
+        cfg!(feature = "season15")
+    );
 
     let (a2, h2) = make_shop(&mut g);
     let eater = g.players[0].board[0].eid;
     g.with_recruit(0, |ctx| ctx.consume_random(0, eater, 1))
         .unwrap();
-    assert_eq!(stats(&g, 0)[0], (a0 + a1 + a2 + 5 + sticker_bonus, h0 + h1 + h2 + 5 + sticker_bonus));
+    assert_eq!(
+        stats(&g, 0)[0],
+        (
+            a0 + a1 + a2 + 5 + sticker_bonus,
+            h0 + h1 + h2 + 5 + sticker_bonus
+        )
+    );
     assert!(g.players[0].board[0].has(Kw::DIVINE_SHIELD));
 }
 

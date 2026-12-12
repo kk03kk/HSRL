@@ -149,7 +149,9 @@ fn assemble(c: &mut Ctx, side: Side, base: CardId, part: CardId) -> Minion {
     let mut m = c.new_minion(side, cid(CREATION));
     m.set_stats(
         a.atk.saturating_add(b.atk).saturating_add(m.pbonus_atk),
-        a.max_hp.saturating_add(b.max_hp).saturating_add(m.pbonus_hp),
+        a.max_hp
+            .saturating_add(b.max_hp)
+            .saturating_add(m.pbonus_hp),
     );
     m.give(a.kw);
     m.give(b.kw);

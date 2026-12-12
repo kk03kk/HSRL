@@ -943,10 +943,13 @@ impl<'g> Ctx<'g> {
 
     /// Summon a minion at `pos` (clamped). Returns its eid, or None if the board is full.
     pub fn summon(&mut self, side: Side, pos: usize, mut m: Minion) -> Option<EntityId> {
-        self.guard(crate::guard::Site::Summon, u32::from(m.card.0));
+        self.guard(crate::guard::Site::Summon, m.card.raw_u32());
         if self.board_full(side) {
             if crate::config::SEASON15 {
-                self.emit(Event::ExcessSummon { side, races: m.races });
+                self.emit(Event::ExcessSummon {
+                    side,
+                    races: m.races,
+                });
             }
             // The minion is dropped: a pool copy it holds goes back (found by the fuzzer:
             // a copy summoned onto a full board leaked its pool copy).
@@ -1040,7 +1043,10 @@ impl<'g> Ctx<'g> {
             for i in 0..n {
                 if ctx.board_full(side) {
                     if crate::config::SEASON15 {
-                        ctx.emit(Event::ExcessSummon { side, races: db().get(card).races });
+                        ctx.emit(Event::ExcessSummon {
+                            side,
+                            races: db().get(card).races,
+                        });
                         continue;
                     }
                     break;
@@ -1886,7 +1892,11 @@ impl<'g> Ctx<'g> {
                 self.emit(Event::ShieldLost { side, eid: target });
             }
             if crate::config::SEASON15 {
-                self.emit(Event::DamagePrevented { side, eid: target, amount });
+                self.emit(Event::DamagePrevented {
+                    side,
+                    eid: target,
+                    amount,
+                });
             }
             return 0;
         }
@@ -2010,7 +2020,7 @@ impl<'g> Ctx<'g> {
 
     /// Run all deathrattles of a (dead or "triggered") minion.
     pub fn run_deathrattles(&mut self, side: Side, m: &Minion, pos: usize) {
-        self.guard(crate::guard::Site::Deathrattles, u32::from(m.card.0));
+        self.guard(crate::guard::Site::Deathrattles, m.card.raw_u32());
         self.with_deferred_triples(|ctx| ctx.run_deathrattles_inner(side, m, pos));
     }
 
@@ -2137,8 +2147,10 @@ impl<'g> Ctx<'g> {
                 let name = m.name();
                 let who = self.who(s);
                 self.g.log(|| format!("{who}'s {name} dies"));
-                let awakening = crate::config::SEASON15 && crate::content::season15_is_deity(m.card);
-                if crate::config::SEASON15 && db().get(db().normal_of(m.card)).id == "PRE15_132510"
+                let awakening =
+                    crate::config::SEASON15 && crate::content::season15_is_deity(m.card);
+                if crate::config::SEASON15
+                    && db().get(db().normal_of(m.card)).id == "PRE15_132510"
                     && self.cs[s].deity_eid == m.eid
                 {
                     self.cs[s].deity_eid = 0;
@@ -2449,9 +2461,12 @@ impl<'g> Ctx<'g> {
                 };
                 // On a shared death threshold C'Thun grants its stats before the
                 // Warden reads its attack. Other Avenge effects keep their order.
-                if crate::config::SEASON15 && db().normal_of(card) == cid("PRE15_135977")
+                if crate::config::SEASON15
+                    && db().normal_of(card) == cid("PRE15_135977")
                     && !self.cs[side].deity_awakened
-                    && self.player_ref(side).and_then(|p| p.deity.as_ref())
+                    && self
+                        .player_ref(side)
+                        .and_then(|p| p.deity.as_ref())
                         .is_some_and(|d| d.card == cid("BGFYM_000"))
                 {
                     self.check_deity(side);
@@ -2492,10 +2507,17 @@ impl<'g> Ctx<'g> {
             m.give(Kw::REBORN);
         }
         let pos = if season15 {
-            self.cs[side].dead.iter().rev()
-                .find(|dead| dead.races.intersects(Races::ABERRATION)
-                    && !crate::content::season15_is_deity(dead.card))
-                .map_or(self.boards[side].len(), |dead| dead.pos.min(self.boards[side].len()))
+            self.cs[side]
+                .dead
+                .iter()
+                .rev()
+                .find(|dead| {
+                    dead.races.intersects(Races::ABERRATION)
+                        && !crate::content::season15_is_deity(dead.card)
+                })
+                .map_or(self.boards[side].len(), |dead| {
+                    dead.pos.min(self.boards[side].len())
+                })
         } else {
             self.boards[side].len()
         };
@@ -2588,7 +2610,7 @@ impl<'g> Ctx<'g> {
         let Some(card) = self.minion(eid).map(|m| m.card) else {
             return;
         };
-        self.guard(crate::guard::Site::TriggeredBattlecry, u32::from(card.0));
+        self.guard(crate::guard::Site::TriggeredBattlecry, card.raw_u32());
         // Attached Battlecries only when the card has no script.
         let target = match script(card) {
             None => 0,
@@ -3043,13 +3065,19 @@ impl<'g> Ctx<'g> {
             .log(|| format!("{who} gains a 'this game' effect: {name} (x{stacks})"));
         let bonus = self.spell_bonus;
         let Some(p) = self.player(side) else { return };
-        let index = p.effects.iter().position(|x| x.card == card).unwrap_or_else(|| {
-            p.effects.push(crate::state::PlayerEffect::new(card, 0));
-            p.effects.len() - 1
-        });
+        let index = p
+            .effects
+            .iter()
+            .position(|x| x.card == card)
+            .unwrap_or_else(|| {
+                p.effects.push(crate::state::PlayerEffect::new(card, 0));
+                p.effects.len() - 1
+            });
         let effect = &mut p.effects[index];
         if bonus != 0 {
-            effect.spell_bonuses.extend((effect.stacks..effect.stacks + stacks).map(|i| (i, bonus)));
+            effect
+                .spell_bonuses
+                .extend((effect.stacks..effect.stacks + stacks).map(|i| (i, bonus)));
         }
         effect.stacks += stacks;
     }
@@ -3119,7 +3147,11 @@ impl<'g> Ctx<'g> {
                         }
                     }
                     SpaceReq::Deity(m, death_pos) => {
-                        let pos = if crate::config::SEASON15 { death_pos.min(pos) } else { pos };
+                        let pos = if crate::config::SEASON15 {
+                            death_pos.min(pos)
+                        } else {
+                            pos
+                        };
                         let (card, golden) = (m.card, m.golden);
                         if let Some(e) = self.summon(s, pos, m) {
                             self.cs[s].deity_eid = e;
@@ -3252,7 +3284,7 @@ impl<'g> Ctx<'g> {
     }
 
     fn add_to_hand_impl(&mut self, side: Side, mut item: Item, expand: bool) -> Option<EntityId> {
-        self.guard(crate::guard::Site::AddToHand, u32::from(item.card().0));
+        self.guard(crate::guard::Site::AddToHand, item.card().raw_u32());
         self.queued = None;
         if let Item::Minion(m) = &mut item {
             m.keep_tavern_buffs();
@@ -3268,7 +3300,8 @@ impl<'g> Ctx<'g> {
         // space (`Player::hand_queue`, delivered by `Game::flush_hand_queue`; official trinket
         // rules 2026-04-06); everything else is lost.
         let expanded_timewarp = self.g.cfg.experimental_mode || crate::config::SEASON15;
-        let expand = expand && expanded_timewarp
+        let expand = expand
+            && expanded_timewarp
             && (!crate::config::SEASON15 || self.g.players[p].hand.len() < crate::actions::N_HAND);
         if expand {
             self.g.players[p].timewarp_hand_limit = self.g.players[p]
@@ -3462,7 +3495,7 @@ impl<'g> Ctx<'g> {
 
     /// Add a fresh copy of `card` (minion or spell) to hand.
     pub fn give_card(&mut self, side: Side, card: CardId) -> Option<EntityId> {
-        self.guard(crate::guard::Site::GiveCard, u32::from(card.0));
+        self.guard(crate::guard::Site::GiveCard, card.raw_u32());
         let item = if db().get(card).kind == CardKind::Minion {
             let mut m = self.new_minion(side, card);
             self.take_pool_copy(&mut m);
@@ -3692,11 +3725,15 @@ impl<'g> Ctx<'g> {
             let wild = normal_wild + golden_wild;
             let pick = counts
                 .iter()
-                .find(|(c, n)| *c != surprise && !held.contains(c) && *n >= self.triple_need(side, *c))
+                .find(|(c, n)| {
+                    *c != surprise && !held.contains(c) && *n >= self.triple_need(side, *c)
+                })
                 .map(|x| x.0)
                 .or_else(|| {
-                    (normal_wild > 0 && !held.contains(&surprise) && wild >= self.triple_need(side, surprise))
-                        .then_some(surprise)
+                    (normal_wild > 0
+                        && !held.contains(&surprise)
+                        && wild >= self.triple_need(side, surprise))
+                    .then_some(surprise)
                 })
                 .or_else(|| {
                     counts
@@ -3714,7 +3751,11 @@ impl<'g> Ctx<'g> {
             };
             let need = self.triple_need(side, card);
             let mut chosen: Vec<EntityId> = Vec::new();
-            let kinds = [Some(card), (card != surprise).then_some(surprise), Some(gsurprise)];
+            let kinds = [
+                Some(card),
+                (card != surprise).then_some(surprise),
+                Some(gsurprise),
+            ];
             for want in kinds.into_iter().flatten() {
                 // The copies owned longest merge first, on the board or in hand: with one on the
                 // board, one in hand and two more arriving together (a Discover and Sinstone's
@@ -3737,10 +3778,17 @@ impl<'g> Ctx<'g> {
                 have.sort_unstable();
                 chosen.extend(have.into_iter().take(need - chosen.len()));
             }
-            let hand_limit = self.g.cfg.hand_size.max(self.g.players[p].timewarp_hand_limit);
+            let hand_limit = self
+                .g
+                .cfg
+                .hand_size
+                .max(self.g.players[p].timewarp_hand_limit);
             if crate::config::SEASON15
                 && self.g.players[p].hand.len() >= hand_limit
-                && !self.g.players[p].hand.iter().any(|h| chosen.contains(&h.hid))
+                && !self.g.players[p]
+                    .hand
+                    .iter()
+                    .any(|h| chosen.contains(&h.hid))
             {
                 // Board-only triples wait for a hand slot before consuming their parts.
                 held.push(card);
@@ -3827,7 +3875,8 @@ impl<'g> Ctx<'g> {
             g.extend_attachments_from(m);
             g.bonus_kw.set(m.bonus_kw);
             g.gained_dr.extend(m.gained_dr.iter().copied());
-            g.temporary_deathrattles.extend(m.temporary_deathrattles.iter().copied());
+            g.temporary_deathrattles
+                .extend(m.temporary_deathrattles.iter().copied());
             g.grave_summons.extend(m.grave_summons.iter().copied());
             // Dark Gift state outside `attached` and the stat sums (all gifts of the parts stack):
             // Steady Growth stage / Replication counters, Toreth's 3-hit shield, Amalgamation's
@@ -3964,7 +4013,10 @@ impl<'g> Ctx<'g> {
                 }
             }
         }
-        (a.saturating_add(self.spell_bonus), h.saturating_add(self.spell_bonus))
+        (
+            a.saturating_add(self.spell_bonus),
+            h.saturating_add(self.spell_bonus),
+        )
     }
 
     /// Add `delta` to a minion's counter; in combat the warband copy keeps it too
@@ -3987,7 +4039,9 @@ impl<'g> Ctx<'g> {
     /// A native event effect owns the minion counter; an attached effect owns its slot.
     pub fn event_effect_counter(&self, eid: EntityId) -> i32 {
         self.minion(eid).map_or(0, |m| match self.event_attachment {
-            Some((host, index)) if host == eid => m.attachment_data.get(index).copied().unwrap_or(0),
+            Some((host, index)) if host == eid => {
+                m.attachment_data.get(index).copied().unwrap_or(0)
+            }
             _ => m.counter,
         })
     }
@@ -3999,7 +4053,12 @@ impl<'g> Ctx<'g> {
         };
         let combat = self.combat;
         if let Some(m) = self.minion_mut(host) {
-            let value = m.attachment_data.get(index).copied().unwrap_or(0).saturating_add(delta);
+            let value = m
+                .attachment_data
+                .get(index)
+                .copied()
+                .unwrap_or(0)
+                .saturating_add(delta);
             m.set_attachment_data(index, value);
             if combat && let Some(m) = self.warband_minion_mut(side, host) {
                 m.set_attachment_data(index, value);
@@ -4016,7 +4075,13 @@ impl<'g> Ctx<'g> {
     }
 
     pub(crate) fn you_cast_with_bonus(
-        &mut self, side: Side, card: CardId, data: i32, target: EntityId, opt: u8, bonus: i32,
+        &mut self,
+        side: Side,
+        card: CardId,
+        data: i32,
+        target: EntityId,
+        opt: u8,
+        bonus: i32,
     ) {
         let times = self.spell_cast_times(side, card, data, target, false);
         for _ in 0..times {
@@ -4031,9 +4096,15 @@ impl<'g> Ctx<'g> {
     }
 
     pub(crate) fn cast_spell_with_bonus(
-        &mut self, side: Side, card: CardId, data: i32, target: EntityId, opt: u8, bonus: i32,
+        &mut self,
+        side: Side,
+        card: CardId,
+        data: i32,
+        target: EntityId,
+        opt: u8,
+        bonus: i32,
     ) {
-        self.guard(crate::guard::Site::Cast, u32::from(card.0));
+        self.guard(crate::guard::Site::Cast, card.raw_u32());
         // A Boon of Beetles cast while its effect is pending doesn't happen, the effect's cast
         // included (the two a Magicfin Apprentice cast with Brann stayed set aside, 2 Beetles left
         // before and after) - as a hand play is refused (`Game::apply`).
@@ -4432,7 +4503,7 @@ impl<'g> Ctx<'g> {
 
     /// Present a Discover choice (auto-picked at random in combat).
     pub fn offer_discover(&mut self, side: Side, source: CardId, options: Vec<Item>) {
-        self.guard(crate::guard::Site::Discover, u32::from(source.0));
+        self.guard(crate::guard::Site::Discover, source.raw_u32());
         if options.is_empty() {
             return;
         }
@@ -4567,9 +4638,17 @@ impl<'g> Ctx<'g> {
                         .collect()
                 })
                 .unwrap_or_default(),
-            TargetSpec::HandMinion => self.hand_minions(side).into_iter().map(|(eid, _, _)| eid).collect(),
+            TargetSpec::HandMinion => self
+                .hand_minions(side)
+                .into_iter()
+                .map(|(eid, _, _)| eid)
+                .collect(),
             TargetSpec::HandStatSpell => self.player_ref(side).map_or_else(Vec::new, |p| {
-                p.hand.iter().filter(|h| crate::recruit::stat_spell_target(h)).map(|h| h.hid).collect()
+                p.hand
+                    .iter()
+                    .filter(|h| crate::recruit::stat_spell_target(h))
+                    .map(|h| h.hid)
+                    .collect()
             }),
             TargetSpec::FriendlyOrTavern => {
                 let mut v: Vec<EntityId> = b.iter().map(|m| m.eid).collect();
@@ -4639,7 +4718,7 @@ impl<'g> Ctx<'g> {
         let card = m.card;
         let dragon = m.is(Races::DRAGON);
         let attached = m.attached.clone();
-        self.guard(crate::guard::Site::Battlecry, u32::from(card.0));
+        self.guard(crate::guard::Site::Battlecry, card.raw_u32());
         let mut mult = self.battlecry_mult(side);
         let has_bc = std::iter::once(card)
             .chain(attached.iter().copied())
@@ -4768,7 +4847,12 @@ impl<'g> Ctx<'g> {
             self.mark_truncated();
             return;
         }
-        if self.defer_hits && matches!(e, Event::Damaged { .. } | Event::ShieldLost { .. } | Event::DamagePrevented { .. }) {
+        if self.defer_hits
+            && matches!(
+                e,
+                Event::Damaged { .. } | Event::ShieldLost { .. } | Event::DamagePrevented { .. }
+            )
+        {
             self.deferred.push(e);
             return;
         }
@@ -4849,12 +4933,16 @@ impl<'g> Ctx<'g> {
                 };
                 for stack in 0..times {
                     let bonus = if where_ == 3 {
-                        self.player_ref(s).and_then(|p| p.effects.iter().find(|x| x.card == card))
+                        self.player_ref(s)
+                            .and_then(|p| p.effects.iter().find(|x| x.card == card))
                             .map_or(0, |x| x.spell_bonus(stack as i32))
-                    } else { 0 };
+                    } else {
+                        0
+                    };
                     let previous_bonus = std::mem::replace(&mut self.spell_bonus, bonus);
                     let previous_attachment = std::mem::replace(
-                        &mut self.event_attachment, attachment.checked_sub(1).map(|i| (eid, i)),
+                        &mut self.event_attachment,
+                        attachment.checked_sub(1).map(|i| (eid, i)),
                     );
                     let prev_src = self.src.replace(me.card);
                     self.emit_seq = seq;
@@ -4934,7 +5022,7 @@ impl<'g> Ctx<'g> {
                     && h.locked == 0
                     && reg.hand_listens(m.card) & bit != 0
                 {
-                        out.push((m.eid, m.card, m.golden, 2, 0));
+                    out.push((m.eid, m.card, m.golden, 2, 0));
                 }
             }
         }
@@ -5452,7 +5540,18 @@ mod v33_tests {
         let mut m = Minion::new(1, db().id("BG25_010"));
         m.atk += 300;
         m.pbonus_atk = 300;
-        g.install_replay_board(1, &BoardFrame { tier: 6, board: vec![m], undead_atk: 300, beast_atk: 0, beast_hp: 0, reference_power: Some(5000) }).unwrap();
+        g.install_replay_board(
+            1,
+            &BoardFrame {
+                tier: 6,
+                board: vec![m],
+                undead_atk: 300,
+                beast_atk: 0,
+                beast_hp: 0,
+                reference_power: Some(5000),
+            },
+        )
+        .unwrap();
         g
     }
     #[test]
@@ -5469,7 +5568,18 @@ mod v33_tests {
             assert_eq!(c.boards[1][0].atk, m.atk);
         }
         g.players[1].ended_turn = false;
-        g.install_replay_board(1, &BoardFrame { tier: 5, board: vec![], undead_atk: 0, beast_atk: 0, beast_hp: 0, reference_power: None }).unwrap();
+        g.install_replay_board(
+            1,
+            &BoardFrame {
+                tier: 5,
+                board: vec![],
+                undead_atk: 0,
+                beast_atk: 0,
+                beast_hp: 0,
+                reference_power: None,
+            },
+        )
+        .unwrap();
         assert_eq!(g.players[1].stats.undead_atk, 0);
         let mut c = Ctx::new(&mut g, [vec![], vec![]], [Some(0), Some(1)], true);
         assert_eq!(c.new_minion(1, m.card).atk, m.atk - 300);
@@ -5520,7 +5630,18 @@ mod v33_tests {
         m.max_hp = m.hp;
         m.pbonus_atk = 120;
         m.pbonus_hp = 90;
-        g.install_replay_board(1, &BoardFrame { tier: 5, board: vec![m.clone()], undead_atk: 0, beast_atk: 120, beast_hp: 90, reference_power: Some(4051) }).unwrap();
+        g.install_replay_board(
+            1,
+            &BoardFrame {
+                tier: 5,
+                board: vec![m.clone()],
+                undead_atk: 0,
+                beast_atk: 120,
+                beast_hp: 90,
+                reference_power: Some(4051),
+            },
+        )
+        .unwrap();
         assert_eq!(g.players[1].stats.beast_bonus_atk, 120);
         assert_eq!(g.players[1].stats.beast_bonus_hp, 90);
         {
@@ -5545,9 +5666,19 @@ mod v33_tests {
         // Reset cleanly on next install
         g.players[1].alive = true;
         g.players[1].ended_turn = false;
-        g.install_replay_board(1, &BoardFrame { tier: 5, board: vec![], undead_atk: 0, beast_atk: 0, beast_hp: 0, reference_power: None }).unwrap();
+        g.install_replay_board(
+            1,
+            &BoardFrame {
+                tier: 5,
+                board: vec![],
+                undead_atk: 0,
+                beast_atk: 0,
+                beast_hp: 0,
+                reference_power: None,
+            },
+        )
+        .unwrap();
         assert_eq!(g.players[1].stats.beast_bonus_atk, 0);
         assert_eq!(g.players[1].stats.beast_bonus_hp, 0);
     }
-
 }

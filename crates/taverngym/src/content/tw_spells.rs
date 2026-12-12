@@ -37,7 +37,15 @@ fn cast_each_turn(c: &mut Ctx, me: Me, card: &str) {
 /// among the cards a visit would offer this player (`timewarp::discover_cards`, as Timeworn
 /// Candelabra).
 pub(super) fn discover_timewarp(c: &mut Ctx, me: Me, tier: u8, cost: i32, minions_only: bool) {
-    let cands = super::timewarp::discover_cards_from(c, me.side, tier == 5, cost, 3, minions_only, Some(me.card));
+    let cands = super::timewarp::discover_cards_from(
+        c,
+        me.side,
+        tier == 5,
+        cost,
+        3,
+        minions_only,
+        Some(me.card),
+    );
     let options = cands
         .into_iter()
         .map(|x| {
@@ -303,7 +311,11 @@ pub fn scripts() -> Vec<(&'static str, Script)> {
                     if let Some(t) = take_transform_target(c, side, source) {
                         trinkets_p8::transform_any(c, side, t, db().normal_of(item.card()));
                         let (a, h) = c.spell_extra(side);
-                        let base = if crate::config::SEASON15 { 40i32 } else { 30i32 };
+                        let base = if crate::config::SEASON15 {
+                            40i32
+                        } else {
+                            30i32
+                        };
                         c.set_stats(t, base.saturating_add(a), base.saturating_add(h));
                     }
                     None
