@@ -331,7 +331,7 @@ class NativeBackend:
                 start=park_point(event[1]) if kind=='move_pointer' else absolute(event[1])
                 if start is None:continue
                 direct_hit=(snapshot['visual'].get('hero_choice_hit') or snapshot['visual'].get('discover_direct_hit') or snapshot['visual'].get('target_preview_hit')
-                            or snapshot['visual'].get('activation_target_hit'))
+                            or snapshot['visual'].get('trinket_hit') or snapshot['visual'].get('activation_target_hit'))
                 direct=kind=='click' and direct_hit is not None and tuple(event[1])==tuple(direct_hit)
                 if kind!='move_pointer' and direct_hit is not None and not direct:
                     raise Blocked('model click differs from the measured target')

@@ -463,8 +463,11 @@ def settled_activation(decision,old,new,receipt,previous_options=()):
     if _engineer_progress(b,old,post,changes):return True
     # The effect must be bound to this root: a zone/controller/tag change, or
     # (hero power) the power becoming exhausted/activated for this turn.
-    if any(tag in ('ZONE','CONTROLLER') or (eid==b.source and tag in ('EXHAUSTED','HEROPOWER_ACTIVATIONS_THIS_TURN'))
-           for eid,tag,_,_ in changes):
+    if any(tag in ('ZONE','CONTROLLER') or (eid==b.source and (
+            tag=='EXHAUSTED' and str(value)=='1' or
+            tag=='HEROPOWER_ACTIVATIONS_THIS_TURN' and str(value).isdecimal()
+            and str(prior or 0).isdecimal() and int(value)>int(prior or 0)))
+           for eid,tag,prior,value in changes):
         return True
     power=next((c for c in post.get('controls',[]) if c['entity_id']==b.source),None)
     prior=next((c for c in old.get('controls',[]) if c['entity_id']==b.source),None)

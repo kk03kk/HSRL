@@ -603,6 +603,8 @@ class FrameGate:
             if (not proof.get('visible') and d.binding.sub_option_id is None and not data.get('choices')
                     and data.get('game_id')==d.game_id and data.get('turn')==pending[1]['client']['turn']):
                 self.previous=None;self.admitted=None
+                if self.clock()-pending[2]>=1.2:
+                    self.save_choice_wait(snapshot,'incomplete branch row',image,branch=d)
                 if self.interruptions and self.clock()-pending[2]>=1.2:self.interruptions.check(image,data,pending,choice_regions=choice_regions,
                     choice_visible=bool((visual.get('choice_ui') or {}).get('visible') or (visual.get('hero_ui') or {}).get('visible')))
                 raise Blocked('waiting for complete visible branch row; no branch input sent')
@@ -768,7 +770,19 @@ class FrameGate:
                             (image.width,image.height,image.width,image.height)))>limit:
                         self.admitted=None;raise Blocked('choice row geometry is still moving')
             boxes=[] if early_choice or market_choice else [[x-.02,y-.03,.04,.06]]
-            if visual.get('confirm_enabled'):boxes.append([.43,.74,.14,.10])
+            if visual.get('confirm_enabled'):
+                from .practical import confirm_control_rect
+                boxes.append(confirm_control_rect(self.profile,data) or [.43,.74,.14,.10])
+            if (self.action_local and current_choice.get('kind')==old_choice.get('kind')==6
+                    and len(current_choice['entities'])==4 and interaction.get('owner')==data.get('local_player_id')
+                    and interaction.get('request_id')==binding.choice_id):
+                # Check the untouched panel before moving. No hover dwell for
+                # either stage. Keep the normal semantic and frame rechecks.
+                if visual.get('confirm_enabled'):
+                    visual['trinket_hit']=self.geometry.locations(stage)[0].get('control:confirm')
+                elif all([i for i,box in enumerate(row['boxes']) if inside_hit((x,y),box)]
+                         ==[current_choice['entities'].index(binding.source)] for row in (old_choice,current_choice)):
+                    visual['trinket_hit']=(x,y)
         elif preview_pose is not None:
             boxes=[]
         else:
@@ -1097,6 +1111,24 @@ class FrameGate:
                     and not self.highlight_moved(snapshot,image,proof)):
                 return
             raise Blocked('discover row or target changed before direct click')
+        if snapshot['visual'].get('trinket_hit') is not None:
+            image,_=self._recheck_capture(snapshot,'trinket window changed before press')
+            proof=inspect(image,self.profile,snapshot['client'])
+            self.last_choice_probe=proof
+            if not proof.get('visible') or proof.get('kind')!=6 or proof['entities']!=expected:
+                raise Blocked('trinket row changed before press')
+            if self.highlight_moved(snapshot,image,proof):
+                raise Blocked('another trinket was highlighted after admission')
+            if snapshot['visual'].get('confirm_enabled'):
+                from .practical import confirm_button_stats
+                prior=snapshot['visual'].get('confirm_button')
+                current=confirm_button_stats(image,self.profile,snapshot['client'])
+                if not prior or not current or abs(prior['mean']-current['mean'])>12:
+                    raise Blocked('trinket confirm control changed before press')
+            elif [eid for eid,box in zip(expected,proof['boxes'])
+                  if inside_hit(snapshot['visual']['trinket_hit'],box)]!=[hovered]:
+                raise Blocked('trinket moved away from selected hit')
+            return
         if hovered in expected and not snapshot['visual'].get('confirm_enabled'):
             if press_point is None and len(admitted.get('boxes',()))==len(expected):
                 left,top,width,height=admitted['boxes'][expected.index(hovered)]
@@ -1170,11 +1202,12 @@ class FrameGate:
                 return
         self.save_choice_wait(snapshot,'choice row disappeared during hover; no button down sent',image)
         raise Blocked('choice row disappeared during hover; no button down sent')
-    def save_choice_wait(self,snapshot,reason,image):
+    def save_choice_wait(self,snapshot,reason,image,*,branch=None):
         """Keep a recent failed panel, rather than only its entrance animation."""
         if self.out is None or image is None:return
         request=(snapshot['client'].get('interaction') or {}).get('request_id')
-        key=(snapshot['game_id'],request)
+        if branch:request=branch.binding.source
+        key=(snapshot['game_id'],request,bool(branch))
         if self.choice_wait_key==key and self.clock()-self.last_choice_wait_saved<2:return
         from pathlib import Path
         from .runtime import save
@@ -1183,6 +1216,9 @@ class FrameGate:
             turn=snapshot['client'].get('turn'),client={k:v for k,v in snapshot['client'].items()
                 if k!='resolutions'},choice_probe=self.last_choice_probe)
         name=f'choice-wait-{request}' if isinstance(request,int) else 'choice-wait-last'
+        if branch:
+            name=f'branch-wait-{request}'
+            metadata.update(choice_probe=None,branches=branch.binding.branches)
         frame=folder/(name+'.jpg')
         if self.frame_writer is not None:
             self.frame_writer(frame,image,metadata,quality=85)
@@ -1233,7 +1269,13 @@ class FrameGate:
                 visual=interpret_frame(image,window,self.profile,snapshot['client'],pending)
                 proof=visual.get('branch_ui') or {}
                 if (proof.get('visible') and binding is not None and binding.source in proof.get('entities',[])
-                        and proof['selectable'][proof['entities'].index(binding.source)]):return
+                        and proof['entities']==admitted.get('entities')
+                        and proof['selectable'][proof['entities'].index(binding.source)]):
+                    index=proof['entities'].index(binding.source)
+                    x,y,w,h=proof['boxes'][index]
+                    px,py=self.geometry.locations(snapshot)[0]['entity:'+str(binding.source)]
+                    if x+w*.15<px<x+w*.85 and y+h*.12<py<y+h*.88:return
+                    raise Blocked('branch moved away from the planned hit during hover')
                 if (binding is not None and baseline is not None
                         and admitted.get('visible') and binding.source in admitted['entities']
                         and admitted['selectable'][admitted['entities'].index(binding.source)]):

@@ -168,3 +168,64 @@ def test_public_progress_reaches_the_correct_features():
             v=rogers_remaining(dict(card_id=cid,tags=dict(TAG_SCRIPT_DATA_NUM_1="3",TAG_SCRIPT_DATA_NUM_3=str(n))))
             assert observation.minion(dict(base,displayed_progress=v),4707)[40:]==[1.,.3]
     assert observation.minion(base,4707)[40:]==[0.,0.]
+
+def test_options_boundary_power_tags_are_local_and_directional():
+    from legacy_client.live.legacy_protocol.power import PowerState, Kind
+    from legacy_client.live.verification import settled_activation
+    state = PowerState(4)
+    root = dict(kind=Kind.HERO_POWER, source=135)
+    state.block_stack.append(dict(action=root))
+    for eid, tag in [(134, "EXHAUSTED"), (135, "HEROPOWER_ACTIVATIONS_THIS_TURN"), (135, "EXHAUSTED")]:
+        state.feed(f"D 12:00:00.00 GameState.DebugPrintPower() - TAG_CHANGE Entity={eid} tag={tag} value=1")
+    assert [x[0] for x in root["entity_changes"]] == [135, 135]
+    binding = SimpleNamespace(kind="hero_power", source=135, target=None, sub_option_id=None, option_id=3)
+    decision = SimpleNamespace(binding=binding)
+    old = dict(local_player_id=4, turn=12, log_position=10, mode="GT_BATTLEGROUNDS")
+    receipt = dict(root, complete=False, closed_by="next_options", block_type="PLAY",
+                   started_at_log_position=12, log_position=15,
+                   submission=dict(source=135, owner=4, sub_option_id=-1, target=0,
+                                   option_id=3, position=0, log_position=11))
+    assert settled_activation(decision, old, old, receipt, ())
+    receipt["submission"]["owner"] = 5
+    assert not settled_activation(decision, old, old, receipt, ())
+    receipt["submission"]["owner"] = 4
+    receipt["entity_changes"] = [(135, "EXHAUSTED", "1", "0")]
+    assert not settled_activation(decision, old, old, receipt, ())
+
+
+def test_branch_rigid_translation_needs_exactly_four_rails():
+    import numpy as np
+    from legacy_client.live.branch_ui import translated_row
+    hits = [(.36, .44), (.64, .44)]
+    mask = np.zeros((625, 1000), dtype=np.uint8)
+    for x in (130, 290, 410, 570):
+        mask[200:380, x-5:x+6] = 255
+    boxes = translated_row(mask, hits)
+    assert [x+w/2 for x,y,w,h in boxes] == pytest.approx([.21, .49])
+    mask[:, 565:576] = 0
+    assert not translated_row(mask, hits)
+    mask[:, 565:576] = mask[:, 705:716] = 255
+    assert not translated_row(mask, hits)
+
+
+def test_trinket_recheck_rejects_changed_panel_and_confirm(monkeypatch):
+    from legacy_client.live import frame_gate, choice_ui, practical
+    from legacy_client.live.contracts import Blocked
+    gate = frame_gate.FrameGate(None, {})
+    gate.admitted_binding = SimpleNamespace(kind="choose", source=2)
+    row = dict(visible=True, kind=6, entities=[1,2,3,4],
+               boxes=[(.1+i*.2,.4,.16,.18) for i in range(4)])
+    snap = dict(client={}, visual=dict(choice_ui=row, trinket_hit=(.38,.49)), action_profile="37.2-hsrl")
+    monkeypatch.setattr(gate, "_recheck_capture", lambda *_: (None, None))
+    monkeypatch.setattr(choice_ui, "inspect", lambda *_: row)
+    gate.recheck_choice(snap)
+    row["visible"] = False
+    with pytest.raises(Blocked):
+        gate.recheck_choice(snap)
+    row["visible"] = True
+    snap["visual"].update(confirm_enabled=True, confirm_button=dict(mean=100), trinket_hit=(.5,.697))
+    monkeypatch.setattr(practical, "confirm_button_stats", lambda *_: dict(mean=100))
+    gate.recheck_choice(snap)
+    monkeypatch.setattr(practical, "confirm_button_stats", lambda *_: dict(mean=40))
+    with pytest.raises(Blocked):
+        gate.recheck_choice(snap)

@@ -449,11 +449,16 @@ class PowerState:
                 own_player = eid == self.players.get(self.local_player_id)
                 activation_change = tag == 'INTERACTABLE_OBJECT' or (
                     own_player and tag in ('NUM_RESOURCES_SPENT_THIS_GAME', '3148'))
-                if old!=value and (common_change or activation_change or tag in ('CARD_TARGET','TAG_SCRIPT_DATA_NUM_1','ATK','HEALTH')):
+                # An Options boundary can close a hero power before BLOCK_END.
+                # Keep the effect on its own PLAY root even without zone changes.
+                power_change = tag in ('EXHAUSTED', 'HEROPOWER_ACTIVATIONS_THIS_TURN')
+                if old!=value and (common_change or activation_change or power_change or tag in ('CARD_TARGET','TAG_SCRIPT_DATA_NUM_1','ATK','HEALTH')):
                     for frame in self.block_stack:
                         action=frame['action']
                         if action:
                             if not common_change and not (
+                                    power_change and action['kind'] == Kind.HERO_POWER and eid == action['source']
+                                    or
                                     action['kind'] == Kind.ACTIVATE and (
                                         activation_change and (own_player or eid == action['source'])
                                         or action['target'] is not None and (

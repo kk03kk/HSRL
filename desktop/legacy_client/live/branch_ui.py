@@ -52,6 +52,23 @@ def regions(image,count=2,*,include_disabled=False):
     return frames
 
 
+def translated_row(mask,hits):
+    """Locate one rigidly translated pair from four independent long green rails."""
+    height,width=mask.shape
+    y=hits[0][1]
+    support=np.mean(mask[round((y-.10)*height):round((y+.15)*height)]>0,axis=0)
+    columns=np.flatnonzero(support>.83)
+    groups=np.split(columns,np.flatnonzero(np.diff(columns)>3)+1)
+    rails=[float(g.mean()/width) for g in groups if .003<=len(g)/width<=.035]
+    if len(rails)!=4:return []
+    a,b,c,d=rails
+    if not (.06<a<b<c<d<.94 and .135<b-a<.21 and .135<d-c<.21
+            and abs((b-a)-(d-c))<.025 and c-b>.045):return []
+    offsets=[(a+b)/2-hits[0][0],(c+d)/2-hits[1][0]]
+    if abs(offsets[0]-offsets[1])>.025 or max(map(abs,offsets))>.20:return []
+    return [(a,y-.10,b-a,.25),(c,y-.10,d-c,.25)]
+
+
 def inspect(image,profile,data,pending):
     if not pending or not pending[0].binding.branches:return {}
     d,before,_=pending;b=d.binding
@@ -64,9 +81,13 @@ def inspect(image,profile,data,pending):
     from .practical import PracticalGeometry
     synthetic={**data,'choices':[current[e] for e in ids],'interaction':dict(source_entity=b.source)}
     points,_=PracticalGeometry(profile).locations(dict(client=synthetic,view=dict(pending=3)))
+    hits=[points['entity:'+str(e)] for e in ids]
+    def aligned(row):
+        return len(row)==2 and all(x+w*.15<=px<=x+w*.85 and y+h*.15<=py<=y+h*.85
+                                  for (px,py),(x,y,w,h) in zip(hits,row))
     boxes=regions(image) or regions(image,include_disabled=True)
     evidence='legacy_complete_branch_row_at_calibrated_hits'
-    if not boxes:
+    if not aligned(boxes):
         # Background highlights can join a branch frame and distort its outer
         # contour. Require independent long rails around each pinned hit.
         import cv2
@@ -74,13 +95,17 @@ def inspect(image,profile,data,pending):
         width,height=image.size;scale=min(1,1000/width)
         hsv=cv2.cvtColor(cv2.resize(np.asarray(image.convert('RGB')),None,fx=scale,fy=scale),cv2.COLOR_RGB2HSV)
         mask=cv2.inRange(hsv,np.array([35,95,100]),np.array([112,255,255]))
-        proof=paired_rails(mask,[points['entity:'+str(e)] for e in ids],width,height,scale)
-        if proof['visible']:boxes=proof['boxes'];evidence='paired_straight_branch_rails_at_pinned_hits'
-    # 继续使用既有校准命中点；完整行只证明当前这些位置确有卡框。
-    if len(boxes)!=2:return dict(visible=False,boxes=[])
-    for eid,(x,y,w,h) in zip(ids,boxes):
-        px,py=points['entity:'+str(eid)]
-        if not x+w*.15<=px<=x+w*.85 or not y+h*.15<=py<=y+h*.85:return dict(visible=False,boxes=[])
+        boxes=translated_row(mask,hits)
+        if boxes:
+            evidence='measured_four_rail_branch_row'
+        else:
+            proof=paired_rails(mask,hits,width,height,scale)
+            if not proof['visible'] or not aligned(proof['boxes']):return dict(visible=False,boxes=[])
+            boxes=proof['boxes'];evidence='paired_straight_branch_rails_at_pinned_hits'
+    # Two unrelated outer edges of a three-card discovery can straddle
+    # both provisional hits. Require the actual two-card pitch as well.
+    pitch=boxes[1][0]+boxes[1][2]/2-boxes[0][0]-boxes[0][2]/2
+    if abs(pitch-(hits[1][0]-hits[0][0]))>.045:return dict(visible=False,boxes=[])
     # The frame locates the two actual cards. Highlight colours depend on
     # the option art and current hover, including on legal targeted branches.
     # Availability comes from the same root's server SubOptions, rechecked by
