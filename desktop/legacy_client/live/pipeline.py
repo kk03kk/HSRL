@@ -15,8 +15,11 @@ PLAYBACK_DEPENDENCIES={
 
 def direct_layout_zones(snapshot,binding):
     data=snapshot['client']
-    if binding.kind=='choose' and data.get('timewarp_menu'):
-        return ()  # The server-owned market row has its own readiness check.
+    if binding.kind=='choose':
+        from .choice_ui import plain_discovery
+        from .lifecycle import server_single_request
+        if data.get('timewarp_menu') or (plain_discovery(data) and server_single_request(data)):
+            return ()  # The independently authorized offer has its own measured layout.
     if binding.kind=='target':
         return tuple(zone for zone in ('board','shop','hand') if any(
             c['entity_id']==binding.target for c in data.get(zone,())))
@@ -509,6 +512,8 @@ class LivePipeline:
                 self.admission=(old_execution,self.pending(),visual['observed_at'])
                 self.gate.admitted_binding=binding
                 self.gate.evidence_at=visual['observed_at']
+                if visual.get('discover_direct_hit') and getattr(self.gate,'frame_writer',None):
+                    self.gate.save_dispatch(new,binding)
                 return new
             require_playback_objects(new,binding)
             if (key:=self.choice_hover_key(old,binding)) is not None and self.choice_hover_failure==(key,2):
@@ -557,6 +562,16 @@ class LivePipeline:
         key,rows=self.pressed_layout(snapshot)
         prior_key,prior_rows=self.last_pressed_layout or (None,{})
         zones=direct_layout_zones(snapshot,binding)
+        if binding.kind=='buy' and prior_key==key and 'shop' in prior_rows:
+            # A replacement elsewhere can leave the purchased slot untouched.
+            # No shortening for a shift, a new source, a different card or a
+            # row observed in motion. The client roster must match in full.
+            before,after=prior_rows['shop'],rows['shop']
+            shop=snapshot['playback_objects'].get('shop',{})
+            if (shop.get('ready') and shop.get('observed') and shop['observed']==shop.get('expected')
+                    and len(before)==len(after) and 'shop' not in self.unsettled_rows
+                    and any(a==b and b[0]==binding.source for a,b in zip(before,after))):
+                return
         if zones and (prior_key!=key or any(rows[z]!=prior_rows[z] for z in zones)):
             raise Blocked('action slots changed during client playback')
 
@@ -581,6 +596,11 @@ class LivePipeline:
         if submission!=old['client'].get('client_submission_position'):
             raise Blocked('a client submission arrived before the next press')
         if binding.kind=='choose':
+            from .lifecycle import server_single_request
+            offer=server_single_request(data)
+            if (not offer or offer!=server_single_request(old['client']) or offer[1]!=binding.choice_id
+                    or binding.source not in {eid for eid,_ in offer[3]}):
+                raise Blocked('choice is not in the current server request')
             request=str(binding.choice_id)
             if request in data.get('choice_sends',{}) or request in data.get('market_debits',{}):
                 raise Blocked('this choice request already has a client submission')

@@ -147,6 +147,8 @@ class FrameGate:
         self.last_branch_wait_saved=-float('inf')
         self.last_hero_probe=None;self.last_branch_probe=None;self.last_hero_wait_saved=-float('inf')
         self.last_choice_probe=None
+        self.last_discovery=None
+        self.choice_wait_key=None
         self.last_choice_wait_saved=-float('inf')
         self.branch_occlusion=None;self.admitted_binding=None;self.last_motion=None
         self.dispatch_saves=0;self.dispatch_saved_key=None
@@ -404,8 +406,24 @@ class FrameGate:
                 return dict(entity=target,position=ids.index(target)+1,count=n,point=(x/image.width,y/image.height))
         raise HandGripUnavailable('held spell has no uniquely witnessed hand target')
 
+    def discovery_changed(self,image,data,now):
+        """The next server choice can arrive while the preceding offer is still painted."""
+        # Keep a small crop of the card faces, independent of hover/border colour.
+        w,h=image.size
+        faces=image.crop((int(.14*w),int(.31*h),int(.86*w),int(.53*h))).convert('L').resize((144,32))
+        key=(data['game_id'],data.get('turn'))
+        request=(data['interaction']['request_id'],tuple(c['card_id'] for c in data['choices']))
+        if self.last_discovery:
+            old_key,old,then,previous=self.last_discovery
+            if (key==old_key and request[0]!=old[0] and now-then<2 and request[1]!=old[1]
+                    and patch_correlation(previous,faces)>.985):
+                return False
+        self.last_discovery=(key,request,now,faces)
+        return True
+
     def direct_admit(self,snapshot,pending,binding):
-        from .choice_ui import inspect,crew_offer_row
+        from .choice_ui import inspect,discovery_hit
+        from .lifecycle import server_single_request
         from .hand_hover import calibrated_fan,visible_hand_grip
 
         old=snapshot['visual']
@@ -414,7 +432,6 @@ class FrameGate:
         kind=binding.kind
         choice=kind=='choose'
         if choice and data.get('timewarp_menu'):
-            from .lifecycle import server_single_request
             request=server_single_request(data)
             if not request or request[1]!=binding.choice_id or binding.source not in {e for e,_ in request[3]}:
                 raise Blocked('Timewarp purchase is not in the current server request')
@@ -459,28 +476,22 @@ class FrameGate:
             image,window,now=self.capture_direct(snapshot)
             if expanded:
                 visual['expanded_hand']=self.expanded_hand_evidence(image,snapshot,binding)
-            points,_=self.geometry.locations(dict(snapshot,visual=visual))
-            source=points.get('entity:'+str(binding.source))
             if choice:
                 proof=inspect(image,self.profile,data,selected_entity=binding.source)
                 self.last_choice_probe=proof
-                full_row=proof.get('evidence')=='complete_colored_choice_row_at_calibrated_hits'
-                crew=crew_offer_row(data,proof)
-                if (not proof.get('visible') or not (full_row or proof.get('discover_banner') or crew)
-                        or tuple(proof.get('entities',()))!=tuple(c['entity_id'] for c in data['choices'])
-                        or proof.get('dim_entity')==binding.source or binding.source not in proof['entities']):
-                    self.save_choice_wait(snapshot,'waiting for visible model-selected discovery',image)
+                hit=discovery_hit(data,proof,binding.source)
+                if hit is None or not self.discovery_changed(image,data,now):
+                    reason=('waiting for visible model-selected discovery' if hit is None
+                            else 'waiting for previous discovery row to leave')
+                    self.discover_wait=((snapshot['game_id'],binding.choice_id),now,image,proof)
+                    self.save_choice_wait(snapshot,reason,image)
                     if hasattr(self.backend,'leave_choice_hover'):
                         self.backend.leave_choice_hover(window)
-                    raise Blocked('waiting for visible model-selected discovery')
-                index=proof['entities'].index(binding.source)
-                x,y,w,h=proof['boxes'][index]
-                hit=(x+w/2,y+h/2)
-                if [i for i,box in enumerate(proof['boxes']) if inside_hit(hit,box)]!=[index]:
-                    raise Blocked('discovery hit does not uniquely identify the model-selected slot')
-                visual.update(choice_ui=proof,discover_direct_hit=hit,confirm_enabled=False,
-                              crew_row_admission=bool(crew and not full_row and not proof.get('discover_banner')))
+                    raise Blocked(reason)
+                visual.update(choice_ui=proof,discover_direct_hit=hit,confirm_enabled=False)
             else:
+                points,_=self.geometry.locations(dict(snapshot,visual=visual))
+                source=points.get('entity:'+str(binding.source))
                 if dense:
                     if ((binding.target in hand_ids and not (visual.get('expanded_hand') or {}).get('drag'))
                             or not (expanded or calibrated_fan(image,self.profile,len(hand)))):
@@ -677,13 +688,11 @@ class FrameGate:
             self.evidence_at=now
             return visual,image
         proof=visual.get('choice_ui') or {}
-        if (ordinary and binding and binding.kind=='choose' and proof.get('visible') and proof.get('discover_banner')
-                and binding.source in proof['entities'] and proof.get('dim_entity')!=binding.source
+        if (ordinary and binding and binding.kind=='choose'
                 and binding.choice_id==data['interaction']['request_id'] and not visual.get('confirm_enabled')):
-            index=proof['entities'].index(binding.source)
-            x,y,w,h=proof['boxes'][index]
-            hit=(x+w/2,y+h/2)
-            if [i for i,box in enumerate(proof['boxes']) if inside_hit(hit,box)]==[index]:
+            from .choice_ui import discovery_hit
+            hit=discovery_hit(data,proof,binding.source)
+            if hit is not None:
                 # This is the first visible proof. The direct click obtains its
                 # second frame at pre-press, before the pointer moves onto a card.
                 self.previous=(key,image,window.token(),now,proof)
@@ -1059,7 +1068,7 @@ class FrameGate:
 
     def recheck_choice(self,snapshot):
         if not snapshot['visual'].get('choice_ui'):return
-        from .choice_ui import inspect,crew_offer_row
+        from .choice_ui import inspect,discovery_hit
         binding=self.admitted_binding
         hovered=binding.source if binding and binding.kind=='choose' else None
         admitted=snapshot['visual']['choice_ui']
@@ -1081,9 +1090,9 @@ class FrameGate:
             proof=inspect(image,self.profile,snapshot['client'],selected_entity=hovered)
             self.last_choice_probe=proof
             if (hovered in expected and proof.get('visible') and proof['entities']==expected
-                    and (not snapshot['visual'].get('crew_row_admission') or crew_offer_row(snapshot['client'],proof))
                     and proof.get('dim_entity')!=hovered
-                    and (not snapshot['visual'].get('discover_entrance') or proof.get('discover_banner'))
+                    and (not snapshot['visual'].get('discover_entrance')
+                         or discovery_hit(snapshot['client'],proof,hovered) is not None)
                     and [eid for eid,box in zip(expected,proof['boxes']) if inside_hit(direct,box)]==[hovered]
                     and not self.highlight_moved(snapshot,image,proof)):
                 return
@@ -1163,14 +1172,16 @@ class FrameGate:
         raise Blocked('choice row disappeared during hover; no button down sent')
     def save_choice_wait(self,snapshot,reason,image):
         """Keep a recent failed panel, rather than only its entrance animation."""
-        if self.out is None or image is None or self.clock()-self.last_choice_wait_saved<2:return
+        if self.out is None or image is None:return
+        request=(snapshot['client'].get('interaction') or {}).get('request_id')
+        key=(snapshot['game_id'],request)
+        if self.choice_wait_key==key and self.clock()-self.last_choice_wait_saved<2:return
         from pathlib import Path
         from .runtime import save
         folder=Path(self.out);folder.mkdir(parents=True,exist_ok=True)
         metadata=dict(reason=reason,game_id=snapshot['game_id'],
             turn=snapshot['client'].get('turn'),client={k:v for k,v in snapshot['client'].items()
-                if k not in ('resolutions','actions')},choice_probe=self.last_choice_probe)
-        request=(snapshot['client'].get('interaction') or {}).get('request_id')
+                if k!='resolutions'},choice_probe=self.last_choice_probe)
         name=f'choice-wait-{request}' if isinstance(request,int) else 'choice-wait-last'
         frame=folder/(name+'.jpg')
         if self.frame_writer is not None:
@@ -1179,6 +1190,7 @@ class FrameGate:
             image.convert('RGB').save(frame,quality=85)
             save(frame.with_suffix('.json'),metadata)
         self.last_choice_wait_saved=self.clock()
+        self.choice_wait_key=key
     def check_branch_occlusion(self,image,snapshot,pending,binding):
         if not binding or binding.kind!='target' or not pending or not pending[0].binding.branches:return
         d=pending[0];key=(d.game_id,d.binding.source,d.stamp)

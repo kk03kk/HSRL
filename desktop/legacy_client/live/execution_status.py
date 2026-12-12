@@ -10,6 +10,8 @@ def status_reason(reason):
 
 def wait_code(reason):
     text=reason.lower()
+    if 'discovery' in text or 'visible choice row' in text:return 'choice_visibility'
+    if 'choice request already has a client submission' in text:return 'server_receipt'
     if 'foreground' in text or 'human mouse' in text:return 'focus_or_operator'
     if 'history' in text or 'source log' in text:return 'log_history'
     if 'playback' in text or 'snapshot' in text or 'action-local client objects' in text:return 'client_playback'
@@ -39,8 +41,9 @@ class WaitTracker:
         now=self.clock();code=wait_code(reason)
         if self.last_at is not None:self.totals[self.code]=self.totals.get(self.code,0)+max(0,now-self.last_at)
         self.last_at=now;b=pending[0].binding if pending else None
+        request=((data or {}).get('interaction') or {}).get('request_id')
         identity=((data or {}).get('game_id'),(data or {}).get('turn'),b.source if b else None,
-                  b.choice_id if b else ((data or {}).get('interaction') or {}).get('request_id'))
+                  request if request is not None else b.choice_id if b else None)
         changed=(identity,code)!=self.key
         if changed:self.key=(identity,code);self.since=now
         self.code=code

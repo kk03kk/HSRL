@@ -15,6 +15,7 @@ from .verification import verify
 
 
 DIRECT_MISS_GRACE = .40
+DISCOVERY_MISS_GRACE = .25
 DIRECT_IDLE_CONFIRM = .08
 ACTION_RETRY_INTERVAL = .20
 
@@ -723,12 +724,17 @@ class Controller:
     def direct_miss_candidate(self,data):
         if (not self.pending or self.direct_released is None or self.halted
                 or self.target_sent and not (self.direct_target and self.target_retry_due())
-                or self.confirm_sent or self.branch_sent
-                or self.clock()-self.direct_released<DIRECT_MISS_GRACE):
+                or self.confirm_sent or self.branch_sent):
             return False
         decision,before,_=self.pending
+        # Only a server-owned single pick has an independent request + SendChoices
+        # ledger. Drags, paired targets, and the currency market keep their grace.
+        pick=decision.binding.kind=='choose' and plain_discovery(before['client'])
+        if self.clock()-self.direct_released<(DISCOVERY_MISS_GRACE if pick else DIRECT_MISS_GRACE):
+            return False
         if decision.binding.kind=='choose' and self.direct_choice_key(before):
             return self.choice_no_submission(data,before['client'],decision.binding)
+        if pick:return False
         return self.direct_no_submission(data,before['client'],decision.binding.source)
 
     def recover_direct_miss(self,snapshot):

@@ -7,7 +7,7 @@ from .action_profiles import PROFILES
 from .encoding import GLOBAL, GLOBAL_FIELD_NAMES, RACES, encode
 from .projection import linked_shop_quotes
 from public_fields import recruit_fields
-from recruit_cards import MISSION_MINIONS, denied_purchase_resources, purchase_quotes, purchase_resource
+from recruit_cards import MISSION_MINIONS, denied_purchase_resources, public_mission_progress, purchase_quotes, purchase_resource
 
 
 def configure_threads(count):
@@ -217,12 +217,9 @@ class DesktopPolicy:
                     if str(first).isdigit() and first == second and int(first) >= 2 and int(first) % 2 == 0:
                         core["displayed_progress"] = int(first)
                 if normal in MISSION_MINIONS:
-                    card_tags = card["tags"]
-                    remaining = card_tags.get("TAG_SCRIPT_DATA_NUM_1")
-                    if (normal == "PRE15_134513" and card_tags.get("BACON_MISSION") == "1"
-                            and card_tags.get("TAG_SCRIPT_DATA_NUM_2") == "5"
-                            and str(remaining).isdigit() and 0 <= int(remaining) <= 5):
-                        core["mission_progress"] = (5 - int(remaining)) / 5
+                    progress = public_mission_progress(normal, card["tags"])
+                    if progress is not None:
+                        core["mission_progress"] = progress
                     else:
                         estimates[f"{zone}.{card['position']}.mission_progress"] = dict(value=0, reason="mission progress unavailable")
         for opponent in view.get("opponents", ()):

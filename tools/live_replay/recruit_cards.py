@@ -81,6 +81,17 @@ def flags(tags, field, key):
     return {field: bool(value)} if value in (0, 1) else {}
 
 
+def public_mission_progress(normal, tags):
+    """Only convert a remaining counter when its meaning and native goal are known."""
+    if normal not in ("PRE15_134513", "BG37_001") or tags.get("BACON_MISSION") != "1":
+        return None
+    remaining = integer(tags.get("TAG_SCRIPT_DATA_NUM_1"))
+    goal = integer(tags.get("TAG_SCRIPT_DATA_NUM_2"))
+    if goal == 5 and remaining is not None and 0 <= remaining <= goal:
+        return (goal - remaining) / goal
+    return None
+
+
 def minion_facts(card, definition):
     tags = card.tags
     result = {"card_id": card.card_id}
@@ -108,11 +119,8 @@ def minion_facts(card, definition):
     base = definition.get("normal") or definition.get("id")
     if base and base not in MISSION_MINIONS and tags.get("BACON_MISSION") != "1":
         result["mission_progress"] = 0.0
-    elif card.card_id in ("BG37_001", "PRE15_134513") and tags.get("BACON_MISSION") == "1":
-        remaining = integer(tags.get("TAG_SCRIPT_DATA_NUM_1"))
-        goal = integer(tags.get("TAG_SCRIPT_DATA_NUM_2"))
-        if goal == 5 and remaining is not None and 0 <= remaining <= goal:
-            result["mission_progress"] = (goal - remaining) / goal
+    elif (progress := public_mission_progress(base, tags)) is not None:
+        result["mission_progress"] = progress
     return result
 
 

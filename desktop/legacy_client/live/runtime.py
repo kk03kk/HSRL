@@ -301,7 +301,7 @@ def _run(root,args,run_token):
                 from .startup import MatchReconnect
                 identity=(lambda:(policy.game,policy.seat,policy.observed_cursor)) if recurrent else None
                 reconnect=MatchReconnect(backend,reader,profile,ocr,match_identity=identity)
-        from .execution_status import WaitTracker,status_reason
+        from .execution_status import WaitTracker,status_reason,wait_code
         waits=WaitTracker()
         from .operator_control import reset_admission
         control=getattr(args,'operator_control',None)
@@ -320,6 +320,10 @@ def _run(root,args,run_token):
             nonlocal last_report,status_saved_at,last_status_key,last_health
             execution=waits.update(reason,data,controller.pending)
             display=status_reason(reason)
+            if blocked and execution['wait_code']=='choice_visibility':
+                display='choice_delayed' if execution['waiting_seconds']>=3 else 'choice_visibility'
+                if control and requested=='run' and control.command=='run':
+                    control.publish('waiting',display,pending=bool(controller.pending),turn=(data or {}).get('turn'))
             from .lifecycle import protocol_state
             execution.update(protocol_state(controller,data or {}))
             if time.monotonic()-last_health>=5.:
@@ -664,7 +668,7 @@ def _run(root,args,run_token):
                     continue
             except Blocked as exc:
                 last_blocker=dict(reason=str(exc),game_id=(data or {}).get('game_id'),turn=(data or {}).get('turn'))
-                if control and requested=='run' and control.command=='run':
+                if control and requested=='run' and control.command=='run' and wait_code(str(exc))!='choice_visibility':
                     control.publish('waiting',status_reason(str(exc)),pending=controller.pending,turn=(data or {}).get('turn'))
                 capture_layout_evidence(str(exc),data)
                 report(str(exc),data,snapshot,blocked=True)

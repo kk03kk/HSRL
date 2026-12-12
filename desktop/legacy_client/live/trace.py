@@ -659,6 +659,41 @@ def _live_confirmations(decisions, executions):
                     for turn, row in turns.items()})
 
 
+def _choice_delivery(decisions, executions):
+    """Count server requests once, even if they never reach the mouse."""
+    groups = {}
+    lookup = {}
+    for d in decisions:
+        req = d.get("choice_id")
+        if d.get("kind") != "choose" or type(req) is not int:
+            continue
+        group = groups.setdefault((d.get("game_id"), req), dict(
+            request=req, turn=d.get("turn"), first=d["at"], last=d["at"],
+            first_send=None, confirms=False, waits=0, visibility_waits=0))
+        lookup[d["decision_id"]] = group
+    sent = {a["decision_id"] for a in executions if a.get("physical")}
+    for a in executions:
+        group = lookup.get(a["decision_id"])
+        if group is None:
+            continue
+        group["last"] = max(group["last"], a["at"])
+        if a.get("physical") and group["first_send"] is None:
+            group["first_send"] = a["at"]
+        if a.get("outcome") == "applied" and a["decision_id"] in sent:
+            group["confirms"] = True
+        if a.get("status") == "blocked_before_gesture":
+            group["waits"] += 1
+            if "discovery" in (a.get("error") or ""):
+                group["visibility_waits"] += 1
+    for group in groups.values():
+        end = group["first_send"] if group["first_send"] is not None else group["last"]
+        group["before_send_observed_seconds"] = round(max(0., end - group["first"]), 3)
+    return dict(requests=len(groups), sent=sum(g["first_send"] is not None for g in groups.values()),
+                confirmed=sum(g["confirms"] for g in groups.values()),
+                no_gesture=[g["request"] for g in groups.values() if g["first_send"] is None],
+                details=list(groups.values()))
+
+
 def summarize(out: Path, *, side: str | None = None) -> dict:
     """Build ``decisions-resolved.jsonl`` / ``audit.json`` / ``summary.json`` /
     ``performance.json`` / ``decision-report.md`` from the raw streams."""
@@ -709,6 +744,7 @@ def summarize(out: Path, *, side: str | None = None) -> dict:
         "actions_per_decision": (len(physical) / len(real)) if real else None,
     }
     if side == 'live':
+        performance['choice_delivery'] = _choice_delivery(decisions, executions)
         confirmations = _live_confirmations(decisions, executions)
         performance['causal_confirmations'] = confirmations
         performance['action_success_rate'] = confirmations['success_rate']
@@ -787,7 +823,9 @@ def _write_report(out: Path, summary: dict, performance: dict, audit: dict) -> N
         f"- 推理耗时 p50/p90：{performance['inference_ms']['p50']} / {performance['inference_ms']['p90']} ms",
         f"- 执行阶段：{performance['executions']}，已确认 {performance['applied']}，失败/拒绝 {performance['failed_or_rejected']}",
         f"- 手势发出前的等待采样：{performance['pre_gesture_waits']}",
-        f"- 动作成功率：{performance['action_success_rate']}",
+        f"- 已发出决策的回执确认率 {performance['action_success_rate']}（未按下鼠标的请求不计入）",
+        *([f"- 选牌请求 {delivery['requests']} 次，发出 {delivery['sent']} 次，确认 {delivery['confirmed']} 次。"
+           f"未发出请求编号 {delivery['no_gesture']}"] if (delivery := performance.get('choice_delivery')) else []),
         f"- 输入耗时 p50/p90：{performance['input_elapsed_ms']['p50']} / {performance['input_elapsed_ms']['p90']} ms",
         "",
         "## 逐回合动作类型",

@@ -19,6 +19,11 @@ def status_text(status):
              "historical_receipt":"正在核对上一笔操作", "player150_budget":"已达到本回合操作上限",
              "match_finished":"对局已结束", "matchmaking":"正在匹配", "receipt":"正在等待操作回执",
              "receipt_overdue":"上一笔操作回执延迟，正在继续核对",
+             "choice_visibility":"正在确认发现选项的位置",
+             "choice_delayed":"发现界面持续未就绪，正在重试。如需手动选牌，请先暂停",
+             "this choice request already has a client submission":"已选牌，等待客户端结算",
+             "waiting for tavern playback to finish before buying":"等待商店随从归位",
+             "action slots changed during client playback":"等待移动中的卡牌归位",
              "choice_unsent_attempts_exhausted":"选牌多次未送出，可手动选择后继续"}
     if state == "waiting" and status.get("detail") == "action_retry":
         return "等待当前动作可执行后重试"

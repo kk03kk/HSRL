@@ -33,6 +33,41 @@ def crew_offer_row(data, proof):
             and len(proof.get('rails',()))==3 and all(min(pair)>=.85 for pair in proof['rails']))
 
 
+def strong_offer_edges(data,proof):
+    """A blue title is optional. Require both independent rails of every offered card."""
+    n=len(data.get('choices',()))
+    rails=proof.get('rails',())
+    boxes=proof.get('boxes',())
+    evidence=proof.get('evidence','').split(';')[0]
+    return (plain_discovery(data) and proof.get('visible') and len(boxes)==len(rails)==n
+            and evidence in ('paired_straight_discovery_rails_at_every_calibrated_hit',
+                             'adaptive_bounded_card_edges_at_calibrated_hits')
+            and all(len(pair)==2 and min(pair)>=.85 for pair in rails)
+            and all(.10<=w<=.30 and h>=.20 for x,y,w,h in boxes)
+            and all(a[0]+a[2]<b[0] for a,b in zip(boxes,boxes[1:])))
+
+
+def discovery_hit(data,proof,source):
+    """Map the server's ordered entities to measured card centers. Never pick another slot."""
+    ids=[c['entity_id'] for c in data['choices']]
+    boxes=proof.get('boxes',())
+    if (not plain_discovery(data) or not proof.get('visible') or proof.get('kind') not in (2,5)
+            or proof.get('entities')!=ids or len(set(ids))!=len(ids) or source not in ids
+            or len(boxes)!=len(ids) or proof.get('dim_entity')==source):
+        return None
+    if not (proof.get('discover_banner') or strong_offer_edges(data,proof)
+            or proof.get('evidence')=='complete_colored_choice_row_at_calibrated_hits'):
+        return None
+    i=ids.index(source)
+    x,y,w,h=boxes[i]
+    hit=(x+w/2,y+h/2)
+    if w<=0 or h<=0 or not (0<hit[0]<1 and 0<hit[1]<1):
+        return None
+    if [j for j,(u,v,a,b) in enumerate(boxes) if u<hit[0]<u+a and v<hit[1]<v+b]!=[i]:
+        return None
+    return hit
+
+
 def discover_banner(hsv):
     """Client 258741's wide blue-edged choice header above the tavern."""
     height,width=hsv.shape[:2]
@@ -402,6 +437,6 @@ def inspect(image,profile,data,*,hovered_entity=None,min_support=.55,selected_en
                 return dict(result,**{**relaxed,'evidence':'three_aligned_discovery_slots_one_dim_sibling',
                                      'dim_entity':result['entities'][weak[0]]})
     adaptive=adaptive_rails(mask,hits,width,height,scale,min_support=min_support)
-    if adaptive['visible'] and (count==1 or crew_offer_row(data,adaptive)):
+    if adaptive['visible'] and (count==1 or strong_offer_edges(data,adaptive)):
         return dict(result,**adaptive)
     return dict(result,**proof)
