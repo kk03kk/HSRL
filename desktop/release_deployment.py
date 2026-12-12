@@ -7,7 +7,7 @@ import json
 from pathlib import Path
 import sys
 
-from live_session import B24, CLIENT_BUILD, ROOT
+from live_session import B24, CLIENT_BUILD, ROOT, SUPPORTED_BUILDS
 
 
 OFFICIAL = ROOT / "runs/deployment/37.2-official"
@@ -57,7 +57,7 @@ class OfficialDeployment:
         if Path(filename).name != filename or filename in ("", ".", ".."):
             raise ValueError("模型合同须位于本机发布目录内")
         qualification = root / filename
-        if (windows["client_build"] != CLIENT_BUILD or digest(qualification) != windows["qualification_sha256"]):
+        if (windows["client_build"] not in SUPPORTED_BUILDS or digest(qualification) != windows["qualification_sha256"]):
             raise ValueError("Windows 发布回执和服务器模型合同不一致")
         release = read(qualification)
         if release["engine"] != windows["engine"]:
@@ -93,7 +93,7 @@ class OfficialDeployment:
         label = decision["model"]
         payload = (self.root / "confirmation-summary.json").read_bytes()
         summary = json.loads(payload)
-        if (label not in self.models() or decision.get("client_build") != CLIENT_BUILD
+        if (label not in self.models() or decision.get("client_build") != self.windows.get("client_build", CLIENT_BUILD)
                 or decision.get("source_commit") != self.release["source_commit"]
                 or decision.get("qualification_sha256") != self.windows["qualification_sha256"]
                 or decision["engine"] != self.release["engine"]

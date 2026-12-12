@@ -10,7 +10,7 @@
 | 运行源码 | 指纹 `53d4342d65c4f5e0`，使用实验根下 project/runtime。对应 `30c4553` 和[补丁](../deploy/37.2.2-human-40909.patch)。main 开发引擎为 `6789c9fd41876cbd`，旧 LV5 为 `33aa445f1ed242f0`。 |
 | 父本 | 1310292 在 40909 中断，无段末回执。独立副本 `artifacts/audits/37.2.2-recovery-40909/checkpoint.pt` 通过 CPU 核对及 GPU 短测。短测与正式段分别恢复父本。此前最后有段末回执的是 40388。 |
 | 评测 | 40909 在新旧各 3000 局均名 2.434、2.995。两套段末以同场配对差判断迁移。此前 LV5 千局的 3.014 不参与判定。 |
-| Windows | `runs/deployment/37.2-official/active.json` 指向包内默认 Research-27220，指纹 `607cc8252519601f`。部署未变。 |
+| Windows | `runs/deployment/37.2-official/active.json` 当前本机默认 Research-40909，客户端 37.2.2.260263，指纹 `53d4342d65c4f5e0`。[实机回执](reports/37.2.2-live-40909.md)记录 T9 发动误换位，待修复。 |
 
 ## 接手时先查状态
 

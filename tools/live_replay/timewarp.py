@@ -40,7 +40,7 @@ def observed_timewarp_menu(state, observation):
     game = state.entities.get(state.game_entity)
     context = observation.interaction
     if (observation.mode != "GT_BATTLEGROUNDS" or observation.phase != Phase.CHOICE
-            or observation.build not in ("258741", "37.2.0.258741") or state.build != observation.build
+            or observation.build not in ("258741", "37.2.0.258741", "260263", "37.2.2.260263") or state.build != observation.build
             or not observation.ready or observation.options_pending or context is None
             or context.choice_type != "GENERAL" or context.protocol != "server_single"
             or observation.local_player_id is None or context.owner != observation.local_player_id

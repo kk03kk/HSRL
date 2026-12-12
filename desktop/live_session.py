@@ -19,7 +19,8 @@ DEPLOYMENT = ROOT / "runs/deployment/37.2-B24"
 RELEASE = ROOT / "runs/live/37.2-release-258741"
 FROZEN_PYTHON = ROOT / "runs/37.2-launch-readiness-20261201/windows-frozen/python"
 GAME_DIR = Path(r"D:\Hearthstone")
-CLIENT_BUILD = "37.2.0.258741"
+CLIENT_BUILD = "37.2.0.258741"  # Frozen B24 fallback only
+SUPPORTED_BUILDS = (CLIENT_BUILD, "37.2.2.260263")
 B24_SHA256 = "b17a5239ba12e0284337990be180a876acaf24f30e5a7122ab36376ad7ea4f7f"
 CLIENT_CATALOG_SHA256 = "f0c9552e9169854575afdaa8296d3bbfabcf843436f5ebbf9ea97f3884a1aecf"
 REPLAY_TOOLS = ROOT / "tools/live_replay"
@@ -113,6 +114,7 @@ class LiveLog:
         from rehearse import replay_index
         from legacy_protocol.power import PowerState
 
+        self.client_build = deployment.windows["client_build"] if deployment else CLIENT_BUILD
         self.logs = game_dir / "Logs"
         self.parser = PowerState
         self.tail_type = Tail
@@ -139,7 +141,7 @@ class LiveLog:
         definition = json.loads(catalog)
         stable = definition["cards"]
         ordered_ids = "\n".join(row["id"] for row in stable).encode()
-        if (definition["meta"]["build"] != CLIENT_BUILD
+        if (definition["meta"]["build"] != self.client_build
                 or hashlib.sha256(ordered_ids).hexdigest() != receipt["ordered_card_ids_sha256"]):
             raise ValueError("客户端映射的构建或卡牌顺序与当前模型合同不一致")
         self.definitions = tuple(stable)
@@ -454,8 +456,8 @@ class LiveLog:
             return {**result, "status": "正在追读当前日志，等待完整新行"}
         if build is None:
             return {**result, "status": "等待对局日志报告客户端构建"}
-        if build not in (CLIENT_BUILD, CLIENT_BUILD.rsplit(".", 1)[-1]):
-            return {**result, "status": f"对局日志构建与 {CLIENT_BUILD} 不一致"}
+        if build not in (self.client_build, self.client_build.rsplit(".", 1)[-1]):
+            return {**result, "status": f"对局日志构建与 {self.client_build} 不一致"}
         if self.state.mode == "GT_BATTLEGROUNDS" and self.outcome is not None:
             self.terminal_confirmed = self.network.closed_match(self.created_at, self.outcome_at)
             if self.terminal_confirmed or result["match_logs_aligned"]:
@@ -551,7 +553,7 @@ class LiveControl:
         self.log = log
         self.clock = clock
         self.driver = WindowsGestureDriver(window, transport, log.authorizes, clock=clock, wait=wait)
-        self.controller = Controller(policy, self.driver.dispatch, CLIENT_BUILD, audit=audit)
+        self.controller = Controller(policy, self.driver.dispatch, getattr(log, "client_build", CLIENT_BUILD), audit=audit)
         self.resumed_at = None
 
     def pause(self):

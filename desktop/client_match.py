@@ -8,7 +8,7 @@ from types import SimpleNamespace
 import sys
 import traceback
 
-from live_session import CLIENT_BUILD, RELEASE, REPLAY_TOOLS, ROOT
+from live_session import RELEASE, REPLAY_TOOLS, ROOT
 
 
 def status_text(status):
@@ -29,8 +29,10 @@ def status_text(status):
 
 def play(runner, game_dir, model, count):
     from client_window import installation_build
-    if installation_build(game_dir) != CLIENT_BUILD:
-        raise ValueError("客户端版本与 37.2 发布合同不同")
+    installed = installation_build(game_dir)
+    expected = runner.deployment.windows["client_build"]
+    if installed != expected:
+        raise ValueError(f"客户端 {installed} 与模型包 {expected} 不一致")
     ocr_site = str(RELEASE / "ocr-site")
     if ocr_site not in sys.path:
         sys.path.append(ocr_site)

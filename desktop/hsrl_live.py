@@ -228,7 +228,7 @@ class Runner:
     def queue_test(self, game_dir, model=None):
         from live_session import ActionJournal, CLIENT_BUILD
 
-        if installation_build(game_dir) != CLIENT_BUILD:
+        if installation_build(game_dir) != (self.deployment.windows["client_build"] if self.deployment else CLIENT_BUILD):
             return {'status': 'opening_installation_build_unverified'}
         window = ClientWindow(game_dir)
         if window.activate() is None:
@@ -279,7 +279,7 @@ class Runner:
         from live_session import ActionJournal, CLIENT_BUILD, LiveControl
         from opening_trial import opening_trial
 
-        if installation_build(game_dir) != CLIENT_BUILD:
+        if installation_build(game_dir) != (self.deployment.windows["client_build"] if self.deployment else CLIENT_BUILD):
             return {'status': 'opening_installation_build_unverified'}
         log = self.new_log(game_dir) if log is None else log
         from hero_selection import owned_hero_offer
@@ -529,6 +529,10 @@ def main():
         print(json.dumps(Runner(None, deployment).queue_test(args.game_dir, model), ensure_ascii=False))
         return
     if args.check:
+        installed = installation_build(args.game_dir)
+        expected = deployment.windows["client_build"]
+        if installed != expected:
+            raise ValueError(f"客户端 {installed} 与模型包 {expected} 不一致")
         runner = Runner(None, deployment)
         policy = runner.load_policy(model)
         game = policy.engine.Game(372, policy.engine.hsrl_config_json())

@@ -71,7 +71,7 @@ def magnetic_sources(controls,owner):
 
 def linked_shop_quotes(data):
     """Build 258741 keeps each DragBuy quote attached to its shop entity while a choice suspends Options."""
-    if str(data.get('build'))!='258741':return {}
+    if str(data.get('build')) not in ('258741','260263'):return {}
     shop={card['entity_id'] for card in data['shop']}
     quotes={}
     for control in data['controls']:

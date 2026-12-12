@@ -67,7 +67,7 @@ def queue_solo(window, log, ocr, transport, journal, allowed):
         either = (expected | recent).sum()
         return bool(either and common / either >= .70)
 
-    frame = FrameProof(viewport['window'], '258741', idle[0], 'solo-lobby', idle[1], 0, monotonic(), size, {},
+    frame = FrameProof(viewport['window'], getattr(log, 'client_build', '258741').split('.')[-1], idle[0], 'solo-lobby', idle[1], 0, monotonic(), size, {},
                        origin=origin, process_id=viewport['process_id'], dpi=viewport['dpi'])
     journal.write('queue_intent', point=(sx, sy), prior_generation=idle[1])
     sent = WindowsGestureDriver(window, transport, same_button).dispatch(Gesture(frame, 'click', (sx, sy)))
