@@ -3001,15 +3001,16 @@
     "diagnostic_final": 1312182,
     "faced": 1312183,
     "focal": 1312184,
-    "smoke": 1312175,
-    "assembly": 1312174,
-    "cpu_optimizer": 1312215
+    "smoke": 1312240,
+    "assembly": 1312237,
+    "cpu_optimizer": 1312215,
+    "missing_provenance_preflight": 1312175
   },
-  "stage": "train40909",
+  "stage": "train-ready",
   "parent": 40909,
-  "smoke_dir": "smoke40909",
-  "formal_inputs_sha256": "d83b6802ed44256b8dca4d1f03a0c9c552c7f8054c16435633516c9a7511cc48",
-  "smoke_inputs_sha256": "fe0465dcea76afe5efa677e19aff5fd54d7567e32c2e195bcf9b72ddcbbf2cb4",
+  "smoke_dir": "smoke-ready",
+  "formal_inputs_sha256": "ca2983962215cc03c8a1b1e5b91a1ba1c5b719ffdc8ad73482ff6219157d95fb",
+  "smoke_inputs_sha256": "5673b812cc36dad9d05f00988f3c8b30d54def6994d965b2e25aa3b3d3f47ee3",
   "previous_endpoint": {
     "iteration": 41653,
     "jobs": [
@@ -3032,5 +3033,20 @@
     "bf16_action_differences": 0,
     "adamw_states": 127,
     "temporary_update_only": true
+  },
+  "smoke_result": {
+    "state": "SMOKE_ALL_OK",
+    "from_iteration": 40909,
+    "iteration": 40929,
+    "games": 5120,
+    "decisions": 1219050,
+    "optimizer_steps": 603,
+    "all_minibatches": 20,
+    "max_final_kl": 0.004219060812235209,
+    "mean_final_kl": 0.0021488527944891573,
+    "elapsed_seconds": 205.00626403093338,
+    "games_per_second": 24.974846618479148,
+    "combat_cutoff_replacements": 0,
+    "turn_limit_replacements": 0
   }
 }

@@ -9,4 +9,4 @@
 3. 分开运行 python bank2.py train 和 python bank2.py holdout，各用 16 核。输出 v2/{train,holdout}/{base,plus,stretch}.jsonl 及 stats.json。两个进程各自独占输出子目录。保存各回合实际权重、来源映射所需的 raw.gz、工具和 SHA256。不可只改头部范围伪造分档。
 4. 运行 supply.py 检查每种大厅能否提供八个满足上一轮最高等级的不同来源。用 X/tier/runtime 对应的 wheel 运行 testtier.py，核对来源、种族、等级、确定性和长局。X/tier 是源代码根。旧 100 回合库与新 16 回合库分别走各自路径。
 5. 通过 tools/migrate_direct.py 把完整父本写到新文件，禁止覆盖原件。评测用独立 holdout、固定种子、CPU BF16。exposure.py 接受 X/eval 下的面板子目录名，使用该目录的 panel 和 X/base/pools/holdout.jsonl。只处理实际遇到且能按席位直接对应的盘面。要求同一批的 paired_lobby.py 位于 X/eval，输出 direct-exposure.json。重放时保留截断计数。
-6. 确认所有产物后冻结。NUS 的 stage40909.py 和 stage40909.sh 保存了本次训练装配方式。训练与短测目录分开，核对 static.sha256、inputs.sha256、continuation.sha256 和 start.sha256，复核短测健康报告后再决定是否正式提交。
+6. 确认所有产物后冻结。用 python manifest.py v2 bound-base/pools 绑定逐回合供体编号，训练器从该清单验证供体、训练和评测种子互斥。NUS 的 bound.sh、bindstage.py 和 bindstage.sh 保存了本次装配方式。训练与短测目录分开，核对 static.sha256、inputs.sha256、continuation.sha256 和 start.sha256，复核短测健康报告后再决定是否正式提交。

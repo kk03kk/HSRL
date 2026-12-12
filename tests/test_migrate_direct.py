@@ -47,3 +47,29 @@ def test_direct_columns_preserve_old_projection_and_adam(monkeypatch):
         assert state["step"] == 7 and state["exp_avg"].shape == p.shape
         assert torch.equal(state["exp_avg"].square(), state["exp_avg_sq"])
         assert state["exp_avg"].sum() == saved["model"][name].sum()
+
+
+def test_direct_manifest_keeps_both_roles_in_one_split(tmp_path, monkeypatch):
+    import json
+    import runpy
+    import sys
+
+    if sys.version_info < (3, 11):
+        pytest.skip("hashlib.file_digest requires Python 3.11")
+    path = Path(__file__).resolve().parents[1] / "tools/high_pressure/direct_bank/manifest.py"
+    monkeypatch.setattr(sys, "argv", [str(path), str(tmp_path), str(tmp_path / "pools")])
+    # Windows developer mode is not required to exercise the provenance contract.
+    monkeypatch.setattr(Path, "symlink_to", lambda self, source: self.write_bytes(source.read_bytes()))
+    for sp, seed in [("train", 2), ("holdout", 4)]:
+        (tmp_path / sp).mkdir()
+        rows = [dict(ranges=[[1, 20]] * 16)]
+        rows += [dict(turn=t, seed=seed) for t in range(1, 17)]
+        (tmp_path / sp / "base.jsonl").write_text("".join(json.dumps(r) + "\n" for r in rows))
+    runpy.run_path(str(path))
+    manifest = json.loads((tmp_path / "pools/manifest.json").read_bytes())
+    assert manifest["origin_overlap"] == 0
+    assert manifest["splits"]["train"]["turns"]["16"]["provenance"] == [{"seed": 2}]
+    with (tmp_path / "holdout/base.jsonl").open("a") as f:
+        f.write(json.dumps(dict(turn=1, seed=3)) + "\n")
+    with pytest.raises(AssertionError):
+        runpy.run_path(str(path))
