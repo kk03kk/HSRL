@@ -7,6 +7,17 @@
   ],
   "rules": "37.2.2-hsrl",
   "training_submitted": true,
+  "windows_research": {
+    "model": "Research-41969",
+    "client": "37.2.2.260263",
+    "engine": "67c734c928ddac2e",
+    "policy_sha256": "4b38bc7e349c6b7b28c415b35c1e0a3a5e1cb33414c3b26e445c3e812236e905",
+    "precision": "cpu-bf16",
+    "archived_decisions": 748,
+    "raw_reprojected_with_recorded_bindings": 123,
+    "live_execution_verified": false,
+    "previous": "Research-40909"
+  },
   "overnight_20261212": {
     "report": "docs/reports/37.2.2-night-41969.md",
     "root": "night",
