@@ -536,7 +536,7 @@ def replay_periodic_offer(archive):
     match = root/'runs/live/client/artifacts/runs/20261203-230610-947009/match-0001'
     power = Path(archive)
     deployment = OfficialDeployment.open()
-    model = DesktopPolicy(ReleasePolicy('V1.2',deployment),deployment,LiveLog(match,deployment=deployment))
+    model = DesktopPolicy(ReleasePolicy(deployment.default_model(),deployment),deployment,LiveLog(match,deployment=deployment))
     reader = LogReader(match)
     reader.state.balanced_async_blocks = True
     anchor = power.stat().st_mtime

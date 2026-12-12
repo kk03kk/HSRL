@@ -50,7 +50,7 @@ def bits(values, options):
 @lru_cache(maxsize=1)
 def native_width():
     from taverngym import OBS_FLOATS
-    if OBS_FLOATS not in (3840, 4127, 4131):
+    if OBS_FLOATS not in (3840, 4127, 4131, 4707):
         raise ValueError(f"Unsupported 37.2 model input width {OBS_FLOATS}")
     return OBS_FLOATS
 
@@ -61,18 +61,19 @@ def known(value, scale):
 
 def minion(value, width=None):
     width = native_width() if width is None else width
-    extra = width in (4127, 4131)
+    extra = width in (4127, 4131, 4707)
     if value is None:
-        return [0.] * (36 if extra else 34)
+        return [0.] * (42 if width == 4707 else 36 if extra else 34)
     return ([1.] + fields(value, MINION) + bits(value["keywords"], KEYWORDS) + bits(value["races"], RACES)
             + fields(value, (("mission_progress", 1), ("granted_summons", 3)))
+            + (list(value.get("hammer_features", (0.,) * 6)) if width == 4707 else [])
             + (known(value.get("displayed_progress"), 10) if extra else []))
 
 
 def item(value, width=None):
     width = native_width() if width is None else width
-    extra = width in (4127, 4131)
-    length = 49 if extra else 45
+    extra = width in (4127, 4131, 4707)
+    length = 55 if width == 4707 else 49 if extra else 45
     if value is None:
         return [0.] * length
     if value.get("card_only") is True:
@@ -85,7 +86,7 @@ def item(value, width=None):
         if value["minion"] is None:
             raise ValueError("Minion item has no minion evidence")
     else:
-        body = [1., normalized(value["spell_data"], 6), 0., 0., normalized(value["tier"], 6)] + [0.] * (31 if extra else 29)
+        body = [1., normalized(value["spell_data"], 6), 0., 0., normalized(value["tier"], 6)] + [0.] * (37 if width == 4707 else 31 if extra else 29)
     price = value.get("purchase_resource")
     currency = known(price == "health" if price in ("health", "gold", "free") else None, 1)
     return ([1., float(is_minion)] + fields(value, ITEM) + body + fields(value, (("held_gold", 45), ("spell_bonus", 6)))
@@ -113,7 +114,7 @@ def encode(view, vocabulary, width=None):
         return vocabulary[card_id]
 
     width = native_width() if width is None else width
-    if width not in (3840, 4127, 4131):
+    if width not in (3840, 4127, 4131, 4707):
         raise ValueError(f"Unsupported model input width {width}")
     state = view["global"]
     base_global = fields(state, GLOBAL)
@@ -122,10 +123,14 @@ def encode(view, vocabulary, width=None):
         base_global.insert(36, normalized(state.get("hand_queue", 0), 16))
         base_global.insert(40, normalized(state.get("active_effects", 0), 10))
     features = base_global + bits(view["lobby_races"], RACES) + fields(state, GLOBAL_SEASON)
-    if width in (4127, 4131):
+    if width in (4127, 4131, 4707):
         opening = bool(state["hero_select"])
         gold_spent = state.get("gold_spent_turn", 0 if opening else 0)
         beast = state.get("beast_bonus", (0, 0) if opening else (0, 0))
+        if width == 4707:
+            undead = state.get("undead_atk", 0)
+            features.extend([float(undead > 0), normalized(undead, 10),
+                             float(any(beast)), float(gold_spent > 0)])
         if width == 4131:
             features.extend([1., normalized(gold_spent, 10), 1., normalized(beast[0], 10), normalized(beast[1], 10)])
         else:
@@ -163,13 +168,13 @@ def encode(view, vocabulary, width=None):
             features.extend([1., *fields(opponent, (("alive", 1), ("health", 40), ("armor", 20), ("tier", 6))),
                              len(opponent["seen_board"]) / 7., *fields(opponent, (("placement", 8), ("last", 1), ("next", 1)))])
             cards.append(index(opponent["hero"]))
-        if width in (4127, 4131):
+        if width in (4127, 4131, 4707):
             features.extend(known(None if state["hero_select"] else opponent.get("encounter_age"), 10))
     for opponent in opponents:
         for row in slots(() if state["hero_select"] else opponent["seen_board"], 7):
             features.extend(minion(row, width))
             cards.append(index(row["card_id"]) if row is not None else 0)
-    if width == 4127:
+    if width in (4127, 4707):
         features.extend(fields(view["action_budget"], (("remaining_actions", 1), ("remaining_freezes", 1), ("remaining_moves", 1))))
     else:
         features.extend(fields(view["action_budget"], (("used_fraction", 1), ("remaining_fraction", 1))))

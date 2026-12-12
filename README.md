@@ -2,11 +2,11 @@
 
 HSRL 研究酒馆战棋策略能否在不同五族大厅里稳定争冠、减少尾部名次。Rust 模拟器支持完整八人局、合法动作、对局快照和分叉。Python 实体模型从教师整局做行为克隆，再通过自然 PPO 和终局名次学习。七席战团库提供按真人回合压力校准的对手。Windows 客户端把可见局面映射为模型输入，保存实际提交与游戏回执。模拟器源自 [AutoTavern](https://github.com/MCG-NJU/AutoTavern)。
 
-**37.2.2 研究从完整断点 40909 接续，一段三小时。** 本段使用大厅相容的真人来源战团，旧 LV5 留作迁移评测。Windows 部署独立维护。见[当前状态](docs/CURRENT.md)、[回放与基线](docs/reports/37.2.2-human-40909.md)和[历史研究](docs/reports/37.2.2-review.md)。
+**37.2.2 保留 40909，41653 未晋级。** [直接互打分级、实机修复与长训方案](docs/reports/37.2.2-direct-v1.md)已登记。Windows 继续用 40909 研究包。见[当前状态](docs/CURRENT.md)、[回放与基线](docs/reports/37.2.2-human-40909.md)和[历史研究](docs/reports/37.2.2-review.md)。
 
 | 目的 | 入口 |
 | --- | --- |
-| 接手工作、查作业和断点 | [当前状态](docs/CURRENT.md) · [工作约定](AGENTS.md) · [机器可读登记](deploy/37.2.2-lv5.json) |
+| 接手工作、查作业和断点 | [当前状态](docs/CURRENT.md) · [工作约定](AGENTS.md) · [机器可读登记](deploy/37.2.2-direct-v1.json) |
 | 从规则追到模型 | [研发入口](docs/HSRL.md) · [项目目录](docs/PROJECT_LAYOUT.md) · [战团库](docs/WARBAND.md) |
 | 复查训练与评测 | [研究手册](docs/WORKFLOW.md) · [换版经验](docs/reports/37.2.1-training-lessons.md) · [历次报告](docs/reports/) |
 | 双端协作 | [NUS](docs/NUS.md) · [Windows](desktop/README.md) |

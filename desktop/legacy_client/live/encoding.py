@@ -39,7 +39,7 @@ def encode(view, vocabulary, remaining=None, *, action_cap=PROFILES['37.2-hsrl']
     try:
         state = {key: view["global"][old] for (key, _), old in zip(GLOBAL, GLOBAL_FIELD_NAMES, strict=True)}
         state.update({key: view["global"].get(key, 0) for key, _ in GLOBAL_SEASON})
-        for key in ("gold_spent_turn", "beast_bonus", "hand_queue", "active_effects"):
+        for key in ("undead_atk", "gold_spent_turn", "beast_bonus", "hand_queue", "active_effects"):
             if key in view["global"]:
                 state[key] = view["global"][key]
         if "minion_price" in view["global"]:
@@ -59,7 +59,7 @@ def encode(view, vocabulary, remaining=None, *, action_cap=PROFILES['37.2-hsrl']
             others.append(dict(opponent, seen_board=[minion(row) for row in opponent["seen_board"]]))
         budget = (
             {"used_fraction": used / action_cap, "remaining_fraction": remaining / action_cap}
-            if native_width() != 4127 else
+            if native_width() not in (4127, 4707) else
             {"remaining_actions": remaining / action_cap,
              "remaining_freezes": max(0, freeze_cap - freeze_presses),
              "remaining_moves": 0.0}

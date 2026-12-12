@@ -333,6 +333,8 @@ impl Game {
             warband_ghost_death_turn: 0,
             replay_undead: None,
             replay_beast: None,
+            replay_rich: None,
+            combat_identity: None,
             warband_pending_chains: 0,
             warband_handoff: None,
             continued_boards: Vec::new(),
@@ -1047,6 +1049,17 @@ impl Game {
         self.combat_round_with_ghost(None);
     }
 
+    fn swap_replay_identity(&mut self) {
+        if let Some(ids) = &mut self.combat_identity {
+            for (pl, entry) in self.players.iter_mut().zip(ids.iter_mut()) {
+                if let Some((hero, powers)) = entry {
+                    std::mem::swap(&mut pl.hero, hero);
+                    std::mem::swap(&mut pl.powers, powers);
+                }
+            }
+        }
+    }
+
     fn combat_round_with_ghost(&mut self, override_ghost: Option<(&[Minion], u8)>) {
         // Records (and replay frames) describe only the most recent round.
         self.last_combats.clear();
@@ -1092,6 +1105,7 @@ impl Game {
         } else {
             self.make_pairs(&alive)
         };
+        self.swap_replay_identity();
         for &(a, b) in &pairs {
             match b {
                 Some(b) => {
@@ -1125,16 +1139,25 @@ impl Game {
                         let (ba, bh) = self.replay_beast.map_or((0, 0), |v| v[p]);
                         (u > 0 || ba > 0 || bh > 0).then_some((p, u, ba, bh))
                     });
-                    let out = if let Some((dead, u, ba, bh)) =
-                        aura.filter(|_| override_ghost.is_none())
+                    let rich_dead = if override_ghost.is_none() && self.warband_board_only {
+                        ghost_id.filter(|&p| self.replay_rich.is_some_and(|v| v[p]))
+                    } else {
+                        None
+                    };
+                    let out = if let Some(dead) =
+                        rich_dead.or_else(|| aura.filter(|_| override_ghost.is_none()).map(|x| x.0))
                     {
                         let saved = self.players[dead].clone();
                         self.players[dead].board = ghost.0;
                         self.players[dead].tier = ghost.1;
-                        self.players[dead].stats.undead_atk = u;
-                        self.players[dead].stats.beast_bonus_atk = ba;
-                        self.players[dead].stats.beast_bonus_hp = bh;
-                        self.players[dead].hand.clear();
+                        if let Some((_, u, ba, bh)) = aura {
+                            self.players[dead].stats.undead_atk = u;
+                            self.players[dead].stats.beast_bonus_atk = ba;
+                            self.players[dead].stats.beast_bonus_hp = bh;
+                            if rich_dead.is_none() {
+                                self.players[dead].hand.clear();
+                            }
+                        }
                         let result = self.simulate_combat(a, Some(dead), None);
                         self.players[dead] = saved;
                         result
@@ -1151,6 +1174,7 @@ impl Game {
                 }
             }
         }
+        self.swap_replay_identity();
         // The warband each player showed this round (the ghost still uses `last_board`)...
         for p in self.players.iter_mut() {
             p.seen_board.clone_from(&p.last_board);

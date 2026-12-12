@@ -94,8 +94,9 @@ def bind_unknown_cards(view,policy,approximation):
 
 
 class LivePipeline:
-    FIRST_RECRUIT_PRESS_GRACE = .55
-    FIRST_RECRUIT_BUTTON_GRACE = .70
+    FIRST_RECRUIT_PRESS_GRACE = .85
+    FIRST_RECRUIT_BUTTON_GRACE = 1.00
+    FIRST_ACTIVATION_GRACE = 1.25
     BOARD_ACTIVATION_GRACE = .80
     AFTER_REFRESH_GRACE = {'refresh': .66, 'buy': .72}
     NEW_HAND_VISUAL_WINDOW = 1.25
@@ -461,7 +462,8 @@ class LivePipeline:
         key=(snapshot['game_id'],client['turn'])
         now=time.monotonic()
         if self.first_press_due and self.recruit_key==key:
-            grace=(self.FIRST_RECRUIT_BUTTON_GRACE if binding.kind in ('refresh','upgrade')
+            grace=(self.FIRST_ACTIVATION_GRACE if binding.kind=='activate' else
+                   self.FIRST_RECRUIT_BUTTON_GRACE if binding.kind in ('refresh','upgrade')
                    else self.FIRST_RECRUIT_PRESS_GRACE)
             if self.first_press_at is None:
                 self.first_press_at=now

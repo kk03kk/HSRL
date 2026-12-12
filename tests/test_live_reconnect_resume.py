@@ -46,7 +46,7 @@ def replay_reconnect(tmp_path, fixture):
     reader = LogReader(tmp_path)
     reader.start_latest = True
     deployment = OfficialDeployment.open()
-    policy = DesktopPolicy(ReleasePolicy('Research-12005', deployment), deployment,
+    policy = DesktopPolicy(ReleasePolicy(deployment.default_model(), deployment), deployment,
                            LiveLog(tmp_path, deployment=deployment))
     profile = json.loads((root/'desktop/legacy_client/258741.json').read_bytes())
     class ReplayProjector(AdaptiveProjector):

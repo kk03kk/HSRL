@@ -104,7 +104,7 @@ def recruit_view(state, observation, layout, vocabulary, definitions, facts, *, 
     if combat_memory is not None:
         for seat, values in combat_memory.model_facts(observation).items():
             merge_fields(roster[seat], values, (*OPPONENT_KEYS, "encounter_age"), f"opponents.player:{seat}")
-    merge_fields(global_values, facts.global_values, GLOBAL_KEYS | {"gold_spent_turn", "beast_bonus"}, "global")
+    merge_fields(global_values, facts.global_values, GLOBAL_KEYS | {"gold_spent_turn", "beast_bonus", "undead_atk"}, "global")
     for zone, supplements in facts.zones.items():
         if zone not in zones or supplements.keys() - zones[zone].keys():
             raise ValueError(f"Supplementary {zone} evidence includes an entity outside the current zone")

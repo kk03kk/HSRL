@@ -429,7 +429,11 @@ class NativeBackend:
                             self.last_input_trace['deferred_pointer_return']=True
                         break
                 if not timing.overlap_release or index+1<len(plan):
-                    self.sleep(timing.release)
+                    # Keep the pointer on the source until Unity consumes
+                    # button-up. Only the first half of a targeted activation
+                    # gets the longer pause, including on rapid timing.
+                    paired_source = index == 0 and kind == 'click' and followup is not None
+                    self.sleep(max(.16, timing.release) if paired_source else timing.release)
             self.last_input_trace['completed']=True
             if primitive is not None:
                 self.last_gesture=(primitive,self.gesture_context(snapshot),timing.name)

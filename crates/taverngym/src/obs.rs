@@ -12,13 +12,14 @@ use crate::state::{Item, Minion, Pending};
 use crate::types::{Kw, PlayerId, Races};
 
 pub const MINION_F: usize =
-    8 + Kw::NAMES.len() + Races::COUNT + 4 * crate::config::SEASON15 as usize;
+    8 + Kw::NAMES.len() + Races::COUNT + 10 * crate::config::SEASON15 as usize;
 /// Item header: present, is-minion, cost, locked, temporary, Choose-One-combined, frozen
 /// (Tavern: frozen; hand: dies if played this turn, Tomb Turning), kept from last turn
 /// (Tavern), marked (Tavern: Darkmoon Ticket; hand: linked group).
 pub const ITEM_F: usize = 9 + MINION_F + 4 * crate::config::SEASON15 as usize;
-pub const GLOBAL_F: usize =
-    42 - 3 * crate::config::SEASON15 as usize + Races::COUNT + 6 * crate::config::SEASON15 as usize;
+pub const GLOBAL_F: usize = 42 - 3 * crate::config::SEASON15 as usize
+    + Races::COUNT
+    + 10 * crate::config::SEASON15 as usize;
 /// Active Quests shown (present, progress / goal each).
 pub const N_QUESTS: usize = 3;
 pub const QUEST_F: usize = 2;
@@ -92,6 +93,31 @@ fn push_minion(f: &mut Vec<f32>, m: Option<&Minion>) {
         f.push((grave_summons + ritual_summons as f32) / 3.0);
         // Only counters displayed to the player, in their printed units.
         let card = db().normal_of(m.card);
+        // Public effect strengths are distinct from attack/health. Keep
+        // unknowns at zero, including when no module was witnessed.
+        let hammer = crate::cardid!("PRE15_134549");
+        let mut copies = [0u32; 2];
+        let mut bonus = 0i32;
+        for (i, &id) in m.attached.iter().enumerate() {
+            if db().normal_of(id) == hammer {
+                let gold = usize::from(id != hammer);
+                copies[gold] += 1;
+                bonus =
+                    bonus.saturating_add(m.attachment_data_at(i).saturating_add(1 + gold as i32));
+            }
+        }
+        f.extend([
+            f32::from(card == hammer),
+            if card == hammer {
+                m.counter.saturating_add(1 + i32::from(m.golden)) as f32 / 10.0
+            } else {
+                0.0
+            },
+            copies[0] as f32,
+            copies[1] as f32,
+            f32::from(bonus > 0),
+            bonus as f32 / 10.0,
+        ]);
         let shown = if card == crate::cardid!("BG33_823") {
             Some((10 - m.counter).max(0))
         } else if card == crate::cardid!("BG32_822") || card == crate::cardid!("BG26_523") {
@@ -273,6 +299,10 @@ pub fn observe_view(g: &Game, p: PlayerId, all: bool) -> Observation {
             pl.stats.minions_bought_turn as f32 / 5.0,
             pl.stats.cards_discarded as f32 / 10.0,
             f32::from(pl.stats.summoned_last_combat),
+            f32::from(pl.stats.undead_atk > 0),
+            pl.stats.undead_atk as f32 / 10.0,
+            f32::from(pl.stats.beast_bonus_atk > 0 || pl.stats.beast_bonus_hp > 0),
+            f32::from(pl.stats.gold_spent_turn > 0),
             pl.stats.gold_spent_turn as f32 / 10.0,
             pl.stats.beast_bonus_atk as f32 / 10.0,
             pl.stats.beast_bonus_hp as f32 / 10.0,

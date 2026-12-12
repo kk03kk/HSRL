@@ -374,7 +374,29 @@ impl Episode {
             let top_four = ranked.filter(|_| matches!(alive, 3 | 4));
             let mut reserved = Vec::new();
             let mut global = curve
-                .map(|pool| pool.draw(self.seed, turn).into_iter())
+                .map(|pool| {
+                    let mask = game.lobby_races.0;
+                    let draw = pool.human_draw(self.seed, turn, mask)?;
+                    if pool.horizon() != 16 || turn <= 1 {
+                        return Ok(draw);
+                    }
+                    let mut prior = [None; 8];
+                    for r in self
+                        .warband_counts
+                        .installed
+                        .iter()
+                        .rev()
+                        .take_while(|r| r.turn == turn - 1)
+                    {
+                        if game.players[r.seat].alive {
+                            prior[r.seat] =
+                                Some((r.source_turn.unwrap(), r.donor, r.tier.unwrap()));
+                        }
+                    }
+                    pool.continue_direct(self.seed, turn, mask, draw, prior)
+                })
+                .transpose()?
+                .map(|rows| rows.into_iter())
                 .or_else(|| {
                     plan.bank
                         .global_t12
@@ -389,6 +411,11 @@ impl Episode {
             let mut installed = 0;
             for p in 0..8 {
                 if !game.players[p].alive || !game.warband_seat(p) || game.players[p].ended_turn {
+                    // The direct bank binds all eight draws to physical seats.
+                    // Otherwise deaths shift the frozen T16 board to another seat.
+                    if curve.is_some_and(|pool| pool.horizon() == 16) {
+                        global.as_mut().unwrap().next();
+                    }
                     continue;
                 }
                 let previous_frame = || {

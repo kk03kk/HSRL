@@ -640,6 +640,27 @@ class FrameGate:
                 raise Blocked('branch row changed during interruption recognition')
             self.check_branch_occlusion(image,snapshot,pending,binding)
         key=layout_key(snapshot);old=self.previous
+        # The synthetic branch layout differs from its parent on every reopen.
+        # The second visual check runs on hover, just before mouse-down.
+        row=visual.get('branch_ui') or {}
+        if (binding and binding.kind=='branch' and pending and interaction.get('mode')=='branch'
+                and interaction.get('owner')==data.get('local_player_id')
+                and pending[0].game_id==data.get('game_id')
+                and interaction.get('source_entity')==pending[0].binding.source
+                and interaction.get('authority')=='pinned_server_subOptions'
+                and interaction.get('request_id')=='branch:'+pending[0].stamp
+                and row.get('visible') and len(row.get('entities',()))==2
+                and row['entities']==[b[0] for b in pending[0].binding.branches]
+                and binding.source in row['entities'] and row['selectable'][row['entities'].index(binding.source)]):
+            from .branch_ui import Occlusion
+            d=pending[0]
+            self.branch_occlusion=((d.game_id,d.binding.source,d.stamp),
+                                   [Occlusion(image,box) for box in row['boxes']])
+            self.branch_press_frame=(key,image)
+            self.admitted=(key,window.token(),now)
+            self.evidence_at=now
+            visual.update(admitted=True,observed_at=now,region_count=0,evidence='owned branch row; recheck on hover')
+            return visual,image
         if visual['phase']=='hero' and binding and binding.kind=='choose':
             choices=data['choices']
             if (interaction.get('mode')!='choice' or interaction.get('owner')!=data.get('local_player_id')

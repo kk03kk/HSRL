@@ -5,9 +5,9 @@ use std::io;
 
 use serde::Deserialize;
 
-use crate::cards::db;
+use crate::cards::{CardId, db};
 use crate::snapshot;
-use crate::state::Minion;
+use crate::state::{DeityState, HandCard, HeroPowerState, Item, Minion, PlayerEffect, PlayerStats};
 
 pub(crate) const HORIZON: u32 = 20;
 pub(crate) const GLOBAL_TURN: u32 = 12;
@@ -16,6 +16,8 @@ const LOBBY_MASK: u16 = 0x3ff;
 #[derive(Deserialize)]
 #[serde(deny_unknown_fields)]
 pub(crate) struct BoardFrame {
+    #[serde(default)]
+    draw_weight: u16,
     #[serde(default)]
     pub(crate) undead_atk: i32,
     #[serde(default)]
@@ -26,9 +28,83 @@ pub(crate) struct BoardFrame {
     pub(crate) reference_power: Option<i64>,
     pub(crate) tier: u8,
     pub(crate) board: Vec<Minion>,
+    #[serde(default)]
+    pub(crate) health: Option<i32>,
+    #[serde(default)]
+    pub(crate) hero: Option<CardId>,
+    #[serde(default)]
+    pub(crate) powers: Vec<HeroPowerState>,
+    #[serde(default)]
+    pub(crate) deity: Option<DeityState>,
+    #[serde(default)]
+    pub(crate) secrets: Vec<CardId>,
+    #[serde(default)]
+    pub(crate) effects: Vec<PlayerEffect>,
+    #[serde(default)]
+    pub(crate) trinkets: Vec<CardId>,
+    #[serde(default)]
+    pub(crate) rewards: Vec<CardId>,
+    #[serde(default)]
+    pub(crate) owed: Vec<(CardId, Minion, bool)>,
+    #[serde(default)]
+    pub(crate) counters: Vec<(CardId, i32)>,
+    #[serde(default)]
+    pub(crate) levels: Vec<(CardId, i32)>,
+    #[serde(default)]
+    pub(crate) stats: Option<PlayerStats>,
+    #[serde(default)]
+    pub(crate) hand: Vec<HandCard>,
 }
 
 impl BoardFrame {
+    pub(crate) fn legacy(
+        tier: u8,
+        board: Vec<Minion>,
+        undead_atk: i32,
+        beast_atk: i32,
+        beast_hp: i32,
+        reference_power: Option<i64>,
+    ) -> Self {
+        Self {
+            draw_weight: 0,
+            undead_atk,
+            beast_atk,
+            beast_hp,
+            reference_power,
+            tier,
+            board,
+            health: None,
+            hero: None,
+            powers: Vec::new(),
+            deity: None,
+            secrets: Vec::new(),
+            effects: Vec::new(),
+            trinkets: Vec::new(),
+            rewards: Vec::new(),
+            owed: Vec::new(),
+            counters: Vec::new(),
+            levels: Vec::new(),
+            stats: None,
+            hand: Vec::new(),
+        }
+    }
+
+    pub(crate) fn has_combat_state(&self) -> bool {
+        self.health.is_some()
+            || self.hero.is_some()
+            || !self.powers.is_empty()
+            || self.deity.is_some()
+            || !self.secrets.is_empty()
+            || !self.effects.is_empty()
+            || !self.trinkets.is_empty()
+            || !self.rewards.is_empty()
+            || !self.owed.is_empty()
+            || !self.counters.is_empty()
+            || !self.levels.is_empty()
+            || self.stats.is_some()
+            || !self.hand.is_empty()
+    }
+
     pub(crate) fn power(&self) -> i64 {
         self.board
             .iter()
@@ -69,6 +145,8 @@ impl GlobalCurve {
         #[serde(deny_unknown_fields)]
         struct RoundBoard {
             #[serde(default)]
+            draw_weight: u16,
+            #[serde(default)]
             undead_atk: i32,
             #[serde(default)]
             beast_atk: i32,
@@ -80,16 +158,46 @@ impl GlobalCurve {
             seed: u64,
             tier: u8,
             board: Vec<Minion>,
+            #[serde(default)]
+            health: Option<i32>,
+            #[serde(default)]
+            hero: Option<CardId>,
+            #[serde(default)]
+            powers: Vec<HeroPowerState>,
+            #[serde(default)]
+            deity: Option<DeityState>,
+            #[serde(default)]
+            secrets: Vec<CardId>,
+            #[serde(default)]
+            effects: Vec<PlayerEffect>,
+            #[serde(default)]
+            trinkets: Vec<CardId>,
+            #[serde(default)]
+            rewards: Vec<CardId>,
+            #[serde(default)]
+            owed: Vec<(CardId, Minion, bool)>,
+            #[serde(default)]
+            counters: Vec<(CardId, i32)>,
+            #[serde(default)]
+            levels: Vec<(CardId, i32)>,
+            #[serde(default)]
+            stats: Option<PlayerStats>,
+            #[serde(default)]
+            hand: Vec<HandCard>,
         }
-        if !(HORIZON as usize..=100).contains(&ranges.len())
+        if !(ranges.len() == 16 || (HORIZON as usize..=100).contains(&ranges.len()))
             || ranges.iter().any(|[lo, hi]| *lo < 1 || lo > hi)
         {
-            return Err("global curve requires 20 to 100 valid attack plus health ranges".into());
+            return Err(
+                "global curve requires 16 direct or 20 to 100 valid attack plus health ranges"
+                    .into(),
+            );
         }
         let mut turns: Vec<_> = ranges.iter().map(|_| GlobalPool(Vec::new())).collect();
         let mut keys = BTreeSet::new();
         for line in rows {
             let RoundBoard {
+                draw_weight,
                 turn,
                 seed,
                 tier,
@@ -98,6 +206,19 @@ impl GlobalCurve {
                 beast_atk,
                 beast_hp,
                 reference_power,
+                health,
+                hero,
+                powers,
+                deity,
+                secrets,
+                effects,
+                trinkets,
+                rewards,
+                owed,
+                counters,
+                levels,
+                stats,
+                hand,
             } = serde_json::from_str(&line.map_err(|e| e.to_string())?)
                 .map_err(|e| format!("global curve record: {e}"))?;
             if !(1..=ranges.len() as u32).contains(&turn) || !keys.insert((turn, seed)) {
@@ -107,12 +228,26 @@ impl GlobalCurve {
             }
             let index = (turn - 1) as usize;
             let frame = BoardFrame {
-                tier,
-                board,
+                draw_weight,
                 undead_atk,
                 beast_atk,
                 beast_hp,
                 reference_power,
+                tier,
+                board,
+                health,
+                hero,
+                powers,
+                deity,
+                secrets,
+                effects,
+                trinkets,
+                rewards,
+                owed,
+                counters,
+                levels,
+                stats,
+                hand,
             };
             if !(0..=1_000_000).contains(&undead_atk)
                 || !(0..=1_000_000).contains(&beast_atk)
@@ -167,7 +302,14 @@ impl GlobalCurve {
                 index + 1
             ));
         }
+        let direct = ranges.len() == 16;
+        if direct && finale_rank_lock {
+            return Err("direct replay does not use finale rank locking".into());
+        }
         for pool in &turns {
+            if pool.0.iter().any(|(_, b)| (b.draw_weight > 0) != direct) {
+                return Err("only a direct bank requires positive sampling weights".into());
+            }
             let mut fcounts = [0usize; 4];
             for (_, f) in &pool.0 {
                 fcounts[f.family() as usize] += 1;
@@ -199,6 +341,166 @@ impl GlobalCurve {
 
     pub(crate) fn horizon(&self) -> u32 {
         self.0.len() as u32
+    }
+
+    /// Integer weighted sampling without replacement. Both seats from the
+    /// same original game share seed >> 1. Keep the whole final frame at T16+.
+    fn direct_draw(&self, seed: u64, turn: u32, mask: u16) -> Result<GlobalDraw<'_>, String> {
+        let source = turn.min(self.horizon());
+        let pool = &self.0[(source - 1) as usize].0;
+        let mut mass = 0u64;
+        let mut candidates = Vec::with_capacity(pool.len());
+        for (i, (_, b)) in pool.iter().enumerate() {
+            if b.board.iter().all(|m| {
+                let races = m.races.0 & LOBBY_MASK;
+                races == 0 || races & mask != 0
+            }) {
+                mass += u64::from(b.draw_weight);
+                candidates.push((mass, i));
+            }
+        }
+        let key = super::mix(seed ^ (u64::from(source) << 32) ^ 0x444952454354);
+        let mut selected = [0usize; 8];
+        let mut step = 0;
+        for k in 0..8 {
+            loop {
+                if mass == 0 || step == 256 {
+                    // Bound retries even for sparse or adversarial inputs.
+                    candidates.retain(|&(_, i)| {
+                        !selected[..k]
+                            .iter()
+                            .any(|&j| pool[j].0 >> 1 == pool[i].0 >> 1)
+                    });
+                    mass = 0;
+                    for (end, i) in &mut candidates {
+                        mass += u64::from(pool[*i].1.draw_weight);
+                        *end = mass;
+                    }
+                    if mass == 0 {
+                        return Err(format!(
+                            "fewer than eight distinct sources at T{source} mask {mask}"
+                        ));
+                    }
+                    step = 0;
+                }
+                let ticket = super::mix(key ^ step ^ ((k as u64) << 24)) % mass;
+                step += 1;
+                let i = candidates[candidates.partition_point(|&(end, _)| end <= ticket)].1;
+                if !selected[..k]
+                    .iter()
+                    .any(|&j| pool[j].0 >> 1 == pool[i].0 >> 1)
+                {
+                    selected[k] = i;
+                    break;
+                }
+            }
+        }
+        Ok(selected.map(|i| (source, pool[i].0, &pool[i].1)))
+    }
+
+    /// Keep the sampled multiset when possible. A higher-tier seat can trade
+    /// boards with a lower-tier seat, but never edit a donor's actual tier.
+    pub(crate) fn continue_direct<'a>(
+        &'a self,
+        seed: u64,
+        turn: u32,
+        mask: u16,
+        mut rows: GlobalDraw<'a>,
+        prior: [Option<(u32, u64, u8)>; 8],
+    ) -> Result<GlobalDraw<'a>, String> {
+        let floor = prior.map(|v| v.map_or(0, |x| x.2));
+        let mut order = std::array::from_fn::<_, 8, _>(|i| i);
+        order.sort_by_key(|&i| std::cmp::Reverse(floor[i]));
+        for p in order {
+            let Some((t, id, min)) = prior[p] else {
+                continue;
+            };
+            if turn > self.horizon() {
+                let frame = self.0[t as usize - 1]
+                    .0
+                    .iter()
+                    .find(|r| r.0 == id)
+                    .ok_or("missing previous direct donor")?;
+                rows[p] = (t, id, &frame.1);
+                continue;
+            }
+            let tier = rows[p].2.tier;
+            if tier >= min {
+                continue;
+            }
+            if let Some(q) = (0..8).find(|&q| floor[q] <= tier && rows[q].2.tier >= min) {
+                rows.swap(p, q);
+                continue;
+            }
+            let mut mass = 0u64;
+            let mut alt = Vec::new();
+            for (d, b) in &self.0[turn as usize - 1].0 {
+                if b.tier < min
+                    || rows.iter().any(|r| r.1 >> 1 == *d >> 1)
+                    || b.board.iter().any(|m| {
+                        let races = m.races.0 & LOBBY_MASK;
+                        races != 0 && races & mask == 0
+                    })
+                {
+                    continue;
+                }
+                mass += u64::from(b.draw_weight);
+                alt.push((mass, (turn, *d, b)));
+            }
+            if mass == 0 {
+                return Err(format!(
+                    "no distinct direct donor tier >= {min} at T{turn} mask {mask}"
+                ));
+            }
+            let ticket = super::mix(seed ^ (u64::from(turn) << 32) ^ p as u64) % mass;
+            rows[p] = alt[alt.partition_point(|r| r.0 <= ticket)].1;
+        }
+        Ok(rows)
+    }
+
+    /// The calibrated human pool is global. Draw without replacement from
+    /// boards whose tribal minions each have at least one active tribe.
+    /// Never reroll the game RNG or silently substitute an incompatible board.
+    pub(crate) fn human_draw(
+        &self,
+        lobby_seed: u64,
+        turn: u32,
+        mask: u16,
+    ) -> Result<GlobalDraw<'_>, String> {
+        if self.horizon() == 16 {
+            return self.direct_draw(lobby_seed, turn, mask);
+        }
+        if self.horizon() != 100 || self.finale_rank_lock() {
+            return Ok(self.draw(lobby_seed, turn));
+        }
+        let source = turn.min(self.horizon());
+        let pool = &self.0[(source - 1) as usize].0;
+
+        let key = super::mix(lobby_seed ^ (u64::from(turn) << 32) ^ 0x5348_5352_4c42_4f41);
+        let mut indices: Vec<_> = (0..pool.len()).collect();
+        let mut selected = [0usize; 8];
+        let mut step = 0u64;
+        for index in &mut selected {
+            loop {
+                if indices.is_empty() {
+                    return Err(format!(
+                        "not enough compatible boards at T{source}, mask {mask}"
+                    ));
+                }
+                let j = (super::mix(key ^ 0x5431_3247_4c4f_4241 ^ step) % indices.len() as u64)
+                    as usize;
+                step += 1;
+                let i = indices.swap_remove(j);
+                if pool[i].1.board.iter().all(|m| {
+                    let tribes = m.races.0 & LOBBY_MASK;
+                    tribes == 0 || tribes & mask != 0
+                }) {
+                    *index = i;
+                    break;
+                }
+            }
+        }
+        Ok(selected.map(|i| (source, pool[i].0, &pool[i].1)))
     }
 
     pub(crate) fn draw(&self, lobby_seed: u64, turn: u32) -> GlobalDraw<'_> {
@@ -352,14 +654,7 @@ impl GlobalPool {
             let GlobalBoard { seed, tier, board } =
                 serde_json::from_str(&line.map_err(|e| e.to_string())?)
                     .map_err(|e| format!("T12 global record {}: {e}", frames.len() + 1))?;
-            let frame = BoardFrame {
-                tier,
-                board,
-                undead_atk: 0,
-                beast_atk: 0,
-                beast_hp: 0,
-                reference_power: None,
-            };
+            let frame = BoardFrame::legacy(tier, board, 0, 0, 0, None);
             validate_frame(&frame).map_err(|e| format!("T12 global source {seed}: {e}"))?;
             if !seeds.insert(seed) || !(4500..=5500).contains(&frame.power()) {
                 return Err(format!("duplicate or out-of-band T12 board {seed}"));
@@ -454,25 +749,75 @@ impl BoardBank {
     }
 }
 
+fn validate_replay_minion(m: &Minion) -> Result<(), String> {
+    snapshot::check_minion(m, "board-only replay")?;
+    if m.pool_copies != 0
+        || !m.pool_parts.is_empty()
+        || m.killed_by != 0
+        || m.combat_only
+        || m.attached
+            .iter()
+            .chain(&m.gained_dr)
+            .chain(&m.temporary_deathrattles)
+            .chain(m.grave_summons.iter().map(|(card, _)| card))
+            .any(|&card| db().try_get(card).is_none())
+    {
+        return Err("invalid board-only minion state".into());
+    }
+    Ok(())
+}
+
 fn validate_frame(frame: &BoardFrame) -> Result<(), String> {
-    if !(1..=7).contains(&frame.tier) || frame.board.len() > 7 {
-        return Err("invalid tavern tier or board size".into());
+    if !(1..=7).contains(&frame.tier) || frame.board.len() > 7 || frame.hand.len() > 10 {
+        return Err("invalid tavern tier, board size, or hand size".into());
     }
     for (i, m) in frame.board.iter().enumerate() {
-        snapshot::check_minion(m, "board-only replay")?;
-        if m.pool_copies != 0
-            || !m.pool_parts.is_empty()
-            || m.killed_by != 0
-            || m.combat_only
-            || frame.board[..i].iter().any(|other| other.eid == m.eid)
-            || m.attached
-                .iter()
-                .chain(&m.gained_dr)
-                .chain(&m.temporary_deathrattles)
-                .chain(m.grave_summons.iter().map(|(card, _)| card))
-                .any(|&card| db().try_get(card).is_none())
-        {
-            return Err("invalid board-only minion state".into());
+        validate_replay_minion(m)?;
+        if frame.board[..i].iter().any(|other| other.eid == m.eid) {
+            return Err("duplicate board minion eid".into());
+        }
+    }
+    if frame.hero.is_some_and(|c| db().try_get(c).is_none()) {
+        return Err("unknown replay hero".into());
+    }
+    if frame
+        .powers
+        .iter()
+        .any(|hp| db().try_get(hp.card).is_none())
+    {
+        return Err("unknown replay hero power".into());
+    }
+    if let Some(d) = &frame.deity
+        && (db().try_get(d.card).is_none() || d.atk < 1 || d.hp < 1)
+    {
+        return Err("invalid replay deity".into());
+    }
+    if frame
+        .secrets
+        .iter()
+        .chain(&frame.trinkets)
+        .chain(&frame.rewards)
+        .chain(frame.effects.iter().map(|e| &e.card))
+        .chain(frame.counters.iter().map(|(c, _)| c))
+        .chain(frame.levels.iter().map(|(c, _)| c))
+        .any(|&c| db().try_get(c).is_none())
+    {
+        return Err("unknown replay player card".into());
+    }
+    for (src, m, _) in &frame.owed {
+        if db().try_get(*src).is_none() {
+            return Err("unknown replay owed card".into());
+        }
+        validate_replay_minion(m)?;
+    }
+    for h in &frame.hand {
+        match &h.item {
+            Item::Minion(m) => validate_replay_minion(m)?,
+            Item::Spell { card, .. } => {
+                if db().try_get(*card).is_none() {
+                    return Err("unknown replay hand spell".into());
+                }
+            }
         }
     }
     Ok(())
@@ -483,6 +828,46 @@ mod tests {
     use super::*;
 
     #[test]
+    fn direct_curve_never_duplicates_sources_and_clamps_long_games() {
+        let make = |n| {
+            GlobalCurve(
+                (1..=16)
+                    .map(|_| {
+                        GlobalPool(
+                            (0..n)
+                                .map(|i| {
+                                    let mut b = BoardFrame::legacy(4, Vec::new(), 0, 0, 0, None);
+                                    b.draw_weight = if i == 0 { 10000 } else { 1 };
+                                    (i, b)
+                                })
+                                .collect(),
+                        )
+                    })
+                    .collect(),
+                vec![],
+            )
+        };
+        let c = make(20);
+        let draw = |turn| {
+            c.human_draw(35, turn, 31)
+                .unwrap()
+                .map(|(t, id, _)| (t, id))
+        };
+        let first = draw(16);
+        assert_eq!(first, draw(42));
+        assert_eq!(first[0], (16, 0));
+        assert_eq!(
+            first
+                .map(|(_, id)| id >> 1)
+                .into_iter()
+                .collect::<BTreeSet<_>>()
+                .len(),
+            8
+        );
+        assert!(make(14).human_draw(1, 5, 31).is_err());
+    }
+
+    #[test]
     fn extended_curve_draws_the_actual_late_round_and_preserves_finale_protection() {
         let pools = (1..=100)
             .map(|turn| {
@@ -491,14 +876,7 @@ mod tests {
                         .map(|i| {
                             (
                                 turn * 100 + i,
-                                BoardFrame {
-                                    tier: 6,
-                                    board: Vec::new(),
-                                    undead_atk: 0,
-                                    beast_atk: 0,
-                                    beast_hp: 0,
-                                    reference_power: None,
-                                },
+                                BoardFrame::legacy(6, Vec::new(), 0, 0, 0, None),
                             )
                         })
                         .collect(),
@@ -529,14 +907,7 @@ mod tests {
                             .map(|i| {
                                 (
                                     u64::from(turn) * 10 + i,
-                                    BoardFrame {
-                                        tier: 4,
-                                        board: Vec::new(),
-                                        undead_atk: 0,
-                                        beast_atk: 0,
-                                        beast_hp: 0,
-                                        reference_power: None,
-                                    },
+                                    BoardFrame::legacy(4, Vec::new(), 0, 0, 0, None),
                                 )
                             })
                             .collect(),
@@ -622,14 +993,7 @@ mod tests {
             seed: 1,
             lobby: 31,
             frames: (1..=HORIZON)
-                .map(|_| BoardFrame {
-                    tier: 4,
-                    board: Vec::new(),
-                    undead_atk: 0,
-                    beast_atk: 0,
-                    beast_hp: 0,
-                    reference_power: None,
-                })
+                .map(|_| BoardFrame::legacy(4, Vec::new(), 0, 0, 0, None))
                 .collect(),
         };
         assert!(!std::ptr::eq(track.frame(19), track.frame(20)));

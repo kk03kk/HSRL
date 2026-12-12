@@ -8,7 +8,7 @@ def test_constants():
     expected = {
         "37.0.3": (245, 3229, 124),
         "37.2-hsrl": (335, 4131, 130),
-        "37.2.2-hsrl": (335, 4127, 130),
+        "37.2.2-hsrl": (335, 4707, 130),
     }
     assert (taverngym.N_ACTIONS, taverngym.OBS_FLOATS, taverngym.OBS_CARDS) == expected[
         taverngym.server_rules_version()

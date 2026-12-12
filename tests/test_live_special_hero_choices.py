@@ -68,9 +68,10 @@ def test_ingame_hero_wager_and_quest_rewards(monkeypatch, hero, seed, slot, kind
     np.testing.assert_array_equal(cards[50:66], nc[50:66])
     assert cards[4] == nc[4]
     # Global/pending header, board, hand and shop precede the 16 item options.
-    item_width = 49 if len(features) in (4127, 4131) else 45
-    minion_width = 36 if len(features) in (4127, 4131) else 34
-    start = (71 if len(features) == 4127 else 76 if len(features) == 4131 else 71) + 7*minion_width + 24*item_width
+    layout = dict(tg.layout())
+    item_width = layout["ITEM_F"]
+    minion_width = layout["MINION_F"]
+    start = (layout["GLOBAL_F"] + layout["N_QUESTS"] * layout["QUEST_F"] + layout["PENDING_KINDS"]) + 7*minion_width + 24*item_width
     np.testing.assert_array_equal(features[start:start+16*item_width], nf[start:start+16*item_width])
     if kind == 7:
         data["choice_rewards"].clear()

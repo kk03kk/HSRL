@@ -7,20 +7,20 @@ use taverngym::state::DeityState;
 
 #[test]
 fn method_a_observation_width_and_action_budget_tail() {
-    assert_eq!(obs::OBS_FLOATS, 4127);
-    assert_eq!(obs::GLOBAL_F, 56);
+    assert_eq!(obs::OBS_FLOATS, 4707);
+    assert_eq!(obs::GLOBAL_F, 60);
     assert_eq!(obs::ACTION_BUDGET_F, 3);
     assert_eq!(obs::OBS_CARDS, 130);
 
     let mut g = game(372201);
     g.cfg = RulesConfig::hsrl();
     let start = obs::observe(&g, 0);
-    assert_eq!(start.floats.len(), 4127);
-    assert_eq!(&start.floats[4124..4127], &[1.0, 1.0, 0.0]);
+    assert_eq!(start.floats.len(), 4707);
+    assert_eq!(&start.floats[4704..4707], &[1.0, 1.0, 0.0]);
 
     g.apply(0, Action::Freeze).unwrap();
     let frozen = obs::observe(&g, 0);
-    assert_eq!(&frozen.floats[4124..4127], &[149.0 / 150.0, 0.0, 0.0]);
+    assert_eq!(&frozen.floats[4704..4707], &[149.0 / 150.0, 0.0, 0.0]);
 }
 
 #[test]
@@ -133,7 +133,7 @@ fn hsrl_episode_runs_1000_legal_steps_cleanly() {
             break;
         };
         let o = obs::observe(&g, p);
-        assert_eq!(o.floats.len(), 4127);
+        assert_eq!(o.floats.len(), 4707);
         assert_eq!(o.cards.len(), 130);
         assert!(o.floats.iter().all(|v| v.is_finite()));
         let legal = g.legal_actions(p);

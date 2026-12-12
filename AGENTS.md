@@ -1,6 +1,6 @@
 # HSRL 工作约定
 
-开工先读[错题本](docs/MISTAKES.md)、[当前状态](docs/CURRENT.md)和[研发入口](docs/HSRL.md)。当前训练或评测以 [作业登记](deploy/37.2.2-human-40909.json)、Slurm 和实际落盘回执三方核对。历史报告中的排队安排、默认模型和启动命令只适用当时。
+开工先读[错题本](docs/MISTAKES.md)、[当前状态](docs/CURRENT.md)和[研发入口](docs/HSRL.md)。当前训练或评测以 [候选登记](deploy/37.2.2-direct-v1.json)、Slurm 和实际落盘回执三方核对。历史报告中的排队安排、默认模型和启动命令只适用当时。
 
 ## 日常协作
 

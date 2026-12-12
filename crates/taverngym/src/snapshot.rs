@@ -30,7 +30,7 @@ use crate::actions::N_SHOP;
 use crate::cards::{CardId, CardKind, db};
 use crate::engine::{Game, Phase};
 use crate::invariants;
-use crate::state::{Item, Minion, Pending, Player, QueueMark};
+use crate::state::{Item, Minion, Pending, Player, PlayerStats, QueueMark};
 use crate::types::EntityId;
 
 /// 人类战团（board-only）注入的结果（Python 侧转成 dict；拒绝不抛异常）。
@@ -834,26 +834,149 @@ impl Game {
         for m in &p.board {
             m.visit_pool_parts(|c, n| old_parts.push((c, n)));
         }
+        let rich = frame.has_combat_state();
+        let was_rich = self.replay_rich.is_some_and(|v| v[seat]);
+        if !rich {
+            if let Some(ids) = &mut self.combat_identity {
+                ids[seat] = None;
+            }
+            if was_rich {
+                let pl = &mut self.players[seat];
+                pl.deity = None;
+                pl.secrets.clear();
+                pl.effects.clear();
+                pl.trinkets.clear();
+                pl.rewards.clear();
+                pl.owed.clear();
+                pl.counters.clear();
+                pl.levels.clear();
+                pl.stats = PlayerStats::default();
+                pl.hand.clear();
+            }
+            if let Some(v) = &mut self.replay_rich {
+                v[seat] = false;
+            }
+            let mut board = frame.board.clone();
+            for m in &mut board {
+                m.eid = self.alloc_eid();
+            }
+            // The board already includes its auras. Only new bodies need them applied.
+            if frame.undead_atk > 0 || self.replay_undead.is_some_and(|v| v[seat] > 0) {
+                self.replay_undead.get_or_insert([0; 8])[seat] = frame.undead_atk;
+                self.players[seat].stats.undead_atk = frame.undead_atk;
+                self.players[seat].hand.clear();
+            }
+            if frame.beast_atk > 0
+                || frame.beast_hp > 0
+                || self.replay_beast.is_some_and(|v| v[seat] != (0, 0))
+            {
+                self.replay_beast.get_or_insert([(0, 0); 8])[seat] =
+                    (frame.beast_atk, frame.beast_hp);
+                self.players[seat].hand.clear();
+            }
+            self.players[seat].stats.beast_bonus_atk = frame.beast_atk;
+            self.players[seat].stats.beast_bonus_hp = frame.beast_hp;
+            self.replace_board(seat, board, Some(frame.tier), &old_parts);
+            self.players[seat].ended_turn = true;
+            return Ok(());
+        }
+
+        if let Some(v) = &mut self.replay_undead {
+            v[seat] = frame.undead_atk;
+        } else if frame.undead_atk > 0 {
+            self.replay_undead.get_or_insert([0; 8])[seat] = frame.undead_atk;
+        }
+        if let Some(v) = &mut self.replay_beast {
+            v[seat] = (frame.beast_atk, frame.beast_hp);
+        } else if frame.beast_atk > 0 || frame.beast_hp > 0 {
+            self.replay_beast.get_or_insert([(0, 0); 8])[seat] = (frame.beast_atk, frame.beast_hp);
+        }
+        self.replay_rich.get_or_insert([false; 8])[seat] = true;
+
+        let mut eid_map: HashMap<EntityId, EntityId> = HashMap::new();
         let mut board = frame.board.clone();
         for m in &mut board {
-            m.eid = self.alloc_eid();
+            let old = m.eid;
+            let new_eid = self.alloc_eid();
+            if old != 0 {
+                eid_map.insert(old, new_eid);
+            }
+            m.eid = new_eid;
+            m.killed_by = 0;
+            m.pool_copies = 0;
+            m.pool_parts.clear();
+            m.mods.clear();
         }
-        // The board already includes its auras. Only new bodies need them applied.
-        if frame.undead_atk > 0 || self.replay_undead.is_some_and(|v| v[seat] > 0) {
-            self.replay_undead.get_or_insert([0; 8])[seat] = frame.undead_atk;
-            self.players[seat].stats.undead_atk = frame.undead_atk;
-            self.players[seat].hand.clear();
+        let mut hand = frame.hand.clone();
+        for h in &mut hand {
+            h.link = 0;
+            h.group = 0;
+            h.src = 0;
+            match &mut h.item {
+                Item::Minion(m) => {
+                    let old = m.eid;
+                    let new_eid = self.alloc_eid();
+                    if old != 0 {
+                        eid_map.insert(old, new_eid);
+                    }
+                    m.eid = new_eid;
+                    m.killed_by = 0;
+                    m.pool_copies = 0;
+                    m.pool_parts.clear();
+                    m.mods.clear();
+                    h.hid = new_eid;
+                }
+                Item::Spell { .. } => {
+                    h.hid = self.alloc_eid();
+                }
+            }
         }
-        if frame.beast_atk > 0
-            || frame.beast_hp > 0
-            || self.replay_beast.is_some_and(|v| v[seat] != (0, 0))
-        {
-            self.replay_beast.get_or_insert([(0, 0); 8])[seat] = (frame.beast_atk, frame.beast_hp);
-            self.players[seat].hand.clear();
+        let mut owed = frame.owed.clone();
+        for (_, m, _) in &mut owed {
+            let old = m.eid;
+            let new_eid = self.alloc_eid();
+            if old != 0 {
+                eid_map.insert(old, new_eid);
+            }
+            m.eid = new_eid;
+            m.killed_by = 0;
+            m.pool_copies = 0;
+            m.pool_parts.clear();
+            m.mods.clear();
         }
-        self.players[seat].stats.beast_bonus_atk = frame.beast_atk;
-        self.players[seat].stats.beast_bonus_hp = frame.beast_hp;
+        let teron_id = db().find("BG25_HERO_103p");
+        let mut powers = frame.powers.clone();
+        for hp in &mut powers {
+            if Some(hp.card) == teron_id && hp.counter > 0 {
+                hp.counter = eid_map.get(&(hp.counter as u32)).copied().unwrap_or(0) as i32;
+            }
+        }
         self.replace_board(seat, board, Some(frame.tier), &old_parts);
+        {
+            let pl = &mut self.players[seat];
+            self.combat_identity.get_or_insert_with(Default::default)[seat] =
+                Some((frame.hero.or(pl.hero), powers));
+            pl.deity = frame.deity.clone();
+            pl.secrets = frame.secrets.clone();
+            pl.effects = frame.effects.clone();
+            pl.trinkets = frame.trinkets.clone();
+            pl.rewards = frame.rewards.clone();
+            pl.owed = owed;
+            pl.counters = frame.counters.clone();
+            pl.levels = frame.levels.clone();
+            let mut st = frame.stats.clone().unwrap_or_default();
+            if frame.undead_atk > 0 {
+                st.undead_atk = frame.undead_atk;
+            }
+            if frame.beast_atk > 0 || frame.beast_hp > 0 {
+                st.beast_bonus_atk = frame.beast_atk;
+                st.beast_bonus_hp = frame.beast_hp;
+            }
+            pl.stats = st;
+            pl.hand = hand;
+        }
+        self.adopt_bonuses(seat);
+        self.players[seat].last_board = self.players[seat].board.clone();
         self.players[seat].ended_turn = true;
         Ok(())
     }

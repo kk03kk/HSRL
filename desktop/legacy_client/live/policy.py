@@ -46,6 +46,22 @@ def primary_hymn_uses(reader, view, owner, player_tags):
     return hymns if all_uses == int(total) else None
 
 
+def hammer_features(card_id, tags, attached):
+    """Use the displayed next combat gain, never infer it from total stats."""
+    hammers = {"PRE15_134549", "BG37_019", "PRE15_134549_G", "BG37_019_G"}
+
+    def gain(values):
+        a, b = (values.get(f"TAG_SCRIPT_DATA_NUM_{i}") for i in (1, 2))
+        return int(a) if str(a).isdigit() and a == b else 0
+
+    own = card_id in hammers
+    modules = [e for e in attached if e and e.card_id in hammers]
+    golden = sum(e.card_id.endswith("_G") for e in modules)
+    bonus = sum(gain(e.tags) for e in modules)
+    return (float(own), gain(tags) / 10 if own else 0., len(modules) - golden, golden,
+            float(bonus > 0), bonus / 10)
+
+
 class DesktopPolicy:
     peer_round = True
     action_profile = "37.2-hsrl"
@@ -57,7 +73,7 @@ class DesktopPolicy:
     def __init__(self, policy, deployment, log):
         self.network = policy
         self.input_width = policy.engine.OBS_FLOATS
-        if self.input_width in (4127, 4131):
+        if self.input_width in (4127, 4131, 4707):
             self.observation_adapter = "hsrl.37.2.public-counters"
         self.policy_id = policy.name
         self.sha = deployment.model_spec(policy.name)["sha256"]
@@ -138,6 +154,20 @@ class DesktopPolicy:
                 if len(minions) >= 2 and all(quotes.get(c["entity_id"]) == 0 for c in minions):
                     fields["minion_price"] = 0
                     estimates["global.minion_price"] = dict(value=0, reason="unlocked Aranna and all visible minions quoted free")
+        # Galewing changes power entity on every flight. The player counter
+        # remains attributable to this power only in a single-power game.
+        total = tags.get("NUM_TIMES_HERO_POWER_USED_THIS_GAME")
+        paths = {f"BG20_HERO_283p_t{i}" for i in (1, 2, 3)}
+        if (view.get("power0") in paths | {"BG20_HERO_283p"}
+                and not view.get("power1") and (str(total).isdigit() or reader.history_complete)):
+            # The native power pays before presenting the flight choice. The
+            # client publishes its counter only after a destination is chosen.
+            choices = {c["card_id"] for c in data.get("choices", ())}
+            selecting = (view.get("power0") == "BG20_HERO_283p" and len(choices) >= 2
+                         and choices <= paths)
+            view["power0"] = "BG20_HERO_283p"
+            fields["power0_uses_game"] = (int(total) if str(total).isdigit() else fields["power0_uses_game"]) + int(selecting)
+            estimates.pop("global.power0_uses_game", None)
         hymns = primary_hymn_uses(reader, view, data["local_player_id"], tags)
         if hymns is not None:
             fields["power0_uses_game"] = hymns
@@ -153,6 +183,8 @@ class DesktopPolicy:
             fields.update(deity_present=1, deity_atk=int(attack), deity_hp=int(health))
             for field in ("deity","global.deity_present","global.deity_atk","global.deity_hp"):
                 estimates.pop(field, None)
+        from .projection import magnetic_sources
+        modules = magnetic_sources(data.get("controls", ()), data["local_player_id"])
         for zone in ("board", "hand", "shop", "choices"):
             for card, row in zip(data[zone], view[zone], strict=True):
                 if zone == "shop":
@@ -174,6 +206,9 @@ class DesktopPolicy:
                     core["model_card_id"] = "BG32_236_G"
                 definition = self.card_info.get(card["card_id"], {})
                 normal = definition.get("normal") or definition.get("id")
+                if self.input_width == 4707:
+                    attached = [reader.state.entities.get(i) for i in modules.get(card["entity_id"], ())]
+                    core["hammer_features"] = hammer_features(card["card_id"], card["tags"], attached)
                 if normal == "BG33_823":
                     from .projection import rogers_remaining
                     core["displayed_progress"] = rogers_remaining(card)

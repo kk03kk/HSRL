@@ -167,6 +167,12 @@ pub struct Game {
     pub(crate) replay_undead: Option<[i32; 8]>,
     #[serde(default, skip_serializing_if = "Option::is_none")]
     pub(crate) replay_beast: Option<[(i32, i32); 8]>,
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub(crate) replay_rich: Option<[bool; 8]>,
+    // Donor identity is scoped to combat, including fights against a dead seat.
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub(crate) combat_identity:
+        Option<Box<[Option<(Option<CardId>, Vec<crate::state::HeroPowerState>)>; 8]>>,
     #[serde(default, skip_serializing_if = "diagnostic_is_zero")]
     pub(crate) warband_pending_chains: u32,
     /// Last donor turn and its known number of consecutive turns at its final Tavern Tier.
@@ -5540,18 +5546,8 @@ mod v33_tests {
         let mut m = Minion::new(1, db().id("BG25_010"));
         m.atk += 300;
         m.pbonus_atk = 300;
-        g.install_replay_board(
-            1,
-            &BoardFrame {
-                tier: 6,
-                board: vec![m],
-                undead_atk: 300,
-                beast_atk: 0,
-                beast_hp: 0,
-                reference_power: Some(5000),
-            },
-        )
-        .unwrap();
+        g.install_replay_board(1, &BoardFrame::legacy(6, vec![m], 300, 0, 0, Some(5000)))
+            .unwrap();
         g
     }
     #[test]
@@ -5568,18 +5564,8 @@ mod v33_tests {
             assert_eq!(c.boards[1][0].atk, m.atk);
         }
         g.players[1].ended_turn = false;
-        g.install_replay_board(
-            1,
-            &BoardFrame {
-                tier: 5,
-                board: vec![],
-                undead_atk: 0,
-                beast_atk: 0,
-                beast_hp: 0,
-                reference_power: None,
-            },
-        )
-        .unwrap();
+        g.install_replay_board(1, &BoardFrame::legacy(5, vec![], 0, 0, 0, None))
+            .unwrap();
         assert_eq!(g.players[1].stats.undead_atk, 0);
         let mut c = Ctx::new(&mut g, [vec![], vec![]], [Some(0), Some(1)], true);
         assert_eq!(c.new_minion(1, m.card).atk, m.atk - 300);
@@ -5632,14 +5618,7 @@ mod v33_tests {
         m.pbonus_hp = 90;
         g.install_replay_board(
             1,
-            &BoardFrame {
-                tier: 5,
-                board: vec![m.clone()],
-                undead_atk: 0,
-                beast_atk: 120,
-                beast_hp: 90,
-                reference_power: Some(4051),
-            },
+            &BoardFrame::legacy(5, vec![m.clone()], 0, 120, 90, Some(4051)),
         )
         .unwrap();
         assert_eq!(g.players[1].stats.beast_bonus_atk, 120);
@@ -5666,19 +5645,99 @@ mod v33_tests {
         // Reset cleanly on next install
         g.players[1].alive = true;
         g.players[1].ended_turn = false;
-        g.install_replay_board(
-            1,
-            &BoardFrame {
-                tier: 5,
-                board: vec![],
-                undead_atk: 0,
-                beast_atk: 0,
-                beast_hp: 0,
-                reference_power: None,
-            },
-        )
-        .unwrap();
+        g.install_replay_board(1, &BoardFrame::legacy(5, vec![], 0, 0, 0, None))
+            .unwrap();
         assert_eq!(g.players[1].stats.beast_bonus_atk, 0);
         assert_eq!(g.players[1].stats.beast_bonus_hp, 0);
+    }
+
+    #[test]
+    fn rich_combat_state_install_resets_remaps_teron_and_ghost() {
+        use crate::state::{DeityState, HandCard, HeroPowerState, PlayerStats};
+        let mut g = setup();
+        let target_id = db().id("BG25_010");
+        let mut m = Minion::new(777, target_id);
+        m.atk = 40;
+        m.hp = 10;
+        m.max_hp = 10;
+        let hand_minion = Minion::new(888, db().id("BG36_345"));
+        let hand_card: HandCard = serde_json::from_value(serde_json::json!({"hid": 888, "item": {"Minion": hand_minion}, "locked": 0, "link": 0})).unwrap();
+        let mut stats = PlayerStats::default();
+        stats.undead_atk = 36;
+        let mut frame = BoardFrame::legacy(5, vec![m], 0, 0, 0, None);
+        frame.hero = Some(db().id("BG25_HERO_103"));
+        frame.powers = vec![HeroPowerState {
+            card: db().id("BG25_HERO_103p"),
+            uses_turn: 1,
+            uses_game: 1,
+            counter: 777,
+            cost_mod: 0,
+            cooldown: 0,
+            memory: Vec::new(),
+            values: Vec::new(),
+            level: 0,
+        }];
+        frame.deity = Some(DeityState {
+            card: db().id("BGFYM_000"),
+            atk: 20,
+            hp: 20,
+            golden: false,
+            reborn: false,
+        });
+        frame.stats = Some(stats);
+        frame.hand = vec![hand_card];
+        g.players[1].ended_turn = false;
+        let before = (
+            g.players[1].hero,
+            g.players[1].powers.len(),
+            g.players[1].health,
+            g.players[1].armor,
+        );
+        g.install_replay_board(1, &frame).unwrap();
+        assert_eq!(
+            before,
+            (
+                g.players[1].hero,
+                g.players[1].powers.len(),
+                g.players[1].health,
+                g.players[1].armor
+            )
+        );
+        let new_eid = g.players[1].board[0].eid;
+        assert_ne!(new_eid, 777);
+        assert_eq!(g.players[1].hero, before.0);
+        assert_eq!(
+            g.combat_identity.as_ref().unwrap()[1].as_ref().unwrap().1[0].counter,
+            new_eid as i32
+        );
+        assert_eq!(g.players[1].stats.undead_atk, 36);
+        assert_eq!(g.players[1].hand.len(), 1);
+        assert_eq!(g.players[1].board[0].pbonus_atk, 36);
+        assert!(g.replay_rich.is_some_and(|v| v[1]));
+        // Ghost fight preserves rich combat state
+        g.players[1].alive = false;
+        g.eliminated.push(1);
+        let mut wall = Minion::new(g.alloc_eid(), db().id("BG36_345"));
+        wall.set_stats(500, 500);
+        g.players[0].board = vec![wall];
+        g.pairs = vec![(0, None), (2, Some(3)), (4, Some(5)), (6, Some(7))];
+        g.combat_round();
+        assert_eq!(g.players[1].hero, before.0);
+        assert_eq!(
+            g.combat_identity.as_ref().unwrap()[1].as_ref().unwrap().1[0].counter,
+            new_eid as i32
+        );
+        assert_eq!(g.players[1].hand.len(), 1);
+        // Reset cleanly when replaced with a legacy frame
+        g.players[1].alive = true;
+        g.players[1].ended_turn = false;
+        g.install_replay_board(1, &BoardFrame::legacy(4, vec![], 0, 0, 0, None))
+            .unwrap();
+        assert_eq!(g.players[1].powers.len(), before.1);
+        assert!(g.combat_identity.as_ref().unwrap()[1].is_none());
+        assert!(g.players[1].deity.is_none());
+        assert!(g.players[1].hand.is_empty());
+        assert_eq!(g.players[1].stats.undead_atk, 0);
+        assert!(!g.replay_rich.is_some_and(|v| v[1]));
     }
 }

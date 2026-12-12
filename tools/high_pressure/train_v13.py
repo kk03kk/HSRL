@@ -81,7 +81,7 @@ def load_execution(work, release_file=None):
     assert sha(wheel['wheel']) == wheel['sha256'] == arena['wheel_sha256'] == recipe['wheel_sha256']
     assert tg.build_info()['source_hash'] == arena['engine'] == recipe['engine']
     assert tg.build_is_current(str(runtime / 'source'))
-    assert (tg.OBS_FLOATS, tg.OBS_CARDS, tg.N_ACTIONS) in ((4127, 130, 335), (4131, 130, 335))
+    assert (tg.OBS_FLOATS, tg.OBS_CARDS, tg.N_ACTIONS) in ((4707, 130, 335), (4127, 130, 335), (4131, 130, 335))
     assert torch.cuda.device_count() == 1
     gpu = torch.cuda.get_device_properties(0)
     check_accelerator(gpu, recipe)

@@ -20,8 +20,8 @@ from unittest.mock import patch
 sys.path.insert(0, sys.argv[1])
 import client_match
 from threading import Event
-runner = SimpleNamespace(stop=Event(), pause=Event(), deployment=SimpleNamespace(root=Path.cwd()))
-with patch('client_window.installation_build', return_value=client_match.CLIENT_BUILD), patch.object(client_match, 'ROOT', Path.cwd()):
+runner = SimpleNamespace(stop=Event(), pause=Event(), deployment=SimpleNamespace(root=Path.cwd(), windows={"client_build": "260263"}))
+with patch('client_window.installation_build', return_value=runner.deployment.windows["client_build"]), patch.object(client_match, 'ROOT', Path.cwd()):
     # Stop at session construction, after the production imports and before any input.
     class SessionReady(Exception): pass
     with patch.object(client_match, 'SimpleNamespace', side_effect=SessionReady):
@@ -94,11 +94,13 @@ def test_targeted_board_activation_waits_for_slots_and_releases_before_moving(mo
     b=Binding(27,'activate',source=6,option_id=9,targets=(5,))
     pipeline.observe_recruit(data,clock[0])
     with pytest.raises(Blocked,match='first recruit'):pipeline.check_recruit_timing(snap,b)
-    clock[0]=.56
+    clock[0]=.86
+    with pytest.raises(Blocked,match='first recruit'):pipeline.check_recruit_timing(snap,b)
+    clock[0]=pipeline.FIRST_ACTIVATION_GRACE
     data['board'].append(dict(entity_id=6))
     pipeline.observe_recruit(data,clock[0])
     with pytest.raises(Blocked,match='settle on board'):pipeline.check_recruit_timing(snap,b)
-    clock[0]=1.37
+    clock[0]+=pipeline.BOARD_ACTIVATION_GRACE+.01
     pipeline.check_recruit_timing(snap,b)
     assert direct_target_choice(snap,b,hero_powers=True)
     assert not direct_target_choice(snap,replace(b,option_id=10),hero_powers=True)
@@ -297,3 +299,36 @@ def test_hero_click_leaves_hover_when_default_corner_is_occluded(free_margin):
     native.service_pointer()
     assert [flags for flags,_ in events if flags] == [2,4]
     assert events[-1] == ((0,(4,91)) if free_margin else (4,None))
+
+
+def test_owned_branch_uses_first_complete_row_and_rejects_disabled_target(monkeypatch):
+    from legacy_client.live import frame_gate, branch_ui
+    from legacy_client.live.contracts import Binding, Blocked
+    window = SimpleNamespace(token=lambda: "window", dpi=96)
+    image = SimpleNamespace(size=(160, 90))
+    gate = frame_gate.FrameGate(SimpleNamespace(capture=lambda: (image, window)),
+                               dict(client_size=[160, 90], dpi=96))
+    d = SimpleNamespace(game_id="g", stamp="s", binding=Binding(
+        46, "play", source=17, branches=((18, 0, "NONE", ()), (19, 1, "NONE", ()))))
+    pending = (d, {"client": {"turn": 7}}, 0)
+    data = dict(game_id="g", turn=7, phase="recruit", local_player_id=1,
+                interaction=dict(mode="branch", owner=1, source_entity=17,
+                                 request_id="branch:s", authority="pinned_server_subOptions"))
+    snap = dict(game_id="g", client=data, view=dict(pending=3))
+    binding = Binding(30, "branch", source=18, sub_option_id=0)
+    row = dict(visible=True, entities=[18, 19], selectable=[True, True], boxes=[(), ()])
+    monkeypatch.setattr(branch_ui, "Occlusion", lambda *_: object())
+    monkeypatch.setattr(frame_gate, "interpret_frame", lambda *_: dict(phase="recruit", branch_ui=row))
+    assert gate._observe(snap, pending, binding, revalidate=True)[0]["admitted"]
+    assert gate.branch_press_frame[1] is image
+    row["selectable"][0] = False
+    with pytest.raises(Blocked, match="not visibly enabled"):
+        gate._observe(snap, pending, binding, revalidate=True)
+
+
+def test_hammer_uses_displayed_gain_and_witnessed_modules():
+    from legacy_client.live.policy import hammer_features
+    tags = {"TAG_SCRIPT_DATA_NUM_1": "8", "TAG_SCRIPT_DATA_NUM_2": "8"}
+    module = SimpleNamespace(card_id="BG37_019_G", tags=tags)
+    assert hammer_features("BG37_019", tags, [module, None]) == (1, .8, 0, 1, 1, .8)
+    assert hammer_features("other", tags, []) == (0,) * 6
