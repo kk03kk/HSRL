@@ -33,12 +33,12 @@ fn discard_options(c: &Ctx, side: Side) -> Vec<EntityId> {
         .collect()
 }
 
-fn menagerie_buff(c: &mut Ctx, me: Me, amount: i32, permanent: bool) {
+fn menagerie_buff(c: &mut Ctx, me: Me, atk: i32, hp: i32, permanent: bool) {
     for (t, _) in one_minion_per_type(c, me.side, |_| true) {
         if permanent {
-            c.buff_perm(me.side, t, amount, amount);
+            c.buff_perm(me.side, t, atk, hp);
         } else {
-            c.buff(t, amount, amount);
+            c.buff(t, atk, hp);
         }
     }
 }
@@ -125,7 +125,7 @@ fn ordinary() -> Vec<(&'static str, Script)> {
         (
             "PRE15_136110",
             Script {
-                avenge: Some((4, 4, |c, me| spell_stats(c, me.side, me.g(), 2 * me.g()))),
+                avenge: Some((3, 3, |c, me| spell_stats(c, me.side, 2 * me.g(), me.g()))),
                 ..E
             },
         ),
@@ -134,7 +134,7 @@ fn ordinary() -> Vec<(&'static str, Script)> {
             Script {
                 on_event: Some(|c, me, e| {
                     if spell_on_this(me, e) {
-                        grow_beasts(c, me.side, 2 * me.g(), 2 * me.g());
+                        grow_beasts(c, me.side, 3 * me.g(), 3 * me.g());
                     }
                 }),
                 listens: ev::SPELL_CAST,
@@ -185,7 +185,7 @@ fn ordinary() -> Vec<(&'static str, Script)> {
             Script {
                 on_event: Some(|c, me, e| {
                     if matches!(e, Event::ShieldLost { side,.. } if *side == me.side) {
-                        spell_stats(c, me.side, me.g(), 0);
+                        spell_stats(c, me.side, 2 * me.g(), 0);
                     }
                 }),
                 listens: ev::SHIELD_LOST,
@@ -221,11 +221,10 @@ fn ordinary() -> Vec<(&'static str, Script)> {
         (
             "PRE15_134581",
             Script {
-                battlecry: Some(|c, me, t| {
+                activate: Some((1, TargetSpec::FriendlyOther, |c, me, t| {
                     let n = 2 + distinct_bonus_keywords(c, me.side);
                     gems_on(c, me.side, t, n * me.g());
-                }),
-                battlecry_target: TargetSpec::FriendlyRace(Races::QUILBOAR),
+                })),
                 ..E
             },
         ),
@@ -234,7 +233,7 @@ fn ordinary() -> Vec<(&'static str, Script)> {
             Script {
                 on_event: Some(|c, me, e| {
                     if matches!(e, Event::BonusKeywordGained { side, .. } if *side == me.side) {
-                        for t in c.friendly(me.side) {
+                        for t in c.friendly_where(me.side, |m| m.eid != me.eid) {
                             gems_on(c, me.side, t, 2 * me.g());
                         }
                     }
@@ -292,7 +291,7 @@ fn ordinary() -> Vec<(&'static str, Script)> {
                             .max_by_key(|m| m.hp)
                             .map(|m| m.eid);
                         if let Some(t) = target {
-                            c.buff(t, 10 * me.g(), 10 * me.g());
+                            c.buff(t, 12 * me.g(), 12 * me.g());
                         }
                     }
                 }),
@@ -305,12 +304,12 @@ fn ordinary() -> Vec<(&'static str, Script)> {
             Script {
                 end_of_turn: Some(|c, me| {
                     let n = me.g().saturating_add(c.minion(me.eid).map_or(0, |m| m.counter));
-                    menagerie_buff(c, me, n.saturating_mul(3), false);
+                    menagerie_buff(c, me, n.saturating_mul(4), n.saturating_mul(3), false);
                     c.counter_perm(me.side, me.eid, me.g());
                 }),
                 shown: Some(|_, sh| {
-                    let n = sh.g().saturating_add(sh.counter()).saturating_mul(3);
-                    vec![n, n]
+                    let n = sh.g().saturating_add(sh.counter());
+                    vec![n.saturating_mul(4), n.saturating_mul(3)]
                 }),
                 flags: flag::IMPROVES,
                 ..E
@@ -499,7 +498,7 @@ fn timewarped() -> Vec<(&'static str, Script)> {
         (
             "PRE15_135908",
             Script {
-                activate: Some((2, TargetSpec::None, |c, me, _| {
+                activate: Some((3, TargetSpec::None, |c, me, _| {
                     let mut candidates: Vec<_> = c.boards[me.side]
                         .iter()
                         .filter(|m| m.alive())
@@ -517,7 +516,7 @@ fn timewarped() -> Vec<(&'static str, Script)> {
         (
             "PRE15_136064",
             Script {
-                activate: Some((4, TargetSpec::None, |c, me, _| {
+                activate: Some((2, TargetSpec::None, |c, me, _| {
                     for _ in 0..me.g() {
                         tw_spells::discover_timewarp(c, me, 3, 2, true);
                     }
@@ -561,7 +560,7 @@ fn timewarped() -> Vec<(&'static str, Script)> {
             Script {
                 deathrattle: Some(|c, me| {
                     let n = c.player_ref(me.side).map_or(0, |p| p.stats.cards_discarded);
-                    let s = (4 + n) * me.g();
+                    let s = (3 + n) * me.g();
                     buff_deity(c, me.side, s, s);
                 }),
                 ..E
@@ -592,7 +591,7 @@ fn timewarped() -> Vec<(&'static str, Script)> {
                         .filter(|&hid| discard_card(c, me.side, hid).is_some())
                         .count() as i32;
                     for t in c.friendly(me.side) {
-                        c.buff(t, n * 5 * me.g(), n * 5 * me.g());
+                        c.buff(t, n * 3 * me.g(), n * 3 * me.g());
                     }
                 })),
                 ..E
@@ -624,14 +623,14 @@ fn timewarped() -> Vec<(&'static str, Script)> {
             "PRE15_136290",
             Script {
                 deathrattle: Some(|c, me| {
-                    if let Some((atk, hp)) = c.cs[me.side]
+                    if let Some((atk, _hp)) = c.cs[me.side]
                         .dead
                         .iter()
                         .rev()
                         .find(|d| d.eid == me.eid)
                         .map(|d| (d.peak_atk, d.peak_hp))
                     {
-                        buff_deity(c, me.side, atk * me.g(), hp * me.g());
+                        buff_deity(c, me.side, atk * me.g(), 0);
                     }
                 }),
                 ..E
@@ -645,7 +644,7 @@ fn timewarped() -> Vec<(&'static str, Script)> {
                     if matches!(e,Event::Died { side,eid,.. } if *side==me.side && *eid!=me.eid
                     && c.cs[me.side].dead.last().is_some_and(|d|d.eid==*eid && d.had_deathrattle))
                     {
-                        spell_stats(c, me.side, me.g(), 0);
+                        spell_stats(c, me.side, 2 * me.g(), 0);
                     }
                 }),
                 listens: ev::DIED,
@@ -796,7 +795,7 @@ fn timewarped() -> Vec<(&'static str, Script)> {
                         |m| m.counter,
                     );
                     let n = me.g().saturating_add(progress).saturating_mul(2);
-                    menagerie_buff(c, me, n, true);
+                    menagerie_buff(c, me, n, n, true);
                 }),
                 shown: Some(|_, sh| {
                     let n = sh.g().saturating_add(sh.counter()).saturating_mul(2);
@@ -905,13 +904,12 @@ fn returning() -> Vec<(&'static str, Script)> {
             Script {
                 end_of_turn: Some(|c, me| {
                     let n = me.g().saturating_add(c.minion(me.eid).map_or(0, |m| m.counter));
-                    let amount = n.saturating_mul(2);
-                    buff_type(c, me.side, Races::DRAGON, amount, amount);
+                    buff_type(c, me.side, Races::DRAGON, n.saturating_mul(2), n);
                     c.counter_perm(me.side, me.eid, me.g());
                 }),
                 shown: Some(|_, sh| {
-                    let amount = sh.g().saturating_add(sh.counter()).saturating_mul(2);
-                    vec![amount, amount]
+                    let n = sh.g().saturating_add(sh.counter());
+                    vec![n.saturating_mul(2), n]
                 }),
                 flags: flag::IMPROVES,
                 ..E
@@ -962,7 +960,7 @@ fn returning() -> Vec<(&'static str, Script)> {
                 on_event: Some(|c, me, e| {
                     if matches!(e,Event::ExcessSummon{side,..} if *side==me.side) {
                         for t in c.friendly(me.side) {
-                            c.buff_perm(me.side, t, 2 * me.g(), 2 * me.g());
+                            c.buff_perm(me.side, t, 3 * me.g(), 2 * me.g());
                         }
                     }
                 }),
@@ -977,7 +975,8 @@ fn returning() -> Vec<(&'static str, Script)> {
                     let n = c
                         .player_ref(me.side)
                         .map_or(0, |p| p.stats.tavern_spells_cast_turn);
-                    menagerie_buff(c, me, (3 + n) * me.g(), false);
+                    let m_val = (3 + n) * me.g();
+                    menagerie_buff(c, me, m_val, m_val, false);
                 }),
                 ..E
             },
@@ -1018,7 +1017,7 @@ fn returning() -> Vec<(&'static str, Script)> {
                 activate: Some((0, TargetSpec::Hand, |c, me, t| {
                     if discard_card(c, me.side, t).is_some() {
                         for eid in c.friendly(me.side) {
-                            gems_on(c, me.side, eid, 4 * me.g());
+                            gems_on(c, me.side, eid, 3 * me.g());
                         }
                     }
                 })),
@@ -1123,13 +1122,13 @@ pub(super) fn historical() -> Vec<(&'static str, Script)> {
                                 && *eid != me.eid
                                 && c.minion(*eid).is_some_and(|m| m.is(Races::UNDEAD)) =>
                         {
-                            2
+                            3
                         }
                         Event::ExcessSummon { side, races }
                             if *side == me.side
                                 && races.intersects(Races::UNDEAD) =>
                         {
-                            6
+                            9
                         }
                         _ => 0,
                     };
@@ -1149,7 +1148,7 @@ pub(super) fn historical() -> Vec<(&'static str, Script)> {
                         c.cast_spell(me.side, cid(ROAR), 0, t, 0);
                     }
                 }),
-                battlecry_target: TargetSpec::FriendlyRace(Races::DRAGON),
+                battlecry_target: TargetSpec::Friendly,
                 ..E
             },
         ),
@@ -1269,7 +1268,7 @@ pub(super) fn historical() -> Vec<(&'static str, Script)> {
             "BG35_152",
             Script {
                 battlecry: Some(|c, me, _| {
-                    c.bump_player_stat(me.side, |s| s.low_tier_shop_growth += 3 * me.g());
+                    c.bump_player_stat(me.side, |s| s.low_tier_shop_growth += 5 * me.g());
                 }),
                 ..E
             },
@@ -1279,7 +1278,7 @@ pub(super) fn historical() -> Vec<(&'static str, Script)> {
             Script {
                 end_of_turn: Some(|c, me| {
                     let n = 1 + c.minion(me.eid).map_or(0, |m| m.kw.count_bonus()) as i32;
-                    for t in c.friendly(me.side) {
+                    for t in c.friendly_where(me.side, |m| m.eid != me.eid) {
                         gems_on(c, me.side, t, n * me.g());
                     }
                 }),
@@ -1394,8 +1393,13 @@ fn special() -> Vec<(&'static str, Script)> {
                         return;
                     };
                     let (attack, health, keywords) = (sold.atk, sold.max_hp, sold.kw);
-                    for _ in 0..me.g() {
-                        let mut satellite = c.new_minion(me.side, cid("BG31_171t"));
+                    let sat_id = if me.golden {
+                        db().golden_of(cid("BG31_171t"))
+                    } else {
+                        cid("BG31_171t")
+                    };
+                    for _ in 0..2 {
+                        let mut satellite = c.new_minion(me.side, sat_id);
                         satellite.set_stats(attack, health);
                         satellite.give(Kw::MAGNETIC);
                         for keyword in Kw::BONUS {
@@ -1457,7 +1461,7 @@ fn special() -> Vec<(&'static str, Script)> {
         (
             "PRE15_136342",
             Script {
-                activate: Some((1, TargetSpec::None, |c, me, _| {
+                activate: Some((2, TargetSpec::None, |c, me, _| {
                     let tier = c.tier(me.side);
                     for _ in 0..me.g() {
                         c.discover_spell(me.side, me.card, 3, |d| d.tier <= tier);
@@ -1575,12 +1579,14 @@ fn special() -> Vec<(&'static str, Script)> {
             Script {
                 flags: flag::TURN_IN_HAND,
                 start_of_turn: Some(|c, me| {
+                    let cap = if c.player_ref(me.side).is_some_and(|p| p.tier7) { 5 } else { 4 };
                     if let Some(m) = c.find_any_mut(me.eid) {
-                        m.counter = (m.counter + 1).min(4);
+                        m.counter = (m.counter + 1).min(cap);
                     }
                 }),
                 on_sell: Some(|c, me| {
-                    let tier = (2 + me.data).clamp(2, 6) as u8;
+                    let cap = if c.player_ref(me.side).is_some_and(|p| p.tier7) { 7 } else { 6 };
+                    let tier = (2 + me.data).clamp(2, cap) as u8;
                     for _ in 0..me.g() {
                         gifted(c, me, |d| d.tier == tier);
                     }
@@ -1658,7 +1664,7 @@ fn special() -> Vec<(&'static str, Script)> {
             Script {
                 end_of_turn: Some(|c, me| {
                     for _ in 0..2 * me.g() {
-                        c.cast_spell(me.side, cid("BG28_169"), 0, 0, 0);
+                        c.you_cast(me.side, cid("BG28_169"), 0, 0, 0);
                     }
                 }),
                 ..E

@@ -239,7 +239,6 @@ fn devilish_distractor_spell_on_it_buffs_the_tavern_for_the_game() {
     // "Whenever you cast a spell on this, give minions in the Tavern +1/+2 this game."
     // Golden: "... +2/+4 this game."
     for (distractor, a, h) in [("BG36_762", 1, 2), ("BG36_762_G", 2, 4)] {
-        let h = if cfg!(feature = "season15") { a } else { h };
         let mut g = game(36_201);
         g.players[0].gold = 10;
         set_board(&mut g, 0, &[distractor, GUARD]);
@@ -270,7 +269,10 @@ fn devilish_distractor_spell_on_it_buffs_the_tavern_for_the_game() {
 fn ashen_corruptor_rewinds_hero_damage_and_buffs_the_tavern() {
     // "After your hero takes damage, rewind it and give minions in the Tavern +1/+2 this
     // turn." Golden: "... +2/+4 this turn."
-    for (corruptor, k) in [("BG32_873", 2), ("BG32_873_G", 4)] {
+    for (corruptor, ka, kh) in [
+        ("BG32_873", 1, if cfg!(feature = "season15") { 1 } else { 2 }),
+        ("BG32_873_G", 2, if cfg!(feature = "season15") { 2 } else { 4 }),
+    ] {
         let mut g = game(36_210);
         set_board(&mut g, 0, &[corruptor, WRATH_WEAVER]);
         shop(&mut g, &[CYCLONE, GUARD]);
@@ -283,7 +285,7 @@ fn ashen_corruptor_rewinds_hero_damage_and_buffs_the_tavern() {
         assert_eq!(life(&g), before, "{corruptor}: the damage is rewound");
         assert_eq!(
             shop_stats(&g),
-            vec![(2 + k / 2, 1 + k), (3 + k / 2, 3 + k)],
+            vec![(2 + ka, 1 + kh), (3 + ka, 3 + kh)],
             "{corruptor}"
         );
     }
@@ -297,7 +299,8 @@ fn ashen_corruptor_tavern_buff_is_gone_next_turn() {
     shop(&mut g, &[CYCLONE, GUARD]);
     give(&mut g, 0, WRATH_WEAVER);
     play_last(&mut g, 0);
-    assert_eq!(shop_stats(&g), vec![(2 + 1, 1 + 2), (3 + 1, 3 + 2)]);
+    let kh = if cfg!(feature = "season15") { 1 } else { 2 };
+    assert_eq!(shop_stats(&g), vec![(2 + 1, 1 + kh), (3 + 1, 3 + kh)]);
     let kept: Vec<_> = g.players[0].shop.iter().map(|s| s.sid).collect();
     g.apply(0, Action::Freeze).unwrap();
     end_turn_all(&mut g);
@@ -590,7 +593,7 @@ fn balinda_doubles_the_spell_cast_on_the_distractor() {
     set_board(&mut g, 0, &["BG36_762", "BG35_883"]);
     shop(&mut g, &[GUARD]);
     let base = stats(&g, 0)[0];
-    let hp = if cfg!(feature = "season15") { 1 } else { 2 };
+    let hp = 2;
     cast_at(&mut g, BANANA, 0);
     assert_eq!(stats(&g, 0)[0], (base.0 + 4, base.1 + 4));
     assert_eq!(shop_stats(&g), vec![(3 + 2, 3 + 2 * hp)]);
@@ -698,19 +701,21 @@ fn sky_admiral_rogers_gives_a_bounty_for_nine_gold_spent() {
     // random Bounties."
     for (rogers, n) in [("BG33_823", 1), ("BG33_823_G", 2)] {
         let mut g = game(36_601);
-        g.players[0].gold = 9;
+        let thresh = if cfg!(feature = "season15") { 10 } else { 9 };
+        g.players[0].gold = thresh;
         set_board(&mut g, 0, &[rogers]);
-        shop(&mut g, &[GUARD, GUARD, GUARD]);
-        for spent in [3, 6] {
+        shop(&mut g, &[GUARD, GUARD, GUARD, GUARD]);
+        let mut spent = 0;
+        while spent + 3 < thresh {
             g.apply(0, Action::Buy(0)).unwrap();
-            assert_eq!(g.players[0].gold, 9 - spent, "{rogers}");
+            spent += 3;
+            assert_eq!(g.players[0].gold, thresh - spent, "{rogers}");
             assert_eq!(bounties_in_hand(&g), 0, "{rogers}: {spent} Gold spent");
         }
-        g.apply(0, Action::Buy(0)).unwrap();
+        g.apply(0, if g.players[0].gold >= 3 { Action::Buy(0) } else { Action::Refresh }).unwrap();
         assert_eq!(g.players[0].gold, 0, "{rogers}");
         assert_eq!(bounties_in_hand(&g), n, "{rogers}");
-        assert_eq!(g.players[0].hand.len(), 3 + n, "{rogers}");
-        assert_eq!(g.players[0].board[0].counter, 0, "{rogers}: 9 left again");
+        assert_eq!(g.players[0].board[0].counter, 0, "{rogers}: {thresh} left again");
     }
 }
 

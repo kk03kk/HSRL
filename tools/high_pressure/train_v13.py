@@ -14,15 +14,24 @@ from taverngym._core import BcArena
 from taverngym.warband import Fields
 
 from evaluate_v13 import read, sha
+from lobby_course import mask, registered_size, verify_rows
 
 
 class FocalFields(Fields):
+    course_size = None
+    retry_seed_map = None
+
+    def logical_seed(self, seed):
+        return self.retry_seed_map.get(seed, seed) if self.retry_seed_map else seed
+
     def __call__(self, seeds, name, workers):
         spec = self.spec[name]
         bank = self.banks[spec['bank']][0]
+        lobby = {} if self.course_size is None else dict(
+            lobby_masks=[mask(self.logical_seed(s), self.course_size) for s in seeds])
         return BcArena.with_warbands(seeds, spec['mixed'], workers, bank, spec['seats'],
                                     spec['start'], spec['level'], spec['mode'],
-                                    stop_at_focal_placement=True)
+                                    stop_at_focal_placement=True, **lobby)
 
 
 def check_accelerator(properties, recipe):
@@ -39,9 +48,15 @@ def check_accelerator(properties, recipe):
         raise ValueError("Unrecognized accelerator profile")
 
 
-def load_execution(work, release_file=Path('deploy/37.2-v1.3.json')):
+def load_execution(work, release_file=None):
     project = work / 'project'
+    if release_file is None:
+        release_file = read(project / 'deploy/37.2-active.json')['next_training']
+    if not release_file:
+        raise ValueError('No next_training registered. Supply a bound continuation with --release.')
     release = read(project / release_file)
+    if release.get('rebind_parent_before_training'):
+        raise ValueError("Stage a continuation with a verified parent checkpoint and seed cursor first")
     training_spec = release['training']
     policy_mode = training_spec.get('policy_mode', 'guided')
     assert policy_mode in ('guided', 'main-model-only')
@@ -66,7 +81,7 @@ def load_execution(work, release_file=Path('deploy/37.2-v1.3.json')):
     assert sha(wheel['wheel']) == wheel['sha256'] == arena['wheel_sha256'] == recipe['wheel_sha256']
     assert tg.build_info()['source_hash'] == arena['engine'] == recipe['engine']
     assert tg.build_is_current(str(runtime / 'source'))
-    assert (tg.OBS_FLOATS, tg.OBS_CARDS, tg.N_ACTIONS) == (4131, 130, 335)
+    assert (tg.OBS_FLOATS, tg.OBS_CARDS, tg.N_ACTIONS) in ((4127, 130, 335), (4131, 130, 335))
     assert torch.cuda.device_count() == 1
     gpu = torch.cuda.get_device_properties(0)
     check_accelerator(gpu, recipe)
@@ -76,6 +91,9 @@ def load_execution(work, release_file=Path('deploy/37.2-v1.3.json')):
     assert fields.identity['seven'] == dict(bank=fields.spec['seven']['bank'], mixed=True,
         seats=7, start=1, level=0, mode=arena['mode'], bank_sha256=arena['train_bank_sha256'])
     field_root = project / arena.get('pool_root', arena['runtime'])
+    fields.course_size = registered_size(release)
+    if fields.course_size is not None:
+        fields.identity['seven']['lobby_course'] = training_spec['lobby_course']
     assert Path(fields.spec['seven']['bank']).resolve() == (field_root / 'pools/train.jsonl').resolve()
     assert release['training']['stop_at_focal_placement'] and recipe['terminal_at_focal_placement']
     assert recipe['ghost_policy'] == arena['ghost_policy'] == 'death-turn-board'
@@ -87,6 +105,12 @@ def load_execution(work, release_file=Path('deploy/37.2-v1.3.json')):
     from ppo_firestone_night import frozen_trainer
     from train import same_state
     from rollout_retry import sample_with_turn_limit_replacement, spare_seed_range
+    combat_retry_sha = training_spec.get('combat_retry_sha256')
+    if combat_retry_sha:
+        if fields.course_size is None or sha(work / 'rollout_retry.py') != combat_retry_sha:
+            raise ValueError("Combat retry requires the frozen retry module and seeded lobby course")
+        if Path(sys.modules['rollout_retry'].__file__).resolve() != (work / 'rollout_retry.py').resolve():
+            raise ValueError("The registered retry module was not loaded")
 
     trainer = frozen_trainer(night / 'ppo_train.frozen.py', read(night / '37.2-firestone-night.json'),
                              read(audit_dir / '37.2-reward-mainline-20261202/mean/inheritance.json'))
@@ -98,11 +122,19 @@ def load_execution(work, release_file=Path('deploy/37.2-v1.3.json')):
     bundle = torch.load(policy_path, map_location='cpu', weights_only=True)
     prior = parent['meta']
     assert prior['torch'] == str(torch.__version__) and prior['gpu'] == ['NVIDIA H100 NVL']
-    assert prior['recipe'] == trainer.RECIPE and prior['model'] == trainer.MODEL
+    expected_parent_recipe = dict(trainer.RECIPE)
+    if recipe.get('reward_mode') == 'linear-rank' and 'natural_ppo' in recipe:
+        # A full natural-PPO endpoint already carries the registered sampler and loss settings.
+        for key in ('clip', 'gae_lambda', 'temperature', 'entropy', 'target_kl', 'rollback_kl'):
+            expected_parent_recipe[key] = recipe['ppo_contract']['recipe'][key]
+    assert prior['recipe'] == expected_parent_recipe and prior['model'] == trainer.MODEL
     if 'inherit_placement_utility' in recipe:
         assert prior['placement_utility'] == recipe['inherit_placement_utility']
         if recipe.get('reward_mode') == 'hsrl-score':
             assert recipe['train_reward'] == [points / 10 for points in release['evaluation']['placement_reward_tenths']]
+        elif recipe.get('reward_mode') == 'linear-rank':
+            linear_reward = [(9 - 2 * rank) / 7 for rank in range(1, 9)]
+            assert recipe['train_reward'] == release['evaluation']['score_weights'] == linear_reward
         else:
             assert recipe['train_reward'] == prior['placement_utility']
         assert prior['branch']['arena_plan']['seven']['bank_sha256'] == recipe['previous_train_bank_sha256']
@@ -168,6 +200,10 @@ def load_execution(work, release_file=Path('deploy/37.2-v1.3.json')):
 
         def game_metrics(records):
             metrics = base_game_metrics(records)
+            if fields.course_size is not None:
+                lobby_rows = ([dict(row, seed=fields.logical_seed(row['seed'])) for row in records]
+                              if fields.retry_seed_map else records)
+                metrics['course_counts'], metrics['lobby_counts'] = verify_rows(lobby_rows, size=fields.course_size)
             phases = {turn: dict(reached=0, tier5_plus=0) for turn in (8, 10, 12, 14)}
             for record in records:
                 for frame in record['rounds']:
@@ -288,6 +324,8 @@ def restore(ctx, saved):
 
 def configure_execution(ctx, execution):
     receipt = dict(mode=execution)
+    if ctx.combat_retry_sha:
+        receipt['combat_retry_sha256'] = ctx.combat_retry_sha
     if ctx.recipe.get('accelerator_profile'):
         receipt['accelerator'] = dict(profile=ctx.recipe['accelerator_profile'], name=ctx.gpu.name,
                                       memory_bytes=ctx.gpu.total_memory, sm_count=ctx.gpu.multi_processor_count)
@@ -321,7 +359,7 @@ def configure_execution(ctx, execution):
     return receipt
 
 
-def main(work, stage, deadline, execution="baseline", release_file=Path('deploy/37.2-v1.3.json')):
+def main(work, stage, deadline, execution="baseline", release_file=None):
     ctx = load_execution(work, release_file)
     trainer, config = ctx.trainer, ctx.config
     training = work / 'training'
@@ -380,13 +418,19 @@ def main(work, stage, deadline, execution="baseline", release_file=Path('deploy/
         torch.cuda.reset_peak_memory_stats()
 
         def collect(seeds, attempt):
+            ctx.fields.retry_seed_map = (
+                {actual: logical for actual, logical in zip(seeds[0], range(first_seed, first_seed + games), strict=True)
+                 if actual != logical}
+                if seeds is not None and ctx.combat_retry_sha else None
+            )
             path = failure if attempt == 0 else failure.with_stem(f'{failure.stem}-retry-{attempt}')
             return trainer.sample(ctx.model, first_seed, games, config['concurrent'], config['workers'],
                                   config['precision'], path, ('seven',), seed_groups=seeds,
                                   arena_factory=ctx.fields, temperature=ctx.arguments.temperature)
 
         batch, metrics = ctx.sample_with_turn_limit_replacement(
-            collect, first_seed, games, ctx.first, ctx.spare_start, capture_rng, restore_rng)
+            collect, first_seed, games, ctx.first, ctx.spare_start, capture_rng, restore_rng,
+            **({'allow_combat_cutoff': True} if ctx.combat_retry_sha else {}))
         metrics['rollout_seconds'] = time.monotonic() - begun
         assert metrics['terminal_events'] == games and metrics['seed_range'] == [first_seed, first_seed+games]
         counts = metrics['fields']['seven']['warband']
@@ -443,7 +487,7 @@ if __name__ == '__main__':
     parser.add_argument('--execution', choices=('baseline', 'coalesced-eager', 'core-graph', 'core-head-graph',
                                             'core-packed', 'core-cache', 'microbatch-graph', 'v3-throughput'),
                         default='baseline')
-    parser.add_argument('--release', type=Path, default=Path('deploy/37.2-v1.3.json'))
+    parser.add_argument('--release', type=Path)
     args = parser.parse_args()
     if args.stage == 'train' and args.deadline is None:
         parser.error('training requires the scheduler deadline')

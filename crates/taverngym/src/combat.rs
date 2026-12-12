@@ -308,11 +308,16 @@ fn run(ctx: &mut Ctx, initialize: bool) -> CombatOutcome {
 fn restore_visible_combat_memory(ctx: &mut Ctx) {
     let bird = crate::cardid!("BG26_805");
     for side in 0..2 {
-        ctx.cs[side].beast_atk_aura = ctx.boards[side]
+        let sum: i32 = ctx.boards[side]
             .iter()
             .filter(|m| crate::cards::db().normal_of(m.card) == bird)
             .map(|m| if m.golden { 2 } else { 1 })
             .sum();
+        if crate::config::SEASON15 {
+            ctx.cs[side].minion_atk_aura = sum;
+        } else {
+            ctx.cs[side].beast_atk_aura = sum;
+        }
         if let Some(deity) = ctx.player_ref(side).and_then(|p| p.deity.as_ref()) {
             let normal = crate::cards::db().normal_of(deity.card);
             if let Some(m) = ctx.boards[side]

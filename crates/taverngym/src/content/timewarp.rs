@@ -45,17 +45,49 @@ fn card_ok(c: &Ctx, side: Side, d: &CardDef) -> bool {
             return false;
         }
     }
+    let has_power = |list: &[&str]| {
+        list.iter()
+            .any(|id| pl.has_power_id(crate::cards::db().id(id)))
+    };
+    const BAN_SIX: [&str; 6] = [
+        "BG26_HERO_104p", // Rock Master Voone
+        "TB_BaconShop_HP_046", // Reno Jackson
+        "BG31_HERO_005p", // Zerek, Master Cloner
+        "PRE15_136237",   // Eternus
+        "BG34_HERO_004p", // Morchie
+        "BG23_HERO_306p", // Sylvanas Windrunner
+    ];
+    const BAN_FUTURE_FIGHTER: [&str; 9] = [
+        "BG26_HERO_104p", // Voone
+        "TB_BaconShop_HP_046", // Reno
+        "BG31_HERO_005p", // Zerek
+        "BG23_HERO_306p", // Sylvanas
+        "TB_BaconShop_HP_008", // Gallywix
+        "TB_BaconShop_HP_054", // Millhouse
+        "TB_BaconShop_HP_056", // Flurgl
+        "TB_BaconShop_HP_066", // Kael'thas
+        "TB_BaconShop_HP_014", // Sindragosa
+    ];
     match d.id.as_str() {
-        // Timewarped Skipper: not for heroes whose minions sell or cost differently.
-        "BG34_Giant_072" => ![
-            "TB_BaconShop_HERO_10",
-            "TB_BaconShop_HERO_49",
-            "TB_BaconShop_HERO_27",
-            "TB_BaconShop_HERO_55",
-            "BG26_HERO_101",
-            "TB_BaconShop_HERO_60",
-        ]
-        .contains(&hero),
+        // Timewarped Skipper: banned for Voone/Reno/Zerek/Eternus/Morchie/Sylvanas powers (37.2.2)
+        // or the historical non-S15 hero list.
+        "BG34_Giant_072" => {
+            if crate::config::SEASON15 {
+                !has_power(&BAN_SIX)
+            } else {
+                ![
+                    "TB_BaconShop_HERO_10",
+                    "TB_BaconShop_HERO_49",
+                    "TB_BaconShop_HERO_27",
+                    "TB_BaconShop_HERO_55",
+                    "BG26_HERO_101",
+                    "TB_BaconShop_HERO_60",
+                ]
+                .contains(&hero)
+            }
+        }
+        "PRE15_135908" => !crate::config::SEASON15 || !has_power(&BAN_SIX),
+        "PRE15_136409" => !crate::config::SEASON15 || !has_power(&BAN_FUTURE_FIGHTER),
         // Timewarped Lei: the hero needs a Buddy.
         "BG34_Giant_602" => c.owner[side]
             .and_then(|p| super::buddies_c::power_buddy(c, p))
@@ -83,7 +115,7 @@ fn card_ok(c: &Ctx, side: Side, d: &CardDef) -> bool {
 
 /// The cards a visit could offer this player, and the player's most common minion type
 /// (warband and hand; ties random; `Races::NONE` without typed minions).
-fn eligible(c: &mut Ctx, side: Side, major: bool) -> (Vec<&'static CardDef>, Races) {
+fn eligible(c: &mut Ctx, side: Side, major: bool, revelation: bool) -> (Vec<&'static CardDef>, Races) {
     let Some(p) = c.owner[side] else {
         return (vec![], Races::NONE);
     };
@@ -133,7 +165,8 @@ fn eligible(c: &mut Ctx, side: Side, major: bool) -> (Vec<&'static CardDef>, Rac
 
     let cands: Vec<&CardDef> = db()
         .iter()
-        .filter(|d| d.pools.timewarp && d.normal.is_none() && d.tier == tier)
+        .filter(|d| (d.pools.timewarp || (revelation && d.id == "BG34_Giant_207"))
+            && d.normal.is_none() && d.tier == tier)
         .filter(|d| all || script(d.cid).is_some()
             || (crate::config::SEASON15 && d.is_minion() && crate::script::implemented(d.cid)))
         .filter(|d| {
@@ -179,7 +212,20 @@ pub fn discover_cards(
     n: usize,
     minions_only: bool,
 ) -> Vec<CardId> {
-    let (cands, most) = eligible(c, side, major);
+    discover_cards_from(c, side, major, cost, n, minions_only, None)
+}
+
+pub fn discover_cards_from(
+    c: &mut Ctx,
+    side: Side,
+    major: bool,
+    cost: i32,
+    n: usize,
+    minions_only: bool,
+    source: Option<CardId>,
+) -> Vec<CardId> {
+    let revelation = crate::config::SEASON15 && source.is_some_and(|id| db().normal_of(id) == cid("BG34_Treasure_953"));
+    let (cands, most) = eligible(c, side, major, revelation);
     let cands: Vec<&CardDef> = cands
         .into_iter()
         .filter(|d| d.cost == cost && !is_power(d))
@@ -224,7 +270,7 @@ pub fn offer(c: &mut Ctx, side: Side, major: bool) -> Vec<(Item, i32)> {
     if c.owner[side].is_none() {
         return vec![];
     }
-    let (cands, most) = eligible(c, side, major);
+    let (cands, most) = eligible(c, side, major, false);
     let experimental = c.g.cfg.experimental_mode;
     let limit_starcraft = experimental || crate::config::SEASON15;
 

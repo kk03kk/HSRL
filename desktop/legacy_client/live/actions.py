@@ -1,7 +1,7 @@
 """Server Options/EntityChoices -> identity-bound 245 actions. No action ranking."""
 from dataclasses import asdict, replace
 
-from .contracts import Binding,Blocked
+from .contracts import is_hero_draft,Binding,Blocked
 from .action_profiles import peer_actions
 
 def plain_power_options(options,entity):
@@ -75,12 +75,13 @@ def bind_actions(snapshot):
         if not data.get('choices') or len(data['choices'])>16: raise Blocked('choice list missing/overflow')
         if interaction.get('mode')=='branch' and len(interaction.get('branch_options',[]))!=len(data['choices']):
             raise Blocked('branch option count differs from displayed candidates')
+        draft = is_hero_draft(data)
         for i,c in enumerate(data['choices']):
             # EntityChoices also includes premium-locked hero slots. Preserve
             # their observation/geometry index, but never authorize their click.
             # Actual 254477 frames show all four heroes CAN_BE_DRAFTED=1 while
             # slots one/four have BACON_LOCKED_MULLIGAN_HERO=1 and a padlock.
-            if c.get('card_type')=='HERO':
+            if draft:
                 tags=c.get('tags',{})
                 locked=tags.get('BACON_LOCKED_MULLIGAN_HERO','0')
                 draft=tags.get('BACON_HERO_CAN_BE_DRAFTED','1')
@@ -90,7 +91,7 @@ def bind_actions(snapshot):
             mode=interaction.get('mode')
             branch=interaction.get('branch_options',[])
             if mode=='branch' and branch[i][2]!='NONE':continue
-            slot = len(out) if c.get('card_type') == 'HERO' else i
+            slot = len(out) if draft else i
             if snapshot['view']['pending'] == 8:
                 physical = data.get('market_row_entities') or [card['entity_id'] for card in data['choices']]
                 slot = physical.index(c['entity_id'])

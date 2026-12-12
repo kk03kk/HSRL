@@ -830,6 +830,18 @@ impl Game {
         for m in &mut board {
             m.eid = self.alloc_eid();
         }
+        // The board already includes its auras. Only new bodies need them applied.
+        if frame.undead_atk > 0 || self.replay_undead.is_some_and(|v| v[seat] > 0) {
+            self.replay_undead.get_or_insert([0; 8])[seat] = frame.undead_atk;
+            self.players[seat].stats.undead_atk = frame.undead_atk;
+            self.players[seat].hand.clear();
+        }
+        if frame.beast_atk > 0 || frame.beast_hp > 0 || self.replay_beast.is_some_and(|v| v[seat] != (0, 0)) {
+            self.replay_beast.get_or_insert([(0, 0); 8])[seat] = (frame.beast_atk, frame.beast_hp);
+            self.players[seat].hand.clear();
+        }
+        self.players[seat].stats.beast_bonus_atk = frame.beast_atk;
+        self.players[seat].stats.beast_bonus_hp = frame.beast_hp;
         self.replace_board(seat, board, Some(frame.tier), &old_parts);
         self.players[seat].ended_turn = true;
         Ok(())

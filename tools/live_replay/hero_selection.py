@@ -106,7 +106,7 @@ def make_view(choices, lobby):
     deity_card, deity_attack, deity_health = lobby.deity or (None, 0, 0)
     state = dict.fromkeys([name for name, _ in (*GLOBAL, *GLOBAL_SEASON)], 0)
     state.update(hero_select=1, alive_count=8, alive=1, health=30, tier=1, upgrade_cost=6,
-                 refresh_cost=1, minion_cost=3, has_deity=int(deity_card is not None),
+                 refresh_cost=1, has_deity=int(deity_card is not None),
                  deity_attack=deity_attack, deity_health=deity_health)
     return {
         "format": "hsrl.live-public-view.37.2", "unknown": (), "global": state, "lobby_races": lobby.races,
@@ -114,7 +114,8 @@ def make_view(choices, lobby):
         "quests": (), "owned_rewards": (), "pending": 1, "secrets": (), "board": (), "hand": (), "shop": (),
         "choices": [{"card_id": card_id, "card_only": True} for card_id in choices], "trinkets": (),
         "opponents": [{"alive": True} for _ in range(7)],
-        "action_budget": {"used_fraction": 0, "remaining_fraction": 1},
+        "action_budget": {"remaining_actions": 1, "remaining_freezes": 1, "remaining_moves": 0,
+                          "used_fraction": 0, "remaining_fraction": 1},
     }
 
 

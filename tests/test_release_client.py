@@ -51,8 +51,8 @@ def test_hsrl_turn_budget_and_single_freeze_across_shop_changes(bridge, tmp_path
     monkeypatch.setattr(bridge, "release_encode", lambda view, vocabulary: view["action_budget"])
     view = dict(pending=0, lobby_races=[False]*len(bridge.RACES), opponents=[], board=[], hand=[], shop=[], choices=[])
     view["global"] = dict.fromkeys(bridge.GLOBAL_FIELD_NAMES, 0)
-    assert bridge.encode(view, {}, 1) == {"used_fraction":149/150, "remaining_fraction":1/150}
-    assert bridge.encode(view, {}, 0, used=151) == {"used_fraction":151/150, "remaining_fraction":0}
+    assert bridge.encode(view, {}, 1) == {"remaining_actions":1/150, "remaining_freezes":1, "remaining_moves":0}
+    assert bridge.encode(view, {}, 0, used=151) == {"remaining_actions":0, "remaining_freezes":1, "remaining_moves":0}
     data["turn"] = 4
     assert control._guarded_bindings(snap, (freeze, end)) == (freeze, end)
     assert control._policy_snapshot(snap)["remaining_actions"] == 150
@@ -137,6 +137,10 @@ def test_acceptance_rejects_target_divergence_and_missing_hero(bridge, tmp_path,
     (tmp_path / "archive-status.json").write_text('{"complete": true}')
     result = dict(game_id="game", model_sha256="model", placement=4, placement_source="stable", terminal_proof="LOST", combat_seen=True)
     assert check_match(tmp_path,result)["passed"]
+    write("decisions.jsonl", [hero, dict(buy, pre={"hero":{"entity_id":105}})])
+    mismatch = check_match(tmp_path,result)
+    assert not mismatch["passed"] and not mismatch["safe_terminal"]
+    write("decisions.jsonl", [hero,buy])
     write("agent-events.jsonl", [receipts[0], dict(receipts[1],target=999)])
     assert not check_match(tmp_path,result)["passed"]
 
@@ -150,7 +154,7 @@ def test_acceptance_rejects_target_divergence_and_missing_hero(bridge, tmp_path,
     assert not check_match(tmp_path,result)["passed"]
 
 
-@pytest.mark.parametrize("source_card", ["BG34_BlackMarket", "BG34_HERO_000p"])
+@pytest.mark.parametrize("source_card", ["BG34_BlackMarket", "BG34_HERO_000p", "BG34_HERO_004p", "BG37_HERO_301p"])
 def test_timewarp_second_purchase_preserves_physical_and_model_slots(bridge, source_card):
     from types import SimpleNamespace
     from legacy_client.live.actions import bind_actions
@@ -183,6 +187,39 @@ def test_timewarp_second_purchase_preserves_physical_and_model_slots(bridge, sou
     from legacy_client.live.contracts import Blocked
     with pytest.raises(Blocked, match="next Timewarp request"):
         observation([14,15],1)
+
+
+def test_dawn_of_infinite_first_turn_from_recorded_client(bridge):
+    import gzip
+    from legacy_client.live.actions import bind_actions
+    from legacy_client.live.logs import LogReader
+    from legacy_client.live.policy import DesktopPolicy
+
+    root = Path(__file__).resolve().parents[1]
+    folder = root / "runs/live/client/artifacts/runs/20261208-032813-303431/match-0002"
+    powers = list((folder / "session-archives").glob("*/raw/*/Power.log"))
+    if not powers:
+        pytest.skip("private 16023 opening unavailable")
+    with gzip.open(folder / "decisions-full.jsonl.gz", "rt", encoding="utf8") as stream:
+        snapshot = next(row["snapshot"] for row in map(json.loads, stream)
+                        if row.get("event") == "decision" and row["snapshot"]["client"]["turn"] == 1)
+    data = snapshot["client"]
+    reader = LogReader(folder)
+    reader.state.balanced_async_blocks = True
+    anchor = powers[0].stat().st_mtime
+    with powers[0].open(encoding="utf-8-sig") as stream:
+        for n, line in enumerate(stream, 1):
+            reader.feed(line.rstrip(), anchor=anchor)
+            if n == data["log_position"]:
+                break
+    policy = DesktopPolicy.__new__(DesktopPolicy)
+    policy.deities, policy.card_info, policy.market_rosters = {}, {}, {}
+    assert snapshot["view"]["pending"] == 2
+    policy.enrich_snapshot(snapshot, reader, data)
+    view = snapshot["view"]
+    assert view["pending"] == 8 and view["global"]["chronum"] == 2
+    assert [c["cost"] for c in view["choices"]] == [2, 2, 1, 1, 1]
+    assert [(b.action, b.source) for b in bind_actions(snapshot)] == list(zip(range(30, 35), range(255, 260)))
 
 
 def test_market_receipt_requires_the_same_paid_choice_before_reusing_menu(bridge):

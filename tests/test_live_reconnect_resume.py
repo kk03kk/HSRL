@@ -49,7 +49,11 @@ def replay_reconnect(tmp_path, fixture):
     policy = DesktopPolicy(ReleasePolicy('Research-12005', deployment), deployment,
                            LiveLog(tmp_path, deployment=deployment))
     profile = json.loads((root/'desktop/legacy_client/258741.json').read_bytes())
-    projector = AdaptiveProjector(profile, policy.card_info)
+    class ReplayProjector(AdaptiveProjector):
+        def build_public(self, reader, data, *, now=None):
+            return super().build_public(reader, data, now=reader.latest_time)
+
+    projector = ReplayProjector(profile, policy.card_info)
     pipeline = LivePipeline(reader, projector, None, profile, policy, lambda: None, tmp_path, gate=SimpleNamespace())
     for name in ('Power.log', 'GameNetLogger.log'):
         append(name, b'11:36:00', b'11:37:40')

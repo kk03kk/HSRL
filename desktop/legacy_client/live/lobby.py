@@ -22,6 +22,12 @@ SCREEN_HINTS=frozenset(('酒馆战棋','开始','开始匹配','寻找对手','�
 STARTS=frozenset(('开始','开始匹配'))
 
 
+def searching_for_opponent(rows):
+    labels={normalized(r['text']) for r in rows}
+    return bool(labels & {'搜寻对手','寻找对手','正在匹配','匹配中'}
+                and labels & {'取消','取消匹配','排队时间','等待时间'})
+
+
 def start_button(rows):
     texts=[normalized(r['text']) for r in rows]
     if (any(t in SCREEN_HINTS-STARTS-{'酒馆战棋'} or RESULT_BANNER.fullmatch(t)
@@ -134,6 +140,8 @@ class LobbyFlow:
         if type(max_restarts) is not int or not 0<=max_restarts<=10:raise Blocked('queue retries must be between 0 and 10')
         self.max_restarts=max_restarts;self.restarts=0;self.state='idle';self.proof=None
         self.sent_at=None;self.needs_restart=False;self.actions=0
+        self.search_seen=False
+        self.lobby_retries=0
         #: Client-side offline recoveries. Bounded and spaced: a reconnect that
         #: keeps failing means the network is gone, not that we should keep clicking.
         self.reconnects=0;self.max_reconnects=3
@@ -226,6 +234,9 @@ class LobbyFlow:
             raise Blocked('unrecognized lobby popup or login/connection intervention needed')
         searching=any(any(word in t for word in ('寻找对手','搜寻对手','正在匹配','匹配中','取消匹配')) or t=='取消' for t in texts)
         if searching:
+            if searching_for_opponent(rows):
+                self.search_seen=True
+                self.state='awaiting_match'
             self.proof=None
             return None
         if self.state=='error_proof':
@@ -238,7 +249,13 @@ class LobbyFlow:
                 return self.stable('start',start,token,now)
             if now-self.sent_at>10:raise Blocked('lobby not verified after matching error dismissal')
             return None
-        if self.state=='awaiting_match':return None  # Never toggle a pending queue.
+        if self.state=='awaiting_match':
+            if not start or pending_gameplay or (self.sent_at is not None and now-self.sent_at<12):
+                return None
+            retry=self.stable('start',start,token,now)
+            if retry and self.lobby_retries>=1:
+                raise Blocked('verified lobby Start remained visible after retry; client did not enter matchmaking')
+            return retry
         if start:
             if pending_gameplay:raise Blocked('unresolved gameplay input; new matchmaking forbidden')
             return self.stable('start',start,token,now)
@@ -255,6 +272,8 @@ class LobbyFlow:
         self.actions+=1;self.proof=None;self.sent_at=now
         if action.kind=='dismiss_error':self.state='dismiss_pending';self.needs_restart=True
         elif action.kind=='start':
+            if self.state=='awaiting_match':self.lobby_retries+=1
+            self.search_seen=False
             if self.needs_restart:self.restarts+=1
             self.needs_restart=False;self.state='awaiting_match'
         elif action.kind=='enter_lobby':self.state='waiting_lobby'

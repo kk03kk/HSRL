@@ -1,0 +1,165 @@
+{
+  "artifacts": "artifacts/audits/37.2.1-v32-19951-3h-m8UWPveW",
+  "release": "deploy/37.2.1-v3.2.json",
+  "started_at": "2026-12-08T15:09:29+08:00",
+  "segments": 7,
+  "wall_seconds": 10800,
+  "parent": {
+    "iteration": 19951,
+    "checkpoint": "artifacts/audits/37.2-v32-19045-3h-n6bJPOsL/training/latest.pt",
+    "sha256": "292668716d8e2782543e55632361621078b92d9c24bbe258c8c90529c715d31c",
+    "next_game_seed": "3722587467005107456"
+  },
+  "jobs": {
+    "verify": 1285231,
+    "training": 1285232,
+    "evaluation_v32": 1285233,
+    "evaluation_v31": 1285234,
+    "paired_score": 1285235,
+    "training_health": 1285236,
+    "endpoint_routes": 1285238
+  },
+  "evaluation": {
+    "reference": 19951,
+    "games_per_environment": 3000,
+    "inference": "CPU BF16 greedy",
+    "v32": "37.2.1 / V3.2 holdout",
+    "v31": "frozen V3.1 pressure holdout",
+    "score": "(9 - 2 * rank) / 7"
+  },
+  "receipts": {
+    "recipe": "recipe.json",
+    "preflight": "readiness.json",
+    "parent_validation": "continuation.json",
+    "result": "paired-evaluations.json",
+    "routes": "endpoint-routes.json"
+  },
+  "extension": {
+    "campaign": "artifacts/audits/37.2.1-v32-19951-9h-eVQW1zIW",
+    "training_dependencies": {
+      "1285393": [
+        1285232
+      ],
+      "1285400": [
+        1285393
+      ]
+    },
+    "evaluation_concurrent_with_next_segment": true,
+    "references": [
+      "19951 fixed",
+      "previous segment"
+    ],
+    "completed_parent_binding_test": 1285391,
+    "stages": [
+      {
+        "segment": 2,
+        "artifacts": "artifacts/audits/37.2.1-v32-19951-9h-eVQW1zIW-seg2",
+        "jobs": {
+          "training": 1285393,
+          "v32": 1285394,
+          "v31": 1285395,
+          "score": 1285396,
+          "previous": 1285397,
+          "routes": 1285398,
+          "health": 1285399
+        },
+        "static_sha256": "04fb7a3af6d99c28e20d829b61a03bb885ce29bb924e3ff2729b20f0b740c2da",
+        "result": {
+          "iteration": 21801,
+          "games": 237056,
+          "checkpoint_sha256": "c967059fad3321f776c35b9f50816c17716e2d907f098135427f122818b9597f",
+          "policy_sha256": "5d14bbb76bfafabc8feade056cf94ee8b41537680bf600fdbd17ed0af902dfd1",
+          "next_game_seed": "3722587467005581056",
+          "report": "docs/reports/37.2.1-v32-20875-21801.md"
+        }
+      },
+      {
+        "segment": 3,
+        "artifacts": "artifacts/audits/37.2.1-v32-19951-9h-eVQW1zIW-seg3",
+        "jobs": {
+          "training": 1285400,
+          "v32": 1285401,
+          "v31": 1285407,
+          "score": 1285408,
+          "previous": 1285408,
+          "routes": 1285408,
+          "health": 1285408
+        },
+        "static_sha256": "212043fe9d62b1a65602a873ba5c9c383780d51dab2b96cbb62f96c7a41c7994"
+      }
+    ]
+  },
+  "first_segment_result": {
+    "iteration": 20875,
+    "games": 236544,
+    "checkpoint_sha256": "6f4649f8c26b4736d20ae1a053156271cd0143c93910b0eb00b00f4c62fe541b",
+    "policy_sha256": "13fe4d460d807a7a0113ad9d5d6311b78adfa1e5a80978c196b993472ab804c7",
+    "next_game_seed": "3722587467005344000",
+    "report": "docs/reports/37.2.1-v32-19951-20875.md"
+  },
+  "overnight_extension": {
+    "evaluation": "deferred for segments 4 through 7; retain all full checkpoints and policies",
+    "training_hours_added": 12,
+    "stages": [
+      {
+        "segment": 4,
+        "artifacts": "artifacts/audits/37.2.1-v32-19951-9h-eVQW1zIW-seg4",
+        "parent_artifacts": "artifacts/audits/37.2.1-v32-19951-9h-eVQW1zIW-seg3",
+        "afterok": 1285400,
+        "training": 1287008,
+        "health": 1287009,
+        "static_sha256": "9140c353d44a398dcafe082041cd7363527b0e336c710a16c6bdd272e5c5a741"
+      },
+      {
+        "segment": 5,
+        "artifacts": "artifacts/audits/37.2.1-v32-19951-9h-eVQW1zIW-seg5",
+        "parent_artifacts": "artifacts/audits/37.2.1-v32-19951-9h-eVQW1zIW-seg4",
+        "afterok": 1287008,
+        "training": 1287010,
+        "health": 1287011,
+        "static_sha256": "d5ab997806410134d9d0003d7aa17ea5d9a0d6d5b8467d789d1f83a7242ea46f"
+      },
+      {
+        "segment": 6,
+        "artifacts": "artifacts/audits/37.2.1-v32-19951-9h-eVQW1zIW-seg6",
+        "parent_artifacts": "artifacts/audits/37.2.1-v32-19951-9h-eVQW1zIW-seg5",
+        "afterok": 1287010,
+        "training": 1287012,
+        "health": 1287013,
+        "static_sha256": "b321874b68c8ee768030e37ca17b5c3e624787b8e87438b8ad2a03988d62484f"
+      },
+      {
+        "segment": 7,
+        "artifacts": "artifacts/audits/37.2.1-v32-19951-9h-eVQW1zIW-seg7",
+        "parent_artifacts": "artifacts/audits/37.2.1-v32-19951-9h-eVQW1zIW-seg6",
+        "afterok": 1287012,
+        "training": 1287014,
+        "health": 1287015,
+        "static_sha256": "011cc63b6afe09c13900fc5328ee2bacfe9cbbb5c0b00b27db3bc2f882ee922e"
+      }
+    ]
+  },
+  "pause": {
+    "requested": "2026-12-08",
+    "last_complete_iteration": 22175,
+    "continued_in": "deploy/37.2.1-v32-five-22175.json",
+    "stopped_training_jobs": [
+      1285400,
+      1287008,
+      1287010,
+      1287012,
+      1287014
+    ],
+    "cancelled_segment3_assessments": [
+      1285401,
+      1285407,
+      1285408
+    ],
+    "cancelled_overnight_health": [
+      1287009,
+      1287011,
+      1287013,
+      1287015
+    ]
+  }
+}

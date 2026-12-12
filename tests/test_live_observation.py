@@ -18,6 +18,15 @@ def test_live_hand_lock_mechanisms(monkeypatch):
     assert hand_item_evidence(card, [attached('BG27_HERO_801p2e', 26)], 4) == {
         'MODEL_HELD_GOLD': 26, 'MODEL_LOCKED_TURNS': 1}
     assert hand_item_evidence(card, [attached('TB_BaconShop_HP_068e3', 2, owner=2)], 3) == {}
+    # Tras'tath's reward can be created by the discover helper rather than the hero power.
+    card['tags']['CREATOR_DBID'] = '132252'
+    for turn in (1, 3):
+        enchant = attached('BG36_HERO_101pe', 7 - turn)
+        assert hand_item_evidence(card, [enchant], turn) == {'MODEL_LOCKED_TURNS': 7 - turn}
+        enchant['tags']['ATTACHED'] = '99'
+        assert hand_item_evidence(card, [enchant], turn) == {}
+    assert hand_item_evidence(card, [attached('BG36_HERO_101pe', 0)], 7) == {}
+    assert hand_item_evidence(card, [attached('BG22_HERO_201pe', 5)], 3) == {'MODEL_LOCKED_TURNS': 1}
     for dbid, expected in [('127288', 1), ('127324', 1), ('132581', 3)]:
         card['tags']['CREATOR_DBID'] = dbid
         assert hand_item_evidence(card, [], 4) == {'MODEL_LOCKED_TURNS': expected}
@@ -77,8 +86,8 @@ def test_project_played_body_for_pending_choice(monkeypatch):
 
 def test_hero_public_view_matches_native_b24_inputs(monkeypatch):
     tg = pytest.importorskip("taverngym")
-    if tg.server_rules_version() != "37.2-hsrl":
-        pytest.skip("requires the frozen 37.2 engine")
+    if not tg.server_rules_version().startswith("37.2"):
+        pytest.skip("requires the 37.2 engine")
     monkeypatch.syspath_prepend(str(Path(__file__).resolve().parents[1] / "tools/live_replay"))
     from geometry import FrameProof, Rectangle
     from hero_selection import RACE_HEADER, RACE_NAMES, hero_inputs, hero_lobby_from_panel
@@ -192,8 +201,8 @@ def test_recruit_encoding_matches_frozen_native_with_large_stats_and_shop_prices
     from dataclasses import replace
 
     tg = pytest.importorskip("taverngym")
-    if tg.server_rules_version() != "37.2-hsrl":
-        pytest.skip("requires the frozen 37.2 engine")
+    if not tg.server_rules_version().startswith("37.2"):
+        pytest.skip("requires the 37.2 engine")
     monkeypatch.syspath_prepend(str(Path(__file__).resolve().parents[1] / "tools/live_replay"))
     from controller import Controller
     from hero_selection import HeroLobby, make_view
@@ -246,7 +255,7 @@ def test_recruit_encoding_matches_frozen_native_with_large_stats_and_shop_prices
     public["global"].update(turn=native_view["turn"], hero_select=0, health=own["health"], armor=own["armor"],
                             gold=own["gold"], max_gold_bonus=own["max_gold_bonus"], gold_next_turn=own["gold_next_turn"],
                             upgrade_cost=own["upgrade_price"], refresh_cost=own["refresh_price"],
-                            minion_cost=own["minion_price"], free_refreshes=own["free_refreshes"],
+                            free_refreshes=own["free_refreshes"],
                             power0_usable=power["usable"], power0_price=power["price"] or 0, power0_uses=power["uses_game"],
                             board_size=len(own["board"]), hand_size=len(own["hand"]))
     public.update(hero=own["hero"]["id"], power0=power["id"], pending=0, choices=(),
@@ -897,8 +906,8 @@ def test_combat_memory_matches_native_seen_board_and_excludes_combat_mutations(m
     from dataclasses import replace
 
     tg = pytest.importorskip("taverngym")
-    if tg.server_rules_version() != "37.2-hsrl":
-        pytest.skip("requires the frozen 37.2 engine")
+    if not tg.server_rules_version().startswith("37.2"):
+        pytest.skip("requires the 37.2 engine")
     monkeypatch.syspath_prepend(str(Path(__file__).resolve().parents[1] / "tools/live_replay"))
     from combat_memory import CombatMemory
     from geometry import FrameProof, Rectangle
@@ -1072,7 +1081,7 @@ def test_timewarp_preserves_unaffordable_slot_and_matches_exit_contract(monkeypa
     menus = sizes["GLOBAL_F"] + sizes["N_QUESTS"] * sizes["QUEST_F"]
     choice_cost = (menus + sizes["PENDING_KINDS"] + sizes["N_BOARD"] * sizes["MINION_F"]
                    + (sizes["N_HAND"] + sizes["N_SHOP"]) * sizes["ITEM_F"] + 2)
-    assert features[41] == 0.5 and features[menus + 8] == 1
+    assert features[38] == 0.5 and features[menus + 8] == 1
     assert features[choice_cost] == np.float32(1/5) and features[choice_cost + sizes["ITEM_F"]] == np.float32(3/5)
     np.testing.assert_array_equal(cards[50:53], [111, 222, 0])
     with pytest.raises(ValueError, match="in order"):

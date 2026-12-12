@@ -109,7 +109,7 @@ fn cast_random_tavern_spells(c: &mut Ctx, side: Side, source: EntityId, n: i32) 
         if source != 0 && c.find_any(source).is_none() {
             break;
         }
-        let Some(s) = c.random_spell(|d| d.tier <= tier) else {
+        let Some(s) = c.random_spell_to_cast(|d| d.tier <= tier) else {
             break;
         };
         let spec = effect_target_spec(s).unwrap_or(TargetSpec::None);

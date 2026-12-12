@@ -85,7 +85,7 @@ impl PyBcArena {
     }
 
     #[staticmethod]
-    #[pyo3(signature = (seeds, mixed, threads, bank, seats, start, level, mode, *, stop_at_focal_placement=false))]
+    #[pyo3(signature = (seeds, mixed, threads, bank, seats, start, level, mode, *, stop_at_focal_placement=false, fixed_lobby=None, lobby_masks=None))]
     #[expect(
         clippy::too_many_arguments,
         reason = "preserve the Python arena constructor"
@@ -101,9 +101,26 @@ impl PyBcArena {
         level: u8,
         mode: &str,
         stop_at_focal_placement: bool,
+        fixed_lobby: Option<u16>,
+        lobby_masks: Option<Vec<u16>>,
     ) -> PyResult<Self> {
         let mode = taverngym::warband::Mode::parse(mode).map_err(PyValueError::new_err)?;
+        let lobby_masks = match lobby_masks {
+            Some(masks) => {
+                if fixed_lobby.is_some() || masks.len() != seeds.len() {
+                    return Err(PyValueError::new_err("provide one lobby mask per game, without fixed_lobby"));
+                }
+                let indexed: std::collections::HashMap<_, _> = seeds.iter().copied().zip(masks).collect();
+                if indexed.len() != seeds.len() {
+                    return Err(PyValueError::new_err("duplicate game seed in lobby mapping"));
+                }
+                Some(std::sync::Arc::new(indexed))
+            }
+            None => None,
+        };
         let plan = taverngym::bc::WarbandPlan {
+            lobby_masks,
+            fixed_lobby,
             bank: bank.0.clone(),
             seats,
             start,

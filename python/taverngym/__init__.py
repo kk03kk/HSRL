@@ -62,7 +62,7 @@ def source_hash(repo_root=REPO_ROOT):
     import zlib
 
     crates = Path(repo_root) / "crates"
-    card_file = "cards-37.2.json" if server_rules_version().startswith("37.2-") else "cards.json"
+    card_file = "cards-37.2.json" if server_rules_version().startswith("37.2") else "cards.json"
     data = crates / "taverngym" / "data" / card_file
     if not data.is_file():
         return None

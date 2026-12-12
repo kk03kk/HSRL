@@ -111,7 +111,7 @@ fn a_gem_can_finish_the_quest_before_buffing_a_generic_body() {
     let a = choose(&g);
     g.apply(0, a).unwrap();
     assert!(g.players[0].board[0].counter < 0);
-    assert_eq!(g.players[0].stats.gem_hp, 9);
+    assert_eq!(g.players[0].stats.gem_hp, if cfg!(feature = "season15") { 8 } else { 9 });
 }
 
 #[test]
@@ -141,7 +141,7 @@ fn pure_pirates_spend_the_last_gold_when_it_triggers_rogers() {
             "BG26_817",
         ],
     );
-    g.players[0].board[0].counter = 8;
+    g.players[0].board[0].counter = if cfg!(feature = "season15") { 9 } else { 8 };
     g.players[0].gold = 1;
     assert_eq!(
         season15::selected_route(&g, 0, Approach::Portfolio),

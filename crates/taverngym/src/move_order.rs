@@ -14,6 +14,10 @@ pub(crate) struct RecruitMoveHistory {
 }
 
 impl RecruitMoveHistory {
+    pub fn spent(&self) -> u8 {
+        self.spent
+    }
+
     pub fn is_empty(&self) -> bool {
         self.spent == 0
     }

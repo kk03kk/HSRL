@@ -21,6 +21,8 @@ fn main() -> Result<(), Box<dyn std::error::Error>> {
         }
         let seeds: Vec<_> = (seed..seed + 64).collect();
         let plan = WarbandPlan {
+            fixed_lobby: None,
+            lobby_masks: None,
             bank: bank.clone(),
             seats,
             start,

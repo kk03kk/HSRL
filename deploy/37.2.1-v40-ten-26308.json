@@ -1,0 +1,321 @@
+{
+  "date": "2026-12-09",
+  "artifacts": "artifacts/audits/37.2.1-v40-ten-26308-02BFSGPO",
+  "preflight_job": 1291429,
+  "parent": {
+    "iteration": 26308,
+    "checkpoint": "artifacts/audits/37.2.1-v40-seg1-EYd1wXUL/candidate/checkpoint.pt",
+    "checkpoint_sha256": "8287b07ec1402edcc82cd82b9486064fb0bc134826cbc23a1b07f52c970840a9",
+    "next_game_seed": "3722587467006734848",
+    "policy": "artifacts/audits/37.2.1-v40-seg1-EYd1wXUL/candidate/policy.pt",
+    "policy_sha256": "d7d8322bcb099cd25673d8985ab5f82c57ea16a2ed5e8a6eb1b49ae7e346c935"
+  },
+  "environment": {
+    "lobby": {
+      "scheme": "fixed-pool-v4",
+      "size": 10,
+      "allowed": 1023,
+      "draw": 5,
+      "salt": 3605073
+    },
+    "engine": "430e0e6c83f59e4e",
+    "bank_source": "artifacts/audits/37.2.1-v40-human-prx1oYXc/final",
+    "train_bank": "4e8797b5873e922f183a0d2b1b761d258b82e9b20cf3760b5e69e4b9ec7ad170",
+    "holdout_bank": "a999f3d1a8653afb7c8eed735dc7ab932fe6fa446c4aec90833b9a72ea7619e4",
+    "pool_manifest": "bb46c185665402bd61649d8648bd3cb41c3c2830040e6ec3d7db7a986825afe4",
+    "combat_retry": "efae8756f77b54bb20e320e08c125ffad9ff4ac6062cda2653ff42e410106340"
+  },
+  "training": {
+    "jobs": [
+      {
+        "segment": 1,
+        "training": 1291440,
+        "health": 1291441,
+        "depends_on": null
+      },
+      {
+        "segment": 2,
+        "training": 1291442,
+        "health": 1291443,
+        "depends_on": 1291441
+      },
+      {
+        "segment": 3,
+        "training": 1291444,
+        "health": 1291445,
+        "depends_on": 1291443
+      }
+    ],
+    "seconds_per_window": 10800,
+    "execution": "v3-throughput",
+    "recipe": {
+      "temperature": 3,
+      "entropy": 0.003,
+      "continuation_lr": 1e-05,
+      "target_kl": 0,
+      "rollback_kl": 0.03,
+      "clip": 0.2,
+      "gae_lambda": 0.997,
+      "iteration_limit": 100000
+    },
+    "reward": [
+      1.0,
+      0.7142857142857143,
+      0.42857142857142855,
+      0.14285714285714285,
+      -0.14285714285714285,
+      -0.42857142857142855,
+      -0.7142857142857143,
+      -1.0
+    ],
+    "games_per_iteration": 256,
+    "submit_partition": "gpu",
+    "device": "gpu:h100-96:1"
+  },
+  "baseline": {
+    "job": 1291439,
+    "games": 3000,
+    "ranks": [
+      779,
+      435,
+      604,
+      438,
+      305,
+      199,
+      134,
+      106
+    ],
+    "mean_rank": 3.239333333333333,
+    "score": 0.36019047619047617,
+    "first": 779,
+    "top2": 1214,
+    "top4": 2256,
+    "bottom2": 240,
+    "lobbies": 252,
+    "seeds_sha256": "535689b01ebf91f6eaf0bc2f898a17295fe045805b7e71b5397e130256360293",
+    "inference": "CPU BF16 greedy, 8 threads, 30-game dynamic batch",
+    "occupancy": {
+      "min": 4,
+      "max": 22
+    },
+    "groups": {
+      "with_mech": {
+        "games": 1466,
+        "ranks": [
+          539,
+          237,
+          273,
+          147,
+          121,
+          68,
+          45,
+          36
+        ],
+        "mean_rank": 2.753069577080491,
+        "score": 0.49912297797700256,
+        "first": 539,
+        "top2": 776,
+        "top4": 1196,
+        "bottom2": 81
+      },
+      "without_mech": {
+        "games": 1534,
+        "ranks": [
+          240,
+          198,
+          331,
+          291,
+          184,
+          131,
+          89,
+          70
+        ],
+        "mean_rank": 3.7040417209908734,
+        "score": 0.2274166511454647,
+        "first": 240,
+        "top2": 438,
+        "top4": 1060,
+        "bottom2": 159
+      }
+    },
+    "final_stage_checks": {
+      "protected": 16061,
+      "max_anchor_distance_permille": 31,
+      "special_protected": 2699,
+      "duel_checked": 1952
+    },
+    "final_comp_report": "baseline/panel/final-comps/report.md",
+    "final_comp_summary_sha256": "7afecf8cf0b0513138f4908ea4209911457960eb959c9aa2e12bf17419b576a4",
+    "final_comp_boards_sha256": "294807e496caec021f81bb6c5f75ba59f630977a6947b2a17f77ce4574442308"
+  },
+  "segment_evaluations": [
+    {
+      "segment": 1,
+      "job": 1292436,
+      "depends_on": 1291441,
+      "panel": "eval-seg1/panel",
+      "report": "eval-seg1/panel/final-comps/report.md"
+    },
+    {
+      "segment": 2,
+      "job": 1292437,
+      "depends_on": 1291443,
+      "panel": "eval-seg2/panel",
+      "report": "eval-seg2/panel/final-comps/report.md"
+    },
+    {
+      "segment": 3,
+      "job": 1292438,
+      "depends_on": 1291445,
+      "panel": "eval-seg3/panel",
+      "report": "eval-seg3/panel/final-comps/report.md"
+    }
+  ],
+  "first_segment_result": {
+    "iteration": 27220,
+    "from_iteration": 26308,
+    "games": 233472,
+    "iterations": 912,
+    "optimizer_steps": 33138,
+    "combat_retries": 1,
+    "mean_final_kl": 0.0023626311347313277,
+    "max_final_kl": 0.0035436496304548665,
+    "checkpoint": "artifacts/audits/37.2.1-v40-ten-26308-02BFSGPO/seg1/training/latest.pt",
+    "checkpoint_sha256": "0f12bf54afec8a043562f1b24c7dc716d345b6656bf0bbf5b4fb165556932f26",
+    "policy": "artifacts/audits/37.2.1-v40-ten-26308-02BFSGPO/seg1/final-policy.pt",
+    "policy_sha256": "ac87ca7d1392b705c2432f7bee3804e3b76d08d0bdbae958285b37dbfd512583",
+    "next_game_seed": "3722587467006968320",
+    "comparison": "seg1-comparison.json",
+    "metrics": {
+      "all": {
+        "after": {
+          "games": 3000,
+          "ranks": [
+            883,
+            458,
+            550,
+            432,
+            286,
+            191,
+            105,
+            95
+          ],
+          "mean_rank": 3.082666666666667,
+          "score": 0.40495238095238095,
+          "first": 883,
+          "top2": 1341,
+          "top4": 2323,
+          "bottom2": 200
+        },
+        "delta_score": 0.04476190476190478,
+        "score_ci95": [
+          0.01925947325340652,
+          0.07074380165289257
+        ]
+      },
+      "with_mech": {
+        "after": {
+          "games": 1466,
+          "ranks": [
+            650,
+            265,
+            192,
+            145,
+            90,
+            71,
+            26,
+            27
+          ],
+          "mean_rank": 2.4624829467939975,
+          "score": 0.5821477294874293,
+          "first": 650,
+          "top2": 915,
+          "top4": 1252,
+          "bottom2": 53
+        },
+        "delta_score": 0.08302475151042676,
+        "score_ci95": [
+          0.04419889502762431,
+          0.12162413857329112
+        ]
+      },
+      "without_mech": {
+        "after": {
+          "games": 1534,
+          "ranks": [
+            233,
+            193,
+            358,
+            287,
+            196,
+            120,
+            79,
+            68
+          ],
+          "mean_rank": 3.6753585397653192,
+          "score": 0.23561184578133731,
+          "first": 233,
+          "top2": 426,
+          "top4": 1071,
+          "bottom2": 147
+        },
+        "delta_score": 0.008195194635872621,
+        "score_ci95": [
+          -0.02703980334688475,
+          0.043151791654785665
+        ]
+      }
+    },
+    "successor": {
+      "job": 1291442,
+      "first_iteration": 27221,
+      "verified_through": 27225
+    }
+  },
+  "extension": {
+    "segments": [
+      {
+        "segment": 4,
+        "training": 1292539,
+        "health": 1292540,
+        "depends_on": 1291445,
+        "evaluation": 1292541,
+        "panel": "eval-seg4/panel",
+        "report": "eval-seg4/panel/final-comps/report.md"
+      },
+      {
+        "segment": 5,
+        "training": 1292542,
+        "health": 1292543,
+        "depends_on": 1292540,
+        "evaluation": 1292544,
+        "panel": "eval-seg5/panel",
+        "report": "eval-seg5/panel/final-comps/report.md"
+      },
+      {
+        "segment": 6,
+        "training": 1292545,
+        "health": 1292546,
+        "depends_on": 1292543,
+        "evaluation": 1292547,
+        "panel": "eval-seg6/panel",
+        "report": "eval-seg6/panel/final-comps/report.md"
+      },
+      {
+        "segment": 7,
+        "training": 1292548,
+        "health": 1292549,
+        "depends_on": 1292546,
+        "evaluation": 1292550,
+        "panel": "eval-seg7/panel",
+        "report": "eval-seg7/panel/final-comps/report.md"
+      }
+    ],
+    "continuation_from_segment": 3,
+    "seconds_per_segment": 10800,
+    "partitions": {
+      "training": "gpu",
+      "evaluation": "normal"
+    }
+  }
+}

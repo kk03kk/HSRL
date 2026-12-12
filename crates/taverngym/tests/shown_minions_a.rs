@@ -127,8 +127,8 @@ fn leviathan_shows_its_improved_attack() {
         give(&mut g, "BG26_800"); // Manasaber, a Beast
         play_last(&mut g);
     }
-    let seasonal = taverngym::config::SEASON15;
-    let improved = if seasonal { 6 } else { 9 };
+    let _seasonal = taverngym::config::SEASON15;
+    let improved = 9;
     let want = format!("Whenever you summon a Beast, give it +{improved} Attack and improve this permanently.");
     assert_eq!(board_text(&mut g, 0), txt(&want));
     // The debug view carries it, in both languages.
@@ -143,7 +143,7 @@ fn leviathan_shows_its_improved_attack() {
     assert_eq!(v["me"]["board"][1]["live_text"], serde_json::Value::Null);
 
     // Golden advances by twice the normal amount.
-    let golden = if seasonal { 8 } else { 12 };
+    let golden = 12;
     set_board(&mut g, &["BG35_602_G"]);
     give(&mut g, "BG26_800");
     play_last(&mut g);

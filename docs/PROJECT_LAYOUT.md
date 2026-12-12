@@ -1,5 +1,7 @@
 # 项目文件框架
 
+两个工作区均跟踪 origin/main。历史归档与双端恢复见[整理记录](reports/37.2.2-review.md#双端整理与恢复)。outputs/ 存放本机工作簿与导出物，和 runs/、artifacts/ 一样不提交。
+
 ```text
 HSRL/
 ├── crates/        Rust 模拟器、策略教师、PyO3 绑定和 Rust 测试
@@ -51,6 +53,6 @@ NUS 的 `~/projects/HSRL` 是开发与训练工作区。Windows 本地用于查�
 同一来源只保留必要的轻量证明进入 Git。跨补丁的原始日志、旧权重和旧 wheel 按版本保存，项目运行使用 HSRL 已生成并登记的资产。
 
 
-2026 年 12 月 2 日，26 个 NUS 分支和 6 个 Windows 分支（含本轮已合并的观测工作分支）的提交已交叉备份在两端 `refs/tags/archive/20261202/{nus,windows}/`。退休前确认所有挂载的旧检出均干净，之后原路径以同一提交冻结。服务器保留研究主线 `codex/hsrl` 和上游基线 `main`。模型、原始对局和实验目录继续按回执恢复。
+2026 年 12 月 2 日，26 个 NUS 分支和 6 个 Windows 分支（含本轮已合并的观测工作分支）的提交已交叉备份在两端 `refs/tags/archive/20261202/{nus,windows}/`。退休前确认所有挂载的旧检出均干净，之后原路径以同一提交冻结。当时服务器保留研究主线 `codex/hsrl` 和上游基线 `main`。模型、原始对局和实验目录继续按回执恢复。
 
 Windows 的 `runs/deployment/37.2-official/active.json` 指向唯一正式软件包。旧活动目录的 135 个文件按哈希移至 `runs/deployment/archive/37.2-ce37febe-flat`。五个旧构建缓存保存在同级 `retired-build-caches`。本轮用过的 22 个提交脚本、单节点诊断及手牌取证文件按原路径和摘要登记在 `runs/archive-transfer-20261201/retirement-20261202/37.2-rollout-diagnostics/manifest.json`。

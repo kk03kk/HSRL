@@ -25,10 +25,10 @@ fn mission_goal(card: CardId) -> Option<i32> {
         "PRE15_134513" | "PRE15_135699" | "PRE15_134527" => 5,
         "PRE15_135872" | "PRE15_134585" => 8,
         "PRE15_135989" => 15,
-        "PRE15_134595" => 18,
-        "PRE15_135473" => 20,
-        "BG36_763" => 35,
-        "PRE15_136112" => 60,
+        "PRE15_134595" => 15,
+        "PRE15_135473" => 15,
+        "BG36_763" => 30,
+        "PRE15_136112" => 40,
         _ => return None,
     })
 }
@@ -329,7 +329,7 @@ pub(super) fn scripts() -> Vec<(&'static str, Script)> {
                     }
                 }),
                 spell_target: TargetSpec::FriendlyRace(Races::UNDEAD),
-                deathrattle: Some(|c, me| summon_n(c, me, SKELETON, 2, false)),
+                deathrattle: Some(|c, me| summon_n(c, me, SKELETON, 1, false)),
                 ..E
             },
         ),
@@ -338,7 +338,7 @@ pub(super) fn scripts() -> Vec<(&'static str, Script)> {
             spell(
                 |c, me, _| {
                     for eid in c.friendly_where(me.side, |m| m.has(Kw::DIVINE_SHIELD)) {
-                        spell_buff(c, me, eid, 4, 0);
+                        spell_buff(c, me, eid, 4, 2);
                     }
                 },
                 TargetSpec::None,
@@ -361,7 +361,7 @@ pub(super) fn scripts() -> Vec<(&'static str, Script)> {
                 |c, me, eid| {
                     let tier = c.tier(me.side);
                     for _ in 0..2 {
-                        if let Some(card) = c.random_spell(|d| d.tier <= tier && d.cid != me.card) {
+                        if let Some(card) = c.random_spell_to_cast(|d| d.tier <= tier) {
                             let bonus = if is_stat_tavern_spell(card) { c.spell_bonus } else { 0 };
                             cast_prefer(c, me.side, card, 0, eid, bonus);
                         }
@@ -403,7 +403,7 @@ pub(super) fn scripts() -> Vec<(&'static str, Script)> {
             Script {
                 rally: Some(|c, _, target| {
                     if let Some(m) = c.minion_mut(target) {
-                        for keyword in Kw::BONUS {
+                        for keyword in [Kw::TAUNT, Kw::REBORN, Kw::RESILIENT] {
                             m.remove(keyword);
                         }
                     }
@@ -426,7 +426,7 @@ pub(super) fn scripts() -> Vec<(&'static str, Script)> {
         (
             "BGS_018",
             Script {
-                deathrattle: Some(|c, me| grow_beasts(c, me.side, 5 * me.g(), 5 * me.g())),
+                deathrattle: Some(|c, me| grow_beasts(c, me.side, 6 * me.g(), 6 * me.g())),
                 ..E
             },
         ),
@@ -542,7 +542,7 @@ fn minion_scripts() -> Vec<(&'static str, Script)> {
             "PRE15_136262",
             Script {
                 end_of_turn: Some(|c, me| {
-                    if c.minion(me.eid).is_some_and(|m| m.atk >= 7)
+                    if c.minion(me.eid).is_some_and(|m| m.atk >= 6)
                         && mission(c, me, 1)
                         && let Some(p) = c.player(me.side)
                     {
@@ -625,8 +625,8 @@ fn minion_scripts() -> Vec<(&'static str, Script)> {
             "PRE15_135473",
             Script {
                 on_event: Some(|c, me, e| {
-                    if let Event::Damaged { eid, amount, .. } = e
-                        && *eid == me.eid
+                    if let Event::Damaged { source, amount, .. } = e
+                        && *source == me.eid
                         && mission(c, me, *amount)
                     {
                         give_n(c, me.side, "BGS_Treasures_030", me.g() as usize);
@@ -661,13 +661,17 @@ fn minion_scripts() -> Vec<(&'static str, Script)> {
             "PRE15_134585",
             Script {
                 on_event: Some(|c, me, e| {
-                    if matches!(e, Event::SpellCast { target, .. } if *target == me.eid)
-                        && mission(c, me, 1)
-                    {
-                        gem_bonus(c, me.side, 2 * me.g(), 3 * me.g());
+                    let advances = match e {
+                        Event::GemPlayed { side, target } => *side == me.side && *target == me.eid,
+                        Event::SpellCast { side, card, target, .. } =>
+                            *side == me.side && *target == me.eid && !super::is_blood_gem(*card),
+                        _ => false,
+                    };
+                    if advances && mission(c, me, 1) {
+                        gem_bonus(c, me.side, 2 * me.g(), 2 * me.g());
                     }
                 }),
-                listens: ev::SPELL_CAST,
+                listens: ev::SPELL_CAST | ev::GEM_PLAYED,
                 on_merge: Some(merge_mission),
                 ..E
             },
@@ -734,7 +738,7 @@ fn minion_scripts() -> Vec<(&'static str, Script)> {
                 end_of_turn: Some(|c, me| {
                     let n = distinct_bonus_keywords(c, me.side);
                     for _ in 0..n {
-                        buff_type(c, me.side, Races::ELEMENTAL, 3 * me.g(), 3 * me.g());
+                        buff_type(c, me.side, Races::ELEMENTAL, 4 * me.g(), 3 * me.g());
                     }
                 }),
                 ..E
@@ -747,8 +751,13 @@ fn minion_scripts() -> Vec<(&'static str, Script)> {
                     let played = c
                         .player_ref(me.side)
                         .map_or(0, |p| p.stats.elementals_played);
-                    let size = (2 + played) * me.g();
-                    buff_type(c, me.side, Races::ELEMENTAL, size, size);
+                    buff_type(
+                        c,
+                        me.side,
+                        Races::ELEMENTAL,
+                        (3 + played) * me.g(),
+                        (2 + played) * me.g(),
+                    );
                 }),
                 ..E
             },
@@ -819,7 +828,7 @@ fn minion_scripts() -> Vec<(&'static str, Script)> {
                 on_event: Some(|c, me, e| {
                     if matches!(e, Event::Bought { side, price, .. } if *side == me.side && *price <= 2)
                     {
-                        buff_type(c, me.side, Races::PIRATE, 4 * me.g(), 4 * me.g());
+                        buff_type(c, me.side, Races::PIRATE, 5 * me.g(), 5 * me.g());
                     }
                 }),
                 listens: ev::BOUGHT,
@@ -921,7 +930,7 @@ fn minion_scripts() -> Vec<(&'static str, Script)> {
                         && c.dead_record(*side, *eid).is_some_and(|d| d.had_deathrattle))
                     {
                         c.bump_player_stat(me.side, |s| {
-                            s.undead_atk = s.undead_atk.saturating_add(2 * me.g());
+                            s.undead_atk = s.undead_atk.saturating_add(3 * me.g());
                         });
                     }
                 }),
@@ -1121,7 +1130,7 @@ fn timewarp_scripts() -> Vec<(&'static str, Script)> {
         }),
         ("PRE15_136433", Script {
             activate: Some((1, TargetSpec::FriendlyRaceOther(Races::DEMON), |c, me, target| {
-                c.buff(target, 0, 15 * me.g());
+                c.buff(target, 0, 30 * me.g());
                 c.give_kw(target, Kw::RESILIENT);
             })), ..E
         }),
@@ -1149,13 +1158,9 @@ fn timewarp_scripts() -> Vec<(&'static str, Script)> {
             })), ..E
         }),
         ("PRE15_136238", Script {
-            on_event: Some(|c, me, e| {
-                if matches!(e, Event::Attacks { side, attacker, .. } if *side == me.side && *attacker != me.eid
-                    && c.minion(*attacker).is_some_and(|m| m.is(Races::BEAST)))
-                {
-                    for _ in 0..me.g() { c.cast_spell(me.side, cid(BLESSING), 0, 0, 0); }
-                }
-            }), listens: ev::ATTACKS, ..E
+            avenge: Some((3, 3, |c, me| {
+                for _ in 0..me.g() { c.cast_spell(me.side, cid(BLESSING), 0, 0, 0); }
+            })), ..E
         }),
         ("PRE15_136405", Script {
             battlecry: Some(|c, me, _| give_n(c, me.side, DRAGONSTORM, me.g() as usize)),
@@ -1279,7 +1284,7 @@ pub(crate) fn stat_gain(c: &mut Ctx, eid: EntityId, atk: i32, hp: i32) {
     let Some(minion) = c.minion(eid) else { return };
     let golden = if minion.golden { 2 } else { 1 };
     match db().get(db().normal_of(minion.card)).id.as_str() {
-        "PRE15_136266" => buff_deity(
+        "PRE15_136266" if !c.combat => buff_deity(
             c,
             side,
             atk.saturating_mul(golden),

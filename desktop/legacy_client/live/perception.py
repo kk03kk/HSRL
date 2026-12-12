@@ -7,7 +7,7 @@ template matching alone never establishes current client identity.
 import hashlib
 from pathlib import Path
 from PIL import Image
-from .contracts import Blocked
+from .contracts import is_hero_draft,Blocked
 from .interactions import choice_context
 from .vision import crop_box,template_score
 
@@ -34,7 +34,7 @@ def classify(image,profile,spec):
 def selection(image,profile,data):
     choices=data.get('choices',[])
     if not choices:return None
-    family='hero' if all(c['card_type']=='HERO' for c in choices) else 'discover'
+    family='hero' if is_hero_draft(data) else 'discover'
     spec=profile.get('selection_guards',{}).get(family+'/'+str(len(choices)))
     if not spec:return None
     error,label=classify(image,profile,spec);index=label.get('selected_index')

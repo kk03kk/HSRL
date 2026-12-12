@@ -1,17 +1,17 @@
 """Translate the legacy public view into the verified release tensor layout."""
 from .action_profiles import PROFILES
 from .contracts import Blocked
-from observation import GLOBAL, GLOBAL_SEASON, KEYWORDS, RACES, encode as release_encode
+from observation import GLOBAL, GLOBAL_SEASON, KEYWORDS, RACES, encode as release_encode, native_width
 
 RACE_NAMES = RACES
 KEYWORD_NAMES = KEYWORDS
 # The bridge uses these raw field names in the same order as native 37.2 globals.
 GLOBAL_FIELD_NAMES = (
     "turn hero_select game_over alive me_alive health armor gold max_gold_bonus gold_next_turn tier "
-    "upgrade_price refresh_price minion_price free_refreshes frozen power0_usable power0_price "
+    "upgrade_price refresh_price free_refreshes frozen power0_usable power0_price "
     "power0_uses_game power1_usable power1_price power1_uses_game can_dark_gift dark_gift_uses "
     "trinket_count deity_atk deity_hp won_last lost_last spell_atk spell_hp gem_atk gem_hp board_len "
-    "hand_len deity_present hand_queue_len next_is_ghost tavern_atk tavern_hp effects_len chronum"
+    "hand_len deity_present next_is_ghost tavern_atk tavern_hp chronum"
 ).split()
 
 
@@ -30,7 +30,8 @@ def item(row):
     return result
 
 
-def encode(view, vocabulary, remaining=None, *, action_cap=PROFILES['37.2-hsrl'].actions, used=None):
+def encode(view, vocabulary, remaining=None, *, action_cap=PROFILES['37.2-hsrl'].actions, used=None,
+           freeze_presses=0, freeze_cap=PROFILES['37.2-hsrl'].freezes):
     if remaining is None:
         remaining = action_cap
     if used is None:
@@ -38,9 +39,11 @@ def encode(view, vocabulary, remaining=None, *, action_cap=PROFILES['37.2-hsrl']
     try:
         state = {key: view["global"][old] for (key, _), old in zip(GLOBAL, GLOBAL_FIELD_NAMES, strict=True)}
         state.update({key: view["global"].get(key, 0) for key, _ in GLOBAL_SEASON})
-        for key in ("gold_spent_turn", "beast_bonus"):
+        for key in ("gold_spent_turn", "beast_bonus", "hand_queue", "active_effects"):
             if key in view["global"]:
                 state[key] = view["global"][key]
+        if "minion_price" in view["global"]:
+            state["minion_cost"] = view["global"]["minion_price"]
         races = tuple(r for r, present in zip(RACES, view["lobby_races"], strict=True) if present)
         if view["pending"] == 1:
             from hero_selection import HeroLobby, make_view
@@ -54,10 +57,16 @@ def encode(view, vocabulary, remaining=None, *, action_cap=PROFILES['37.2-hsrl']
                 opponent = dict(hero=None, alive=1, health=30, armor=0, tier=1, placement=0,
                                 last=False, next=False, seen_board=())
             others.append(dict(opponent, seen_board=[minion(row) for row in opponent["seen_board"]]))
+        budget = (
+            {"used_fraction": used / action_cap, "remaining_fraction": remaining / action_cap}
+            if native_width() != 4127 else
+            {"remaining_actions": remaining / action_cap,
+             "remaining_freezes": max(0, freeze_cap - freeze_presses),
+             "remaining_moves": 0.0}
+        )
         adapted = dict(view, format="hsrl.live-public-view.37.2", lobby_races=races,
                        opponents=others, board=[minion(row) for row in view["board"]],
-                       action_budget={"used_fraction": used / action_cap,
-                                      "remaining_fraction": remaining / action_cap})
+                       action_budget=budget)
         adapted["global"] = state
         for zone in ("hand", "shop", "choices"):
             adapted[zone] = [item(row) for row in view[zone]]

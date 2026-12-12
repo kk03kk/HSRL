@@ -672,7 +672,7 @@ fn timewarp_saurolisks_count_repeated_deathrattles_permanently_for_the_owner() {
     // Two Deathrattles. In 37.2 both beasts also keep both +5/+5
     // Goldrinn buffs after combat, in addition to their own Saurolisk gains.
     let gains = if taverngym::config::SEASON15 {
-        [(18, 16), (26, 22)]
+        [(22, 20), (32, 28)]
     } else {
         [(6, 4), (12, 8)]
     };

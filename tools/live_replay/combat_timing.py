@@ -11,6 +11,7 @@ PHASE = re.compile(rb'(GameState|PowerTaskList)\.DebugPrintPower\(\) -\s+TAG_CHA
 GAME = re.compile(rb'GameState\.DebugPrintPower\(\) - (?:CREATE_GAME|RESET_GAME)\s*$')
 END = b'TAG_CHANGE Entity=GameEntity tag=STATE value=COMPLETE'
 SEND = b'GameState.SendOption() - selectedOption='
+CHOICE = re.compile(rb'GameState\.SendChoices\(\) -\s+m_chosenEntities\[0\]=')
 
 
 def combat_windows(lines):
@@ -35,7 +36,8 @@ def combat_windows(lines):
         if END in line and b'GameState.DebugPrintPower()' in line:
             active = False
             continue
-        submit = SEND in line
+        choice = b'GameState.SendChoices()' in line and CHOICE.search(line) is not None
+        submit = SEND in line or choice
         if not submit and b'tag=BACON_IN_COMBAT_PHASE' not in line:
             continue
         phase = None if submit else PHASE.search(line)
@@ -53,6 +55,8 @@ def combat_windows(lines):
                 row.setdefault('first_submission', now)
                 row['last_submission'] = now
                 row['submissions'] += 1
+                if choice:
+                    row['choice_submissions'] += 1
             continue
         side, value = phase.groups()
         if (side, value) == (b'GameState', b'1'):
@@ -61,7 +65,7 @@ def combat_windows(lines):
             if row:
                 row['next_combat'] = now
             fight += 1
-            row = dict(epoch=epoch, combat=fight, submissions=0)
+            row = dict(epoch=epoch, combat=fight, submissions=0, choice_submissions=0)
             windows.append(row)
         elif row is not None:
             if (side, value) == (b'GameState', b'0'):
@@ -77,7 +81,7 @@ def combat_windows(lines):
                      last_submission_to_combat_s=('last_submission', 'next_combat'))
     results = []
     for row in windows:
-        item = {key: row[key] for key in ('epoch', 'combat', 'submissions')}
+        item = {key: row[key] for key in ('epoch', 'combat', 'submissions', 'choice_submissions')}
         for name, (start, end) in intervals.items():
             item[name] = (round(row[end] - row[start], 3)
                           if start in row and end in row and row[end] >= row[start] else None)

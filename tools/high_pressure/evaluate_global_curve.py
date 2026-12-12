@@ -58,8 +58,10 @@ def verify_curve(rows, metadata, bounds, *, legacy_ghost_draw=False, finale_rank
         def check(turn, frame, *, frozen=False):
             source=frame["source_turn"]
             if not frozen:
-                if turn<=20:
+                if turn<=len(bounds):
                     assert turn==source
+                elif len(bounds)>20:
+                    assert source==len(bounds)
                 else:
                     assert 18<=source<=20
             lo,hi=bounds[source-1]

@@ -1,0 +1,408 @@
+{
+  "status": "completed",
+  "artifacts": "artifacts/audits/37.2-v32-19045-3h-n6bJPOsL",
+  "training_job": 1284172,
+  "evaluation_jobs": {
+    "endpoint_v32": 1284173,
+    "endpoint_v31": 1284174,
+    "paired_score": 1284175,
+    "historical_v32": 1284078,
+    "historical_score": 1284089,
+    "training_health": 1284176
+  },
+  "historical_models": [
+    13030,
+    15003,
+    16023,
+    17045,
+    18029
+  ],
+  "parent_iteration": 19045,
+  "parent_sha256": "cf9cdc1ef7d8f8711e1d9482bdd7ffe9934a06ae35bb9e90940858c47c3f2164",
+  "next_game_seed": "3722587467004875520",
+  "runtime": "deploy/37.2-v3.2.json",
+  "arena": "train",
+  "train_bank_sha256": "d192eb15ff64bbaf9661406c7aa58cf7ef96e24e7a29ef317f7276f91f354c5a",
+  "reward": [
+    1.0,
+    0.7142857142857143,
+    0.42857142857142855,
+    0.14285714285714285,
+    -0.14285714285714285,
+    -0.42857142857142855,
+    -0.7142857142857143,
+    -1.0
+  ],
+  "ppo": {
+    "root": {
+      "games": 256,
+      "concurrent": 256,
+      "workers": 8,
+      "policy_batch_size": 256,
+      "precision": "bf16",
+      "minibatch": 2048,
+      "microbatch": 512,
+      "actors": 1,
+      "resident_rollout": true,
+      "bc_kl_scale": 0.0,
+      "kl_check_every": 8,
+      "snapshot_every": 97
+    },
+    "branch": {
+      "temperature": 3,
+      "continuation_lr": 1e-05,
+      "entropy": 0.003,
+      "target_kl": 0,
+      "rollback_kl": 0.03
+    },
+    "recipe": {
+      "discount": 1.0,
+      "gae_lambda": 0.997,
+      "clip": 0.2,
+      "epochs_per_rollout": 1,
+      "grad_norm": 1.0,
+      "value": 0.5,
+      "placement": 0.05,
+      "temperature": 3,
+      "entropy": 0.003,
+      "target_kl": 0,
+      "rollback_kl": 0.03
+    }
+  },
+  "wall_seconds": 10800,
+  "saving_reserve_seconds": 60,
+  "resource": "gpu:h100-96:1",
+  "execution": "v3-throughput",
+  "preflight": {
+    "job": 1284048,
+    "exit_code": 0,
+    "optimizer_updates": 0,
+    "restored_optimizer_states": 127,
+    "timed_rollouts_after_two_warmups": {
+      "v31": {
+        "games": 2048,
+        "seconds": 34.29331236700091,
+        "decisions": 539695,
+        "load_seconds": 0.08288890100084245
+      },
+      "t25": {
+        "games": 2048,
+        "seconds": 37.12969085000077,
+        "decisions": 570325,
+        "load_seconds": 0.0690970829964499
+      },
+      "t100": {
+        "games": 2048,
+        "seconds": 37.15018566898652,
+        "decisions": 570325,
+        "load_seconds": 0.2080210400017677
+      }
+    },
+    "t25_t100_matching_timed_rollout_digests": 8
+  },
+  "evaluation": {
+    "reference": 19045,
+    "policy": "CPU BF16 greedy",
+    "primary": "V3.2 holdout",
+    "transfer": "V3.1 holdout",
+    "paired_games_per_environment": 3000,
+    "scoring": "linear-rank"
+  },
+  "sha256": {
+    "readiness.json": "2a6d4edb8701a98dbe3ffcff21e6d5782e955eb4a329f09bca5fa654c8a89147",
+    "recipe.json": "7d8f9ee765d02372fd7c7a69c39be2c15f44786845eb831c960a5b77f476156c",
+    "continuation.sha256": "a3ead7f92b2a8274f6e88d07af4912e04a9bc42d23bbd699b3107f846df09a9c",
+    "start.sha256": "865c78dd8a37c31e38712de176297045e86c700a9218d4b7692da612b2aebe05",
+    "inputs.sha256": "581e593f1cbe19a28607b052e91871182f3b71033ac705239d0098ca0624d1d7",
+    "operation.sha256": "bb9035bb77eec5d9b8bc49f26eb85e34620136149a70dfc5d72b46ef07c3443d"
+  },
+  "startup_attempt": {
+    "job": 1284071,
+    "result": "loader module name collision before rollout",
+    "optimizer_updates": 0,
+    "resolution": "renamed scoring script endpoint_score.py; verified unchanged starting checkpoint and inputs"
+  },
+  "start_confirmed": {
+    "time": "2026-12-08T11:46:10+08:00",
+    "verified_through_iteration": 19051,
+    "games": 1536,
+    "optimizer_steps": 212
+  },
+  "historical_results": {
+    "13030": {
+      "mean_rank": 3.006666666666667,
+      "score": 0.4266666666666667,
+      "ranks": [
+        750,
+        680,
+        561,
+        371,
+        291,
+        192,
+        104,
+        51
+      ],
+      "vs19045": {
+        "score_delta": -0.076,
+        "ci95": [
+          -0.09986283201717334,
+          -0.05227058414514508
+        ]
+      }
+    },
+    "15003": {
+      "mean_rank": 2.913,
+      "score": 0.4534285714285714,
+      "ranks": [
+        859,
+        660,
+        530,
+        354,
+        272,
+        155,
+        96,
+        74
+      ],
+      "vs19045": {
+        "score_delta": -0.04923809523809522,
+        "ci95": [
+          -0.07291046542306757,
+          -0.026114418338484276
+        ]
+      },
+      "vs_previous": {
+        "model": 13030,
+        "score_delta": 0.026761904761904765,
+        "ci95": [
+          0.0024479125104028268,
+          0.05141907623627124
+        ]
+      }
+    },
+    "16023": {
+      "mean_rank": 2.8903333333333334,
+      "score": 0.4599047619047619,
+      "ranks": [
+        855,
+        705,
+        510,
+        354,
+        244,
+        157,
+        102,
+        73
+      ],
+      "vs19045": {
+        "score_delta": -0.04276190476190476,
+        "ci95": [
+          -0.06725613066892597,
+          -0.018310413737397647
+        ]
+      },
+      "vs_previous": {
+        "model": 15003,
+        "score_delta": 0.0064761904761904765,
+        "ci95": [
+          -0.019219965225571605,
+          0.03199797958640532
+        ]
+      }
+    },
+    "17045": {
+      "mean_rank": 2.8373333333333335,
+      "score": 0.47504761904761905,
+      "ranks": [
+        894,
+        691,
+        528,
+        341,
+        229,
+        153,
+        87,
+        77
+      ],
+      "vs19045": {
+        "score_delta": -0.02761904761904762,
+        "ci95": [
+          -0.05168860141837382,
+          -0.0034733959050068475
+        ]
+      },
+      "vs_previous": {
+        "model": 16023,
+        "score_delta": 0.015142857142857142,
+        "ci95": [
+          -0.008532182010043805,
+          0.038744598721252015
+        ]
+      }
+    },
+    "18029": {
+      "mean_rank": 2.771333333333333,
+      "score": 0.4939047619047619,
+      "ranks": [
+        996,
+        625,
+        527,
+        318,
+        223,
+        152,
+        84,
+        75
+      ],
+      "vs19045": {
+        "score_delta": -0.008761904761904762,
+        "ci95": [
+          -0.03267477203647416,
+          0.014539481574254508
+        ]
+      },
+      "vs_previous": {
+        "model": 17045,
+        "score_delta": 0.018857142857142857,
+        "ci95": [
+          -0.006028843933041403,
+          0.0437281154713666
+        ]
+      }
+    },
+    "19045": {
+      "mean_rank": 2.740666666666667,
+      "score": 0.5026666666666667,
+      "ranks": [
+        1003,
+        613,
+        560,
+        315,
+        216,
+        136,
+        99,
+        58
+      ],
+      "vs19045": {
+        "score_delta": 0.0,
+        "ci95": [
+          0.0,
+          0.0
+        ]
+      },
+      "vs_previous": {
+        "model": 18029,
+        "score_delta": 0.008761904761904762,
+        "ci95": [
+          -0.014539481574254512,
+          0.03267477203647416
+        ]
+      }
+    }
+  },
+  "result": {
+    "iteration": 19951,
+    "training_health": {
+      "from_iteration": 19045,
+      "iteration": 19951,
+      "games": 231936,
+      "decisions": 68511923,
+      "optimizer_steps": 33905,
+      "stops": {
+        "all_minibatches": 906
+      },
+      "turn_limit_replacements": 0,
+      "max_final_kl": 0.0037146869982247993,
+      "mean_final_kl": 0.002327852842300628,
+      "elapsed_seconds": 10620.25233955495,
+      "games_per_second": 21.839029110086045,
+      "checkpoint_sha256": "292668716d8e2782543e55632361621078b92d9c24bbe258c8c90529c715d31c",
+      "policy_sha256": "c3a2b2343a69a00b3aa4ad6abe8c4be65f3b324c351f5456c78fcd67063ef582",
+      "next_game_seed": "3722587467005107456"
+    },
+    "policy": "final-policy.pt",
+    "checkpoint": "training/latest.pt",
+    "evaluations": "paired-evaluations.json",
+    "summary": {
+      "v32": {
+        "reference": {
+          "ranks": [
+            1003,
+            613,
+            560,
+            315,
+            216,
+            136,
+            99,
+            58
+          ],
+          "mean_rank": 2.740666666666667,
+          "score": 0.5026666666666667,
+          "first": 0.3343333333333333,
+          "top2": 0.5386666666666666,
+          "bottom2": 0.052333333333333336
+        },
+        "candidate": {
+          "ranks": [
+            1072,
+            594,
+            480,
+            318,
+            232,
+            138,
+            92,
+            74
+          ],
+          "mean_rank": 2.732,
+          "score": 0.5051428571428572,
+          "first": 0.35733333333333334,
+          "top2": 0.5553333333333333,
+          "bottom2": 0.05533333333333333
+        },
+        "paired": 0.002476190476190473,
+        "ci95": [
+          -0.02124466815003092,
+          0.02561432313855218
+        ]
+      },
+      "v31": {
+        "reference": {
+          "ranks": [
+            625,
+            434,
+            549,
+            392,
+            364,
+            266,
+            216,
+            154
+          ],
+          "mean_rank": 3.6226666666666665,
+          "score": 0.25066666666666665,
+          "first": 0.20833333333333334,
+          "top2": 0.353,
+          "bottom2": 0.12333333333333334
+        },
+        "candidate": {
+          "ranks": [
+            594,
+            476,
+            480,
+            420,
+            382,
+            269,
+            200,
+            179
+          ],
+          "mean_rank": 3.674,
+          "score": 0.236,
+          "first": 0.198,
+          "top2": 0.3566666666666667,
+          "bottom2": 0.12633333333333333
+        },
+        "paired": -0.014666666666666666,
+        "ci95": [
+          -0.04018313799509703,
+          0.01207624251569169
+        ]
+      }
+    },
+    "rules_followup": "deploy/37.2.1-v3.2.json"
+  }
+}

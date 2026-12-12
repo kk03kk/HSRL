@@ -2,7 +2,7 @@
 import time
 from functools import cached_property
 import numpy as np
-from .contracts import Blocked,HandGripUnavailable,digest,state_stamp
+from .contracts import is_hero_draft,Blocked,HandGripUnavailable,digest,state_stamp
 from .vision import crop_box,pixel_motion
 from .practical import PracticalGeometry,interpret_frame
 
@@ -296,6 +296,8 @@ class FrameGate:
         self.last_choice_probe=proof
         if not proof.get('visible'):
             self.save_choice_wait(snapshot,'waiting for the visible Timewarp row',image)
+            if proof.get('chronum_visible') and hasattr(self.backend,'leave_choice_hover'):
+                self.backend.leave_choice_hover(window)
             raise Blocked('waiting for the visible Timewarp row')
         return dict(window_token=window.token(),phase='discover',choice_ui=proof,
                     confirm_enabled=False,observed_at=now),image
@@ -403,7 +405,7 @@ class FrameGate:
         raise HandGripUnavailable('held spell has no uniquely witnessed hand target')
 
     def direct_admit(self,snapshot,pending,binding):
-        from .choice_ui import inspect
+        from .choice_ui import inspect,crew_offer_row
         from .hand_hover import calibrated_fan,visible_hand_grip
 
         old=snapshot['visual']
@@ -463,16 +465,21 @@ class FrameGate:
                 proof=inspect(image,self.profile,data,selected_entity=binding.source)
                 self.last_choice_probe=proof
                 full_row=proof.get('evidence')=='complete_colored_choice_row_at_calibrated_hits'
-                if (not proof.get('visible') or not (full_row or proof.get('discover_banner'))
+                crew=crew_offer_row(data,proof)
+                if (not proof.get('visible') or not (full_row or proof.get('discover_banner') or crew)
                         or tuple(proof.get('entities',()))!=tuple(c['entity_id'] for c in data['choices'])
                         or proof.get('dim_entity')==binding.source or binding.source not in proof['entities']):
+                    self.save_choice_wait(snapshot,'waiting for visible model-selected discovery',image)
+                    if hasattr(self.backend,'leave_choice_hover'):
+                        self.backend.leave_choice_hover(window)
                     raise Blocked('waiting for visible model-selected discovery')
                 index=proof['entities'].index(binding.source)
                 x,y,w,h=proof['boxes'][index]
                 hit=(x+w/2,y+h/2)
                 if [i for i,box in enumerate(proof['boxes']) if inside_hit(hit,box)]!=[index]:
                     raise Blocked('discovery hit does not uniquely identify the model-selected slot')
-                visual.update(choice_ui=proof,discover_direct_hit=hit,confirm_enabled=False)
+                visual.update(choice_ui=proof,discover_direct_hit=hit,confirm_enabled=False,
+                              crew_row_admission=bool(crew and not full_row and not proof.get('discover_banner')))
             else:
                 if dense:
                     if ((binding.target in hand_ids and not (visual.get('expanded_hand') or {}).get('drag'))
@@ -498,7 +505,7 @@ class FrameGate:
         self.last_frame=None;self.last_hero_probe=None;self.last_branch_probe=None;self.last_choice_probe=None
         try:return self._observe(snapshot,pending,binding,revalidate=revalidate)
         except Blocked as exc:
-            if snapshot['client'].get('choices') and not all(c['card_type']=='HERO' for c in snapshot['client']['choices']):
+            if snapshot['client'].get('choices') and not is_hero_draft(snapshot['client']):
                 self.save_choice_wait(snapshot,str(exc),self.last_frame)
             if self.out is not None and self.last_frame is not None and len(self.saved_blocks)<12:
                 key=(snapshot['game_id'],snapshot['client'].get('turn'),str(exc))
@@ -1031,7 +1038,7 @@ class FrameGate:
 
     def recheck_choice(self,snapshot):
         if not snapshot['visual'].get('choice_ui'):return
-        from .choice_ui import inspect
+        from .choice_ui import inspect,crew_offer_row
         binding=self.admitted_binding
         hovered=binding.source if binding and binding.kind=='choose' else None
         admitted=snapshot['visual']['choice_ui']
@@ -1053,6 +1060,7 @@ class FrameGate:
             proof=inspect(image,self.profile,snapshot['client'],selected_entity=hovered)
             self.last_choice_probe=proof
             if (hovered in expected and proof.get('visible') and proof['entities']==expected
+                    and (not snapshot['visual'].get('crew_row_admission') or crew_offer_row(snapshot['client'],proof))
                     and proof.get('dim_entity')!=hovered
                     and (not snapshot['visual'].get('discover_entrance') or proof.get('discover_banner'))
                     and [eid for eid,box in zip(expected,proof['boxes']) if inside_hit(direct,box)]==[hovered]

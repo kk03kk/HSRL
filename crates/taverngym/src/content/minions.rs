@@ -544,7 +544,10 @@ pub fn scripts() -> Vec<(&'static str, Script)> {
             "BG34_856",
             Script {
                 deathrattle: Some(|c, me| c.add_player_effect(me.side, me.card, me.g())),
-                ..refresh_effect(|c, me, e| refresh_random_tavern_minion(c, me, e, 4, 4))
+                ..refresh_effect(|c, me, e| {
+                    let v = if crate::config::SEASON15 { 6 } else { 4 };
+                    refresh_random_tavern_minion(c, me, e, v, v)
+                })
             },
         ),
         // En-Djinn Blazer: Battlecry: same, +10/+10 (golden: twice).
@@ -757,12 +760,18 @@ fn scarlet_skull(c: &mut Ctx, me: Me) {
     }
 }
 
-/// Humming Bird: a combat-wide aura (`SideState::beast_atk_aura`), so Beasts summoned later
-/// get it too, once, even after the Bird dies.
+/// Humming Bird: in 37.2.2 (S15) gives all friendly minions +1 (+2) Attack; historically Beasts.
 fn humming_bird(c: &mut Ctx, me: Me) {
-    c.cs[me.side].beast_atk_aura += me.g();
-    for e in c.friendly_where(me.side, |m| m.is(Races::BEAST)) {
-        c.buff(e, me.g(), 0);
+    if crate::config::SEASON15 {
+        c.cs[me.side].minion_atk_aura += me.g();
+        for e in c.friendly(me.side) {
+            c.buff(e, me.g(), 0);
+        }
+    } else {
+        c.cs[me.side].beast_atk_aura += me.g();
+        for e in c.friendly_where(me.side, |m| m.is(Races::BEAST)) {
+            c.buff(e, me.g(), 0);
+        }
     }
 }
 
@@ -921,9 +930,15 @@ fn boom_in_a_box(c: &mut Ctx, me: Me) {
 }
 
 fn plaguerunner(c: &mut Ctx, me: Me) {
-    let v = if c.combat { 2 } else { 4 } * me.g();
+    let base = if crate::config::SEASON15 {
+        if c.combat { 3 } else { 6 }
+    } else if c.combat {
+        2
+    } else {
+        4
+    };
     c.bump_player_stat(me.side, |st| {
-        st.undead_atk = st.undead_atk.saturating_add(v)
+        st.undead_atk = st.undead_atk.saturating_add(base * me.g())
     });
 }
 
@@ -1028,8 +1043,9 @@ fn kalecgos(c: &mut Ctx, me: Me, e: &Event) {
     if e.side() != me.side {
         return;
     }
+    let k = if crate::config::SEASON15 { 3 } else { 2 };
     for x in c.friendly_where(me.side, |m| m.is(Races::DRAGON)) {
-        c.buff(x, 2 * me.g(), 2 * me.g());
+        c.buff(x, k * me.g(), k * me.g());
     }
 }
 

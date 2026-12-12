@@ -66,7 +66,7 @@ fn nomi_buffs_the_tavern_this_game() {
         .iter()
         .filter_map(|s| s.item.as_minion().map(|m| (m.atk, m.hp)))
         .collect();
-    let bonus = if cfg!(feature = "season15") { (15, 15) } else { (12, 9) };
+    let bonus = if cfg!(feature = "season15") { (18, 18) } else { (12, 9) };
     for (b, a) in before.iter().zip(&after) {
         assert_eq!((a.0 - b.0, a.1 - b.1), bonus);
     }
@@ -158,7 +158,7 @@ fn piper_and_gemsplitter_improve_blood_gem_attack() {
         for _ in 0..5 {
             c.damage(0, piper, 1);
         }
-        assert_eq!(c.minion(piper).unwrap().hp, 3);
+        assert_eq!(c.minion(piper).unwrap().hp, if cfg!(feature = "season15") { 5 } else { 3 });
     }
     assert_eq!(g.players[0].stats.gem_atk, 3);
     assert_eq!(g.players[0].stats.gem_hp, 0);
@@ -172,7 +172,7 @@ fn piper_and_gemsplitter_improve_blood_gem_attack() {
     // The bonus shows on the next Blood Gem.
     give(&mut g, 0, GEM);
     cast_on(&mut g, 0, 0);
-    assert_eq!(stats(&g, 0)[0], (2 + 7, 8 + 1));
+    assert_eq!(stats(&g, 0)[0], (2 + 7, if cfg!(feature = "season15") { 10 } else { 8 } + 1));
 }
 
 #[test]
@@ -187,7 +187,8 @@ fn bonker_rally_plays_permanent_gems_on_the_others() {
         assert_eq!(c.minion(bonker).unwrap().atk, 7);
     }
     // Two permanent Blood Gems on the other minion, none on Bonker.
-    assert_eq!(stats(&g, 0), vec![(7, 14), (7, 5)]);
+    let jatk = if cfg!(feature = "season15") { 6 } else { 5 };
+    assert_eq!(stats(&g, 0), vec![(7, 14), (jatk + 2, 5)]);
     assert_eq!(g.players[0].board[1].gems, 2);
 }
 
@@ -199,12 +200,13 @@ fn nalaa_buffs_one_minion_of_each_type_on_a_spell() {
     cast_on(&mut g, 0, 0);
     let s = stats(&g, 0);
     if cfg!(feature = "season15") {
-        assert_eq!(s, vec![(14, 14), (2, 8), (7, 14)]);
+        let ph = 10;
+        assert_eq!(s, vec![(14, 14), (2, ph), (7, 14)]);
         // With a distinct tribe and an all-type minion, both receive the end-of-turn buff.
         set_board(&mut g, 0, &[NALAA, PIPER]);
         g.players[0].stats.tavern_spells_cast_turn = 2;
         g.apply(0, Action::EndTurn).unwrap();
-        assert_eq!(stats(&g, 0), vec![(18, 18), (7, 13)]);
+        assert_eq!(stats(&g, 0), vec![(18, 18), (7, ph + 5)]);
         return;
     }
     // Nalaa has no type: only the Blood Gem's +1/+1.
@@ -246,7 +248,8 @@ fn geomancer_and_jazzer_improve_blood_gems() {
     assert_eq!(hand_cards(&g, 0), vec![cid(GEM)]);
     // Jazzers: 4 x +2 Health and +4 from the golden; Geomancer: +1/+1.
     assert_eq!(g.players[0].stats.gem_atk, 1);
-    assert_eq!(g.players[0].stats.gem_hp, 12 + 1);
+    let jazzer_hp = if cfg!(feature = "season15") { 18 + 1 } else { 12 + 1 };
+    assert_eq!(g.players[0].stats.gem_hp, jazzer_hp);
 }
 
 #[test]
@@ -258,7 +261,8 @@ fn lil_quilboar_gems_your_quilboar() {
     c.destroy(lil);
     c.resolve_deaths();
     let m = c.minion(piper).unwrap();
-    assert_eq!((m.atk, m.hp, m.gems), (5, 11, 3));
+    let ph = if cfg!(feature = "season15") { 13 } else { 11 };
+    assert_eq!((m.atk, m.hp, m.gems), (5, ph, 3));
     let m = c.minion(nalaa).unwrap();
     let received = if cfg!(feature = "season15") { 3 } else { 0 };
     let base = db().get(cid(NALAA));
@@ -355,7 +359,7 @@ fn traveler_gets_a_minor_timewarp_card() {
         for (i, j) in jazzers.iter().enumerate() {
             c.destroy(*j);
             c.resolve_deaths();
-            assert_eq!(c.g.players[0].hand.len(), usize::from(i == 3));
+            assert_eq!(c.g.players[0].hand.len(), usize::from(if cfg!(feature = "season15") { i >= 2 } else { i == 3 }));
         }
     }
     let hand = hand_cards(&g, 0);
@@ -474,14 +478,17 @@ fn bloodbinder_gives_gems_and_bandit_discards_one() {
         assert!(matches!(h.item, Item::Spell { card, data: 4 } if card == cid(GEM)));
     }
     assert_eq!(g.players[0].stats.cards_discarded, 1);
-    assert_eq!(stats(&g, 0), vec![(16, 12), (11, 17)]);
+    assert_eq!(
+        stats(&g, 0),
+        if cfg!(feature = "season15") { vec![(15, 11), (11, 17)] } else { vec![(16, 12), (11, 17)] }
+    );
     // The marked gems are still Blood Gems when played.
     cast_on(&mut g, 0, 0);
-    assert_eq!(stats(&g, 0)[0], (17, 13));
+    assert_eq!(stats(&g, 0)[0], if cfg!(feature = "season15") { (16, 12) } else { (17, 13) });
 
     // No spell in hand: the Bandit does nothing.
     let mut g = game(15);
     set_board(&mut g, 0, &[BANDIT]);
     end_turn_all(&mut g);
-    assert_eq!(stats(&g, 0), vec![(7, 13)]);
+    assert_eq!(stats(&g, 0), if cfg!(feature = "season15") { vec![(8, 14)] } else { vec![(7, 13)] });
 }

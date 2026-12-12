@@ -1,0 +1,151 @@
+{
+  "submitted": "2026-12-09",
+  "campaign": "artifacts/audits/37.2.1-v32-mixed-Mqn0jjuq",
+  "first_stage": "deploy/37.2.1-v32-five-22175.json",
+  "resume": "Each new segment binds the preceding validated final training/latest.pt, including optimizer, RNG and next_game_seed.",
+  "mixed_segments": [
+    2,
+    3,
+    4
+  ],
+  "hours_per_mixed_segment": 3,
+  "sampling": [
+    {
+      "games_per_three": 1,
+      "exclude": [
+        "MECH",
+        "DEMON",
+        "QUILBOAR"
+      ],
+      "draw": 5,
+      "pool_size": 7
+    },
+    {
+      "games_per_three": 2,
+      "exclude": [
+        "MECH"
+      ],
+      "draw": 5,
+      "pool_size": 9
+    }
+  ],
+  "sampling_unit": "One uniformly drawn combination per game in its assigned family. Replacements retain the original family.",
+  "train_bank_sha256": "d192eb15ff64bbaf9661406c7aa58cf7ef96e24e7a29ef317f7276f91f354c5a",
+  "reward": [
+    1.0,
+    0.7142857142857143,
+    0.42857142857142855,
+    0.14285714285714285,
+    -0.14285714285714285,
+    -0.42857142857142855,
+    -0.7142857142857143,
+    -1.0
+  ],
+  "ppo_contract": "contract.ppo in 37.2.1-v32-five-22175.json",
+  "preflight": {
+    "build_job": 1287952,
+    "pilot_job": 1287955,
+    "engine_and_panel_checks": {
+      "engine": "b6c99b18ab4d3960",
+      "contract": {
+        "seven_allowed": 877,
+        "nine_allowed": 1007,
+        "draw": 5,
+        "weights": [
+          1,
+          2
+        ],
+        "scheme": "one-in-three-logical-seed-v1",
+        "salt": 3605073
+      },
+      "states_and_observations": 768,
+      "panels": {
+        "7": {
+          "lobbies": 21,
+          "min": 121,
+          "max": 159
+        },
+        "9": {
+          "lobbies": 126,
+          "min": 14,
+          "max": 37
+        }
+      },
+      "train_families": {
+        "9": 171,
+        "7": 85
+      },
+      "wheel_sha256": "96438f5967ba9f33fdaf452c9439a74dd4a8289e9b0440127f6672dc2a0c3e05"
+    },
+    "pilot": {
+      "policy_iteration": 22823,
+      "terminal_eval_games_per_panel": 30,
+      "trainer_games": 256,
+      "replacement_kept_family": true,
+      "train_bank": "d192eb15ff64bbaf9661406c7aa58cf7ef96e24e7a29ef317f7276f91f354c5a",
+      "lobby_course": {
+        "seven_allowed": 877,
+        "nine_allowed": 1007,
+        "draw": 5,
+        "weights": [
+          1,
+          2
+        ],
+        "scheme": "one-in-three-logical-seed-v1",
+        "salt": 3605073
+      }
+    }
+  },
+  "jobs": [
+    {
+      "segment": 1,
+      "training": 1287234,
+      "health": 1287235,
+      "run": "37.2.1-v32-five-i0MlQVfe",
+      "panel_7": 1287965,
+      "panel_9": 1287966
+    },
+    {
+      "segment": 2,
+      "training": 1287959,
+      "health": 1287960,
+      "after_check": 1287235,
+      "run": "37.2.1-v32-mixed-Mqn0jjuq-seg2",
+      "panel_7": 1287967,
+      "panel_9": 1287968
+    },
+    {
+      "segment": 3,
+      "training": 1287961,
+      "health": 1287962,
+      "after_check": 1287960,
+      "run": "37.2.1-v32-mixed-Mqn0jjuq-seg3",
+      "panel_7": 1287969,
+      "panel_9": 1287970
+    },
+    {
+      "segment": 4,
+      "training": 1287963,
+      "health": 1287964,
+      "after_check": 1287962,
+      "run": "37.2.1-v32-mixed-Mqn0jjuq-seg4",
+      "panel_7": 1287971,
+      "paused_at_iteration": 25449,
+      "status": "Stopped after checkpoint 25449. Health and both panels cancelled. Continued under 37.2.1-v40-25449-nine.json.",
+      "panel_9": 1287972
+    }
+  ],
+  "evaluation": {
+    "games_per_family_per_endpoint": 3000,
+    "panels": [
+      7,
+      9
+    ],
+    "seeds_and_seats": "Same V3.2 holdout panel across endpoints, fixed family-specific lobby for each seed.",
+    "holdout_bank_sha256": "4136247b8b8864e35cc43876e0f683b2f5913bf674d621007535ee3f560fc241",
+    "inference": "CPU BF16 greedy, 30 games per shard, 8 threads per worker",
+    "report": "evaluation/seg{segment}-{pool_size}/panel/final-comps/report.md",
+    "per_board": "evaluation/seg{segment}-{pool_size}/panel/final-comps/boards.jsonl.gz",
+    "original_exact_five_panel": "Retained for segment 1."
+  }
+}

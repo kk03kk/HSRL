@@ -370,8 +370,8 @@ impl CardDb {
                     tier: c.tier,
                     atk: c.atk,
                     hp: c.hp,
-                    armor: c.armor,
-                    cost: c.cost,
+                    armor: if crate::config::SEASON15 && c.id == "TB_BaconShop_HERO_29" { 12 } else { c.armor },
+                    cost: if crate::config::SEASON15 && c.id == "TB_BaconShop_HP_104" { 0 } else { c.cost },
                     races,
                     assoc,
                     lobby_req: c
@@ -499,7 +499,7 @@ mod tests {
     fn pool_counts_match_bundle() {
         let d = db();
         let (minions, heroes, spells, trinkets) = if crate::config::SEASON15 {
-            (239, 118, 74, 213)
+            (241, 118, 75, 213)
         } else {
             (245, 116, 70, 233)
         };

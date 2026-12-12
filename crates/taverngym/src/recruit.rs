@@ -398,8 +398,9 @@ impl Ctx<'_> {
 
     fn replace_low_tier_with_bounties(&mut self, side: Side) {
         let Some(p) = self.owner[side] else { return };
+        let tier = if self.boards[side].iter().any(|m| m.golden && m.is_card("PRE15_136304")) { 3 } else { 2 };
         for slot in &mut self.g.players[p].shop {
-            if !slot.kept && slot.item.as_minion().is_some_and(|m| m.tier <= 2) {
+            if !slot.kept && slot.item.as_minion().is_some_and(|m| m.tier <= tier) {
                 let id = crate::content::BOUNTIES[self.g.rng.below(crate::content::BOUNTIES.len())];
                 let old = std::mem::replace(&mut slot.item, Item::spell(db().id(id)));
                 if let Item::Minion(m) = old { self.g.pool.return_minion(&m); }

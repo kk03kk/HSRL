@@ -21,6 +21,18 @@ def plain_discovery(data):
             and 2<=len(cards)<=6 and (card_offer or power_offer))
 
 
+def crew_offer_row(data, proof):
+    """Nellie's owned three-pirate offer may use a different header."""
+    choice=data.get('interaction') or {}
+    return (plain_discovery(data) and len(data['choices'])==3 and proof.get('visible')
+            and all(c['card_type']=='MINION' for c in data['choices'])
+            and any(c['entity_id']==choice.get('source_entity') and c['card_id']=='BG34_Giant_074t'
+                    for c in data.get('board',()))
+            and (proof.get('evidence','').startswith('paired_straight_discovery_rails_at_every_calibrated_hit')
+                 or proof.get('evidence')=='adaptive_bounded_card_edges_at_calibrated_hits')
+            and len(proof.get('rails',()))==3 and all(min(pair)>=.85 for pair in proof['rails']))
+
+
 def discover_banner(hsv):
     """Client 258741's wide blue-edged choice header above the tavern."""
     height,width=hsv.shape[:2]
@@ -117,7 +129,7 @@ def adaptive_rails(mask,hits,width,height,scale,min_support=.65):
     card width and that the hit lies between the two rails.
     """
     supports=[];boxes=[]
-    for px,py in hits:
+    for index,(px,py) in enumerate(hits):
         y0=max(0,py-.10);y1=min(1,py+.15)
         band=mask[round(y0*height*scale):round(y1*height*scale)]
         if not band.size:return dict(visible=False,boxes=[],rails=[],evidence='adaptive_rails_unavailable')
@@ -127,15 +139,17 @@ def adaptive_rails(mask,hits,width,height,scale,min_support=.65):
             if b<=a:return 0.,None
             index=a+int(np.argmax(columns[a:b]))
             return float(columns[a:b].max()),float(index/(width*scale))
-        left_support,left_x=best(px-.125,px-.025)
-        right_support,right_x=best(px+.025,px+.125)
+        left=(hits[index-1][0]+px)/2 if index else px-.125
+        right=(hits[index+1][0]+px)/2 if index+1<len(hits) else px+.125
+        left_support,left_x=best(max(left,px-.125),px-.025)
+        right_support,right_x=best(px+.025,min(right,px+.125))
         supports.append([left_support,right_support])
         boxes.append((left_x,right_x))
     widths=[right-left for left,right in boxes if left is not None and right is not None]
     valid=(len(widths)==len(hits) and all(min(pair)>min_support for pair in supports)
            and all(.10<=width<=.22 for width in widths))
     if valid and len(boxes)>1:
-        valid=all(pair[1][0]<pair[0][0] for pair in zip(boxes,boxes[1:]))
+        valid=all(current[1]<following[0] for current,following in zip(boxes,boxes[1:]))
     framed=[(left,y0,right-left,y1-y0) for (left,right) in boxes] if valid else []
     return dict(visible=valid,boxes=framed,rails=supports,
                 evidence='adaptive_bounded_card_edges_at_calibrated_hits')
@@ -329,7 +343,7 @@ def inspect(image,profile,data,*,hovered_entity=None,min_support=.55,selected_en
         if not visible:
             adaptive=adaptive_rails(purple|gold,[points['entity:'+str(c['entity_id'])] for c in cards],
                                     width,height,scale,min_support=min_support)
-            if adaptive['visible']:
+            if adaptive['visible'] and purple_sides>=1:
                 return dict(result,visible=True,boxes=adaptive['boxes'],rails=supports,gold_rails=box_rows,
                             evidence=adaptive['evidence'])
         return dict(result,visible=visible,boxes=boxes,rails=supports,gold_rails=box_rows,
@@ -373,8 +387,7 @@ def inspect(image,profile,data,*,hovered_entity=None,min_support=.55,selected_en
     proof=paired_rails(frame_mask,hits,width,height,scale,min_support=min_support)
     if proof['visible']:
         return dict(result,**{**proof,'evidence':proof['evidence']+';golden frames allowed'})
-    adaptive=adaptive_rails(frame_mask,hits,width,height,scale,min_support=min_support)
-    if kind==2 and count==3 and not adaptive['visible'] and min_support==.55:
+    if kind==2 and count==3 and min_support==.55:
         compact=compact_discover_frames(hsv,hits) if result['discover_banner'] and hovered_entity is None else None
         if compact:
             return dict(result,visible=True,boxes=compact,evidence='aligned compact discovery frames with selectable green rims')
@@ -388,4 +401,7 @@ def inspect(image,profile,data,*,hovered_entity=None,min_support=.55,selected_en
             if relaxed['visible']:
                 return dict(result,**{**relaxed,'evidence':'three_aligned_discovery_slots_one_dim_sibling',
                                      'dim_entity':result['entities'][weak[0]]})
-    return dict(result,**(adaptive if adaptive['visible'] else proof))
+    adaptive=adaptive_rails(mask,hits,width,height,scale,min_support=min_support)
+    if adaptive['visible'] and (count==1 or crew_offer_row(data,adaptive)):
+        return dict(result,**adaptive)
+    return dict(result,**proof)

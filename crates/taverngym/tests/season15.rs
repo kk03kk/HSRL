@@ -23,7 +23,7 @@ fn drafted(seed: u64, hero: &str) -> Game {
 #[test]
 fn launch_catalog_binds_client_ids_and_december_first_offers() {
     let table = taverngym::cards::db();
-    assert_eq!(table.client_version, "37.2.0.258741");
+    assert_eq!(table.client_version, "37.2.2");
     assert_eq!(table.id("BG37_Giant_233"), table.id("PRE15_136304"));
     assert_eq!(table.id("BG20_HERO_100_SKIN_A4"), table.id("BG20_HERO_100"));
     let rules = RulesConfig::hsrl();
@@ -157,10 +157,11 @@ fn ritual_balinda_golden_macaw_and_titus_scale_each_excess_summon() {
     let base = stats(&g, 0);
     let macaw = g.players[0].board[0].eid;
     combat_ctx(&mut g).trigger_rally(0, macaw, 0);
-    // Two Rally repeats × two Rituals × three Titus resolutions × two Skeletons.
+    // Two Rally repeats × two Rituals × three Titus resolutions × one Skeleton (37.2.2) = 12.
     for (index, (a, h)) in base.into_iter().enumerate() {
-        let gain = 24 * (4 + if index == 3 { 12 } else { 0 });
-        assert_eq!(stats(&g, 0)[index], (a + gain, h + gain));
+        let atk_gain = 12 * (6 + if index == 3 { 18 } else { 0 });
+        let hp_gain = 12 * (4 + if index == 3 { 18 } else { 0 });
+        assert_eq!(stats(&g, 0)[index], (a + atk_gain, h + hp_gain));
     }
 }
 
@@ -176,8 +177,8 @@ fn excess_summons_use_the_actual_minions_types() {
         token.races = Races::ALL;
         assert!(c.summon(0, 7, token).is_none());
     });
-    assert_eq!(stats(&g, 0)[0], (base[0].0 + 8, base[0].1 + 8));
-    assert_eq!(stats(&g, 0)[1], (base[1].0 + 2, base[1].1 + 2));
+    assert_eq!(stats(&g, 0)[0], (base[0].0 + 12, base[0].1 + 11));
+    assert_eq!(stats(&g, 0)[1], (base[1].0 + 3, base[1].1 + 2));
 }
 
 #[test]
@@ -203,7 +204,7 @@ fn shackled_shade_distinguishes_the_macaw_tag_from_an_actual_deathrattle() {
         assert_eq!(c.player_ref(0).unwrap().stats.undead_atk, 0);
         c.destroy(carrier);
         c.resolve_deaths();
-        assert_eq!(c.player_ref(0).unwrap().stats.undead_atk, 2);
+        assert_eq!(c.player_ref(0).unwrap().stats.undead_atk, 3);
     });
 }
 
@@ -218,12 +219,12 @@ fn ritual_carrier_is_visible_without_changing_the_observation_shape() {
     assert_eq!(before.floats.len(), after.floats.len());
     let changes: Vec<f32> = after.floats.iter().zip(before.floats)
         .filter_map(|(a, b)| (*a != b).then_some(*a - b)).collect();
-    assert_eq!(changes, vec![4.0 / 3.0]);
+    assert_eq!(changes, vec![2.0 / 3.0]);
 }
 
 #[test]
 fn season_profile_and_card_rotation() {
-    assert_eq!(taverngym::server_rules_version(), "37.2-hsrl");
+    assert_eq!(taverngym::server_rules_version(), "37.2.2-hsrl");
     assert!(RulesConfig::hsrl().timewarp_enabled);
     assert_eq!(RulesConfig::hsrl().dark_gift_uses, 0);
     assert!(Kw::BONUS.contains(&Kw::RESILIENT));
@@ -294,7 +295,7 @@ fn ordinary_turns_six_and_nine_open_only_timewarp() {
                     3
                 );
                 assert_eq!(options.iter().filter(|(_, price)| *price == 1).count(), 3);
-                g.apply(p, Action::Choose(options.len())).unwrap();
+                buy_timewarp_offers(&mut g, p);
             }
             assert!(g.players[p].pending.is_empty());
             g.apply(p, Action::EndTurn).unwrap();
@@ -316,9 +317,7 @@ fn eternus_locks_major_purchase_and_unlocks_at_gold_threshold() {
         .position(|(item, price)| item.as_minion().is_some() && *price <= 2)
         .unwrap();
     g.apply(0, Action::Choose(pick)).unwrap();
-    if let Some(Pending::Timewarp { options, .. }) = g.players[0].pending.last() {
-        g.apply(0, Action::Choose(options.len())).unwrap();
-    }
+    buy_timewarp_offers(&mut g, 0);
     assert!(g.players[0].skipping);
     assert!(g.players[0].hand[0].held);
     assert_eq!(g.players[0].hand[0].held_gold, 45);
@@ -799,8 +798,8 @@ fn squirky_remembers_the_enhanced_persistent_spell_stack() {
     let gains: Vec<_> = g.players[0].shop.iter().filter_map(|slot| slot.item.as_minion())
         .map(|m| m.atk - db().get(m.card).atk)
         .collect();
-    assert_eq!(gains.iter().filter(|&&atk| atk == 21).count(), 1);
-    assert_eq!(gains.iter().sum::<i32>(), 21);
+    assert_eq!(gains.iter().filter(|&&atk| atk == 23).count(), 1);
+    assert_eq!(gains.iter().sum::<i32>(), 23);
 }
 
 #[test]
@@ -816,7 +815,7 @@ fn golden_graverobber_resolves_recruit_death_and_remembers_two_plain_copies() {
     let grave = g.players[0].board[0].eid;
     g.apply(0, Action::Activate(0)).unwrap();
     g.apply(0, Action::Choose(0)).unwrap();
-    assert_eq!(g.players[0].board.iter().filter(|m| m.card == cid("BG_ICC_026t")).count(), 2);
+    assert_eq!(g.players[0].board.iter().filter(|m| m.card == cid("BG_ICC_026t")).count(), 1);
     let reborn = g.players[0].board.iter().find(|m| m.card == db().golden_of(cid("BG25_001"))).unwrap();
     assert_eq!(reborn.hp, 1);
     assert!(!reborn.has(Kw::REBORN));
@@ -849,9 +848,7 @@ fn timewarp_beast_candidates_require_a_summon_in_the_previous_combat() {
     for p in 0..2 { g.apply(p, Action::Choose(0)).unwrap(); }
     while g.turn < 9 {
         for p in 0..2 {
-            if let Some(Pending::Timewarp { options, .. }) = g.players[p].pending.last() {
-                g.apply(p, Action::Choose(options.len())).unwrap();
-            }
+            buy_timewarp_offers(&mut g, p);
             g.apply(p, Action::EndTurn).unwrap();
         }
     }
@@ -1055,7 +1052,7 @@ fn sea_dragon_spends_last_gold_if_it_completes_a_rogers_payout() {
     let mut game = sea_dragon_game(372419);
     set_board(&mut game, 0, &["BG33_823", "BG33_825", "BG32_822", "BG29_813"]);
     game.players[0].tier = 6;
-    game.players[0].board[0].counter = 8;
+    game.players[0].board[0].counter = 9;
     game.players[0].gold = 1;
     game.players[0].shop.clear();
     assert_eq!(game.refresh_price(0), 1);
@@ -1108,13 +1105,13 @@ fn sea_dragon_two_evokers_and_two_poets_cover_all_four_dragons() {
         "BG32_822", "BG29_813_G", "BG29_813", "BG32_822", "BG33_823", "BG33_825",
     ]);
     set_board(&mut game, 1, &["AV_113t3t2"]);
-    game.players[0].board[0].counter = 8;
+    game.players[0].board[0].counter = 9;
     game.players[0].board[3].counter = 12;
     assert!(sea_dragon_formed(&game.players[0]));
-    assert_eq!(sea_dragon_growth(&game.players[0]), (4, 264));
+    assert_eq!(sea_dragon_growth(&game.players[0]), (4, 276));
     let original = stats(&game, 0);
     fight(&mut game);
-    for (i, gain) in [88, 44, 88, 44, 0, 0].into_iter().enumerate() {
+    for (i, gain) in [92, 46, 92, 46, 0, 0].into_iter().enumerate() {
         assert_eq!(stats(&game, 0)[i], (original[i].0 + gain, original[i].1 + gain));
     }
 }
@@ -1254,12 +1251,12 @@ fn dream_inquisitor_repeats_damage_and_buff_as_separate_events_before_consumptio
         assert_eq!(p.stats.tavern_spells_cast_turn, 2);
         assert_eq!(p.stats.damage_taken_outside_combat, expected_damage);
         assert_eq!(p.health + p.armor, initial_hp);
-        assert_eq!(p.tavern_turn_health, 2 * expected_damage);
+        assert_eq!(p.tavern_turn_health, expected_damage);
         assert!(p.shop.is_empty());
         let meals: Vec<_> = game.log.iter().filter(|line| line.contains("consumes")).collect();
         assert_eq!(meals.len(), 2);
-        assert!(meals[0].ends_with(&format!("({}/{})", 10 + events_per_cast, 10 + 2 * events_per_cast)));
-        assert!(meals[1].ends_with(&format!("({}/{})", 10 + expected_damage, 10 + 2 * expected_damage)));
+        assert!(meals[0].ends_with(&format!("({}/{})", 10 + events_per_cast, 10 + events_per_cast)));
+        assert!(meals[1].ends_with(&format!("({}/{})", 10 + expected_damage, 10 + expected_damage)));
     }
 }
 
@@ -1305,18 +1302,18 @@ fn permanent_growth_adds_up_but_scouts_keep_the_highest_tier_progress() {
 
 #[test]
 fn other_end_of_turn_improvements_also_use_their_own_base_amount() {
-    for (id, target, amount) in [
-        ("BG24_003", "BG28_595", 6),
-        ("BG24_003_G", "BG28_595", 8),
-        ("PRE15_136346", "BG32_873", 9),
-        ("PRE15_136346_G", "BG32_873", 12),
+    for (id, target, atk, hp) in [
+        ("BG24_003", "BG28_595", 6, 3),
+        ("BG24_003_G", "BG28_595", 8, 4),
+        ("PRE15_136346", "BG32_873", 12, 9),
+        ("PRE15_136346_G", "BG32_873", 16, 12),
     ] {
         let mut game = sea_dragon_game(372616);
         set_board(&mut game, 0, &[id, target]);
         game.players[0].board[0].counter = 2;
         let initial = stats(&game, 0)[1];
         game.apply(0, Action::EndTurn).unwrap();
-        assert_eq!(stats(&game, 0)[1], (initial.0 + amount, initial.1 + amount), "{id}");
+        assert_eq!(stats(&game, 0)[1], (initial.0 + atk, initial.1 + hp), "{id}");
     }
 }
 
@@ -1495,4 +1492,11 @@ fn pirate_demon_keeps_early_drakkari_with_a_growing_tichondrius() {
         options: candidates.into_iter().map(Item::Minion).collect(),
     });
     assert_eq!(pirate_demon_action(&g), Action::Choose(0));
+}
+
+fn buy_timewarp_offers(game: &mut Game, player: usize) {
+    while matches!(game.players[player].pending.last(), Some(Pending::Timewarp { .. })) {
+        let purchase = Action::decode(game.legal_actions(player)[0]).unwrap();
+        game.apply(player, purchase).unwrap();
+    }
 }

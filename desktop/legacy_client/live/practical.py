@@ -5,7 +5,7 @@ import time
 import re
 import numpy as np
 from .acceptance import check_match
-from .contracts import Blocked
+from .contracts import is_hero_draft,Blocked
 from .interactions import choice_context
 from .vision import Geometry,crop_box,stable
 
@@ -164,7 +164,7 @@ class PracticalGeometry(Geometry):
             # Keep the targeting arrow in the frame, with the pointer clear
             # of the hand and the calibrated target slots.
             return [*super().plan(decision,snapshot),('move_pointer',[.84,.42])]
-        if b.kind=='choose' and all(c['card_type']=='HERO' for c in snapshot['client']['choices']):
+        if b.kind=='choose' and is_hero_draft(snapshot['client']):
             p,_=self.locations(snapshot)
             return [('click',list(p['entity:'+str(b.source)])),('move_pointer',[.96,.91])]
         if b.kind=='play' and b.target is not None:
@@ -197,7 +197,7 @@ class PracticalGeometry(Geometry):
 
 def choice_green_scores(image,profile,data):
     if not data.get('choices'):return []
-    pending=1 if all(c['card_type']=='HERO' for c in data['choices']) else 2
+    pending=1 if is_hero_draft(data) else 2
     points,_=PracticalGeometry(profile).locations(dict(client=data,view=dict(pending=pending)))
     scores=[]
     for c in data['choices']:
@@ -208,7 +208,7 @@ def choice_green_scores(image,profile,data):
     return scores
 
 def visual_state(backend,profile,data,pending=None):
-    if data.get('choices') and all(c['card_type']=='HERO' for c in data['choices']) and data.get('turn') is None:
+    if is_hero_draft(data) and data.get('turn') is None:
         data={**data,'turn':0}
     first,window=backend.capture();time.sleep(.22);image,after=backend.capture()
     if window.token()!=after.token():raise Blocked('window changed between frames')
@@ -221,7 +221,7 @@ def confirm_control_rect(profile,data):
     """Calibrated confirm control of this choice panel's own family."""
     cards=data.get('choices',[])
     family=('trinket' if cards and all(c['card_type']=='BATTLEGROUND_TRINKET' for c in cards)
-            else 'hero' if cards and all(c['card_type']=='HERO' for c in cards)
+            else 'hero' if is_hero_draft(data)
             else 'power' if cards and all(c['card_type']=='HERO_POWER' for c in cards)
             else 'quest' if any(c.get('tags',{}).get('QUEST')=='1' for c in cards)
             else 'discover')
@@ -252,10 +252,10 @@ def confirm_button_changed(before,now):
 
 
 def interpret_frame(image,after,profile,data,pending=None):
-    if data.get('choices') and all(c['card_type']=='HERO' for c in data['choices']) and data.get('turn') is None:
+    if is_hero_draft(data) and data.get('turn') is None:
         data={**data,'turn':0}
     choices=data.get('choices',[])
-    phase='hero' if choices and all(c['card_type']=='HERO' for c in choices) else 'discover' if choices else data['phase']
+    phase='hero' if is_hero_draft(data) else 'discover' if choices else data['phase']
     result=dict(window_token=after.token(),phase=phase,target_open=False,confirm_enabled=False,selection=None,
         available_races_shown=False,interaction_evidence='window identity + real server phase + stable card region')
     if data.get('timewarp_menu'):
@@ -392,25 +392,33 @@ def _autoplay_locked(root,args):
         for key in ('prewarmed_ocr','hero_ocr_ready'):
             if getattr(child,key,None):setattr(args,key,getattr(child,key))
         result=load(p) if p.exists() else None
+        audited_terminal=False
         if control and result and result.get('terminal') and getattr(child.preloaded_policy,'action_profile',None)=='37.2-hsrl':
             check=check_match(p.parent,result)
             save(p.parent/'acceptance.json',check)
             if not check['passed']:
+                # A completed, archived match counts toward the requested games.
+                # Keep the failed receipt visible without replaying any input.
+                archived=p.parent/'exit.json'
+                audited_terminal=bool(code==0 and check.get('safe_terminal') and result.get('terminal_proof')
+                    and archived.is_file() and load(archived).get('archive_complete')
+                    and not (Path(root)/'artifacts/runs/live-state/inflight.json').exists())
                 failure='；'.join(check['errors'])
                 code=2
-        if control and code==0 and result and result.get('terminal'):
+        if control and (code==0 or audited_terminal) and result and result.get('terminal'):
             control.completed+=1
         if control and code==0 and not result:
             results.append(dict(match=i,exit_code=0,result=None,severity='ok',reason='operator stopped input'))
             save(out/'matches.json',results)
             break
         incident=classify_run_end(Path(child.out),code,result,reason=failure)
-        budget.record(incident);append_incident(out,incident,match=i)
+        if not audited_terminal:budget.record(incident)
+        append_incident(out,incident,match=i)
         results.append(dict(match=i,exit_code=code,result=result,severity=incident['severity'],
                             signature=incident.get('signature',''),reason=incident.get('reason','')))
         save(out/'matches.json',results)
         if control:
-            if code!=0 or failure:
+            if (code!=0 or failure) and not audited_terminal:
                 if (result and result.get('terminal') and result.get('terminal_proof')
                         and not result.get('unresolved_input_archived') and control.poll()!='stop'):
                     from .startup import wait_for_match
@@ -425,6 +433,7 @@ def _autoplay_locked(root,args):
                 return code or 2
             if control.poll()=='stop' or (out/'STOP').exists():break
             control.publish('waiting','match_finished')
+            if audited_terminal:continue
         allowed,why=budget.allow(incident)
         if not allowed:
             save(out/'batch-stop.json',dict(at=__import__('time').time(),match=i,severity=incident['severity'],

@@ -29,10 +29,23 @@ def install(registration, source, make_default):
     roster_path = deployment.root / "desktop-roster.json"
     original = roster_path.read_bytes()
     roster = json.loads(original)
-    parent = roster["roster"][f"Research-{campaign['parent_iteration']}"]
-    if parent["sha256"] != campaign["parent_policy_sha256"] or parent["training_engine"] != weights["meta"]["source"]:
-        raise ValueError("Parent weights or training engine differs")
-    spec = dict(parent, iteration=iteration, sha256=result["policy_sha256"], policy_lineage=lineage)
+    reference = campaign.get("desktop_reference")
+    if reference is None:
+        reference = {"name": f"Research-{campaign['parent_iteration']}", "sha256": campaign["parent_policy_sha256"]}
+    else:
+        contract = campaign["inference_contract"]
+        if any(contract[key] != deployment.release[key] for key in ("ordered_card_ids_sha256", "layout")):
+            raise ValueError("Training card order or action layout differs from the Windows bundle")
+    compatible = roster["roster"][reference["name"]]
+    if compatible.get("policy_schema") != lineage["schema"] or compatible["sha256"] != reference["sha256"]:
+        raise ValueError("Installed compatibility reference differs")
+    training_engine = campaign.get("engine", compatible["training_engine"])
+    if training_engine != weights["meta"]["source"] or campaign.get("model", compatible["model"]) != compatible["model"]:
+        raise ValueError("Registered training engine or model architecture differs")
+    spec = dict(compatible, iteration=iteration, sha256=result["policy_sha256"], policy_lineage=lineage,
+                training_engine=training_engine)
+    if "inference_precision" in campaign:
+        spec["inference_precision"] = campaign["inference_precision"]
     if name in roster["roster"] and roster["roster"][name] != spec:
         raise ValueError("Conflicting installed model")
     dest = deployment.root / f"{name}.pt"

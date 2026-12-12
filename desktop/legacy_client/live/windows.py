@@ -179,6 +179,21 @@ class NativeBackend:
         except FocusUnavailable:
             # No pointer input on another window, including if focus returns.
             self.deferred_park=None
+
+    def leave_choice_hover(self,window):
+        """Move off an obscured choice row without pressing or releasing a button."""
+        if not self.enabled or self.held or self.stopped():return
+        if self.clock()<self.pointer_ready_at:return
+        if any(self.u.GetAsyncKeyState(k)&0x8000 for k in (1,2,0x10,0x11,0x12)):return
+        cursor=W.POINT()
+        if not self.u.GetPhysicalCursorPos(C.byref(cursor)):return
+        x,y,w,h=window.rect
+        if not (x+.12*w<cursor.x<x+.87*w and y+.19*h<cursor.y<y+.8*h):return
+        for px,py in ((.96,.91),(.96,.65),(.95,.42)):
+            point=(x+round(px*(w-1)),y+round(py*(h-1)))
+            if self.u.GetAncestor(self.u.WindowFromPoint(W.POINT(*point)),2)==window.hwnd:
+                self._event(0,point,window.token(),record=False)
+                return
     @staticmethod
     def gesture_context(snapshot):
         client=snapshot.get('client',{})
@@ -285,6 +300,17 @@ class NativeBackend:
             try:return absolute(point)
             except Blocked:
                 if not optional_park:raise
+                # A tooltip over the selected hero can hide the other portrait
+                # rails until the pointer leaves. Overlays may cover the
+                # preferred corner; use an exposed margin of the same client.
+                if primitive=='click' and snapshot['visual'].get('phase')=='hero':
+                    for margin in ((.04,.91),(.96,.10),(.04,.10)):
+                        try:
+                            fallback=absolute(margin)
+                        except Blocked:
+                            continue
+                        self.last_input_trace['hero_pointer_return']=list(fallback)
+                        return fallback
                 self.last_input_trace['pointer_park_skipped']=True
                 return None
         try:

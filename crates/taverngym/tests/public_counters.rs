@@ -10,7 +10,7 @@ fn public_counters_separate_equal_bodies_and_preserve_opponent_visibility() {
     set_board(&mut game, 0, &["BG33_823", "BG32_822", "BG26_523_G"]);
     set_board(&mut game, 1, &["BG33_823"]);
     let before = observe(&game, 0);
-    assert_eq!(before.floats.len(), 4131);
+    assert_eq!(before.floats.len(), 4127);
     for (m, progress) in game.players[0].board.iter_mut().zip([8, 3, 4]) {
         m.counter = progress;
     }
@@ -20,11 +20,11 @@ fn public_counters_separate_equal_bodies_and_preserve_opponent_visibility() {
     stats.beast_bonus_hp = 3;
     let after = observe(&game, 0);
     let board = obs::GLOBAL_F + obs::N_QUESTS * obs::QUEST_F + obs::PENDING_KINDS;
-    for (i, value) in [0.1, 0.8, 1.2].into_iter().enumerate() {
+    for (i, value) in [0.2, 0.8, 1.2].into_iter().enumerate() {
         let tail = board + (i + 1) * obs::MINION_F;
         assert_eq!(&after.floats[tail-2..tail], &[1., value]);
     }
-    assert_eq!(&after.floats[obs::GLOBAL_F-5..obs::GLOBAL_F], &[1., 0.7, 1., 0.4, 0.3]);
+    assert_eq!(&after.floats[obs::GLOBAL_F-3..obs::GLOBAL_F], &[0.7, 0.4, 0.3]);
     assert_eq!(before.cards, after.cards);
     game.players[1].board[0].counter = 5;
     assert_eq!(observe(&game, 0).floats, after.floats);

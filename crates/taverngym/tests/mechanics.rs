@@ -704,7 +704,7 @@ fn pool_tag_rule_excludes_rot_hide_gnoll_by_default() {
         .filter(|c| c.pools.minion && c.pool_tag <= 1)
         .count();
     assert_eq!(
-        eligible, if cfg!(feature = "season15") { 238 } else { 244 },
+        eligible, if cfg!(feature = "season15") { 240 } else { 244 },
         "normal pool candidates after the strict pool-tag filter"
     );
     let excl = RulesConfig {
@@ -1025,7 +1025,10 @@ fn this_game_refresh_effects_stack_and_fire_on_refresh() {
         .filter_map(|s| s.item.as_minion())
         .map(|m| db().get(m.card).atk + db().get(m.card).hp)
         .sum();
-    assert_eq!(tavern_stat_sum(&g, 0) - base, 16);
+    assert_eq!(
+        tavern_stat_sum(&g, 0) - base,
+        if cfg!(feature = "season15") { 24 } else { 16 }
+    );
 }
 
 #[test]
@@ -1919,9 +1922,10 @@ fn treasure_parrot_counts_damage_across_combats() {
     let mut g = game(123);
     set_board(&mut g, 0, &["BG36_763"]); // 5/5
     set_board(&mut g, 1, &["BG36_345"]); // 3/3
-    g.players[0].board[0].counter = 33;
+    let thresh = if cfg!(feature = "season15") { 30 } else { 35 };
+    g.players[0].board[0].counter = thresh - 2;
     g.simulate_combat(0, Some(1), None);
-    assert!(g.players[0].board[0].counter >= 35);
+    assert!(g.players[0].board[0].counter >= thresh);
     assert!(hand_ids(&g, 0).contains(&"BG28_830".to_string()));
 }
 
@@ -1930,7 +1934,7 @@ fn lurking_leviathan_improves_permanently() {
     let mut g = game(124);
     g.cfg.triple_copies = 99;
     set_board(&mut g, 0, &["BG35_602"]);
-    let amount = if taverngym::config::SEASON15 { 2 } else { 3 };
+    let amount = 3;
     for (k, expect) in [(0, 4 + amount), (1, 4 + 2 * amount)] {
         give(&mut g, 0, "BG26_800"); // Manasaber 4/1 Beast
         play_last(&mut g, 0);
@@ -2467,7 +2471,8 @@ fn stone_age_slab_and_beatboxer() {
         g.apply(0, Action::Buy(slot)).unwrap();
         let m = g.players[0].hand.last().unwrap().item.as_minion().unwrap();
         if k == 0 {
-            assert_eq!((m.atk, m.hp), ((a + 20) * 2, (h + 20) * 2));
+            let bonus = if taverngym::config::SEASON15 { 30 } else { 20 };
+            assert_eq!((m.atk, m.hp), ((a + bonus) * 2, (h + bonus) * 2));
         } else {
             assert_eq!((m.atk, m.hp), (a, h), "once per turn");
         }
@@ -3826,7 +3831,10 @@ fn stat_and_aura_trinkets() {
     let mut g = game(431);
     set_board(&mut g, 0, &["BG34_690", "BG36_345"]);
     buy_trinket(&mut g, 0, "BG30_MagicItem_989t");
-    assert_eq!(g.players[0].board[0].atk, 4 + 20);
+    assert_eq!(
+        g.players[0].board[0].atk,
+        if cfg!(feature = "season15") { 6 + 20 } else { 4 + 20 }
+    );
     assert_eq!(g.players[0].board[1].atk, 3);
     // Multilayered Shield: +1/+2 per different type plus the base.
     let mut g = game(432);
@@ -4483,7 +4491,7 @@ fn m7_stacked_refresh_buffs_hit_one_minion() {
         .map(|m| m.atk - db().get(m.card).atk)
         .filter(|x| *x > 0)
         .collect();
-    assert_eq!(gains, vec![18]);
+    assert_eq!(gains, vec![if cfg!(feature = "season15") { 20 } else { 18 }]);
 }
 
 #[test]
@@ -5653,7 +5661,7 @@ fn goldrinn_and_holy_vanguard_in_combat() {
     c.resolve_deaths();
     let late = c.new_minion(0, cid("BG36_200"));
     let e = c.summon(0, 0, late).unwrap();
-    let bonus = if cfg!(feature = "season15") { 5 } else { 7 };
+    let bonus = if cfg!(feature = "season15") { 6 } else { 7 };
     assert_eq!((c.minion(e).unwrap().atk, c.minion(e).unwrap().hp), (1 + bonus, 4 + bonus));
     drop(c);
     // A Holy Vanguard summoned mid-combat at <= 15 Health gets +30/+30 once.
@@ -6181,7 +6189,8 @@ fn hotfix_36_6_2_tiers_and_texts() {
         assert_eq!(db().get(cid(id)).tier, tier, "{id}");
     }
     assert!(db().get(cid("BG36_110")).text.contains("+2/+1"));
-    assert!(db().get(cid("BG36_109")).text.contains("+4/+5"));
+    let expect = if cfg!(feature = "season15") { "+5/+5" } else { "+4/+5" };
+    assert!(db().get(cid("BG36_109")).text.contains(expect));
     assert!(db().get(cid("BG36_108_G")).text.contains("+2/+4"));
 }
 
@@ -10211,7 +10220,7 @@ fn cast_a_spell_on_this_means_a_spell_you_aimed_at_it() {
     // Only a spell played from hand and aimed at the minion triggers it. Victorious Geomant's Blood
     // Gems that do not fit are cast on the left-most minion by the effect: 4 casts on the
     // Distractor, no trigger.
-    let health = if cfg!(feature = "season15") { 1 } else { 2 };
+    let health = if cfg!(feature = "season15") { 2 } else { 2 };
     let tavern = |g: &Game| (g.players[0].stats.tavern_atk, g.players[0].stats.tavern_hp);
     let mut g = game(9995);
     g.cfg.triple_copies = 99;
@@ -10317,7 +10326,10 @@ fn ashen_corruptor_bonus_stays_in_the_tavern_for_the_turn() {
             .map(|m| (m.temp_atk, m.temp_hp))
             .collect()
     };
-    for (corruptor, k) in [("BG32_873", 2), ("BG32_873_G", 4)] {
+    for (corruptor, atk, hp) in [
+        ("BG32_873", 1, if cfg!(feature = "season15") { 1 } else { 2 }),
+        ("BG32_873_G", 2, if cfg!(feature = "season15") { 2 } else { 4 }),
+    ] {
         let mut g = game(8613);
         g.players[0].gold = 0;
         g.players[0].free_refreshes = 0;
@@ -10329,7 +10341,7 @@ fn ashen_corruptor_bonus_stays_in_the_tavern_for_the_turn() {
             let t = temps(&g);
             assert!(!t.is_empty());
             assert!(
-                t.iter().all(|x| *x == (n * k / 2, n * k)),
+                t.iter().all(|x| *x == (n * atk, n * hp)),
                 "{corruptor} {t:?}"
             );
             assert_eq!((g.players[0].health, g.players[0].armor), life);
@@ -10340,7 +10352,7 @@ fn ashen_corruptor_bonus_stays_in_the_tavern_for_the_turn() {
         g.apply(0, Action::Refresh).unwrap();
         assert_eq!(g.players[0].gold, 0);
         let t = temps(&g);
-        assert!(!t.is_empty() && t.iter().all(|x| *x == (k, 2 * k)), "{t:?}");
+        assert!(!t.is_empty() && t.iter().all(|x| *x == (2 * atk, 2 * hp)), "{t:?}");
         // "This turn": gone from the frozen minions and from new ones next turn.
         g.apply(0, Action::Freeze).unwrap();
         end_turn_all(&mut g);
@@ -10475,7 +10487,12 @@ fn refresh_buffs_of_every_kind_land_on_one_minion() {
                 .filter(|x| *x != (0, 0))
                 .collect();
             gains.sort();
-            assert_eq!(gains, vec![(9 + 4 + 4 + 10, 9 + 4 + 4 + 10)], "seed {seed}");
+            let want = if cfg!(feature = "season15") {
+                vec![(10 + 6 + 6 + 10, 10 + 6 + 6 + 10)]
+            } else {
+                vec![(9 + 4 + 4 + 10, 9 + 4 + 4 + 10)]
+            };
+            assert_eq!(gains, want, "seed {seed}");
         }
     }
 }

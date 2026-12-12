@@ -57,7 +57,7 @@ class DesktopPolicy:
     def __init__(self, policy, deployment, log):
         self.network = policy
         self.input_width = policy.engine.OBS_FLOATS
-        if self.input_width == 4131:
+        if self.input_width in (4127, 4131):
             self.observation_adapter = "hsrl.37.2.public-counters"
         self.policy_id = policy.name
         self.sha = deployment.model_spec(policy.name)["sha256"]
@@ -105,6 +105,9 @@ class DesktopPolicy:
                 witnessed.pop(field, None)
             for (native, _), prior in zip(GLOBAL, GLOBAL_FIELD_NAMES, strict=True):
                 if native in witnessed:
+                    if None in view.get("power_entities", ()) and native.startswith(("power0_", "power1_")):
+                        # The public HERO_POWER list omits the trinket occupying the other slot.
+                        continue
                     view["global"][prior] = witnessed[native]
                     estimates.pop("global." + prior, None)
         if reader.history_complete and isinstance(data.get("turn"), int):
@@ -121,6 +124,20 @@ class DesktopPolicy:
         player = reader.state.entities.get(reader.state.players.get(data["local_player_id"]))
         tags = player.tags if player else {}
         fields = view["global"]
+        powers = {view.get("power0"), view.get("power1")}
+        if data.get("turn") and view["pending"] != 1:
+            base_discount = bool(powers & {"TB_BaconShop_HP_054", "TB_BaconShop_HP_014"}
+                                 or "BG27_Reward_811" in view.get("owned_rewards", ()))
+            if base_discount:
+                fields["minion_price"] = 2
+                estimates.pop("global.minion_price", None)
+            if "TB_BaconShop_HP_065t2" in powers:
+                # The unlocked form can appear mid-turn. Use the actual shop quotes,
+                # without mistaking one discounted minion for the global free purchase.
+                minions = [c for c in data["shop"] if c["card_type"] == "MINION"]
+                if len(minions) >= 2 and all(quotes.get(c["entity_id"]) == 0 for c in minions):
+                    fields["minion_price"] = 0
+                    estimates["global.minion_price"] = dict(value=0, reason="unlocked Aranna and all visible minions quoted free")
         hymns = primary_hymn_uses(reader, view, data["local_player_id"], tags)
         if hymns is not None:
             fields["power0_uses_game"] = hymns
@@ -182,10 +199,12 @@ class DesktopPolicy:
                                if str(card["tags"].get("BACON_LOCKED_MULLIGAN_HERO",0)) != "1"
                                and str(card["tags"].get("BACON_HERO_CAN_BE_DRAFTED",1)) == "1"]
         elif game and game.tags.get("BACON_ALT_TAVERN_IN_PROGRESS") == "1" and data["choices"]:
+            from timewarp import MARKET_SOURCES
             source = reader.state.entities.get((data.get("interaction") or {}).get("source_entity"))
-            # Alternate Timeline opens the major market on T8 using the
-            # hero-power entity itself as the CHOICE source (258741).
-            if source is not None and source.card_id in ("BG34_BlackMarket", "BG34_HERO_000p"):
+            # Hero-granted visits carry the owned power as source, including
+            # Dawn of the Infinite on turn one. An ordinary discover may also
+            # open inside the market, so verify the origin and priced tiles.
+            if source is not None and source.card_id in MARKET_SOURCES:
                 request = str((data.get("interaction") or {}).get("request_id"))
                 if request in reader.market_debits:
                     raise Blocked("waiting for the next Timewarp request after confirmed payment")
@@ -223,7 +242,8 @@ class DesktopPolicy:
             raise Blocked("no verified client options")
         cap = snapshot.get("action_cap", PROFILES[self.action_profile].actions)
         features, cards = encode(snapshot["view"], self.vocabulary, snapshot.get("remaining_actions"),
-                                 action_cap=cap, used=snapshot.get("used_actions"))
+                                 action_cap=cap, used=snapshot.get("used_actions"),
+                                 freeze_presses=snapshot.get("freeze_presses", 0))
         mask = np.zeros(self.network.engine.N_ACTIONS, dtype=bool)
         by_slot = {binding.action: binding for binding in bindings}
         if len(by_slot) != len(bindings) or any(n < 0 or n >= len(mask) or n == 7 or n >= 286 for n in by_slot):

@@ -1,0 +1,221 @@
+{
+  "campaign": "37.2.2-lv1-ten-cont",
+  "purpose": "37.2.2 全新补丁接入后，从 37.2.1 LV3 33929 迁移权重，在 LV1 全种族十抽五训练库上连续三段各三小时 PPO，检验新补丁下的续训链路。",
+  "artifacts": "artifacts/audits/37.2.2-lv1-ten-cont",
+  "project": {
+    "path": "~/projects/HSRL-3722",
+    "branch": "codex/hsrl-3722",
+    "head": "cd20769a04d6e00c16b40aede09f777edef720b4",
+    "worktree_clean": true,
+    "note": "训练源码为独立检出，与 ~/projects/HSRL 分离；轮子由该检出构建。"
+  },
+  "simulation": {
+    "server_rules": "37.2.2-hsrl",
+    "game_version": "37.2.2",
+    "engine": "5fe8f7b59836abc0",
+    "observations": [4127, 130, 335],
+    "n_cards": 4289,
+    "runtime": "artifacts/audits/37.2.2-runtime-v1/runtime",
+    "wheel": "artifacts/audits/37.2.2-runtime-v1/runtime/wheels/taverngym-1.1.0-cp310-abi3-manylinux_2_34_x86_64.whl",
+    "wheel_sha256": "ef880f7a3e781aea33ba4adacb59f0449372f2efb2f5ef99d27eb7db8e66e420",
+    "native_sha256": "0eb86ce15f8ffd6240278d56889534353e2bb7c05829bf833564188182ce1707",
+    "python": "artifacts/warband/37.2-20261127/ppo-mainline-20261129-192/env/venv/bin/python",
+    "torch": "2.10.0+cu128",
+    "observation_change": "37.2.1 的 4131 浮点观测收窄为 4127：删除 minion_price、hand_queue.len、effects.len、used_fraction；把两个恒 1.0 标志折进 bias（log 2）；保留 remaining_fraction；新增 freeze/moves 两列（初始 0）。"
+  },
+  "migration": {
+    "tool": "tools/migrate_3722.py",
+    "source_checkpoint": "artifacts/audits/37.2.1-lv3-icebreak-33929/checkpoint/icebreak-33929.pt",
+    "source_sha256": "cc381269c8418b33e4520bb7cb311fe62ee981322f7bc1f8e07505de6b18b0ad",
+    "destination": "artifacts/audits/37.2.2-lv1-prep/checkpoint/migrated-33929.pt",
+    "destination_sha256": "14a21ec117a648823ecd1a4ad22528e37ceaf41572426aa261f2dde7174fa59b",
+    "policy_bundle": "artifacts/audits/37.2.2-lv1-prep/checkpoint/migrated-33929-policy.pt",
+    "policy_bundle_sha256": "c56a279b9cb633ea881b38051adf3d67b13f3d1d96e0f758b7dc969c84135c05",
+    "iteration": 33929,
+    "next_game_seed": "3722587467008685824",
+    "optimizer_states": 127,
+    "kept_global_columns": 72,
+    "constant_one_bias_columns": [56, 58],
+    "new_zero_columns": [72, 73],
+    "receipt": "artifacts/audits/37.2.2-lv1-prep/migration_summary.json",
+    "residual_risk": "迁移权重只用 3 轮冒烟（KL、loss、旧概率复算）验证过，未在 37.2.2 面板上做过棋力非劣线；首个段末 3000 局评测首次给出 37.2.2 口径的真实棋力。"
+  },
+  "bank": {
+    "root": "artifacts/audits/37.2.2-lv1-bank",
+    "mode": "board-replay-t1",
+    "replay_seats": 7,
+    "turns": "1..100，每回合 64 张板",
+    "train": {
+      "path": "pools/train.jsonl",
+      "rows": 6400,
+      "donors": 329,
+      "sha256": "5f8a2db3378712127c571d9cfa4bd5ac0fcaa5f0729a5fb6b9ce94669e21b51d"
+    },
+    "holdout": {
+      "path": "pools/holdout.jsonl",
+      "rows": 6400,
+      "donors": 328,
+      "sha256": "aa594b0f915b0bc8ac708f80d65e15df110878c843e9a89b2c40ec22b375b3c6"
+    },
+    "donor_overlap": 0,
+    "seed_overlap": 0,
+    "pool_manifest_sha256": "29ca014d38713b156686505a12b1a068b00d23106cf2dbcc58cafdfd69baece2",
+    "targets": "targets.json（100 回合战力目标与带内区间）",
+    "acceptance": "job 1301217 COMPLETED；check_lv1.py 断言 4127/130/335、37.2.2-hsrl、供体顺序与终局无截断。",
+    "receipt": "artifacts/audits/37.2.2-lv1-bank/check.json"
+  },
+  "lobby_course": {
+    "scheme": "fixed-pool-v4",
+    "size": 10,
+    "allowed": 1023,
+    "draw": 5,
+    "salt": 3605073,
+    "lobbies": 252,
+    "course_sha256": "84762f138800378939c72d3456b7e7da4da714be40b01f008294644ab0c73a9a",
+    "note": "十族均匀抽五；机械、恶魔、野猪人全部参加；训练库与评测面板同为 252 大厅。"
+  },
+  "recipe": {
+    "objective": "linear-rank，Score = (9 - 2 * rank) / 7",
+    "placement_utility": [1.0, 0.7142857142857143, 0.42857142857142855, 0.14285714285714285, -0.14285714285714285, -0.42857142857142855, -0.7142857142857143, -1.0],
+    "games_per_iteration": 256,
+    "concurrent": 256,
+    "workers": 8,
+    "minibatch": 2048,
+    "microbatch": 512,
+    "precision": "bf16",
+    "temperature": 3,
+    "entropy": 0.003,
+    "clip": 0.2,
+    "gae_lambda": 0.997,
+    "discount": 1.0,
+    "continuation_lr": 1e-05,
+    "target_kl": 0,
+    "rollback_kl": 0.03,
+    "stop_at_focal_placement": true,
+    "snapshot_every": 97,
+    "slurm_window_seconds": 10800,
+    "saving_reserve_seconds": 60,
+    "iteration_limit": 100000,
+    "ghost_policy": "death-turn-board"
+  },
+  "evaluation": {
+    "panel": "252 大厅全种族十抽五，3000 局，30 局一片，CPU BF16 贪心推理 8 线程",
+    "games": 3000,
+    "lobbies": 252,
+    "course_size": 10,
+    "seeds_sha256": "535689b01ebf91f6eaf0bc2f898a17295fe045805b7e71b5397e130256360293",
+    "harness": "artifacts/audits/37.2.2-lv1-ten-cont/eval（evaluate_v3.py + lane.py + eval_bind.py + eval_run.sh + bundle/），eval-static.sha256 固定代码与合同",
+    "baseline_job": 1301326,
+    "baseline_result": {
+      "policy": "migrated-33929-policy.pt (c56a279b9cb6)",
+      "iteration": 33929,
+      "games": 3000,
+      "mean_rank": 3.6143,
+      "score": 0.25305,
+      "champions": 1546,
+      "top2": 1678,
+      "bottom2": 926,
+      "ranks": [1546, 132, 118, 87, 99, 92, 124, 802],
+      "elapsed": "3:59",
+      "receipt": "artifacts/audits/37.2.2-lv1-ten-cont/eval/eval-baseline/panel/final-comps/summary.json",
+      "note": "37.2.2 / 新 LV1 库的同权重参照。绝对分不可与 V4.0 九抽五（e20 系库，24983 前二 27.3%）比较。"
+    },
+    "status": "基线与同面板已就绪：每个端点结束后用 eval_bind.py <seg> 绑定同一面板跑 3000 局并出终局阵容报告。单分片（30 局）已用冒烟端点 33932 端到端跑通。"
+  },
+  "jobs": {
+    "seg1": 1301287,
+    "seg2": 1301288,
+    "seg3": 1301289
+  },
+  "segments": [
+    {
+      "name": "seg1",
+      "dir": "seg1",
+      "job": 1301287,
+      "partition": "gpu",
+      "gres": "gpu:h100-96:1",
+      "exclude": "xgpi0",
+      "wall": "03:00:00",
+      "bind": "bind_initial.py（父 33929 迁移断点）",
+      "status": "COMPLETED 02:59:15（03:43:20 起跑于 xgpi1，06:42:34 结束），端点迭代 34719，790 轮 / 202,240 局 / 18.84 局每秒"
+    },
+    {
+      "name": "seg2",
+      "dir": "seg2",
+      "job": 1301288,
+      "dependency": "afterok:1301287",
+      "bind": "bind_next.py seg1",
+      "status": "PENDING（Dependency）"
+    },
+    {
+      "name": "seg3",
+      "dir": "seg3",
+      "job": 1301289,
+      "dependency": "afterok:1301288",
+      "bind": "bind_next.py seg2",
+      "status": "PENDING（Dependency）"
+    }
+  ],
+  "endpoints": {
+    "seg1": {
+      "job": 1301287,
+      "iteration": 34719,
+      "from_iteration": 33929,
+      "next_game_seed": "3722587467008888064",
+      "elapsed_seconds": 10734.72,
+      "iterations": 790,
+      "games": 202240,
+      "games_per_second": 18.84,
+      "max_final_kl": 0.0084,
+      "stops": {"all_minibatches": 790},
+      "turn_limit_replacements": 0,
+      "combat_cutoff_replacements": 0,
+      "checkpoint_sha256": "87da8a0876c92b3ee332b9832896825ecb834cc21f53d49115b403b3fc2b1945",
+      "policy_sha256": "abb332c4ae36a7bbc750ea57602ffe5fa8846272e6c86bbafe4893c4ff78cd4d",
+      "course_health": "252 大厅、十抽五、供体/种子/哈希全部断言通过",
+      "eval_job": 1301625,
+      "eval_status": "COMPLETED",
+      "eval_result": {
+        "games": 3000,
+        "mean_rank": 1.4873,
+        "score": 0.86076,
+        "ranks": [2532, 124, 101, 74, 52, 34, 45, 38],
+        "champions": 2532,
+        "top2": 2656,
+        "bottom2": 83,
+        "policy_sha256": "abb332c4ae36a7bbc750ea57602ffe5fa8846272e6c86bbafe4893c4ff78cd4d",
+        "receipt": "artifacts/audits/37.2.2-lv1-ten-cont/eval/eval-1/panel/final-comps/summary.json",
+        "delta_vs_baseline": {"score": 0.60771, "mean_rank": -2.127, "champions": 986, "top2": 978, "bottom2": -843}
+      }
+    }
+  },
+  "smoke": {    "job": 1301284,
+    "dir": "smoke",
+    "gres": "gpu:h100-47:1",
+    "result": "33929 -> 33932，768 局，197,826 决策，99 次优化步，3/3 all_minibatches，max_final_kl 0.00840，turn_limit 与 combat_cutoff 替换均为 0，71.47 秒，10.75 局/秒（含加载）",
+    "note": "冒烟用的是强制走 47GB 档的 train_v13.py 副本；seg1 用 full_h100=true 的主路径。",
+    "receipt": "artifacts/audits/37.2.2-lv1-ten-cont/logs/smoke47-1301284.out"
+  },
+  "preflight": {
+    "engine_validation": {
+      "job": 1301321,
+      "state": "COMPLETED",
+      "elapsed": "35:23",
+      "cargo_test": "56 binaries, 1099 passed, 0 failed",
+      "season15_tests": "55 binaries, 1099 passed, 0 failed（含 patch_3721/patch_3722 专项）",
+      "hsrl_validate": "scripted 4096 games / 4,492,702 actions / 0 failures / 252 lobbies；one_random_seat 512 games / 0 failures / 223 lobbies",
+      "receipt": "artifacts/audits/37.2.2-simulator-validation/"
+    },
+    "static_manifests": "seg1/seg2/seg3 的 static.sha256 全部 sha256sum -c 通过",
+    "cross_hashes": "train-arena.json 与 rollout_retry.py 与 template.training.arena_plan_sha256 / combat_retry_sha256 一致；lobby_course.py 与 course_sha256 一致",
+    "chain_bind": "以冒烟端点对 seg2/bind_next.py 做干跑：Bound seg2 <- seg1 iter=33932 rc=0，全部断言通过（供体/种子/哈希/大厅合同）",
+    "train_holdout_disjoint": "供体 origin 交集 0，种子交集 0",
+    "clean_init": "seg1/seg2/seg3 均无 training/latest.pt、endpoint.json、iteration-*.json",
+    "resubmission_guard": "run.sh 内含 flock、endpoint.json 与部分段检查"
+  },
+  "monitoring": {
+    "script": "tools/nus/watch_lv1_3722.py",
+    "interval": "15 分钟",
+    "alerts": ["RUNNING 但最新 iteration 超过 20 分钟未更新", "max_final_kl > 0.02", "非 all_minibatches 停止", "作业 FAILED/CANCELLED/TIMEOUT", "排队超过 2 小时", "endpoint 未推进迭代"]
+  }
+}

@@ -69,10 +69,17 @@ def action_cap():
     return min(caps[0], cfg["max_actions_per_turn"]) if caps else 100
 
 
-def action_budget(used):
+def action_budget(used, freeze_presses=0):
+    cfg = recruit_rules()
     cap = action_cap()
-    return {"used_fraction": np.float32(used) / np.float32(cap),
-            "remaining_fraction": np.float32(max(0, cap - used)) / np.float32(cap)}
+    freeze_cap = cfg.get("freeze_presses_per_turn", 1)
+    rem_freezes = 1.0 if freeze_cap in (0, None) else float(max(0, freeze_cap - (freeze_presses or 0)))
+    rem_moves = 0.0 if cfg.get("hsrl_actions", True) else 1.0
+    return {
+        "remaining_actions": np.float32(max(0, cap - used)) / np.float32(cap),
+        "remaining_freezes": np.float32(rem_freezes),
+        "remaining_moves": np.float32(rem_moves),
+    }
 
 
 def merge_fields(known, added, allowed, path):
@@ -150,11 +157,12 @@ def recruit_view(state, observation, layout, vocabulary, definitions, facts, *, 
             "opponents": tuple(roster.values()),
             "hero": observation.hero.card_id, "power0": powers_by_slot.get(0), "power1": powers_by_slot.get(1),
             "pending": 0, "pending_source": None, "choices": (),
-            **{zone: tuple(cards.values()) for zone, cards in zones.items()}, "action_budget": action_budget(facts.used_actions)}
+            **{zone: tuple(cards.values()) for zone, cards in zones.items()},
+            "action_budget": action_budget(facts.used_actions, facts.freeze_presses)}
 
 
-def spell_target_followups(current, view, actions, layout, vocabulary, used):
-    if view["global"]["hand_queue"] or any(row["health"] <= 0 for row in view["board"]):
+def spell_target_followups(current, view, actions, layout, vocabulary, used, freeze_presses=0):
+    if view["global"].get("hand_queue") or any(row["health"] <= 0 for row in view["board"]):
         raise ValueError("The spell target view needs settled recruitment")
     by_source = defaultdict(list)
     for action in actions:
@@ -181,7 +189,7 @@ def spell_target_followups(current, view, actions, layout, vocabulary, used):
                          "marked": False, "held_gold": 0, "spell_bonus": 0}
                         for _, minion in targets)
         pending = {**view, "pending": 4, "pending_source": current.hand[pos].card_id, "choices": choices,
-                   "action_budget": action_budget(used + 1)}
+                   "action_budget": action_budget(used + 1, freeze_presses)}
         features, cards = encode(pending, vocabulary)
         target_mask = np.zeros(layout["N_ACTIONS"], dtype=bool)
         target_bindings = {layout["A_CHOOSE"] + slot: Intent(layout["A_CHOOSE"] + slot, by_target[eid])
@@ -217,7 +225,7 @@ def ordinary_inputs(state, observation, frame, facts, layout, vocabulary, defini
     current = replace(observation, actions=selected)
     bindings = intents(current, layout)
     unbound = set(selected) - {intent.action for intent in bindings.values()}
-    followups = spell_target_followups(current, view, unbound, layout, vocabulary, facts.used_actions) if unbound else {}
+    followups = spell_target_followups(current, view, unbound, layout, vocabulary, facts.used_actions, facts.freeze_presses) if unbound else {}
     if bindings.keys() & followups.keys():
         raise ValueError("A hand spell has conflicting direct and targeted authorizations")
     features, cards = encode(view, vocabulary)

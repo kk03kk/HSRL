@@ -172,16 +172,17 @@ pub fn scripts() -> Vec<(&'static str, Script)> {
                 ..E
             },
         ),
-        // The Last One Standing: Rally: give a friendly minion of each type +15/+15
-        // permanently (golden: twice).
+        // The Last One Standing: Rally: give a friendly minion of each type +8/+8 (+10/+10 in
+        // 37.2) permanently (golden: twice).
         (
             "BG34_320",
             Script {
                 rally: Some(|c, me, _| {
+                    let base = if crate::config::SEASON15 { 8 } else { 10 };
                     let targets = one_minion_per_type(c, me.side, |_| true);
                     for _ in 0..me.g() {
                         let n = c.minion(me.eid).map_or(0, |m| m.counter);
-                        let amount = n.saturating_add(1).saturating_mul(10);
+                        let amount = n.saturating_add(1).saturating_mul(base);
                         for &(t, _) in &targets {
                             c.buff_perm(me.side, t, amount, amount);
                         }
@@ -196,7 +197,8 @@ pub fn scripts() -> Vec<(&'static str, Script)> {
                 }),
                 flags: flag::IMPROVES,
                 shown: Some(|_, sh| {
-                    let amount = sh.counter().saturating_add(1).saturating_mul(10);
+                    let base = if crate::config::SEASON15 { 8 } else { 10 };
+                    let amount = sh.counter().saturating_add(1).saturating_mul(base);
                     vec![amount, amount]
                 }),
                 ..E
@@ -268,8 +270,9 @@ pub fn scripts() -> Vec<(&'static str, Script)> {
                         m.counter = 1 - armed;
                     }
                     let mult = if me.golden { 3 } else { 2 };
+                    let base = if crate::config::SEASON15 { 30i32 } else { 20i32 };
                     let extra = |v: i32| {
-                        20i32.saturating_add(v.saturating_add(20).saturating_mul(mult - 1))
+                        base.saturating_add(v.saturating_add(base).saturating_mul(mult - 1))
                     };
                     c.buff(*eid, extra(a), extra(h));
                 }),

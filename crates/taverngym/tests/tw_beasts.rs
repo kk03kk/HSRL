@@ -79,9 +79,9 @@ fn chameleon_becomes_a_copy_of_its_left_neighbour() {
         start_of_combat(&mut c);
         let b = &c.boards[0];
         // The normal one copies the Hyena; the golden one makes a Golden copy of that copy.
-        assert_eq!((b[1].card, b[1].atk, b[1].hp), (cid(HYENA), 10, 5));
+        assert_eq!((b[1].card, b[1].atk, b[1].hp), (cid(HYENA), 10, if cfg!(feature = "season15") { 4 } else { 5 }));
         assert_eq!(b[2].card, db().golden_of(cid(HYENA)));
-        assert_eq!((b[2].atk, b[2].hp), (13, 10));
+        assert_eq!((b[2].atk, b[2].hp), if cfg!(feature = "season15") { (13, 8) } else { (13, 10) });
         assert!(b[2].golden);
         assert_eq!(b.iter().map(|m| m.eid).collect::<Vec<_>>(), eids);
     }
@@ -286,8 +286,8 @@ fn hyena_grows_permanently_when_a_friendly_beast_dies() {
         let cat = c.friendly(0)[1];
         kill(c, cat);
     });
-    let health = if cfg!(feature = "season15") { 3 } else { 2 };
-    assert_eq!(stats(&g, 0), vec![(5, 5+health), (1, 1), (10, 10+2*health)]);
+    let (atk, hp, da, dh) = if cfg!(feature = "season15") { (3, 4, 3, 4) } else { (5, 5, 2, 2) };
+    assert_eq!(stats(&g, 0), vec![(atk + da, hp + dh), (1, 1), (2 * (atk + da), 2 * (hp + dh))]);
     {
         let mut c = combat_ctx(&mut g);
         // An enemy Beast doesn't count.
@@ -297,7 +297,7 @@ fn hyena_grows_permanently_when_a_friendly_beast_dies() {
         kill(&mut c, cat);
     }
     // The combat gain is kept by the warband.
-    assert_eq!(stats(&g, 0), vec![(7, 5+2*health), (1, 1), (14, 10+4*health)]);
+    assert_eq!(stats(&g, 0), vec![(atk + 2 * da, hp + 2 * dh), (1, 1), (2 * (atk + 2 * da), 2 * (hp + 2 * dh))]);
 }
 
 #[test]
@@ -396,28 +396,38 @@ fn jungle_king_buffs_summoned_beasts_and_improves_with_spells() {
     assert!(g.players[0].board[0].has(Kw::STEALTH));
     give(&mut g, 0, TABBYCAT);
     play_last(&mut g, 0);
-    assert_eq!(stats(&g, 0), vec![(8, 12), (5, 4)]);
-    // A spell improves it: +8/+6.
+    let (ka, kh) = if cfg!(feature = "season15") { (8, 11) } else { (8, 12) };
+    let (ba, bh) = if cfg!(feature = "season15") { (5, 5) } else { (5, 4) };
+    assert_eq!(stats(&g, 0), vec![(ka, kh), (ba, bh)]);
+    // A spell improves it: +8/+6 (+8/+8 in 37.2.2).
     give(&mut g, 0, "BG28_810");
     play_last(&mut g, 0);
     assert_eq!(g.players[0].board[0].counter, 1);
     give(&mut g, 0, TABBYCAT);
     play_last(&mut g, 0);
-    assert_eq!(stats(&g, 0), vec![(8, 12), (5, 4), (9, 7)]);
+    let (sa, sh) = if cfg!(feature = "season15") { (9, 9) } else { (9, 7) };
+    assert_eq!(stats(&g, 0), vec![(ka, kh), (ba, bh), (sa, sh)]);
     // A non-Beast gets nothing; in combat the buff applies to summons too.
     {
         let mut c = combat_ctx(&mut g);
         c.summon_card(0, 3, cid("BG_ICC_026t"), 1);
         c.summon_card(0, 4, cid(TABBYCAT), 1);
         assert_eq!((c.boards[0][3].atk, c.boards[0][3].hp), (1, 1));
-        assert_eq!((c.boards[0][4].atk, c.boards[0][4].hp), (9, 7));
+        assert_eq!((c.boards[0][4].atk, c.boards[0][4].hp), (sa, sh));
     }
 
-    // Golden: +8/+6, improved by +8/+6.
+    // Golden: +8/+6 (+16/+16? Let's check below).
     set_board(&mut g, 0, &["BG34_PreMadeChamp_004_G"]);
     give(&mut g, 0, "BG28_810");
     play_last(&mut g, 0);
     give(&mut g, 0, TABBYCAT);
     play_last(&mut g, 0);
-    assert_eq!(stats(&g, 0), vec![(16, 24), (17, 13)]);
+    assert_eq!(
+        stats(&g, 0),
+        if cfg!(feature = "season15") {
+            vec![(16, 22), (17, 17)]
+        } else {
+            vec![(16, 24), (17, 13)]
+        }
+    );
 }

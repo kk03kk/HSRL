@@ -15,6 +15,8 @@ from observation import encode
 if TYPE_CHECKING:
     from geometry import FrameProof
 
+# Raw client IDs of the market and the powers that open a priced visit.
+MARKET_SOURCES = frozenset({"BG34_BlackMarket", "BG34_HERO_000p", "BG34_HERO_004p", "BG37_HERO_301p"})
 
 @dataclass(frozen=True)
 class Quote:
@@ -47,7 +49,7 @@ def observed_timewarp_menu(state, observation):
             or observation.log_position != state.power_lines):
         return None
     source = state.entities.get(context.source_entity)
-    if source is None or source.card_id != "BG34_BlackMarket" or not observation.choices:
+    if source is None or source.card_id not in MARKET_SOURCES or not observation.choices:
         return None
     player = state.entities.get(state.players.get(observation.local_player_id))
     if player is None:

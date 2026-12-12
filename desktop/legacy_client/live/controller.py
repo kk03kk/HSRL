@@ -8,7 +8,7 @@ from pathlib import Path
 import time
 from .actions import bind_actions
 from .action_profiles import PLAYER150, hsrl_can_freeze, shop_freeze_state
-from .contracts import Blocked,HandGripUnavailable,InputNotSent,Binding,Decision,state_stamp,execution_stamp,replace_file,remove_file,compact_snapshot,digest
+from .contracts import is_hero_draft,Blocked,HandGripUnavailable,InputNotSent,Binding,Decision,state_stamp,execution_stamp,replace_file,remove_file,compact_snapshot,digest
 from .lifecycle import server_single_request
 from .choice_ui import plain_discovery
 from .verification import verify
@@ -16,7 +16,7 @@ from .verification import verify
 
 DIRECT_MISS_GRACE = .40
 DIRECT_IDLE_CONFIRM = .08
-RETRY_DELAYS = (.5, 1., 2.)
+ACTION_RETRY_INTERVAL = .20
 
 
 def board_order(snapshot):
@@ -328,9 +328,13 @@ class Controller:
 
     def _policy_snapshot(self,snapshot,*,reserved=0):
         if not (self.player150 or self.recurrent_policy):return snapshot
+        turn=(snapshot['client']['game_id'],snapshot['client'].get('turn'))
         used = self._used_actions(snapshot['client']) + reserved
+        freezes = max(self.turn_counts.get(turn,{}).get('freezes',0),
+                      int(bool(snapshot['client'].get('freeze_submitted_this_turn'))))
         return dict(snapshot,action_cap=self.rules.actions,used_actions=used,
-                    remaining_actions=max(0,self.rules.actions-used))
+                    remaining_actions=max(0,self.rules.actions-used),
+                    freeze_presses=freezes)
     def _fresh(self,snapshot,before_send,binding=None):
         if self.enable_input and self.practical and snapshot.get('comparison')=='semantic-v1' and before_send is None:
             raise Blocked('semantic runtime requires a pre-dispatch admission guard')
@@ -559,9 +563,7 @@ class Controller:
 
     def wait_before_retry(self,binding,snapshot):
         key=self.direct_action_key(binding,snapshot)
-        misses=self.action_retries.get(key,(0,0))[0]+1
-        delay=RETRY_DELAYS[min(misses,len(RETRY_DELAYS))-1]
-        self.action_retries[key]=(misses,self.clock()+delay)
+        self.action_retries[key]=self.clock()+ACTION_RETRY_INTERVAL
 
     @staticmethod
     def direct_no_submission(new,old,source):
@@ -767,8 +769,8 @@ class Controller:
         return True
 
     def target_retry_due(self):
-        _,_,released,attempts=self.direct_target
-        return self.clock()-released>=RETRY_DELAYS[min(attempts,len(RETRY_DELAYS))-1]
+        _,_,released=self.direct_target
+        return self.clock()>=released+ACTION_RETRY_INTERVAL
 
     def retry_direct_target(self,snapshot,before_send,rollback,flags):
         if before_send is None or not hasattr(before_send,'tail_current'):
@@ -798,10 +800,10 @@ class Controller:
             self.persist()
             selected=replace(root,action=hit.action,binding=hit)
             self._execute(self.geometry.plan(selected,fresh),fresh,rollback=rollback,flags=flags)
-            self.direct_target=(selected,fresh,self.clock(),1)
+            self.direct_target=(selected,fresh,self.clock())
             self.event('completed_open_drag_target_click',source=b.source,target=b.target)
             return True
-        selected,prior,released,attempts=self.direct_target
+        selected,prior,_=self.direct_target
         if (not self.target_retry_due()
                 or not before_send.tail_current()
                 or not self.direct_no_submission(snapshot['client'],prior['client'],rollback[0].binding.source)
@@ -811,7 +813,7 @@ class Controller:
         fresh=self._fresh(snapshot,before_send,selected.binding)
         self._execute(self.geometry.plan(selected,fresh),fresh,rollback=rollback,flags=flags,
                       stage_trace_id=self.current_trace_stages[-1] if self.current_trace_stages else None)
-        self.direct_target=(selected,prior,self.clock(),attempts+1)
+        self.direct_target=(selected,prior,self.clock())
         self.event('retried_unsent_target',source=selected.binding.source,target=selected.binding.target)
         return True
 
@@ -1140,7 +1142,7 @@ class Controller:
         if not self.pending:return None
         age=self.clock()-self.pending[2]
         if (age>self.recovery_timeout and not (current is not None and live_tail_current is not None
-                and self.wait_for_closed_turn(current) and live_tail_current())):
+                and self.wait_for_closed_turn(current))):
             self.halted='input outcome unknown after bounded recovery; automatic retry disabled'
             self.event('halted',reason=self.halted,action=self.pending[0].action,age_seconds=age)
             return 'halted'
@@ -1157,11 +1159,11 @@ class Controller:
         if (not self.direct_dispatch or not self.practical or self.recurrent_policy
                 or self.halted not in (None,'input interrupted; delivery unknown')):
             return False
-        _,before,started=self.pending
+        _,before,_=self.pending
         old,new=before['client'],snapshot['client']
         return (snapshot['game_id']==before['game_id'] and new.get('mode')=='GT_BATTLEGROUNDS'
-                and new.get('local_player_id')==old.get('local_player_id')
-                and self.clock()-started<2*self.recovery_timeout)
+                and old.get('local_player_id') is not None
+                and new.get('local_player_id')==old.get('local_player_id'))
 
     def retire_closed_turn_input(self,snapshot):
         """Release a spent transaction window while retaining its unknown outcome."""
@@ -1232,7 +1234,7 @@ class Controller:
         if not self.practical or not self.pending or self.parents:return False
         d,before,_=self.pending;b=d.binding;old=before['client'];new=snapshot['client']
         choices=old.get('choices',[]);hero=new.get('hero') or {};actual=hero.get('entity_id')
-        if (b.kind!='choose' or not choices or any(c['card_type']!='HERO' for c in choices)
+        if (b.kind!='choose' or not is_hero_draft(old)
                 or snapshot['game_id']!=before['game_id'] or new.get('local_player_id')!=old.get('local_player_id')
                 or new.get('phase') not in ('recruit','combat','game_over') or not isinstance(new.get('turn'),int) or new['turn']<1
                 or actual not in {c['entity_id'] for c in choices} or actual==b.source
@@ -1318,7 +1320,9 @@ class Controller:
                         or not new.get('ready') or new.get('warnings') or new.get('options_pending')
                         or new.get('client_task_list') is not None or new.get('choices') or new.get('interaction')
                         or not (old.get('log_position') or 0)<submitted<options_at<=(new.get('log_position') or 0)):
-                    return self.pending_timeout()
+                    if live_tail_current is not None and live_tail_current() and self.retire_closed_turn_input(snapshot):
+                        return 'expired_closed_turn_input'
+                    return self.pending_timeout(current=snapshot,live_tail_current=live_tail_current)
                 from .runtime import save
                 path=self.out/'rejected-inputs'/(digest(asdict(d))+'.json')
                 save(path,dict(decision=asdict(d),before=before,after=snapshot,
@@ -1549,7 +1553,7 @@ class Controller:
             self._execute(self.geometry.plan(selected,snapshot),snapshot,rollback=rollback,flags=flags,
                           stage_trace_id=stage_trace_id)
             if snapshot['visual'].get('direct_dispatch'):
-                self.direct_target=(selected,snapshot,self.clock(),1)
+                self.direct_target=(selected,snapshot,self.clock())
             return 'target_sent'
         return self.pending_timeout(current=snapshot,live_tail_current=live_tail_current)
 
@@ -1693,7 +1697,7 @@ class Controller:
         if not self.practical or not self.pending:return False
         d,before,_=self.pending;b=d.binding;old=before['client'];new=snapshot['client']
         context=old.get('interaction') or {};choices=old.get('choices',[])
-        if (b.kind!='choose' or not choices or any(c['card_type']=='HERO' for c in choices)
+        if (b.kind!='choose' or not choices or is_hero_draft(old)
                 or context.get('mode')!='choice' or context.get('min_select',1)!=1 or context.get('max_select',1)!=1
                 or context.get('request_id')!=b.choice_id
                 or snapshot['game_id']!=before['game_id'] or new.get('local_player_id')!=old.get('local_player_id')
@@ -1814,7 +1818,7 @@ class Controller:
                 raise Blocked('decision checkpoint identity differs from loaded policy')
         if self.practical:self.candidate=(cache_key,decision,model_inputs)
         if self.direct_dispatch and self.action_retries:
-            retry_at=self.action_retries.get(self.direct_action_key(decision.binding,snapshot),(0,0))[1]
+            retry_at=self.action_retries.get(self.direct_action_key(decision.binding,snapshot),0.)
             if self.clock()<retry_at:
                 return 'waiting_for_action_retry'
         if (self.practical and not self.direct_dispatch and self.same_unsent_count>=2 and self.last_unsent_authorization is not None

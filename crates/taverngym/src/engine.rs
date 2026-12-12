@@ -7,7 +7,7 @@
 
 use serde::{Deserialize, Serialize};
 
-use crate::cards::{CardDef, CardId, CardKind, db};
+use crate::cards::{CardDef, CardId, CardKind, cid, db};
 use crate::config::RulesConfig;
 use crate::event::Event;
 use crate::rng::Rng;
@@ -163,6 +163,10 @@ pub struct Game {
     pub(crate) warband_freeze_ghost: bool,
     #[serde(default, skip_serializing_if = "diagnostic_is_zero")]
     pub(crate) warband_ghost_death_turn: u32,
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub(crate) replay_undead: Option<[i32; 8]>,
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub(crate) replay_beast: Option<[(i32, i32); 8]>,
     #[serde(default, skip_serializing_if = "diagnostic_is_zero")]
     pub(crate) warband_pending_chains: u32,
     /// Last donor turn and its known number of consecutive turns at its final Tavern Tier.
@@ -485,6 +489,8 @@ pub struct SideState {
     /// later summons, even after the source dies).
     pub beast_atk_aura: i32,
     pub beast_hp_aura: i32,
+    /// Humming Bird (S15 37.2.2): Attack aura for all friendly minions in this combat.
+    pub minion_atk_aura: i32,
 }
 
 /// Log label of a side's owner: prints as "p3" or "ghost". It is `Copy` and formats lazily,
@@ -915,18 +921,22 @@ impl<'g> Ctx<'g> {
 
     /// New minion instance for `side` with the owner's "this game" bonuses applied.
     pub fn new_minion(&mut self, side: Side, card: CardId) -> Minion {
-        let eid = self.g.alloc_eid();
-        let mut m = Minion::new(eid, card);
+        let mut m = self.printed_minion(card);
+        if let Some(p) = self.owner[side] {
+            apply_bonuses(&self.g.cfg, &self.g.players[p], &mut m);
+            crate::content::trinket_on_create(&self.g.players[p], &mut m);
+        }
+        m
+    }
+
+    pub(crate) fn printed_minion(&mut self, card: CardId) -> Minion {
+        let mut m = Minion::new(self.g.alloc_eid(), card);
         if let Some(s) = script(card) {
             m.give(s.innate);
             m.bonus_kw = Kw::NONE;
             if let Some(f) = s.on_create {
                 f(&mut m);
             }
-        }
-        if let Some(p) = self.owner[side] {
-            apply_bonuses(&self.g.cfg, &self.g.players[p], &mut m);
-            crate::content::trinket_on_create(&self.g.players[p], &mut m);
         }
         m
     }
@@ -968,8 +978,13 @@ impl<'g> Ctx<'g> {
             }
         }
         let eid = m.eid;
-        let aura = if self.combat && m.is(Races::BEAST) {
-            (self.cs[side].beast_atk_aura, self.cs[side].beast_hp_aura)
+        let aura = if self.combat {
+            let (ba, bh) = if m.is(Races::BEAST) {
+                (self.cs[side].beast_atk_aura, self.cs[side].beast_hp_aura)
+            } else {
+                (0, 0)
+            };
+            (ba.saturating_add(self.cs[side].minion_atk_aura), bh)
         } else {
             (0, 0)
         };
@@ -2432,6 +2447,15 @@ impl<'g> Ctx<'g> {
                     pos: 0,
                     data: 0,
                 };
+                // On a shared death threshold C'Thun grants its stats before the
+                // Warden reads its attack. Other Avenge effects keep their order.
+                if crate::config::SEASON15 && db().normal_of(card) == cid("PRE15_135977")
+                    && !self.cs[side].deity_awakened
+                    && self.player_ref(side).and_then(|p| p.deity.as_ref())
+                        .is_some_and(|d| d.card == cid("BGFYM_000"))
+                {
+                    self.check_deity(side);
+                }
                 let prev_src = self.src.replace(me.card);
                 fx(self, me);
                 self.src = prev_src;
@@ -4273,6 +4297,11 @@ impl<'g> Ctx<'g> {
         self.g.rng.pick(&all).copied()
     }
 
+    /// Effects that cast a random spell cannot select Tumultuous Growth.
+    pub fn random_spell_to_cast(&mut self, f: impl Fn(&CardDef) -> bool) -> Option<CardId> {
+        self.random_spell(|d| d.id != "PRE15_136070" && f(d))
+    }
+
     /// A Tavern spell for a Tavern slot: strictly by copies left (none left = no spell).
     pub fn draw_pool_spell(&mut self, f: impl Fn(&CardDef) -> bool) -> Option<CardId> {
         // Bob-blehead also keeps Tier 1-2 spells out of the Tavern.
@@ -5251,11 +5280,13 @@ fn bonus_of(
             }
             "BG_TTN_401" => {
                 let other = i64::from(st.automaton_summons.saturating_sub(m.counter).max(0));
-                atk += 3 * other * g;
+                let a_step = if crate::config::SEASON15 { 4 } else { 3 };
+                atk += a_step * other * g;
                 hp += 2 * other * g;
             }
             "PRE15_136270" => {
-                let grown = i64::from(st.cards_discarded) * 4 * g;
+                let step = if crate::config::SEASON15 { 3 } else { 4 };
+                let grown = i64::from(st.cards_discarded) * step * g;
                 atk += grown;
                 hp += grown;
             }
@@ -5402,4 +5433,121 @@ pub fn hand_protected(source: CardId) -> bool {
         d.id.as_str(),
         "BG36_HERO_105p" | "BG24_HERO_100_Buddyt" | "BG24_HERO_100_Buddy_Gt"
     )
+}
+
+#[cfg(test)]
+mod v33_tests {
+    use super::*;
+    use crate::warband::board::BoardFrame;
+    fn setup() -> Game {
+        let mut g = Game::new(73132, RulesConfig::hsrl());
+        g.warband_seats = 2;
+        g.warband_start = 1;
+        g.warband_start_to_finish = true;
+        g.turn = 12;
+        g.phase = Phase::Recruit;
+        g.players[1].pending.clear();
+        g.players[1].ended_turn = false;
+        g.players[1].alive = true;
+        let mut m = Minion::new(1, db().id("BG25_010"));
+        m.atk += 300;
+        m.pbonus_atk = 300;
+        g.install_replay_board(1, &BoardFrame { tier: 6, board: vec![m], undead_atk: 300, beast_atk: 0, beast_hp: 0, reference_power: Some(5000) }).unwrap();
+        g
+    }
+    #[test]
+    fn once_reborn_and_reset() {
+        let mut g = setup();
+        let m = g.players[1].board[0].clone();
+        assert_eq!(m.atk, 300 + Minion::new(1, m.card).atk);
+        assert_eq!(g.players[0].stats.undead_atk, 0);
+        {
+            let mut c = Ctx::new(&mut g, [vec![], vec![]], [Some(0), Some(1)], true);
+            let card = db().id("BG25_010t");
+            assert_eq!(c.new_minion(1, card).atk, 300 + Minion::new(1, card).atk);
+            c.reborn(1, 0, &m);
+            assert_eq!(c.boards[1][0].atk, m.atk);
+        }
+        g.players[1].ended_turn = false;
+        g.install_replay_board(1, &BoardFrame { tier: 5, board: vec![], undead_atk: 0, beast_atk: 0, beast_hp: 0, reference_power: None }).unwrap();
+        assert_eq!(g.players[1].stats.undead_atk, 0);
+        let mut c = Ctx::new(&mut g, [vec![], vec![]], [Some(0), Some(1)], true);
+        assert_eq!(c.new_minion(1, m.card).atk, m.atk - 300);
+    }
+    #[test]
+    fn ghost_deathrattle_keeps_aura_without_mutating_dead_owner() {
+        for active in [true, false] {
+            let mut g = setup();
+            g.players[1].last_board = g.players[1].board.clone();
+            g.players[1].alive = false;
+            g.eliminated.push(1);
+            g.players[1].stats.undead_atk = 98;
+            if !active {
+                g.replay_undead = None;
+            }
+            let mut wall = Minion::new(g.alloc_eid(), db().id("BG36_345"));
+            wall.set_stats(500, 400);
+            g.players[0].board = vec![wall];
+            g.pairs = vec![(0, None), (2, Some(3)), (4, Some(5)), (6, Some(7))];
+            g.combat_round();
+            let result = g.last_combats.iter().find(|r| r.a == 0).unwrap();
+            assert_eq!(result.b, None);
+            assert_eq!(g.players[1].stats.undead_atk, 98);
+            assert_eq!(g.players[1].last_board[0].pbonus_atk, 300);
+            if active {
+                assert_ne!(result.winner, 0);
+            } else {
+                assert_eq!(result.winner, 0);
+            }
+        }
+    }
+
+    #[test]
+    fn beast_aura_summon_reset_and_ghost() {
+        let mut g = Game::new(73133, RulesConfig::hsrl());
+        g.warband_seats = 2;
+        g.warband_start = 1;
+        g.warband_start_to_finish = true;
+        g.turn = 12;
+        g.phase = Phase::Recruit;
+        g.players[1].pending.clear();
+        g.players[1].ended_turn = false;
+        g.players[1].alive = true;
+        let rat_id = db().id("BG19_010"); // Sewer Rat
+        let mut m = Minion::new(1, rat_id);
+        m.atk += 120;
+        m.hp += 90;
+        m.max_hp = m.hp;
+        m.pbonus_atk = 120;
+        m.pbonus_hp = 90;
+        g.install_replay_board(1, &BoardFrame { tier: 5, board: vec![m.clone()], undead_atk: 0, beast_atk: 120, beast_hp: 90, reference_power: Some(4051) }).unwrap();
+        assert_eq!(g.players[1].stats.beast_bonus_atk, 120);
+        assert_eq!(g.players[1].stats.beast_bonus_hp, 90);
+        {
+            let mut c = Ctx::new(&mut g, [vec![], vec![]], [Some(0), Some(1)], true);
+            let tok = c.new_minion(1, db().id("BG19_010t"));
+            assert_eq!(tok.atk, 120 + Minion::new(1, tok.card).atk);
+            assert_eq!(tok.hp, 90 + Minion::new(1, tok.card).hp);
+        }
+        // Ghost combat keeps beast aura without mutating dead owner
+        g.players[1].last_board = g.players[1].board.clone();
+        g.players[1].alive = false;
+        g.eliminated.push(1);
+        g.players[1].stats.beast_bonus_atk = 12;
+        let mut wall = Minion::new(g.alloc_eid(), db().id("BG36_345"));
+        wall.set_stats(100, 100);
+        g.players[0].board = vec![wall];
+        g.pairs = vec![(0, None), (2, Some(3)), (4, Some(5)), (6, Some(7))];
+        g.combat_round();
+        let result = g.last_combats.iter().find(|r| r.a == 0).unwrap();
+        assert_ne!(result.winner, 0);
+        assert_eq!(g.players[1].stats.beast_bonus_atk, 12);
+        // Reset cleanly on next install
+        g.players[1].alive = true;
+        g.players[1].ended_turn = false;
+        g.install_replay_board(1, &BoardFrame { tier: 5, board: vec![], undead_atk: 0, beast_atk: 0, beast_hp: 0, reference_power: None }).unwrap();
+        assert_eq!(g.players[1].stats.beast_bonus_atk, 0);
+        assert_eq!(g.players[1].stats.beast_bonus_hp, 0);
+    }
+
 }

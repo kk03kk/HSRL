@@ -37,7 +37,7 @@ pub fn scripts() -> Vec<(&'static str, Script)> {
                 on_event: Some(|c, me, e| {
                     if hero_hit(me, e) {
                         c.rewind_hero_damage(me.side);
-                        let health = if crate::config::SEASON15 { 2 } else { 1 };
+                        let health = 1;
                         buff_demons(c, me.side, 0, health * me.g());
                     }
                 }),
@@ -45,16 +45,14 @@ pub fn scripts() -> Vec<(&'static str, Script)> {
                 ..E
             },
         ),
-        // Timewarped Kil'jaeden: the Tavern offers two extra Demons with +7/+7 (+14/+14) whenever
-        // it is Refreshed. Upgrades each turn: by the base amount (counter = upgrades), while on
-        // the board only. The turn-start refill comes before the minions' start of turn, so it
-        // still uses the previous value.
+        // Timewarped Kil'jaeden: +11/+11 (+22/+22) in S15 (37.2.2), +7/+7 historically.
         (
             "BG34_Giant_313",
             Script {
                 on_fill_shop: Some(|c, me| {
                     let n = c.minion(me.eid).map_or(0, |m| m.counter);
-                    let v = 7i32.saturating_mul(me.g().saturating_add(n));
+                    let base = if crate::config::SEASON15 { 11i32 } else { 7i32 };
+                    let v = base.saturating_mul(me.g().saturating_add(n));
                     let tier = c.tier(me.side);
                     for _ in 0..2 {
                         if let Some(sid) = c.add_shop_minion(me.side, 1, tier, Races::DEMON) {
@@ -67,10 +65,9 @@ pub fn scripts() -> Vec<(&'static str, Script)> {
                         m.counter = m.counter.saturating_add(me.g());
                     }
                 }),
-                // "The Tavern offers two extra Demons with +7/+7 whenever it is Refreshed.
-                // (Upgrades each turn!)"
                 shown: Some(|_, sh| {
-                    let v = 7i32.saturating_mul(sh.g().saturating_add(sh.counter()));
+                    let base = if crate::config::SEASON15 { 11i32 } else { 7i32 };
+                    let v = base.saturating_mul(sh.g().saturating_add(sh.counter()));
                     vec![v, v]
                 }),
                 flags: flag::IMPROVES,
@@ -193,7 +190,8 @@ pub fn scripts() -> Vec<(&'static str, Script)> {
             Script {
                 on_event: Some(|c, me, e| {
                     if matches!(e, Event::Bought { side, .. } if *side == me.side) {
-                        buff_demons(c, me.side, 4 * me.g(), 4 * me.g());
+                        let k = if crate::config::SEASON15 { 5 } else { 4 };
+                        buff_demons(c, me.side, k * me.g(), k * me.g());
                     }
                 }),
                 listens: ev::BOUGHT,
@@ -208,7 +206,8 @@ pub fn scripts() -> Vec<(&'static str, Script)> {
                 on_event: Some(|c, me, e| {
                     let threshold = if crate::config::SEASON15 { 7 } else { 8 };
                     gold_counter(c, me, e, threshold, |c, me| {
-                        let v = 3 * me.g();
+                        let base = if crate::config::SEASON15 { 4 } else { 3 };
+                        let v = base * me.g();
                         if let Some(p) = c.player(me.side) {
                             p.stats.tavern_atk = p.stats.tavern_atk.saturating_add(v);
                             p.stats.tavern_hp = p.stats.tavern_hp.saturating_add(v);
@@ -217,11 +216,10 @@ pub fn scripts() -> Vec<(&'static str, Script)> {
                     });
                 }),
                 listens: ev::GOLD_SPENT,
-                // "After you spend 8 Gold, give minions in the Tavern +3/+3 this game.
-                // (8 Gold left!)"
                 shown: Some(|_, sh| {
                     let n = if crate::config::SEASON15 { 7 } else { 8 };
-                    vec![n, 3 * sh.g(), 3 * sh.g(), (n - sh.counter()).max(0)]
+                    let base = if crate::config::SEASON15 { 4 } else { 3 };
+                    vec![n, base * sh.g(), base * sh.g(), (n - sh.counter()).max(0)]
                 }),
                 ..E
             },

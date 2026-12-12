@@ -77,7 +77,7 @@ def main(args):
     assert sha(native) == wheel['native_sha256']
     assert sha(wheel['wheel']) == wheel['sha256'] == field['wheel_sha256']
     assert tg.build_info()['source_hash'] == field['engine'] and tg.build_is_current(str(runtime / 'source'))
-    assert (tg.OBS_FLOATS, tg.OBS_CARDS, tg.N_ACTIONS) == (4131, 130, 335)
+    assert (tg.OBS_FLOATS, tg.OBS_CARDS, tg.N_ACTIONS) in ((4127, 130, 335), (4131, 130, 335))
 
     manifest = runtime / 'pools/manifest.json'
     seed_file = runtime / panel['seed_manifest']

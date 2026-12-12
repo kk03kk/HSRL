@@ -6,7 +6,7 @@ by constructing a random simulator Game or treating an old candidate model as in
 import copy
 import time
 from . import encoding as O
-from .contracts import Blocked
+from .contracts import is_hero_draft,Blocked
 
 RACE_IDS={'20':'BEAST','15':'DEMON','24':'DRAGON','18':'ELEMENTAL','17':'MECHANICAL',
           '14':'MURLOC','23':'PIRATE','43':'QUILBOAR','11':'UNDEAD','126':'ABERRATION','92':'NAGA'}
@@ -21,6 +21,11 @@ def control_cost(card):
     return number(card['tags'],'INTERACTABLE_OBJECT_COST',card.get('cost'))
 
 
+def public_hand_lock(card):
+    tags = card['tags']
+    return tags.get('LITERALLY_UNPLAYABLE') == '1' and tags.get('UNPLAYABLE_VISUALS') == '1'
+
+
 def hand_item_evidence(card,controls,turn):
     """Translate public locks into the distinct HandCard and Item::Spell fields."""
     tags=card['tags']
@@ -29,17 +34,21 @@ def hand_item_evidence(card,controls,turn):
         left=number(tags,'TAG_SCRIPT_DATA_NUM_1')
         if left is not None and left>0:
             result['MODEL_SPELL_DATA']=left
-    if tags.get('LITERALLY_UNPLAYABLE')!='1' or tags.get('UNPLAYABLE_VISUALS')!='1':
+    if not public_hand_lock(card):
         return result
     creator=tags.get('CREATOR_DBID')
     if creator in ('127288','127324'):  # Search Through Time, Timewarped Beanstalk
         result['MODEL_LOCKED_TURNS']=1
     if creator=='132581' and isinstance(turn,int) and 0<turn<7:
         result['MODEL_LOCKED_TURNS']=7-turn
-    for enchant,key in (('TB_BaconShop_HP_068e3','MODEL_LOCKED_TURNS'),('BG27_HERO_801p2e','MODEL_HELD_GOLD')):
-        counters={number(c['tags'],'TAG_SCRIPT_DATA_NUM_1') for c in controls
-                  if c.get('card_id')==enchant and c.get('controller')==card.get('controller')
-                  and c.get('zone')=='PLAY' and c['tags'].get('ATTACHED')==str(card['entity_id'])}
+    attached = [c for c in controls if c.get('controller') == card.get('controller')
+                and c.get('zone') == 'PLAY' and c['tags'].get('ATTACHED') == str(card['entity_id'])]
+    # Faelin holds the card until its tier is reached. The native lock field is a flag here.
+    if any(c.get('card_id') == 'BG22_HERO_201pe' for c in attached):
+        result['MODEL_LOCKED_TURNS'] = 1
+    for enchant,key in (('TB_BaconShop_HP_068e3','MODEL_LOCKED_TURNS'),
+                        ('BG36_HERO_101pe','MODEL_LOCKED_TURNS'),('BG27_HERO_801p2e','MODEL_HELD_GOLD')):
+        counters={number(c['tags'],'TAG_SCRIPT_DATA_NUM_1') for c in attached if c.get('card_id')==enchant}
         if len(counters)==1:
             value=counters.pop()
             if value is not None and value>0:
@@ -129,7 +138,7 @@ def rogers_remaining(card):
     tags = card.get('tags', {})
     remaining = number(tags, 'TAG_SCRIPT_DATA_NUM_1')
     threshold = number(tags, 'TAG_SCRIPT_DATA_NUM_3')
-    if threshold == 9 and remaining is not None and 1 <= remaining <= threshold:
+    if threshold in (9, 10) and remaining is not None and 1 <= remaining <= threshold:
         return remaining
     return None
 
@@ -242,7 +251,7 @@ class Projector:
             if z in ('board','hand') and any(c['controller']!=pid for c in data[z]):
                 raise Blocked('wrong local controller:'+z)
         pt=state.entities[state.players[pid]].tags
-        hero=data['hero'];hero_select=bool(data['choices']) and all(c['card_type']=='HERO' for c in data['choices'])
+        hero=data['hero'];hero_select=is_hero_draft(data)
         if hero is None and not hero_select: raise Blocked('local hero missing')
         facts=copy.deepcopy(facts or {})
         if facts and (facts.get('game_id')!=data['game_id'] or facts.get('revision')!=data['revision']):
@@ -296,6 +305,23 @@ class Projector:
         view.pop('global_',None);view['global']=global_values
         view.update(hero=hero['card_id'] if hero else None,power0=powers[0]['card_id'] if powers else None,
             power1=powers[1]['card_id'] if len(powers)>1 else None,power_entities=[c['entity_id'] for c in powers])
+        grant = facts.get('provenance', {}).get('trinket_granting_power')
+        if grant and len(powers) <= 1:
+            slot, passive = grant
+            if not powers or number(powers[0]['tags'], 'ADDITIONAL_HERO_POWER_INDEX', 0) == 1-slot:
+                if slot == 0 and powers:
+                    view['power1'] = view['power0']
+                    for key in ('usable', 'price', 'uses_game'):
+                        global_values['power1_' + key] = global_values['power0_' + key]
+                view[f'power{slot}'] = passive
+                # Keep the native slot for observation and a hole for authorization.
+                # Only the other, actual power can have a server-bound click.
+                ids = [None, None]
+                if powers:
+                    ids[1-slot] = powers[0]['entity_id']
+                view['power_entities'] = ids if powers else []
+                for key in ('usable', 'price', 'uses_game'):
+                    global_values[f'power{slot}_{key}'] = 0
         choice_quotes=linked_shop_quotes(data) if data.get('choices') else {}
         for zone in ('board','hand','shop'):
             values=[]
@@ -311,13 +337,22 @@ class Projector:
             view[zone]=values
         interaction=data.get('interaction') or {}
         view['pending']=1 if hero_select else facts.get('pending',None if data['choices'] else 0)
-        view['pending_source']=self._pending_source(state,data)
+        view['pending_source']=(self._pending_source(state,data) if view['pending'] in (2,3,4) else None)
         view['choices']=[]
+        rewards = {r['entity_id']: r for r in data.get('choice_rewards', ())
+                   if r['card_type'] == 'BATTLEGROUND_QUEST_REWARD'}
         for c in data['choices']:
             if view['pending']==3:
                 if not view['pending_source']: raise Blocked('Choose-One source missing')
                 view['choices'].append(dict(card_id=view['pending_source'],card_only=True))
             elif hero_select or view['pending']==5: view['choices'].append(dict(card_id=c['card_id'],card_only=True))
+            elif view['pending']==7:
+                reward = rewards.get(number(c['tags'], 'TAG_SCRIPT_DATA_ENT_1'))
+                goal = number(c['tags'], 'QUEST_PROGRESS_TOTAL')
+                # The client clicks the quest. Native observations encode its linked reward.
+                rid = reward['card_id'] if reward else None
+                view['choices'].append(dict(card_id=rid, is_minion=False, cost=goal, tier=0, spell_data=0,
+                    locked=0, temporary=False, combined=False, frozen=False, kept=False, marked=False))
             else:
                 patched=copy.deepcopy(c);patched['tags'].update(facts.get('entity_tags',{}).get(str(c['entity_id']),{}))
                 # Native Quest encodes the quest goal as cost, Trinket its

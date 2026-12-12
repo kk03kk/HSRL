@@ -51,7 +51,7 @@ fn boosted_demons(g: &Game, v: i32) -> usize {
 fn rewinder_and_archimonde_rewind_hero_damage() {
     let mut g = game(9100);
     set_board(&mut g, 0, &["BG34_Giant_300", "BG34_Giant_596", SNAKE]);
-    let health_bonus = if cfg!(feature = "season15") { 2 } else { 1 };
+    let health_bonus = if cfg!(feature = "season15") { 1 } else { 1 };
     let mut expected = stats(&g, 0);
     expected[0].1 += health_bonus;
     expected[1].1 += health_bonus;
@@ -76,18 +76,19 @@ fn kiljaeden_offers_two_boosted_demons_and_upgrades_each_turn() {
     let mut g = demon_game(9110);
     g.players[0].gold = 10;
     set_board(&mut g, 0, &["BG34_Giant_313"]);
+    let v = if cfg!(feature = "season15") { 11 } else { 7 };
     g.apply(0, Action::Refresh).unwrap();
-    assert_eq!(boosted_demons(&g, 7), 2);
-    // Next turn: upgraded once, +14/+14.
+    assert_eq!(boosted_demons(&g, v), 2);
+    // Next turn: upgraded once, +22/+22 (+14/+14 in 37.0.3).
     end_turn_all(&mut g);
     assert_eq!(g.players[0].board[0].counter, 1);
     g.players[0].gold = 10;
     g.apply(0, Action::Refresh).unwrap();
-    assert_eq!(boosted_demons(&g, 14), 2);
-    // Golden: +14/+14 from the start.
+    assert_eq!(boosted_demons(&g, 2 * v), 2);
+    // Golden: double base from the start.
     set_board(&mut g, 0, &["BG34_Giant_313_G"]);
     g.apply(0, Action::Refresh).unwrap();
-    assert_eq!(boosted_demons(&g, 14), 2);
+    assert_eq!(boosted_demons(&g, 2 * v), 2);
 }
 
 #[test]
@@ -195,24 +196,27 @@ fn overfiend_buffs_demons_after_buying_a_card() {
     g.players[0].gold = 10;
     set_board(&mut g, 0, &["BG34_PreMadeChamp_011", IMP, SNAKE]);
     g.apply(0, Action::Buy(0)).unwrap();
-    assert_eq!(stats(&g, 0), vec![(11, 17), (5, 5), (2, 2)]);
+    let (oa, oh, da, dh, ia, ih) = if cfg!(feature = "season15") { (5, 13, 5, 5, 1, 1) } else { (7, 13, 4, 4, 2, 2) };
+    let imp_base = if cfg!(feature = "season15") { (1, 1) } else { (1, 1) };
+    assert_eq!(stats(&g, 0), vec![(oa + da, oh + dh), (imp_base.0 + da, imp_base.1 + dh), (2, 2)]);
     set_board(&mut g, 0, &["BG34_PreMadeChamp_011_G", IMP]);
     g.apply(0, Action::Buy(0)).unwrap();
-    assert_eq!(stats(&g, 0), vec![(22, 34), (9, 9)]);
+    assert_eq!(stats(&g, 0), vec![(2 * (oa + da), 2 * (oh + dh)), (ia + 2 * da, ih + 2 * dh)]);
 }
 
 #[test]
 fn imp_filtrator_buffs_the_tavern_per_8_gold_spent() {
-    for (id, v) in [("BG34_PreMadeChamp_013", 3), ("BG34_PreMadeChamp_013_G", 6)] {
+    let (thresh, buff) = if cfg!(feature = "season15") { (7, 4) } else { (8, 3) };
+    for (id, v) in [("BG34_PreMadeChamp_013", buff), ("BG34_PreMadeChamp_013_G", 2 * buff)] {
         let mut g = game(9180);
         set_board(&mut g, 0, &[id]);
         g.players[0].gold = 20;
         let before = shop_stats(&g);
         assert!(!before.is_empty());
-        g.with_recruit(0, |c| c.spend_gold(0, 5));
+        g.with_recruit(0, |c| c.spend_gold(0, thresh - 3));
         assert_eq!(g.players[0].stats.tavern_atk, 0);
-        assert_eq!(g.players[0].board[0].counter, 5, "3 Gold left");
-        g.with_recruit(0, |c| c.spend_gold(0, 11)); // 16 in all: twice
+        assert_eq!(g.players[0].board[0].counter, thresh - 3, "3 Gold left");
+        g.with_recruit(0, |c| c.spend_gold(0, thresh + 3)); // 2*thresh in all: twice
         let st = &g.players[0].stats;
         assert_eq!((st.tavern_atk, st.tavern_hp), (2 * v, 2 * v));
         let want: Vec<(i32, i32)> = before.iter().map(|b| (b.0 + 2 * v, b.1 + 2 * v)).collect();

@@ -1,0 +1,437 @@
+{
+  "date": "2026-12-09",
+  "artifacts": "artifacts/audits/37.2.1-v40-nine-CoKszx2M",
+  "old_cancelled": [
+    1287963,
+    1287964,
+    1287971,
+    1287972
+  ],
+  "pause": {
+    "iteration": 25449,
+    "previous": 24806,
+    "verified_iterations": 643,
+    "checkpoint": "artifacts/audits/37.2.1-v40-nine-CoKszx2M/parent/checkpoint.pt",
+    "checkpoint_sha256": "497cc4e136ca8aea7b9f8fae993444af91d3e326bd341db58f1c9f2ddac9f7bb",
+    "policy": {
+      "path": "artifacts/audits/37.2.1-v40-nine-CoKszx2M/parent/final-policy.pt",
+      "schema": "main-model-only",
+      "sha256": "6a7f091b920cd38d461708433e1252c8b6c86bbd2162c948de3e62dc5c6fecae",
+      "loader_dir": "artifacts/audits/37.2-v2.0-ppo-2h-20261204/loader"
+    },
+    "next_game_seed": "3722587467006514944",
+    "verification_job": 1289892
+  },
+  "arena": {
+    "version": "V4.0",
+    "engine": "430e0e6c83f59e4e",
+    "runtime": "artifacts/audits/37.2.1-v40-human-prx1oYXc/runtime",
+    "wheel_sha256": "a74257225408e81b313fa493bf642773a3d5c66eb28868dec494a4bb2afede4f",
+    "train_sha256": "4e8797b5873e922f183a0d2b1b761d258b82e9b20cf3760b5e69e4b9ec7ad170",
+    "holdout_sha256": "a999f3d1a8653afb7c8eed735dc7ab932fe6fa446c4aec90833b9a72ea7619e4",
+    "lobby": {
+      "scheme": "fixed-pool-v4",
+      "size": 9,
+      "allowed": 1007,
+      "draw": 5,
+      "salt": 3605073
+    }
+  },
+  "training": {
+    "jobs": [
+      {
+        "segment": 1,
+        "training": 1289907,
+        "health": 1289908
+      },
+      {
+        "segment": 2,
+        "training": 1289909,
+        "health": 1289910
+      },
+      {
+        "segment": 3,
+        "training": 1289911,
+        "health": 1289912
+      }
+    ],
+    "wall_seconds_per_segment": 10800,
+    "execution": "v3-throughput",
+    "resource": "gpu:h100-96:1",
+    "dependency": "afterok, each health gate required",
+    "reward": [
+      1.0,
+      0.7142857142857143,
+      0.42857142857142855,
+      0.14285714285714285,
+      -0.14285714285714285,
+      -0.42857142857142855,
+      -0.7142857142857143,
+      -1.0
+    ],
+    "ppo": {
+      "root": {
+        "games": 256,
+        "concurrent": 256,
+        "workers": 8,
+        "policy_batch_size": 256,
+        "precision": "bf16",
+        "minibatch": 2048,
+        "microbatch": 512,
+        "actors": 1,
+        "resident_rollout": true,
+        "bc_kl_scale": 0.0,
+        "kl_check_every": 8,
+        "snapshot_every": 97
+      },
+      "branch": {
+        "temperature": 3,
+        "continuation_lr": 1e-05,
+        "entropy": 0.003,
+        "target_kl": 0,
+        "rollback_kl": 0.03
+      },
+      "recipe": {
+        "discount": 1.0,
+        "gae_lambda": 0.997,
+        "clip": 0.2,
+        "epochs_per_rollout": 1,
+        "grad_norm": 1.0,
+        "value": 0.5,
+        "placement": 0.05,
+        "temperature": 3,
+        "entropy": 0.003,
+        "target_kl": 0,
+        "rollback_kl": 0.03
+      }
+    },
+    "first_inputs_sha256": "9828e03b188a44a2ce9f9a1f0ae8d9637c28bd1f1082dd2c987d90a007b9e91c",
+    "first_static_sha256": "c4beb6313230dc067878f815c2da8bd9719e2fb2741430a17e80f81f5a529506"
+  },
+  "baseline": {
+    "job": 1289893,
+    "verification_job": 1289924,
+    "path": "baseline/panel/final-comps",
+    "boards_sha256": "68c712157bc6505c2e0cf38c96a91f5db3b68f432aba02e8307c3f6e78be933e",
+    "results": {
+      "iteration": 25449,
+      "panel": "panel",
+      "policy_sha256": "6a7f091b920cd38d461708433e1252c8b6c86bbd2162c948de3e62dc5c6fecae",
+      "mean_rank": 3.863,
+      "score": 0.182,
+      "bank_sha256": "a999f3d1a8653afb7c8eed735dc7ab932fe6fa446c4aec90833b9a72ea7619e4",
+      "seed_manifest": "535689b01ebf91f6eaf0bc2f898a17295fe045805b7e71b5397e130256360293",
+      "source_sha256": "921899f960cad79a4b1bc7ff2b96234af35002a8d6ffd74dd8a1774576f03836",
+      "classifier_sha256": "c46f65c33e7cae00c8be467d22056b56679fbc3b09188c71355f967beafa1e81",
+      "ranks": [
+        405,
+        370,
+        607,
+        580,
+        415,
+        288,
+        180,
+        155
+      ],
+      "comps": {
+        "亡灵 - 溢出": {
+          "games": 8,
+          "top2": 2,
+          "wins": 1
+        },
+        "恶魔 - 手速强化酒馆": {
+          "games": 125,
+          "top2": 31,
+          "wins": 15
+        },
+        "鱼人 - 手速": {
+          "games": 55,
+          "top2": 10,
+          "wins": 5
+        },
+        "野兽 - 戈德林": {
+          "games": 15,
+          "top2": 3,
+          "wins": 1
+        },
+        "野猪人 - 关键词/回合结束": {
+          "games": 51,
+          "top2": 18,
+          "wins": 13
+        },
+        "龙 - 虚空幼龙": {
+          "games": 5,
+          "top2": 1,
+          "wins": 0
+        },
+        "畸变怪 - 软泥怪": {
+          "games": 7,
+          "top2": 1,
+          "wins": 0
+        },
+        "茶壶": {
+          "games": 156,
+          "top2": 45,
+          "wins": 21
+        },
+        "龙 - 巨龙风暴": {
+          "games": 0,
+          "top2": 0,
+          "wins": 0
+        },
+        "海盗 - 手速悬赏令": {
+          "games": 48,
+          "top2": 8,
+          "wins": 3
+        },
+        "电表红龙": {
+          "games": 46,
+          "top2": 11,
+          "wins": 7
+        },
+        "全种族光牙流": {
+          "games": 1,
+          "top2": 0,
+          "wins": 0
+        },
+        "机械 - 圣盾": {
+          "games": 0,
+          "top2": 0,
+          "wins": 0
+        },
+        "彩鳞龙回合末成长": {
+          "games": 162,
+          "top2": 51,
+          "wins": 27
+        },
+        "钩尾施法成长": {
+          "games": 174,
+          "top2": 9,
+          "wins": 5
+        },
+        "独行团出牌成长": {
+          "games": 404,
+          "top2": 59,
+          "wins": 19
+        },
+        "硬锤磁力": {
+          "games": 0,
+          "top2": 0,
+          "wins": 0
+        },
+        "诗心龙战斗留存": {
+          "games": 10,
+          "top2": 2,
+          "wins": 1
+        },
+        "暮光截击飞龙回合末": {
+          "games": 107,
+          "top2": 20,
+          "wins": 7
+        },
+        "招潮者法术鱼人": {
+          "games": 16,
+          "top2": 4,
+          "wins": 1
+        },
+        "船长施法海盗": {
+          "games": 8,
+          "top2": 1,
+          "wins": 1
+        },
+        "时空鱼人画家回合末": {
+          "games": 0,
+          "top2": 0,
+          "wins": 0
+        },
+        "痛苦汇集者自伤身材": {
+          "games": 642,
+          "top2": 97,
+          "wins": 43
+        },
+        "战斗针对混编": {
+          "games": 663,
+          "top2": 332,
+          "wins": 197
+        },
+        "未成型": {
+          "games": 265,
+          "top2": 67,
+          "wins": 38
+        },
+        "终局快照待核": {
+          "games": 32,
+          "top2": 3,
+          "wins": 0
+        }
+      },
+      "guide_grades": {
+        "恶魔 - 手速强化酒馆": {
+          "0": 76,
+          "2": 47,
+          "1": 2
+        },
+        "海盗 - 手速悬赏令": {
+          "2": 12,
+          "0": 21,
+          "3": 15
+        },
+        "野猪人 - 关键词/回合结束": {
+          "0": 19,
+          "2": 23,
+          "1": 7,
+          "3": 2
+        },
+        "鱼人 - 手速": {
+          "1": 43,
+          "2": 12
+        },
+        "茶壶": {
+          "1": 146,
+          "3": 8,
+          "2": 2
+        },
+        "畸变怪 - 软泥怪": {
+          "1": 4,
+          "0": 1,
+          "2": 2
+        },
+        "电表红龙": {
+          "2": 27,
+          "1": 19
+        },
+        "亡灵 - 溢出": {
+          "1": 6,
+          "2": 1,
+          "0": 1
+        },
+        "野兽 - 戈德林": {
+          "1": 13,
+          "3": 2
+        },
+        "龙 - 虚空幼龙": {
+          "1": 3,
+          "3": 2
+        },
+        "全种族光牙流": {
+          "1": 1
+        }
+      },
+      "from_legacy": {}
+    },
+    "comparison_to_24983": {
+      "paired_n": 3000,
+      "previous": {
+        "protected": 16369,
+        "max_anchor_distance_permille": 33,
+        "duel_checked": 1284,
+        "special_protected": 2577,
+        "budget": 19,
+        "freeze": 0,
+        "pending": 10,
+        "reach12": 2473
+      },
+      "current": {
+        "protected": 16753,
+        "max_anchor_distance_permille": 31,
+        "special_protected": 2691,
+        "duel_checked": 1241,
+        "budget": 13,
+        "freeze": 0,
+        "pending": 32,
+        "reach12": 2482
+      },
+      "delta_95": {
+        "rank": [
+          0.033666666666666664,
+          -0.058719991799835156,
+          0.12605332513316847
+        ],
+        "win": [
+          -0.018666666666666668,
+          -0.035843060457686496,
+          -0.001490272875646844
+        ],
+        "top2": [
+          -0.014666666666666666,
+          -0.03605484733388832,
+          0.00672151400055499
+        ],
+        "bottom2": [
+          -0.011666666666666667,
+          -0.027193197960583216,
+          0.0038598646272498816
+        ]
+      }
+    }
+  },
+  "startup": {
+    "start": "2026-12-09T10:35:28+08:00",
+    "job": 1289907,
+    "gpu": "NVIDIA H100 NVL",
+    "node": "xgpi2",
+    "from_iteration": 25449,
+    "through_iteration": 25562,
+    "games": 28928,
+    "lobbies": 126,
+    "optimizer_states": 127,
+    "optimizer_steps": 4402,
+    "rng_restored": true,
+    "next_seed": "3722587467006543872",
+    "mean_kl": 0.0024148660900691165,
+    "max_kl": 0.003273765620935768,
+    "turn_limit_replacements": 0
+  },
+  "storage": {
+    "measured_by": "du -x -B1 on home directory, not server quota service",
+    "before_bytes": 469228032512,
+    "after_bytes": 437902098944,
+    "project_before_bytes": 312980234752,
+    "project_after_bytes": 281654301184,
+    "archived_bytes_unchanged": 137942402048,
+    "reference_gb_from_user": 500,
+    "deleted_files": 62979,
+    "reclaimed_bytes": 31384680448,
+    "old_debug_cache_bytes": 26736652288,
+    "benchmark_scratch_bytes": 4648028160,
+    "receipt": "reclaimed.tsv",
+    "receipt_sha256": "5af33b2d8e3c544a2c9ac2a7379d149e5016572a7d91e29351c27ba83595fe87",
+    "jobs": [
+      1289886,
+      1289904,
+      1289919,
+      1289926,
+      1289927
+    ],
+    "frozen_manifest_recheck": true,
+    "additional_cleanup": {
+      "archive": {
+        "removed": 554,
+        "released_bytes": 76853249024,
+        "sha256": "982d7af327c0cca7760019796f9a4ab27f486d4c40f82bd20fdad7add9a00206",
+        "protected_sha256": "7c49be02d330dda7f10b3203d4bfaadbfddf32aacd1f1a81987262001a39cc05",
+        "protected_files": 74
+      },
+      "recent": {
+        "removed": 291,
+        "released_bytes": 61352446464,
+        "sha256": "880d72b17f63828a0709b6085615d050f0b45787dfaddb84fc7d964837e45fec",
+        "protected_sha256": "6a8fb6cdb043f6232a17be08641a9ed383809fb62c4988725a8cab17c37d3d5f",
+        "protected_files": 54
+      }
+    },
+    "additional_reclaimed_bytes": 138205695488,
+    "total_reclaimed_bytes": 169590375936,
+    "final_home_bytes": 300119572480,
+    "final_project_bytes": 220728759296,
+    "final_archive_bytes": 61085417472,
+    "net_reduction_bytes": 169108460032,
+    "cleanup_jobs": [
+      1290022,
+      1290104,
+      1290175,
+      1290185,
+      1290186
+    ]
+  }
+}

@@ -332,6 +332,8 @@ impl Game {
             warband_board_only: false,
             warband_freeze_ghost: false,
             warband_ghost_death_turn: 0,
+            replay_undead: None,
+            replay_beast: None,
             warband_pending_chains: 0,
             warband_handoff: None,
             continued_boards: Vec::new(),
@@ -495,6 +497,7 @@ impl Game {
         for h in pl.hand.iter_mut() {
             if let Item::Minion(m) = &mut h.item {
                 expire_temp(m);
+                m.activations = 0;
             }
             if !h.held {
                 h.locked = h.locked.saturating_sub(1);
@@ -1100,7 +1103,27 @@ impl Game {
                     }, |(board, tier)| (board.to_vec(), tier));
                     let ghost_id = self.eliminated.last().copied();
                     self.ghost_player = ghost_id;
-                    let out = self.simulate_combat(a, None, Some(ghost));
+                    // Use a temporary owner for Avenge hand references and Reborn.
+                    // Restore the dead seat, including its hand and entry aura, after each fight.
+                    let aura = ghost_id.and_then(|p| {
+                        let u = self.replay_undead.map_or(0, |v| v[p]);
+                        let (ba, bh) = self.replay_beast.map_or((0, 0), |v| v[p]);
+                        (u > 0 || ba > 0 || bh > 0).then_some((p, u, ba, bh))
+                    });
+                    let out = if let Some((dead, u, ba, bh)) = aura.filter(|_| override_ghost.is_none()) {
+                        let saved = self.players[dead].clone();
+                        self.players[dead].board = ghost.0;
+                        self.players[dead].tier = ghost.1;
+                        self.players[dead].stats.undead_atk = u;
+                        self.players[dead].stats.beast_bonus_atk = ba;
+                        self.players[dead].stats.beast_bonus_hp = bh;
+                        self.players[dead].hand.clear();
+                        let result = self.simulate_combat(a, Some(dead), None);
+                        self.players[dead] = saved;
+                        result
+                    } else {
+                        self.simulate_combat(a, None, Some(ghost))
+                    };
                     // The combat takes the ghost's identity for itself; afterwards the ghost is
                     // still this player's last opponent (`last_fought`) and the warband this player
                     // saw.

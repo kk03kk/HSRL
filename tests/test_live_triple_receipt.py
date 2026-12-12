@@ -1140,7 +1140,7 @@ def test_direct_retry_retires_only_complete_unchanged_no_submit_and_rejects_wron
     now[0]=.60
     assert controller.recover_direct_miss(current)
     assert controller.pending is None
-    assert controller.action_retries[controller.direct_action_key(buy,prior)] == (1, now[0] + .5)
+    assert controller.action_retries[controller.direct_action_key(buy,prior)] == now[0] + .20
 
 
 def test_first_local_submission_is_not_replaced_by_the_next_action(monkeypatch,tmp_path):
@@ -1217,7 +1217,9 @@ def test_discover_retry_waits_for_request_proof_and_keeps_all_model_options(monk
         assert controller.tick(before)=='waiting_for_action_retry'
         if attempt==3:
             assert controller.tick(dict(before,client=single_choice_client(13)))=='dry_run'
-        now[0]+=(.5,1.,2.)[attempt-1]+.01
+        now[0]+=.19
+        assert controller.tick(before)=='waiting_for_action_retry'
+        now[0]+=.02
         assert controller.tick(before)=='dry_run'
 
 
@@ -1263,7 +1265,7 @@ def test_unknown_input_can_expire_only_at_a_proven_new_recruit(monkeypatch,tmp_p
     assert controller.poll_pending(after,live_tail_current=lambda:True) == 'waiting_receipt_overdue_no_resend'
     after['client']['interaction']=None
     # A parsed observation by itself never suffices for retirement.
-    now[0]=119.
+    now[0]=245.
     assert controller.poll_pending(after,live_tail_current=lambda:False) == 'waiting_receipt_overdue_no_resend'
     assert controller.pending is not None
     assert not list(tmp_path.glob('expired-turn-inputs/*.json'))
@@ -1379,7 +1381,7 @@ def test_direct_target_retries_the_same_selection_only_without_a_submission(monk
     now=[.6]
     controller=Controller(SimpleNamespace(direct_dispatch=True),SimpleNamespace(plan=lambda d,s:[d.binding.target]),
                           None,tmp_path,practical=True,clock=lambda:now[0])
-    controller.direct_target=(selected,original,0,1)
+    controller.direct_target=(selected,original,0)
     monkeypatch.setattr('legacy_client.live.controller.bind_actions',lambda s:(target,))
     monkeypatch.setattr('legacy_client.live.controller.execution_stamp',lambda s:s['visual']['aimed_at'])
     controller._fresh=lambda snapshot,guard,binding:snapshot
@@ -1395,7 +1397,9 @@ def test_direct_target_retries_the_same_selection_only_without_a_submission(monk
     assert controller.retry_direct_target(original,complete,parent,None)
     assert not controller.retry_direct_target(original,complete,parent,None)
     assert clicks==[21]
-    now[0]+=1.01
+    now[0]+=.19
+    assert not controller.retry_direct_target(original,complete,parent,None)
+    now[0]+=.02
     assert not controller.retry_direct_target(late,complete,parent,None)
     assert controller.retry_direct_target(original,complete,parent,None)
     assert clicks==[21,21]
@@ -1426,7 +1430,7 @@ def test_t10_other_hand_play_waits_for_actual_server_resolution(monkeypatch,tmp_
     retry.pending=(decision,before,0.)
     retry.target_sent=True
     retry.direct_released=0.
-    retry.direct_target=(None,before,0.,1)
+    retry.direct_target=(None,before,0.)
     for visual in ({},{'local_targeting_arrow':True}):
         assert not retry.recover_direct_miss(dict(before,visual=visual))
     idle=dict(before,visual={'local_targeting_arrow':False})

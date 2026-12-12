@@ -42,6 +42,18 @@ class FocusUnavailable(Blocked):
     def __init__(self,message,*,details=None):
         super().__init__(message);self.details=details or {}
 
+def is_hero_draft(data):
+    """A recruit-phase choice may also offer HERO entities (Barov's wager)."""
+    cards = data.get('choices', ())
+    if not cards or not all(card.get('card_type') == 'HERO' for card in cards):
+        return False
+    request = (data.get('interaction') or {}).get('choice_type')
+    if request is not None:
+        return request == 'MULLIGAN'
+    # Older snapshots omitted the request type. Restrict this fallback to opening.
+    return data.get('turn') in (None, 0)
+
+
 def digest(obj):
     return hashlib.sha256(json.dumps(obj,sort_keys=True,separators=(',',':'),ensure_ascii=False).encode()).hexdigest()
 
@@ -95,7 +107,7 @@ def decision_semantics(snapshot):
         return {k:card.get(k) for k in ('entity_id','card_id','card_type','controller','zone','position','is_local')}
     preview=snapshot.get('target_preview')
     turn=data.get('turn')
-    if turn is None and data.get('choices') and all(c['card_type']=='HERO' for c in data['choices']):turn=0
+    if turn is None and is_hero_draft(data):turn=0
     result=dict(game_id=snapshot['game_id'],build=snapshot.get('build',data.get('build')),
         view=snapshot['view'],phase=data.get('phase'),turn=turn,
         gates={k:data.get(k) for k in ('mode','local_player_id','ready','warnings','options_pending','client_task_list')},
@@ -129,7 +141,7 @@ def execution_semantics(snapshot):
         return {k:card.get(k) for k in ('entity_id','card_id','card_type','controller','zone','position','is_local')}
     preview=snapshot.get('target_preview')
     turn=data.get('turn')
-    if turn is None and data.get('choices') and all(c['card_type']=='HERO' for c in data['choices']):turn=0
+    if turn is None and is_hero_draft(data):turn=0
     view=snapshot.get('view') or {}
     return dict(game_id=snapshot['game_id'],build=snapshot.get('build',data.get('build')),
         phase=data.get('phase'),turn=turn,pending=view.get('pending'),pending_source=view.get('pending_source'),

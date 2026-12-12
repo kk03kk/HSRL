@@ -1,6 +1,7 @@
 """Evidence-only context enrichment. Missing engine counters are explicit blockers."""
 import copy
 from .contracts import Blocked
+from .combat_archive import project_opening
 from .projection import banked_refresh_count,number,ordered_hero_powers
 
 def context_facts(reader,data,card_info,*,lobby_races=None,supplied=None):
@@ -83,7 +84,7 @@ def context_facts(reader,data,card_info,*,lobby_races=None,supplied=None):
                 last=(p==reader.last_opponent and isinstance(data.get('turn'),int)
                       and str(data['turn'] - 1)==reader._encounter_recorded_turn),
                 next=p==number(own,'NEXT_OPPONENT_PLAYER_ID'),
-                seen_board=copy.deepcopy(reader.seen_boards.get(p,[]))))
+                seen_board=project_opening(reader.seen_boards.get(p, ()), card_info)))
             seen_turn = reader.encounter_turns.get(p)
             if seen_turn is not None and isinstance(data.get('turn'), int) and 0 < seen_turn <= data['turn']:
                 opponents[-1]['encounter_age'] = data['turn'] - seen_turn
@@ -95,6 +96,19 @@ def context_facts(reader,data,card_info,*,lobby_races=None,supplied=None):
     trinkets=[c['card_id'] for c in data['controls'] if c['card_type']=='BATTLEGROUND_TRINKET' and c.get('tags',{}).get('IS_CURRENT_TRINKET')=='1']
     if number(game,'BACON_TRINKETS_ACTIVE')==0: view['trinkets']=[];g['trinket_count']=0
     elif trinkets: view['trinkets']=trinkets;g['trinket_count']=len(trinkets)
+    # Marin/Buttons can turn a hero-power entity into a trinket even when
+    # the global trinket event is off. A single equipped item has no ordering ambiguity.
+    equipped = [c for c in data['controls'] if c.get('controller') == pid and c.get('zone') == 'PLAY'
+                and c['card_type'] == 'BATTLEGROUND_TRINKET']
+    granted = getattr(state.entities.get(equipped[0]['entity_id']), 'trinket_granting_power', None) if len(equipped) == 1 else None
+    if (granted and equipped[0]['tags'].get('BACON_TRINKET') == '1'
+            and card_info.get(equipped[0]['card_id'], {}).get('kind') in ('trinket_lesser', 'trinket_greater')):
+        view['trinkets'] = [equipped[0]['card_id']]
+        g['trinket_count'] = 1
+        provenance['trinkets'] = 'owned_play_trinket_and_catalogue'
+        slot = number(equipped[0]['tags'], 'ADDITIONAL_HERO_POWER_INDEX')
+        if slot in (0, 1):
+            provenance['trinket_granting_power'] = (slot, granted)
     if str(data.get('build',state.build))=='255790' and reader.history_complete:
         # Two permanent placeholders become selected trinkets via CHANGE_ENTITY.
         # Both have ZONE_POSITION=0, so retain their witnessed creation slots.
@@ -118,8 +132,19 @@ def context_facts(reader,data,card_info,*,lobby_races=None,supplied=None):
             view['trinkets']=[slots[i] for i in (0,1) if slots[i] is not None]
             g['trinket_count']=len(view['trinkets']);provenance['trinkets']='complete_history_placeholder_slots_and_CHANGE_ENTITY'
     if number(game,'BACON_QUESTS_ACTIVE')==0:view['quests']=[]
-    secret=[e.card_id for e in state.entities.values() if number(e.tags,'CONTROLLER')==pid
-            and e.tags.get('ZONE')=='SECRET' and e.card_id and e not in sigils]
+    secret_zone = [e for e in state.entities.values() if number(e.tags,'CONTROLLER')==pid
+                   and e.tags.get('ZONE')=='SECRET' and e.card_id and e not in sigils]
+    quests = [e for e in secret_zone if card_info.get(e.card_id, {}).get('kind') == 'quest']
+    if len(quests) == 1:
+        quest = quests[0]
+        reward = state.entities.get(number(quest.tags, 'TAG_SCRIPT_DATA_ENT_1'))
+        goal, progress = (number(quest.tags, key) for key in ('QUEST_PROGRESS_TOTAL', 'QUEST_PROGRESS'))
+        if (reward and number(reward.tags, 'CONTROLLER') == pid
+                and card_info.get(reward.card_id, {}).get('kind') == 'quest_reward'
+                and goal is not None and progress is not None and 0 <= progress < goal):
+            view['quests'] = [dict(card_id=quest.card_id, reward=reward.card_id, goal=goal, progress=progress)]
+            provenance['quests'] = 'owned_active_quest_and_linked_reward'
+    secret=[e.card_id for e in secret_zone if card_info.get(e.card_id, {}).get('kind') not in ('quest', 'quest_reward')]
     if any(number(e.tags,'CONTROLLER')==pid and e.tags.get('ZONE')=='7' for e in state.entities.values()):
         view.setdefault('unknown',[]).append('secrets.numeric_zone_mapping')
     view['secrets']=secret

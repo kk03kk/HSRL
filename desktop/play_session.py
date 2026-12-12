@@ -30,7 +30,7 @@ def load_engine():
         spec = importlib.util.spec_from_file_location("_core", binary, loader=loader)
         engine = importlib.util.module_from_spec(spec)
         loader.exec_module(engine)
-        if engine.build_info()[0] != deployment.release["engine"] or engine.server_rules_version() != RULES:
+        if engine.build_info()[0] != deployment.release["engine"] or not engine.server_rules_version().startswith("37.2"):
             raise ValueError("练习场引擎与正式模型合同不一致")
         return engine
     candidates = (

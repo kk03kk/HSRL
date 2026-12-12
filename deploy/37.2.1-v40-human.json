@@ -1,0 +1,1130 @@
+{
+  "date": "2026-12-09",
+  "status": "evaluated-only",
+  "artifacts": "artifacts/audits/37.2.1-v40-human-prx1oYXc/final",
+  "registered_contract": "release.json",
+  "engine": "430e0e6c83f59e4e",
+  "runtime": "artifacts/audits/37.2.1-v40-human-prx1oYXc/runtime",
+  "native_sha256": "6ebc511a303a71dbcf603f5467e7bf65853d42d7d117671ba3b18e3bf71ae5d2",
+  "wheel_sha256": "a74257225408e81b313fa493bf642773a3d5c66eb28868dec494a4bb2afede4f",
+  "train_sha256": "4e8797b5873e922f183a0d2b1b761d258b82e9b20cf3760b5e69e4b9ec7ad170",
+  "holdout_sha256": "a999f3d1a8653afb7c8eed735dc7ab932fe6fa446c4aec90833b9a72ea7619e4",
+  "pool_manifest_sha256": "bb46c185665402bd61649d8648bd3cb41c3c2830040e6ec3d7db7a986825afe4",
+  "evidence_sha256": "24a4bad6ddc92e77067c2b7093d5028ede48cd4d8276e19f26ecb27e7367483b",
+  "iteration": 24983,
+  "policy_sha256": "eb99b6fdfcdb92a4ebc7e377daebeb325dc5a90167ad2470418cc4462449a87a",
+  "checkpoint_sha256": "3b09147806b8d7f753f630b66c781ef1078467cdb8df98e134e8fa754309791e",
+  "source": {
+    "observed": "2026-12-09T01:20:09.281913+00:00",
+    "metadata": 830,
+    "games": 826,
+    "new": 224,
+    "lobbies": 242,
+    "totals": {
+      "view": 10400,
+      "opponent": 9809,
+      "combined": 20209
+    },
+    "excluded": {
+      "non_hsrl_lobby": 1,
+      "different_build_or_mode": 2,
+      "duplicate_lobby_seed": 1
+    },
+    "checks": {
+      "damage_series_aligned": 826,
+      "turn_corrected_from_outer_field": 2542,
+      "probable_ghost_pairs": 591,
+      "lobby_conflict_frames": 69,
+      "ambiguous_combat_turns_excluded": 4
+    },
+    "failed": [],
+    "hashes": {
+      "metadata-258741.json": "dc551b83dc15e3bb0616f5da83c5d02683fc4533827b791113e63a80b6ce92fc",
+      "feed.json": "dee548ed09bf82c7a3c5754d63278a52e8ed643697e0dc084e9583580328c3e3"
+    }
+  },
+  "course": {
+    "seven_allowed": 877,
+    "nine_allowed": 1007,
+    "draw": 5,
+    "weights": [
+      1,
+      0
+    ],
+    "scheme": "seven-only-v33",
+    "salt": 3605073
+  },
+  "evaluation": {
+    "games": 3000,
+    "shard_size": 30,
+    "lobbies": 21,
+    "greedy": true,
+    "inference": "CPU BF16 greedy, 8 threads, 30-game dynamic batch",
+    "score_weights": [
+      1.0,
+      0.7142857142857143,
+      0.42857142857142855,
+      0.14285714285714285,
+      -0.14285714285714285,
+      -0.42857142857142855,
+      -0.7142857142857143,
+      -1.0
+    ],
+    "seeds": "seeds.json",
+    "seeds_sha256": "535689b01ebf91f6eaf0bc2f898a17295fe045805b7e71b5397e130256360293",
+    "score_definition": "(9 - 2 * rank) / 7",
+    "seed_manifest": "seeds.json",
+    "seed_manifest_sha256": "535689b01ebf91f6eaf0bc2f898a17295fe045805b7e71b5397e130256360293",
+    "course_size": 7
+  },
+  "jobs": {
+    "wheel": 1289586,
+    "tests": 1289600,
+    "profile": 1289611,
+    "combat": 1289612,
+    "fit": 1289620,
+    "refit": 1289652,
+    "pilot_eval": 1289661,
+    "balance": 1289683,
+    "build": 1289684,
+    "audit": 1289685,
+    "verify": 1289686,
+    "eval": 1289687,
+    "comparison": 1289688,
+    "ablation": 1289692,
+    "tails": 1289707,
+    "hash_check": 1289733,
+    "stages": 1289735
+  },
+  "counts": {
+    "train": 14126,
+    "holdout": 14131
+  },
+  "origins": {
+    "train": 411,
+    "holdout": 412
+  },
+  "overlap": 0,
+  "cross": [
+    {
+      "t": 1,
+      "n": 960,
+      "train_score": 0.4088541666666667
+    },
+    {
+      "t": 2,
+      "n": 1152,
+      "train_score": 0.4539930555555556
+    },
+    {
+      "t": 3,
+      "n": 12864,
+      "train_score": 0.4867070895522388
+    },
+    {
+      "t": 4,
+      "n": 15360,
+      "train_score": 0.49765625
+    },
+    {
+      "t": 5,
+      "n": 15360,
+      "train_score": 0.4923502604166667
+    },
+    {
+      "t": 6,
+      "n": 15360,
+      "train_score": 0.50888671875
+    },
+    {
+      "t": 7,
+      "n": 15360,
+      "train_score": 0.5361653645833333
+    },
+    {
+      "t": 8,
+      "n": 15360,
+      "train_score": 0.50087890625
+    },
+    {
+      "t": 9,
+      "n": 15360,
+      "train_score": 0.5005208333333333
+    },
+    {
+      "t": 10,
+      "n": 15360,
+      "train_score": 0.5026692708333333
+    },
+    {
+      "t": 11,
+      "n": 15360,
+      "train_score": 0.50380859375
+    },
+    {
+      "t": 12,
+      "n": 15360,
+      "train_score": 0.50224609375
+    },
+    {
+      "t": 13,
+      "n": 15360,
+      "train_score": 0.511328125
+    },
+    {
+      "t": 14,
+      "n": 14400,
+      "train_score": 0.5070833333333333
+    },
+    {
+      "t": 15,
+      "n": 5472,
+      "train_score": 0.4978983918128655
+    },
+    {
+      "t": 16,
+      "n": 5760,
+      "train_score": 0.5063368055555556
+    },
+    {
+      "t": 17,
+      "n": 5760,
+      "train_score": 0.4951388888888889
+    },
+    {
+      "t": 18,
+      "n": 5760,
+      "train_score": 0.48506944444444444
+    },
+    {
+      "t": 19,
+      "n": 5760,
+      "train_score": 0.5026041666666666
+    },
+    {
+      "t": 20,
+      "n": 5760,
+      "train_score": 0.49947916666666664
+    },
+    {
+      "t": 25,
+      "n": 5760,
+      "train_score": 0.5061631944444445
+    },
+    {
+      "t": 30,
+      "n": 5760,
+      "train_score": 0.4840277777777778
+    },
+    {
+      "t": 50,
+      "n": 5760,
+      "train_score": 0.4990451388888889
+    },
+    {
+      "t": 75,
+      "n": 5760,
+      "train_score": 0.4903645833333333
+    },
+    {
+      "t": 100,
+      "n": 5760,
+      "train_score": 0.4981770833333333
+    }
+  ],
+  "effects": {
+    "taunt_ds": {
+      "n": 30662,
+      "base": 18788.5,
+      "removed": 18843.5
+    },
+    "wind": {
+      "n": 36512,
+      "base": 22288.5,
+      "removed": 22172.5
+    },
+    "high_ud": {
+      "n": 4262,
+      "base": 2530.0,
+      "removed": 1488.0
+    },
+    "reborn3": {
+      "n": 21108,
+      "base": 12620.0,
+      "removed": 11545.0
+    },
+    "titus": {
+      "n": 21390,
+      "base": 12548.5,
+      "removed": 12047.5
+    },
+    "tough": {
+      "n": 7740,
+      "base": 4925.0,
+      "removed": 4699.0
+    },
+    "queen": {
+      "n": 11238,
+      "base": 7043.5,
+      "removed": 6510.0
+    },
+    "hammer": {
+      "n": 1582,
+      "base": 882.5,
+      "removed": 638.0
+    },
+    "multi_venom": {
+      "n": 6492,
+      "base": 4109.5,
+      "removed": 3506.5
+    },
+    "shield5": {
+      "n": 6978,
+      "base": 4282.5,
+      "removed": 2753.0
+    },
+    "first": {
+      "n": 4540,
+      "base": 2912.5,
+      "removed": 2813.5
+    }
+  },
+  "comparison": {
+    "stats": {
+      "protected": 16700,
+      "max_anchor_distance_permille": 30,
+      "duel_checked": 1176,
+      "special_protected": 2627,
+      "budget": 13,
+      "freeze": 0,
+      "finales": 1176
+    },
+    "encounters": {
+      "1": {
+        "stack": 2587,
+        "n": 3000,
+        "ghost": 0,
+        "wins": 1053,
+        "shield": 275,
+        "wind": 275
+      },
+      "2": {
+        "stack": 2887,
+        "n": 3000,
+        "ghost": 0,
+        "wins": 1251,
+        "shield": 215,
+        "wind": 215
+      },
+      "3": {
+        "stack": 1241,
+        "n": 3000,
+        "ghost": 0,
+        "wins": 1455,
+        "tough": 37,
+        "shield": 13,
+        "venom": 7
+      },
+      "4": {
+        "n": 3000,
+        "ghost": 0,
+        "wins": 1404,
+        "venom": 71,
+        "shield": 725,
+        "stack": 399,
+        "dr3": 41,
+        "wind": 206,
+        "taunt_ds": 115,
+        "golden2": 9,
+        "wide": 51,
+        "tough": 81,
+        "undead": 46,
+        "token_ud": 24,
+        "cleave": 9,
+        "taunt3": 18
+      },
+      "5": {
+        "venom": 101,
+        "wide": 512,
+        "n": 3000,
+        "ghost": 0,
+        "wins": 1557,
+        "shield": 898,
+        "wind": 324,
+        "taunt_ds": 164,
+        "dr3": 126,
+        "stack": 174,
+        "taunt3": 47,
+        "shield3": 23,
+        "undead": 78,
+        "token_ud": 53,
+        "tough": 174,
+        "steal": 7,
+        "golden2": 33,
+        "multi_venom": 15,
+        "cleave": 35,
+        "reborn3": 14,
+        "hammer": 6,
+        "shot": 9,
+        "first": 9
+      },
+      "6": {
+        "n": 3000,
+        "ghost": 0,
+        "wins": 1804,
+        "wide": 1464,
+        "shield": 1019,
+        "tough": 229,
+        "wind": 359,
+        "stack": 98,
+        "dr3": 254,
+        "titus": 19,
+        "taunt_ds": 246,
+        "golden2": 99,
+        "shield3": 62,
+        "cleave": 37,
+        "venom": 159,
+        "multi_venom": 19,
+        "poison3": 10,
+        "undead": 150,
+        "token_ud": 81,
+        "shot": 30,
+        "taunt3": 111,
+        "reborn3": 76,
+        "first": 21,
+        "steal": 24,
+        "shield5": 7,
+        "hammer": 5
+      },
+      "7": {
+        "wide": 1904,
+        "n": 2999,
+        "ghost": 0,
+        "wins": 1979,
+        "wind": 455,
+        "taunt3": 161,
+        "shield": 1089,
+        "dr3": 515,
+        "undead": 196,
+        "taunt_ds": 339,
+        "tough": 229,
+        "stack": 145,
+        "leeroy": 15,
+        "venom": 168,
+        "token_ud": 122,
+        "reborn3": 175,
+        "multi_venom": 18,
+        "titus": 78,
+        "cleave": 39,
+        "hammer": 21,
+        "shield3": 75,
+        "shot": 38,
+        "first": 22,
+        "queen": 10,
+        "golden2": 172,
+        "steal": 25
+      },
+      "8": {
+        "dr3": 550,
+        "wide": 2247,
+        "n": 2988,
+        "ghost": 3,
+        "wins": 1900,
+        "shield": 1069,
+        "hammer": 49,
+        "golden2": 306,
+        "stack": 153,
+        "titus": 167,
+        "undead": 220,
+        "token_ud": 143,
+        "reborn3": 173,
+        "shot": 52,
+        "venom": 244,
+        "wind": 564,
+        "first": 34,
+        "taunt3": 201,
+        "tough": 248,
+        "taunt_ds": 406,
+        "steal": 42,
+        "shield3": 136,
+        "shield5": 30,
+        "queen": 46,
+        "multi_venom": 12,
+        "poison3": 8,
+        "leeroy": 23,
+        "cleave": 12
+      },
+      "9": {
+        "shield": 1113,
+        "taunt_ds": 491,
+        "n": 2927,
+        "ghost": 62,
+        "wins": 2154,
+        "venom": 345,
+        "multi_venom": 27,
+        "wide": 2446,
+        "tough": 156,
+        "wind": 668,
+        "golden2": 483,
+        "dr3": 612,
+        "undead": 284,
+        "token_ud": 143,
+        "cleave": 89,
+        "shield3": 216,
+        "reborn3": 264,
+        "taunt3": 216,
+        "shield5": 32,
+        "titus": 274,
+        "stack": 137,
+        "queen": 85,
+        "hammer": 35,
+        "steal": 6,
+        "shot": 13,
+        "first": 13,
+        "leeroy": 41,
+        "high_ud": 21,
+        "fullshield": 7
+      },
+      "10": {
+        "shield": 1106,
+        "wide": 2384,
+        "n": 2858,
+        "ghost": 213,
+        "wins": 1901,
+        "golden2": 726,
+        "stack": 172,
+        "reborn3": 342,
+        "dr3": 652,
+        "undead": 279,
+        "token_ud": 118,
+        "venom": 407,
+        "taunt_ds": 581,
+        "taunt3": 316,
+        "shield3": 269,
+        "titus": 422,
+        "wind": 729,
+        "queen": 109,
+        "multi_venom": 28,
+        "tough": 196,
+        "high_ud": 32,
+        "cleave": 56,
+        "steal": 37,
+        "shield5": 58,
+        "fullshield": 11,
+        "leeroy": 61,
+        "shot": 23,
+        "hammer": 19,
+        "first": 14
+      },
+      "11": {
+        "shield": 1171,
+        "shield3": 322,
+        "wide": 2301,
+        "golden2": 1038,
+        "n": 2731,
+        "ghost": 230,
+        "wins": 1436,
+        "shield5": 65,
+        "taunt_ds": 675,
+        "taunt3": 398,
+        "queen": 126,
+        "venom": 403,
+        "reborn3": 388,
+        "wind": 801,
+        "hammer": 43,
+        "dr3": 669,
+        "titus": 475,
+        "stack": 217,
+        "undead": 326,
+        "token_ud": 141,
+        "high_ud": 59,
+        "tough": 169,
+        "leeroy": 41,
+        "cleave": 54,
+        "shot": 47,
+        "first": 41,
+        "multi_venom": 77,
+        "steal": 12,
+        "fullshield": 6,
+        "poison3": 7
+      },
+      "12": {
+        "titus": 456,
+        "wide": 2075,
+        "undead": 300,
+        "golden2": 1205,
+        "n": 2434,
+        "ghost": 272,
+        "wins": 904,
+        "reborn3": 434,
+        "dr3": 559,
+        "shield": 1086,
+        "wind": 756,
+        "tough": 137,
+        "taunt_ds": 677,
+        "taunt3": 455,
+        "shot": 81,
+        "queen": 162,
+        "venom": 464,
+        "shield3": 373,
+        "token_ud": 120,
+        "stack": 219,
+        "leeroy": 77,
+        "first": 74,
+        "steal": 27,
+        "multi_venom": 65,
+        "high_ud": 81,
+        "cleave": 51,
+        "hammer": 48,
+        "shield5": 122,
+        "poison3": 7,
+        "tech": 3,
+        "fullshield": 15
+      },
+      "13": {
+        "wide": 1641,
+        "golden2": 1150,
+        "n": 1941,
+        "ghost": 280,
+        "wins": 583,
+        "shield": 968,
+        "stack": 174,
+        "taunt_ds": 578,
+        "reborn3": 409,
+        "wind": 672,
+        "shot": 96,
+        "first": 96,
+        "dr3": 488,
+        "titus": 403,
+        "shield3": 332,
+        "taunt3": 379,
+        "undead": 272,
+        "queen": 190,
+        "venom": 462,
+        "high_ud": 73,
+        "leeroy": 135,
+        "tough": 154,
+        "shield5": 126,
+        "multi_venom": 108,
+        "poison3": 20,
+        "fullshield": 24,
+        "cleave": 58,
+        "token_ud": 93,
+        "hammer": 27,
+        "steal": 54,
+        "tech": 12
+      },
+      "14": {
+        "wide": 1097,
+        "golden2": 851,
+        "n": 1297,
+        "ghost": 229,
+        "wins": 435,
+        "tough": 129,
+        "queen": 174,
+        "leeroy": 100,
+        "steal": 63,
+        "venom": 387,
+        "multi_venom": 96,
+        "tech": 14,
+        "shield": 648,
+        "shield3": 253,
+        "taunt_ds": 415,
+        "taunt3": 270,
+        "reborn3": 260,
+        "wind": 521,
+        "dr3": 324,
+        "hammer": 14,
+        "shield5": 130,
+        "undead": 184,
+        "titus": 263,
+        "shot": 78,
+        "first": 66,
+        "fullshield": 33,
+        "stack": 137,
+        "cleave": 16,
+        "high_ud": 53,
+        "token_ud": 75,
+        "poison3": 25
+      },
+      "15": {
+        "shot": 109,
+        "first": 81,
+        "venom": 252,
+        "shield": 384,
+        "wind": 312,
+        "wide": 552,
+        "taunt_ds": 187,
+        "taunt3": 163,
+        "golden2": 480,
+        "n": 730,
+        "ghost": 125,
+        "wins": 298,
+        "queen": 95,
+        "multi_venom": 55,
+        "dr3": 188,
+        "titus": 164,
+        "leeroy": 151,
+        "steal": 59,
+        "reborn3": 116,
+        "undead": 83,
+        "high_ud": 45,
+        "tough": 72,
+        "stack": 113,
+        "shield3": 113,
+        "shield5": 66,
+        "token_ud": 35,
+        "tech": 26,
+        "cleave": 27,
+        "fullshield": 5,
+        "poison3": 3,
+        "hammer": 2
+      },
+      "16": {
+        "wide": 284,
+        "n": 379,
+        "ghost": 44,
+        "wins": 177,
+        "dr3": 68,
+        "titus": 67,
+        "undead": 33,
+        "token_ud": 18,
+        "golden2": 204,
+        "leeroy": 68,
+        "venom": 111,
+        "shield": 175,
+        "wind": 120,
+        "stack": 74,
+        "multi_venom": 13,
+        "poison3": 3,
+        "shield3": 76,
+        "taunt_ds": 93,
+        "shot": 65,
+        "first": 51,
+        "shield5": 46,
+        "fullshield": 23,
+        "reborn3": 81,
+        "taunt3": 56,
+        "tough": 16,
+        "queen": 31,
+        "steal": 26,
+        "tech": 14,
+        "high_ud": 20,
+        "cleave": 3
+      },
+      "17": {
+        "queen": 25,
+        "venom": 40,
+        "wide": 129,
+        "golden2": 102,
+        "n": 151,
+        "ghost": 10,
+        "wins": 73,
+        "shot": 25,
+        "first": 14,
+        "multi_venom": 5,
+        "poison3": 2,
+        "shield": 48,
+        "shield3": 6,
+        "shield5": 2,
+        "wind": 47,
+        "taunt_ds": 20,
+        "taunt3": 27,
+        "tough": 9,
+        "leeroy": 20,
+        "reborn3": 22,
+        "dr3": 23,
+        "titus": 39,
+        "undead": 26,
+        "steal": 6,
+        "token_ud": 19,
+        "cleave": 1,
+        "stack": 18,
+        "high_ud": 3,
+        "tech": 5
+      },
+      "18": {
+        "titus": 11,
+        "wide": 31,
+        "golden2": 24,
+        "n": 48,
+        "ghost": 1,
+        "wins": 29,
+        "shield": 21,
+        "reborn3": 6,
+        "dr3": 11,
+        "undead": 1,
+        "high_ud": 1,
+        "leeroy": 7,
+        "venom": 12,
+        "shot": 9,
+        "first": 7,
+        "wind": 16,
+        "queen": 2,
+        "stack": 6,
+        "steal": 2,
+        "multi_venom": 1,
+        "taunt_ds": 3,
+        "taunt3": 5,
+        "cleave": 1,
+        "tough": 1
+      },
+      "19": {
+        "titus": 2,
+        "wide": 8,
+        "golden2": 5,
+        "n": 9,
+        "ghost": 0,
+        "wins": 3,
+        "dr3": 4,
+        "leeroy": 2,
+        "venom": 4,
+        "shield": 5,
+        "shield3": 4,
+        "shield5": 3,
+        "reborn3": 3,
+        "wind": 5,
+        "taunt_ds": 4,
+        "taunt3": 3,
+        "shot": 1,
+        "first": 1,
+        "fullshield": 1,
+        "stack": 2,
+        "queen": 1
+      },
+      "20": {
+        "shield": 2,
+        "wind": 2,
+        "wide": 2,
+        "golden2": 2,
+        "n": 2,
+        "ghost": 1,
+        "wins": 1,
+        "shot": 1,
+        "first": 1,
+        "venom": 1,
+        "shield3": 1,
+        "shield5": 1,
+        "fullshield": 1,
+        "reborn3": 1,
+        "taunt_ds": 1,
+        "taunt3": 1,
+        "stack": 1
+      },
+      "21": {
+        "leeroy": 1,
+        "venom": 1,
+        "shield": 1,
+        "shield3": 1,
+        "shield5": 1,
+        "reborn3": 1,
+        "dr3": 1,
+        "wind": 1,
+        "wide": 1,
+        "taunt_ds": 1,
+        "n": 1,
+        "ghost": 0,
+        "wins": 0
+      }
+    },
+    "paired": {
+      "v32": {
+        "rank": [
+          0.8563333333333333,
+          0.7701505685867497,
+          0.9425160980799169
+        ],
+        "top2": [
+          -0.17966666666666667,
+          -0.20203844965200707,
+          -0.15729488368132627
+        ],
+        "win": [
+          -0.07233333333333333,
+          -0.09083052412325246,
+          -0.053836142543414206
+        ],
+        "bottom2": [
+          0.06733333333333333,
+          0.05377698655618584,
+          0.08088968011048081
+        ],
+        "techwin": [
+          -0.05433333333333333,
+          -0.06909221534331567,
+          -0.039574451323351
+        ],
+        "otherwin": [
+          -0.018,
+          -0.030688024637024074,
+          -0.005311975362975924
+        ]
+      },
+      "v33": {
+        "rank": [
+          0.8633333333333333,
+          0.7772425546212962,
+          0.9494241120453704
+        ],
+        "top2": [
+          -0.19166666666666668,
+          -0.21457251283948015,
+          -0.16876082049385321
+        ],
+        "win": [
+          -0.04666666666666667,
+          -0.06455555578107355,
+          -0.028777777552259777
+        ],
+        "bottom2": [
+          0.07433333333333333,
+          0.0611599689168011,
+          0.08750669774986557
+        ],
+        "techwin": [
+          -0.027,
+          -0.040935534986365964,
+          -0.013064465013634036
+        ],
+        "otherwin": [
+          -0.019666666666666666,
+          -0.03243539750470443,
+          -0.0068979358286289025
+        ]
+      },
+      "shot": {
+        "rank": [
+          0.751,
+          0.6652644996364674,
+          0.8367355003635326
+        ],
+        "top2": [
+          -0.15133333333333332,
+          -0.17418788742216615,
+          -0.1284787792445005
+        ],
+        "win": [
+          -0.008,
+          -0.02491150959248395,
+          0.008911509592483949
+        ],
+        "bottom2": [
+          0.074,
+          0.06074346197949912,
+          0.08725653802050087
+        ],
+        "techwin": [
+          -0.008333333333333333,
+          -0.02144770385158093,
+          0.004781037184914265
+        ],
+        "otherwin": [
+          0.0003333333333333333,
+          -0.011374040920635518,
+          0.012040707587302184
+        ]
+      }
+    }
+  },
+  "summary": {
+    "iteration": 24983,
+    "panel": "panel",
+    "policy_sha256": "eb99b6fdfcdb92a4ebc7e377daebeb325dc5a90167ad2470418cc4462449a87a",
+    "mean_rank": 3.917333333333333,
+    "score": 0.16647619047619047,
+    "bank_sha256": "a999f3d1a8653afb7c8eed735dc7ab932fe6fa446c4aec90833b9a72ea7619e4",
+    "seed_manifest": "535689b01ebf91f6eaf0bc2f898a17295fe045805b7e71b5397e130256360293",
+    "source_sha256": "921899f960cad79a4b1bc7ff2b96234af35002a8d6ffd74dd8a1774576f03836",
+    "classifier_sha256": "c46f65c33e7cae00c8be467d22056b56679fbc3b09188c71355f967beafa1e81",
+    "ranks": [
+      403,
+      366,
+      604,
+      538,
+      433,
+      288,
+      184,
+      184
+    ],
+    "comps": {
+      "亡灵 - 溢出": {
+        "games": 10,
+        "top2": 1,
+        "wins": 0
+      },
+      "恶魔 - 手速强化酒馆": {
+        "games": 0,
+        "top2": 0,
+        "wins": 0
+      },
+      "鱼人 - 手速": {
+        "games": 126,
+        "top2": 19,
+        "wins": 10
+      },
+      "野兽 - 戈德林": {
+        "games": 14,
+        "top2": 5,
+        "wins": 3
+      },
+      "野猪人 - 关键词/回合结束": {
+        "games": 1,
+        "top2": 1,
+        "wins": 1
+      },
+      "龙 - 虚空幼龙": {
+        "games": 11,
+        "top2": 2,
+        "wins": 0
+      },
+      "畸变怪 - 软泥怪": {
+        "games": 23,
+        "top2": 2,
+        "wins": 2
+      },
+      "茶壶": {
+        "games": 293,
+        "top2": 78,
+        "wins": 33
+      },
+      "龙 - 巨龙风暴": {
+        "games": 1,
+        "top2": 0,
+        "wins": 0
+      },
+      "海盗 - 手速悬赏令": {
+        "games": 105,
+        "top2": 19,
+        "wins": 11
+      },
+      "电表红龙": {
+        "games": 98,
+        "top2": 28,
+        "wins": 11
+      },
+      "全种族光牙流": {
+        "games": 4,
+        "top2": 3,
+        "wins": 0
+      },
+      "机械 - 圣盾": {
+        "games": 0,
+        "top2": 0,
+        "wins": 0
+      },
+      "彩鳞龙回合末成长": {
+        "games": 299,
+        "top2": 90,
+        "wins": 50
+      },
+      "钩尾施法成长": {
+        "games": 386,
+        "top2": 14,
+        "wins": 5
+      },
+      "独行团出牌成长": {
+        "games": 452,
+        "top2": 112,
+        "wins": 43
+      },
+      "硬锤磁力": {
+        "games": 1,
+        "top2": 0,
+        "wins": 0
+      },
+      "诗心龙战斗留存": {
+        "games": 6,
+        "top2": 2,
+        "wins": 1
+      },
+      "暮光截击飞龙回合末": {
+        "games": 142,
+        "top2": 12,
+        "wins": 5
+      },
+      "招潮者法术鱼人": {
+        "games": 21,
+        "top2": 4,
+        "wins": 2
+      },
+      "船长施法海盗": {
+        "games": 29,
+        "top2": 5,
+        "wins": 4
+      },
+      "时空鱼人画家回合末": {
+        "games": 0,
+        "top2": 0,
+        "wins": 0
+      },
+      "痛苦汇集者自伤身材": {
+        "games": 0,
+        "top2": 0,
+        "wins": 0
+      },
+      "战斗针对混编": {
+        "games": 851,
+        "top2": 368,
+        "wins": 222
+      },
+      "未成型": {
+        "games": 127,
+        "top2": 4,
+        "wins": 0
+      },
+      "终局快照待核": {
+        "games": 0,
+        "top2": 0,
+        "wins": 0
+      }
+    },
+    "guide_grades": {
+      "茶壶": {
+        "1": 275,
+        "3": 12,
+        "2": 6
+      },
+      "鱼人 - 手速": {
+        "1": 113,
+        "2": 13
+      },
+      "海盗 - 手速悬赏令": {
+        "3": 25,
+        "0": 44,
+        "2": 36
+      },
+      "电表红龙": {
+        "1": 45,
+        "2": 53
+      },
+      "野兽 - 戈德林": {
+        "1": 14
+      },
+      "畸变怪 - 软泥怪": {
+        "1": 11,
+        "2": 10,
+        "0": 2
+      },
+      "龙 - 虚空幼龙": {
+        "2": 3,
+        "3": 3,
+        "1": 5
+      },
+      "亡灵 - 溢出": {
+        "2": 2,
+        "1": 6,
+        "0": 2
+      },
+      "野猪人 - 关键词/回合结束": {
+        "2": 1
+      },
+      "全种族光牙流": {
+        "1": 4
+      },
+      "龙 - 巨龙风暴": {
+        "2": 1
+      }
+    },
+    "from_legacy": {}
+  }
+}

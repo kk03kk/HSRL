@@ -87,7 +87,8 @@ pub fn scripts() -> Vec<(&'static str, Script)> {
                 deathrattle: Some(|c, me| {
                     let hand = hand_stats(c, me.side);
                     if let Some(&(hid, _, _)) = c.g.rng.pick(&hand) {
-                        c.buff(hid, 7 * me.g(), 7 * me.g());
+                        let k = if crate::config::SEASON15 { 10 } else { 7 };
+                        c.buff(hid, k * me.g(), k * me.g());
                         c.summon_from_hand(me.side, hid, me.pos);
                     }
                 }),
@@ -133,8 +134,9 @@ pub fn scripts() -> Vec<(&'static str, Script)> {
                         _ => false,
                     };
                     if hit {
+                        let k = if crate::config::SEASON15 { 6 } else { 3 };
                         for t in c.friendly_where(me.side, |m| m.is(Races::MECH)) {
-                            c.buff(t, 3 * me.g(), 3 * me.g());
+                            c.buff(t, k * me.g(), k * me.g());
                         }
                     }
                 }),
@@ -175,7 +177,8 @@ pub fn scripts() -> Vec<(&'static str, Script)> {
                         && *killer == me.eid
                         && let Some(&(hid, _, _)) = hand_stats(c, me.side).first()
                     {
-                        c.buff(hid, 4 * me.g(), 4 * me.g());
+                        let k = if crate::config::SEASON15 { 6 } else { 4 };
+                        c.buff(hid, k * me.g(), k * me.g());
                     }
                 }),
                 listens: ev::KILLED,
@@ -352,8 +355,9 @@ pub fn scripts() -> Vec<(&'static str, Script)> {
                     {
                         let mut all = c.friendly(me.side);
                         all.extend(hand_stats(c, me.side).into_iter().map(|x| x.0));
+                        let (a, h) = if crate::config::SEASON15 { (3, 2) } else { (2, 2) };
                         for t in all {
-                            c.buff(t, 2 * me.g(), 2 * me.g());
+                            c.buff(t, a * me.g(), h * me.g());
                         }
                     }
                 }),

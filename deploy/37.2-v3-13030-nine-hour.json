@@ -126,6 +126,74 @@
       "complete_batches": 985,
       "games": 252160,
       "role": "intermediate endpoint; primary comparison remains seg3 vs 13030"
+    },
+    "seg2": {
+      "from_iteration": 14015,
+      "iteration": 15003,
+      "next_game_seed": "3722587467003840768",
+      "checkpoint_sha256": "fa32471f5d159a4698d70d1341a85bd59dd9e1875317dcaef348107d14c76abe",
+      "policy_sha256": "e87da740c0c0f9baf3305b017e7581603f24b8c806558442d365784bc4536cb1",
+      "checkpoint": "seg2/training/latest.pt",
+      "policy": "seg2/final-policy.pt",
+      "endpoint": "seg2/endpoint.json",
+      "endpoint_sha256": "4095337171ef146533d02943e8924191f13bb4492aa00cff6c7497488a1cd933",
+      "paired": "seg2/paired-results.json",
+      "paired_sha256": "dc9949dc3f2557663af8a423fb5152de531ccf8d856eced616398e0e6c914ba1",
+      "paired_vs": 13030,
+      "delta": 0.02763333333333333,
+      "ci95": [
+        0.0026791694574681848,
+        0.052731591448931116
+      ],
+      "complete_batches": 988,
+      "games": 252928,
+      "role": "intermediate endpoint"
+    },
+    "seg3": {
+      "from_iteration": 15003,
+      "iteration": 16023,
+      "next_game_seed": "3722587467004101888",
+      "checkpoint_sha256": "781cf137eb829a021d478d2cfbb69f0de6faa19e51c2bd7e39a4451ccc75db48",
+      "policy_sha256": "53b4ef4cbc06097d8da073ac4b73c6c2ef9acc7fa34758e6cfd30a58eeff5207",
+      "checkpoint": "seg3/training/latest.pt",
+      "policy": "seg3/final-policy.pt",
+      "endpoint": "seg3/endpoint.json",
+      "endpoint_sha256": "ae48866abfa90f374e9bdd5d30ec7d544194a61f38914ae50b8d8d9941c20b85",
+      "paired": "seg3/paired-results.json",
+      "paired_sha256": "97642e54aa4f12dabe255187cc8d3283c3dc8acdc151c4687066c70ff447d840",
+      "paired_vs": 13030,
+      "delta": 0.0332,
+      "ci95": [
+        0.007741286863270775,
+        0.0591910555738244
+      ],
+      "complete_batches": 1020,
+      "games": 261120,
+      "role": "prespecified nine-hour endpoint; selected for Windows"
+    }
+  },
+  "status": "completed",
+  "result": {
+    "endpoint_iteration": 16023,
+    "checkpoint": "seg3/training/latest.pt",
+    "policy": "seg3/final-policy.pt",
+    "checkpoint_sha256": "781cf137eb829a021d478d2cfbb69f0de6faa19e51c2bd7e39a4451ccc75db48",
+    "policy_sha256": "53b4ef4cbc06097d8da073ac4b73c6c2ef9acc7fa34758e6cfd30a58eeff5207",
+    "completed_at": "2026-12-07T23:19:04+08:00",
+    "next_game_seed": "3722587467004101888",
+    "total_games": 766208,
+    "paired_vs": 13030,
+    "delta": 0.0332,
+    "ci95": [
+      0.007741286863270775,
+      0.0591910555738244
+    ],
+    "vs_15003": {
+      "delta": 0.005566666666666665,
+      "ci95": [
+        -0.01850473612990528,
+        0.029615384615384616
+      ]
     }
   }
 }

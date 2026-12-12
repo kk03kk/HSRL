@@ -377,8 +377,13 @@ def _paid_activation_exhausted(binding, old, post, changes):
 
 
 def _free_activation_consumed(binding, old, post, changes):
-    # A single-use activation is consumed even if its guess gives no reward.
-    if binding.kind!='activate' or binding.target is not None or binding.sub_option_id is not None:
+    # A single-use activation is consumed even if its guess gives no reward,
+    # and can also target a card (e.g. Slip-Slop targeting a tavern spell in hand).
+    if binding.kind!='activate' or binding.sub_option_id is not None:
+        return False
+    if (binding.target is not None and not any(
+            eid==binding.source and tag=='CARD_TARGET' and str(value)==str(binding.target)
+            for eid,tag,_,value in changes)):
         return False
     owner=old['local_player_id']
     source=next((c for c in old.get('board',()) if c['entity_id']==binding.source and c.get('controller')==owner),None)
@@ -446,7 +451,7 @@ def settled_activation(decision,old,new,receipt,previous_options=()):
     if s.get('option_id')!=b.option_id:
         from .actions import plain_power_options
         legal={o['id'] for o in plain_power_options(previous_options,b.source) if o.get('error')=='NONE'}
-        if (b.kind!='activate' or b.target is not None or b.sub_option_id is not None
+        if (b.kind!='activate' or b.sub_option_id is not None
                 or not {b.option_id,s.get('option_id')}<=legal
                 or s.get('position')!=0):
             return False

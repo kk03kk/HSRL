@@ -269,3 +269,31 @@ def test_pointer_skips_idle_corner_for_next_click_and_respects_held_mouse():
     native.u.GetAsyncKeyState = lambda k: 0x8000 if k == 1 else 0
     assert not native._neutral("game",(0,0,101,101))
     assert (0,(96,91)) not in events
+
+
+@pytest.mark.parametrize("free_margin", [True, False])
+def test_hero_click_leaves_hover_when_default_corner_is_occluded(free_margin):
+    from legacy_client.live.timing import RAPID
+    from legacy_client.live.windows import NativeBackend
+
+    native = NativeBackend.__new__(NativeBackend)
+    native.window = lambda: SimpleNamespace(hwnd=1, rect=(0,0,101,101), token=lambda: "game")
+    allowed = {(40,39), (4,91)} if free_margin else {(40,39)}
+    native.u = SimpleNamespace(GetAsyncKeyState=lambda _: 0, GetAncestor=lambda hwnd,_: hwnd,
+                               WindowFromPoint=lambda p: 1 if (p.x,p.y) in allowed else 2)
+    native.optional_pointer_park = True
+    native.deferred_park = None
+    native.clock = lambda: 2.
+    native.pointer_ready_at = 0.
+    native.sleep = lambda _: None
+    native.timing = RAPID
+    native.stopped = lambda: False
+    native._check = lambda _: None
+    events = []
+    native._event = lambda flags, point=None, *a, **kw: events.append((flags,point))
+    native.execute([("click",(.4,.39)), ("move_pointer",(.96,.91))],
+                   dict(visual=dict(window_token="game",phase="hero",hero_choice_hit=(.4,.39))))
+    native.clock = lambda: 3.
+    native.service_pointer()
+    assert [flags for flags,_ in events if flags] == [2,4]
+    assert events[-1] == ((0,(4,91)) if free_margin else (4,None))

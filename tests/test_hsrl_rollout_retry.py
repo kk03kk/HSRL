@@ -23,9 +23,10 @@ def failure(seed=FAILED_SEED, *, truncations=0):
     )
 
 
-def replay(collect, capture_rng=lambda: None, restore_rng=lambda _: None):
+def replay(collect, capture_rng=lambda: None, restore_rng=lambda _: None, **options):
     return sample_with_turn_limit_replacement(
         collect, BATCH_START, GAMES, TRAINING_START, SPARE_START, capture_rng, restore_rng,
+        **options,
     )
 
 
@@ -96,4 +97,81 @@ def test_persistent_t100_is_bounded():
 
     with pytest.raises(RuntimeError, match="turn_limit=true"):
         replay(collect)
+    assert attempts == [0, 1, 2, 3, 4]
+
+
+def combat_failure(seed=FAILED_SEED):
+    return RuntimeError(
+        f"seed {seed} seat {seed % 8} turn 12: invalid terminal game; turn_limit=false "
+        "combat_truncations=1 recruit_truncations=0 placements=[0, 0, 0, 0, 0, 6, 7, 8]"
+    )
+
+
+def test_combat_cutoff_uses_the_same_seat_spare_and_restores_rng():
+    rng = ["before"]
+    seen = []
+
+    def restore(saved):
+        rng[:] = saved
+
+    def collect(groups, attempt):
+        assert rng == ["before"]
+        rng[0] = "sampled"
+        if attempt == 0:
+            assert groups is None
+            raise combat_failure()
+        seeds = groups[0]
+        seen.extend(seeds)
+        return "clean", {"terminal_events": GAMES, "seed_range": [BATCH_START, BATCH_START + GAMES]}
+
+    batch, stats = replay(
+        collect, lambda: tuple(rng), restore, allow_combat_cutoff=True,
+    )
+    spare = SPARE_START + (FAILED_SEED - TRAINING_START) * 32 + FAILED_SEED % 8
+    assert seen == [spare if n == FAILED_SEED else n for n in range(BATCH_START, BATCH_START + GAMES)]
+    assert batch == "clean" and rng == ["sampled"]
+    assert stats["terminal_events"] == GAMES and stats["turn_limit_replacements"] == []
+    assert stats["combat_cutoff_replacements"] == [
+        dict(logical_seed=FAILED_SEED, rejected_seed=FAILED_SEED, replacement_seed=spare,
+             turn=12, seat=FAILED_SEED % 8),
+    ]
+
+
+@pytest.mark.parametrize("old,new", [
+    ("recruit_truncations=0", "recruit_truncations=1"),
+    ("combat_truncations=1", "combat_truncations=2"),
+    ("[0, 0, 0, 0, 0, 6, 7, 8]", "[0, 0, 0, 0, 0, 6, 6, 8]"),
+])
+def test_combat_retry_does_not_hide_unrelated_failures(old, new):
+    exc = RuntimeError(str(combat_failure()).replace(old, new))
+
+    def collect(groups, attempt):
+        assert attempt == 0
+        raise exc
+
+    with pytest.raises(RuntimeError) as caught:
+        replay(collect, allow_combat_cutoff=True)
+    assert caught.value is exc
+
+
+def test_combat_retry_remains_opt_in():
+    def collect(groups, attempt):
+        assert attempt == 0
+        raise combat_failure()
+
+    with pytest.raises(RuntimeError, match="combat_truncations=1"):
+        replay(collect)
+
+
+def test_mixed_cutoffs_share_retry_budget():
+    attempts = []
+
+    def collect(groups, attempt):
+        attempts.append(attempt)
+        seeds = groups[0] if groups else list(range(BATCH_START, BATCH_START + GAMES))
+        seed = seeds[FAILED_SEED - BATCH_START]
+        raise failure(seed) if attempt % 2 else combat_failure(seed)
+
+    with pytest.raises(RuntimeError, match="combat_truncations=1"):
+        replay(collect, allow_combat_cutoff=True)
     assert attempts == [0, 1, 2, 3, 4]

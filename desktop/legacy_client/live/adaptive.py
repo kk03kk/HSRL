@@ -5,8 +5,8 @@ server authorizations, identities, turn/playback and transaction gates stay real
 """
 import copy
 from . import encoding as O
-from .contracts import Blocked
-from .projection import Projector,number,RACE_IDS,ordered_hero_powers,hand_item_evidence,magnetic_sources
+from .contracts import is_hero_draft,Blocked
+from .projection import Projector,number,RACE_IDS,ordered_hero_powers,hand_item_evidence,magnetic_sources,public_hand_lock
 from .facts import context_facts
 from .choice_ui import plain_discovery
 from .lifecycle import server_single_request
@@ -67,7 +67,7 @@ class AdaptiveProjector(Projector):
         data=dict(data);est={}
         def estimate(path,value,reason):est[path]=dict(value=value,reason=reason);return value
         choices=data.get('choices',[])
-        hero_choice=bool(choices) and all(c['card_type']=='HERO' for c in choices)
+        hero_choice=is_hero_draft(data)
         # Resource tags need not exist during the initial hero selection.
         if hero_choice:
             if data['gold'] is None:data['gold']=estimate('global.gold',0,'hero-selection pre-recruit baseline')
@@ -93,7 +93,7 @@ class AdaptiveProjector(Projector):
                             ('trinkets',[]),('deity',None),('opponents',[None]*7)]:
             if key not in v:v[key]=estimate(key,default,'not reconstructed from current public evidence')
         if reader.combat_seen:
-            estimate('opponents.seen_board',None,'unavailable pre-combat memory; unseen slots remain empty')
+            estimate('opponents.seen_board',None,'only verified opening copies included; private counters and absent keywords use defaults')
         g['alive']=sum(bool(o and o['alive']) for o in v['opponents'])+1 if any(v['opponents']) else 8
         g['trinket_count']=len(v['trinkets']);g['deity_present']=int(v['deity'] is not None)
         modules=magnetic_sources(data.get('controls',()),data['local_player_id'])
@@ -114,6 +114,8 @@ class AdaptiveProjector(Projector):
                                   if k not in t})
                 def put(tag,value,reason):
                     if tag not in t and tag not in patch:patch[tag]=str(estimate(f'{z}.{i}.{tag}',value,reason))
+                if z=='hand' and c['card_type']=='MINION' and public_hand_lock(c):
+                    put('MODEL_LOCKED_TURNS',1,'client confirms hand minion is locked; exact duration unknown')
                 for tag in ('MODEL_LOCKED_TURNS','MODEL_TEMPORARY','MODEL_COMBINED','MODEL_DOOMED_THIS_TURN',
                             'MODEL_KEPT_FROM_LAST_TURN','MODEL_DARKMOON_TICKET','MODEL_LINKED_GROUP','MODEL_SPELL_DATA'):
                     put(tag,0,'missing private item state; neutral approximation')
@@ -137,7 +139,7 @@ class AdaptiveProjector(Projector):
                 entity_tags[str(c['entity_id'])]=patch
         for i,c in enumerate(ordered_hero_powers(data)):
             g[f'power{i}_price']=number(c['tags'],'INTERACTABLE_OBJECT_COST',number(c['tags'],'COST',
-                self.info.get(c['card_id'],{}).get('cost',0)))
+                0 if c['card_id'] == 'TB_BaconShop_HP_104' else self.info.get(c['card_id'],{}).get('cost',0)))
         if choices:
             if hero_choice:kind=1
             elif all(c['card_type']=='HERO_POWER' for c in choices):kind=5
@@ -150,6 +152,13 @@ class AdaptiveProjector(Projector):
         # Some inference-only quantities are derived late by the strict projector.
         # Every remaining imputation is recorded rather than called exact.
         view=result['view']
+        if view['pending'] == 7:
+            for i, row in enumerate(view['choices']):
+                if row['card_id'] is None:
+                    estimate(f'choices.{i}.card_id', None, 'linked quest reward unavailable')
+                if row['cost'] is None:
+                    row['cost'] = estimate(f'choices.{i}.cost', 0, 'offered quest goal unavailable')
+                    view['unknown'].remove(f'choices.{i}.cost')
         source=view.get('pending_source')
         if (source and source not in self.trained_cards and view['pending']==2 and plain_discovery(data)
                 and server_single_request(data) and all(c['card_id'] in self.trained_cards for c in choices)):

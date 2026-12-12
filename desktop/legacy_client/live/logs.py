@@ -1,12 +1,27 @@
 """Incremental byte logs, complete lines only, explicit reset/session boundaries."""
 import datetime as dt
 from functools import lru_cache
+import mmap
 import os
 from pathlib import Path
 import re
 import time
 from .contracts import Blocked
 from .legacy_protocol.power import PowerState
+
+# The client can end a spectator game and remain in spectator mode.
+SPECTATOR_BANNER = re.compile(rb'=== ((?:Begin|Start|End) Spectat(?:ing(?: [^=\r\n]+)?|or (?:Game|Mode))) ===')
+
+
+def spectating_before_game(path, offset):
+    """A latest-game seek skips the spectator banner preceding CREATE_GAME."""
+    if not offset:
+        return False
+    with path.open('rb') as stream, mmap.mmap(stream.fileno(), 0, access=mmap.ACCESS_READ) as raw:
+        last = None
+        for match in SPECTATOR_BANNER.finditer(raw, 0, offset):
+            last = match[1]
+    return last is not None and last != b'End Spectator Mode'
 
 class RawState(PowerState):
     options_position=0
@@ -80,18 +95,26 @@ class LogReader:
         self.market_debits={}
         self.active_send=None
         self.awaiting_debit=None
-        self.encounter_turns={};self._encounter_recorded_turn=None
+        self.encounter_turns={};self._encounter_recorded_turn=None;self._opening_copy=None;self._attacked_turn=None
         self.connection='unknown'
         self.network=None
         self.created_at=None
-        self.spectating=False
+        self.spectator_state=None
         self.start_latest=False;self.game_offset=0
         self.last_complete_poll_at=None
         self._observation=None
         self.public_observation=None
+    @property
+    def spectating(self):
+        return self.spectator_state == 'watching'
+
     def feed(self,line,source='power',anchor=None):
         self._observation=None
-        if 'Spectating' in line or 'Spectator Game' in line:self.spectating=True
+        if source == 'power' and ' Spectat' in line:
+            marker = SPECTATOR_BANNER.search(line.encode('utf-8'))
+            if marker:
+                self.spectator_state = 'left' if marker[1] == b'End Spectator Mode' else 'watching'
+                self.history_complete = False
         if source=='network':
             if self.start_latest:
                 from network_lifecycle import NetworkLifecycle
@@ -106,8 +129,6 @@ class LogReader:
             elif 'GameMgr.OnGameSetup()' in line and self.connection!='disconnected':
                 self.connection='connected'
             return
-        if 'CREATE_GAME' in line and ('GameState.' in line or source=='power'):
-            self.history_complete=True
         track_spend = ('GameState.DebugPrintPower()' in line and 'TAG_CHANGE' in line
                        and 'tag=NUM_RESOURCES_SPENT_THIS_GAME ' in line)
         if track_spend:
@@ -119,6 +140,9 @@ class LogReader:
         old_used = int(debit_player.tags.get('RESOURCES_USED', 0)) if debit_player else None
         self.state.feed(line,source=source)
         if self._generation!=self.state.generation:
+            if self.spectator_state == 'left':
+                self.spectator_state = None
+            self.history_complete = not self.spectating
             self.created_at=line_time(line,anchor if anchor is not None else time.time())
             self.state.options_position=0
             self.state.options_turn=None
@@ -129,7 +153,7 @@ class LogReader:
             self.choice_sends.clear()
             self.market_debits.clear()
             self.active_send=self.awaiting_debit=None
-            self.encounter_turns={};self._encounter_recorded_turn=None
+            self.encounter_turns={};self._encounter_recorded_turn=None;self._opening_copy=None;self._attacked_turn=None
         if source=='power' and 'GameState.DebugPrintPower()' in line:
             slot=re.search(r'FULL_ENTITY - Creating ID=(\d+) CardID=BG30_Trinket_(1st|2nd)(?:\s|$)',line)
             if slot:self.trinket_slots[int(slot[1])]=0 if slot[2]=='1st' else 1
@@ -160,9 +184,16 @@ class LogReader:
                 self.active_send = None
         if game and game.tags.get('BACON_IN_COMBAT_PHASE')=='1':
             self.combat_seen=True
-            if (source=='power' and self.history_complete and not self.spectating
-                    and 'BLOCK_START BlockType=ATTACK' in line):
-                self._note_encounter()
+            if source=='power' and self.history_complete and not self.spectating and 'GameState.DebugPrintPower()' in line:
+                if 'BLOCK_START BlockType=ATTACK' in line:
+                    self._opening_copy = None
+                    owner = self.state.entities.get(self.state.players.get(self.state.local_player_id))
+                    self._attacked_turn = owner.tags.get("TURN") if owner else None
+                    self._note_encounter()
+                elif self._opening_copy is not None or line.rstrip().endswith('Entity=GameEntity tag=3452 value=1'):
+                    self._read_opening_copy(line)
+        else:
+            self._opening_copy = None
         if self.state.resolutions:
             r=self.state.resolutions[-1]
             key=(self.state.generation,r.log_position)
@@ -197,20 +228,46 @@ class LogReader:
         when=line_time(line,anchor if anchor is not None else time.time())
         if when is not None and source=='power': self.latest_time=when if self.latest_time is None else max(self.latest_time,when)
 
+    def _read_opening_copy(self, line):
+        # This client build brackets the public combat clone creation with tag 3452.
+        # Require the full batch in one round and no intervening effect block.
+        state = self.state
+        player = state.entities.get(state.players.get(state.local_player_id))
+        turn = player.tags.get('TURN') if player else None
+        if line.rstrip().endswith('Entity=GameEntity tag=3452 value=1'):
+            self._opening_copy = ((state.generation, turn), set()) if (
+                str(state.build) == '258741' and turn and turn not in (self._encounter_recorded_turn, self._attacked_turn)) else None
+            return
+        scope, created = self._opening_copy
+        if scope != (state.generation, turn) or 'BLOCK_START' in line or 'BLOCK_END' in line:
+            self._opening_copy = None
+        elif 'FULL_ENTITY - Creating ID=' in line:
+            match = re.search(r'FULL_ENTITY - Creating ID=(\d+)\b', line)
+            if match:
+                created.add(int(match[1]))
+        elif line.rstrip().endswith('Entity=GameEntity tag=3452 value=0'):
+            from .combat_archive import public_opening, opponent_alive
+            self._opening_copy = None
+            frame = public_opening(state, created)
+            if frame:
+                other = frame['opponent']
+                self.seen_boards[other] = frame['opponent_board']
+                self.encounter_turns[other] = int(turn)
+                self._encounter_recorded_turn = turn
+                self.last_opponent = other if opponent_alive(state, frame) else None
+
     def _note_encounter(self):
         state=self.state
         player=state.entities.get(state.players.get(state.local_player_id))
         turn=player.tags.get('TURN') if player else None
         if turn==self._encounter_recorded_turn or not str(turn).isdigit():return
-        from .combat_archive import combat_frame
+        from .combat_archive import combat_frame,opponent_alive
         frame=combat_frame(state)
         if frame['structural_check_passed']:
             other = frame['opponent']
+            self.seen_boards.pop(other, None)
             self.encounter_turns[other]=int(turn)
-            player = state.entities.get(state.players.get(other))
-            ghost = frame.get('opponent_ghost')
-            playing = player and player.tags.get('PLAYSTATE') in ('PLAYING', '1')
-            self.last_opponent = other if ghost == '0' or (ghost is None and playing) else None
+            self.last_opponent = other if opponent_alive(state,frame) else None
             self._encounter_recorded_turn=turn
     def poll(self):
         # A failed/partial read must revoke the previous poll's completeness.
@@ -237,8 +294,8 @@ class LogReader:
             self._observation=None
             self.tails={};self.latest_time=None;self.history_complete=False
             self.power_uses={};self.seen_boards={};self.last_opponent=None;self._generation=0;self._receipt=None;self.trinket_slots={}
-            self.combat_seen=False;self.connection='unknown';self.spectating=False
-            self.encounter_turns={};self._encounter_recorded_turn=None
+            self.combat_seen=False;self.connection='unknown';self.spectator_state=None
+            self.encounter_turns={};self._encounter_recorded_turn=None;self._opening_copy=None;self._attacked_turn=None
         all_done=True
         # Power.log already carries Options, choices and client playback. Do not
         # interleave duplicate GameState/PowerTaskList semantic projections.
@@ -254,6 +311,7 @@ class LogReader:
                 tail=Tail(path)
                 if source=='power' and self.start_latest:
                     self.game_offset=latest_game_info(path)['offset'];tail.offset=self.game_offset
+                    self.spectator_state = 'watching' if spectating_before_game(path, self.game_offset) else None
                 self.tails[name]=tail
             tail=self.tails[name]
             reset,rows,done=tail.poll()
@@ -263,9 +321,10 @@ class LogReader:
                 self.freeze_submitted_turns.clear()
                 self._observation=None
                 self.history_complete=False;self.latest_time=None
+                self.spectator_state=None
                 self._generation=0;self.power_uses={};self.seen_boards={};self.last_opponent=None
                 self._receipt=None;self.combat_seen=False;self.connection='unknown';self.caught_up=False;self.trinket_slots={}
-                self.encounter_turns={};self._encounter_recorded_turn=None
+                self.encounter_turns={};self._encounter_recorded_turn=None;self._opening_copy=None;self._attacked_turn=None
                 # Reset every cursor, not just the replaced file.
                 self.tails={};raise Blocked('log reset: full session reconstruction required')
             all_done &= done
@@ -324,7 +383,6 @@ def latest_game_info(path):
     key=(str(path.resolve()),stat.st_dev,stat.st_ino,stat.st_size,stat.st_mtime_ns)
     cached=_LATEST_CACHE.get(key)
     if cached is not None:return dict(cached)
-    import mmap
     with path.open('rb') as f:
         if not f.seek(0,2):return dict(offset=0,complete=False)
         f.seek(0)

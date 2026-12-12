@@ -82,7 +82,7 @@ fn talent_scout_can_be_played_without_a_buddy_to_target() {
 fn timewarp_costs_follow_the_published_patch() {
     for (name, cost) in [
         ("BG34_Giant_209", 2),
-        ("BG34_Giant_362", 1),
+        ("BG34_Giant_362", 2),
         ("BG34_Giant_608", 1),
         ("BG34_Giant_618", 1),
     ] {
@@ -146,7 +146,7 @@ fn timewarped_endurer_counts_the_physical_blood_gem_without_counting_nested_gems
     assert!(!b[0].has(Kw::RESILIENT));
     assert!(!b[1].has(Kw::RESILIENT));
     assert!(b[2].has(Kw::RESILIENT));
-    assert_eq!(b.iter().map(|m| m.gems).collect::<Vec<_>>(), [2, 2, 3]);
+    assert_eq!(b.iter().map(|m| m.gems).collect::<Vec<_>>(), [2, 0, 3]);
     g.with_recruit(0, |c| {
         let target = c.boards[0][1].eid;
         c.cast_spell(0, cid("BG20_GEM"), 0, target, 0);
@@ -243,7 +243,7 @@ fn stone_age_slab_only_affects_the_next_minion_after_activation() {
             g.apply(0, Action::Buy(0)).unwrap();
             let m = g.players[0].hand.last().unwrap().item.as_minion().unwrap();
             let expected = if i == 1 {
-                ((base.0 + 20) * multiplier, (base.1 + 20) * multiplier)
+                ((base.0 + 30) * multiplier, (base.1 + 30) * multiplier)
             } else {
                 base
             };

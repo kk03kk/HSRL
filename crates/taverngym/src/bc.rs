@@ -11,6 +11,8 @@ use std::sync::Arc;
 
 #[derive(Clone)]
 pub struct WarbandPlan {
+    pub fixed_lobby: Option<u16>,
+    pub lobby_masks: Option<Arc<std::collections::HashMap<u64, u16>>>,
     pub bank: Arc<Bank>,
     pub seats: usize,
     pub start: u32,
@@ -126,6 +128,7 @@ pub struct Episode {
     picks: Decisions,
     warband: Option<WarbandPlan>,
     warband_tracks: [Option<usize>; 8],
+    top_four_ranks: [Option<usize>; 8],
     warband_counts: WarbandCounts,
     stop_at_focal_placement: bool,
 }
@@ -150,7 +153,26 @@ impl Episode {
             (mixed && (offset == first || offset == second))
                 .then(|| PolicyState::new(TEACHER_POLICY))
         });
-        let mut game = Game::new(seed, RulesConfig::hsrl());
+        let mut rules = RulesConfig::hsrl();
+        let fixed = match warband.as_ref() {
+            Some(plan) => match &plan.lobby_masks {
+                Some(masks) => Some(*masks.get(&seed).ok_or("missing per-game lobby")?),
+                None => plan.fixed_lobby,
+            },
+            None => None,
+        };
+        if let Some(mask) = fixed {
+            if mask & !0x03ff != 0 || mask.count_ones() as usize != rules.lobby_races {
+                return Err(format!("invalid exact HSRL lobby mask {mask}"));
+            }
+            rules.lobby_types = crate::types::Races::NAMES.iter().enumerate()
+                .filter(|(i, _)| mask & (1u16 << i) != 0)
+                .map(|(_, name)| (*name).to_owned()).collect();
+        }
+        let mut game = Game::new(seed, rules);
+        if fixed.is_some_and(|mask| game.lobby_races.0 != mask) {
+            return Err("generated lobby differs from requested exact lobby".into());
+        }
         if capture {
             game.warband_capture = Some(Default::default());
         }
@@ -212,6 +234,7 @@ impl Episode {
             picks: Decisions::default(),
             warband,
             warband_tracks,
+            top_four_ranks: [None; 8],
             warband_counts,
             stop_at_focal_placement,
         };
@@ -334,9 +357,11 @@ impl Episode {
         let turn = game.turn;
         let curve = plan.bank.global_curve.as_ref();
         if plan.bank.boards.is_some() || curve.is_some() {
-            let finale = curve.filter(|pool| {
-                pool.finale_rank_lock() && game.alive_count() == 2 && game.players[self.seat].alive
-            });
+            let alive = game.alive_count();
+            let ranked = curve.filter(|pool| pool.finale_rank_lock());
+            let finale = ranked.filter(|_| alive == 2 && game.players[self.seat].alive);
+            let top_four = ranked.filter(|_| matches!(alive, 3 | 4));
+            let mut reserved = Vec::new();
             let mut global = curve.map(|pool| pool.draw(self.seed, turn).into_iter()).or_else(|| {
                 plan.bank.global_t12.as_ref()
                     .filter(|_| turn == crate::warband::board::GLOBAL_TURN)
@@ -347,11 +372,15 @@ impl Episode {
                 if !game.players[p].alive || !game.warband_seat(p) || game.players[p].ended_turn {
                     continue;
                 }
-                let prior = finale.and_then(|pool| {
+                let previous_frame = || {
                     let previous = self.warband_counts.installed.iter().rev()
                         .take_while(|entry| entry.turn >= turn - 1)
                         .find(|entry| entry.turn == turn - 1 && entry.seat == p)?;
-                    pool.final_board(previous.source_turn?, previous.donor)
+                    Some((previous.source_turn?, previous.donor))
+                };
+                let prior = finale.and_then(|pool| {
+                    let (t, donor) = previous_frame()?;
+                    pool.final_board(t, donor)
                 });
                 let (source_turn, donor, frame) = if let Some((pool, (previous, rank))) = finale.zip(prior) {
                     let anchor = self.warband_counts.curve_finales.first()
@@ -363,7 +392,26 @@ impl Episode {
                     });
                     choice
                 } else if let Some(draw) = &mut global {
-                    draw.next().ok_or("global board draw exhausted")?
+                    let ordinary = draw.next().ok_or("global board draw exhausted")?;
+                    if let Some(pool) = top_four {
+                        let anchor = match self.top_four_ranks[p] {
+                            Some(rank) => rank,
+                            None => {
+                                let (t, donor) = previous_frame().unwrap_or((ordinary.0, ordinary.1));
+                                let (_, rank) = pool.final_board(t, donor).ok_or("missing top-four anchor")?;
+                                self.top_four_ranks[p] = Some(rank);
+                                rank
+                            }
+                        };
+                        let key = mix(self.seed ^ (u64::from(turn) << 32) ^ p as u64);
+                        let family = previous_frame().and_then(|(t, d)| pool.final_board(t, d))
+                            .map_or(ordinary.2.family(), |(prior, _)| prior.2.family());
+                        let board = pool.draw_top_four(ordinary.0, anchor, key, &reserved, family);
+                        reserved.push((board.0, board.1));
+                        board
+                    } else {
+                        ordinary
+                    }
                 } else {
                     let id = self.warband_tracks[p].ok_or_else(|| format!("seat {p} has no fixed board track"))?;
                     let track = plan.bank.boards.as_ref().ok_or("missing fixed board bank")?.track(id);
@@ -374,7 +422,7 @@ impl Episode {
                 self.warband_counts.installed.push(InstalledWarband {
                     turn, seat: p, donor,
                     power: frame.power(),
-                    tier: Some(frame.tier), hero: game.players[p].hero.map(|card| card.0),
+                    tier: Some(frame.tier), hero: game.players[p].hero.map(|card| u32::from(card.0)),
                     source_turn: curve.map(|_| source_turn),
                 });
                 installed += 1;

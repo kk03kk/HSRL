@@ -6,6 +6,83 @@ from pathlib import Path
 import pytest
 
 
+@pytest.mark.parametrize("start_latest", [False, True])
+def test_lobby_after_spectating_requires_fresh_player_game(monkeypatch, tmp_path, start_latest):
+    root = Path(__file__).resolve().parents[1]
+    monkeypatch.syspath_prepend(str(root / "desktop"))
+    monkeypatch.syspath_prepend(str(root / "tools/live_replay"))
+    from legacy_client.live.contracts import Blocked
+    from legacy_client.live.logs import LogReader
+    from legacy_client.live.startup import lobby_context
+
+    session = tmp_path / "Logs/Hearthstone_2026_12_07_19_21_58"
+    session.mkdir(parents=True)
+    power = session / "Power.log"
+    create = "D 19:23:11.0000000 GameState.DebugPrintPower() - CREATE_GAME\n"
+    def banner(event):
+        return f"D 19:23:10.0000000 ================== {event} ==================\n"
+
+    power.write_text(banner("Begin Spectating 1st player") + create, encoding="utf-8")
+    reader = LogReader(tmp_path)
+    reader.start_latest = start_latest
+    with pytest.raises(Blocked, match="正在观战"):
+        lobby_context(reader, tmp_path)
+    assert not reader.history_complete
+    with power.open("a", encoding="utf-8") as stream:
+        stream.write(banner("End Spectator Game"))
+    with pytest.raises(Blocked, match="正在观战"):
+        lobby_context(reader, tmp_path)
+
+    with power.open("a", encoding="utf-8") as stream:
+        stream.write(banner("End Spectator Mode"))
+    lobby = lobby_context(reader, tmp_path)
+    assert lobby["power_status"] == "spectator_mode_ended"
+    assert not (lobby["active"] or lobby["completed"] or reader.history_complete)
+    with power.open("a", encoding="utf-8") as stream:
+        stream.write(create)
+    lobby_context(reader, tmp_path)
+    assert reader.history_complete and not reader.spectating
+    fresh = LogReader(tmp_path)
+    fresh.start_latest = start_latest
+    lobby_context(fresh, tmp_path)
+    assert fresh.history_complete and not fresh.spectating
+
+
+@pytest.mark.parametrize("status", ["spectator_mode_ended", "present"])
+def test_prior_input_needs_idle_newer_session_and_current_log(monkeypatch, tmp_path, status):
+    monkeypatch.syspath_prepend(str(Path(__file__).resolve().parents[1] / "desktop"))
+    from legacy_client.live.startup import prior_session_input, retire_prior_session_input
+
+    state = tmp_path / "artifacts/runs/live-state"
+    state.mkdir(parents=True)
+    pending = state / "inflight.json"
+    old_id = "Hearthstone_2026_12_07_16_16_19:game@123:1:power-1"
+    record = json.dumps({"decision": {"game_id": old_id}}).encode()
+    pending.write_bytes(record)
+    session = tmp_path / "Logs/Hearthstone_2026_12_07_19_21_58"
+    session.mkdir(parents=True)
+    power = session / "Power.log"
+    power.write_bytes(b"completed history\n")
+    stat = power.stat()
+    loading = session / "LoadingScreen.log"
+    ctx = dict(power_status=status, active=False, rebuilding=False, signature=(str(power),),
+               completed=status=="present", closed_game={"game_id": session.name + ":game@456:1:power-1"},
+               idle_power_version=(stat.st_dev, stat.st_ino, stat.st_size, stat.st_mtime_ns))
+    assert prior_session_input(tmp_path, tmp_path, ctx) is None
+    loading.write_text("LoadingScreen.OnSceneLoaded() - prevMode=HUB currMode=BACON\n")
+    assert prior_session_input(tmp_path, tmp_path, dict(ctx, active=True)) is None
+    assert prior_session_input(tmp_path, tmp_path, dict(ctx, idle_power_version=None)) is None
+    assert prior_session_input(tmp_path, tmp_path, dict(ctx, power_status="present", completed=False)) is None
+    pending.write_text(json.dumps({"decision": {"game_id": ctx["closed_game"]["game_id"]}}))
+    assert prior_session_input(tmp_path, tmp_path, ctx) is None
+    pending.write_bytes(record)
+    proof = prior_session_input(tmp_path, tmp_path, ctx)
+    assert proof["new_power"] == ("completed_game" if ctx["completed"] else "spectator_mode_ended")
+    (tmp_path / "startup").mkdir()
+    archived = retire_prior_session_input(tmp_path, tmp_path, ctx, proof, tmp_path)
+    assert archived.read_bytes() == record and not pending.exists()
+
+
 def test_slow_ocr_accepts_only_consecutive_completed_result_frames(monkeypatch):
     monkeypatch.syspath_prepend(str(Path(__file__).resolve().parents[1] / 'desktop'))
     from legacy_client.live.lobby import LobbyAction, LobbyFlow, screen_hint
@@ -104,7 +181,7 @@ def test_live_policy_bridge_uses_the_local_model_roster(monkeypatch, tmp_path):
                                     {"roster": roster})
     log = SimpleNamespace(index={}, definitions=[], deities={})
     for name, spec in roster.items():
-        policy = SimpleNamespace(name=name, engine=SimpleNamespace(OBS_FLOATS=4131))
+        policy = SimpleNamespace(name=name, engine=SimpleNamespace(OBS_FLOATS=4127))
         bridge = DesktopPolicy(policy, deployment, log)
         assert (bridge.policy_id, bridge.sha) == (name, spec["sha256"])
 
@@ -961,7 +1038,7 @@ def test_public_numeric_fields_leave_missing_counters_unset(monkeypatch):
     assert evidence["refresh_cost"] == "friendly_refresh_quote"
     assert (fields["free_refreshes"], fields["won_last"], fields["gold_next_turn"]) == (3, 0, 5)
     deity_fields = {"has_deity", "deity_attack", "deity_health"}
-    assert {"max_gold_bonus", "chronum", "hand_queue", "active_effects", "lost_last", *deity_fields}.issubset(missing)
+    assert {"max_gold_bonus", "chronum", "lost_last", *deity_fields}.issubset(missing)
 
     source.entities[9].tags.update(BACON_OLD_GOD_ATTACK="7", BACON_OLD_GOD_HEALTH="0")
     assert deity_fields.issubset(recruit_fields(source, frame)[2])

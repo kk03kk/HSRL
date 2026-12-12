@@ -1,5 +1,7 @@
 # HSRL 的 NUS 工作区
 
+日常工作目录仅用 `~/projects/HSRL` 的 main，跟踪 origin/main。旧 HSRL-3722 已固定到原提交，仅用于追溯。见[协作约定](../AGENTS.md)和[现役登记](CURRENT.md)。
+
 NUS 上的 `~/projects/HSRL` 用于编辑、构建和实验，`~/projects/HSRL-Archive` 用于历史归档。Windows 的 `D:\HSRL` 用于练习场、核对推理权重、日志回放和实机验证。Windows 的 SSH 配置提供连接。 [资产与连接核验](reports/37.2-project-organization.md)
 
 当前作业、各段实际使用的清单及只读复核命令见[运行交接](CURRENT.md#接手时先读运行状态)。

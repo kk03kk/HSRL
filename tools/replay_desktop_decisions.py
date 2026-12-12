@@ -168,9 +168,14 @@ def replay(folder, deployment, label, *, compare_head=False, audit_current_budge
                 if selected not in decision.binding.targets:
                     raise ValueError(f"Target outside the server authorization at {position}")
                 bound = replace(decision, binding=replace(decision.binding, target=selected))
-                gesture = geometry.plan(bound, snap)[0]
-                hit = geometry.locations(snap)[0]["entity:"+str(selected)]
-                if gesture[0] != "drag" or tuple(gesture[2]) != tuple(hit):
+                plan = geometry.plan(bound, snap)
+                points, _ = geometry.locations(snap)
+                hit = points["entity:"+str(selected)]
+                if decision.binding.kind == "activate":
+                    source = points["entity:"+str(decision.binding.source)]
+                    if plan != [("click", list(source)), ("click", list(hit))]:
+                        raise ValueError(f"Activation missed its source or target at {position}")
+                elif plan[0][0] != "drag" or tuple(plan[0][2]) != tuple(hit):
                     raise ValueError(f"Drag missed the chosen entity at {position}")
                 planned_targets[decision.binding.kind] += 1
             count += 1
@@ -196,7 +201,8 @@ def replay(folder, deployment, label, *, compare_head=False, audit_current_budge
                 real_source_sha256=source_sha, final_placement=archived.get("placement"), archived_match_passed=receipt.get("passed",False), decisions=count,
                 rebuilt_public_views=regenerated, same_actions=same, identical_inputs=identical,
                 verified_spell_targets=verified_targets["play"], verified_power_targets=verified_targets["hero_power"],
-                offline_targeted_drags=dict(planned_targets),
+                offline_targeted_drags={k:v for k,v in planned_targets.items() if k != "activate"},
+                offline_targeted_activations=planned_targets["activate"],
                 observed_freeze_submission_turns=sorted(reader.freeze_submitted_turns),
                 changed_logits=changed_logits, public_coverage=dict(public_coverage), turns=sorted(seen_turns,key=lambda x:x or 0), predicted_kinds=kinds)
     if compare_head:

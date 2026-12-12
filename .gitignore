@@ -51,3 +51,6 @@ guard-*.json
 
 # NUS worktrees and run artifacts
 /artifacts/
+
+# Local research workbooks and raw board exports
+/outputs/

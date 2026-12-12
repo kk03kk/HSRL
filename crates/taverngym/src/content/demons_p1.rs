@@ -120,7 +120,8 @@ pub fn scripts() -> Vec<(&'static str, Script)> {
                 on_event: Some(|c, me, e| {
                     if hero_hit(me, e).is_some() {
                         c.rewind_hero_damage(me.side);
-                        c.add_tavern_turn_bonus(me.side, me.g(), 2 * me.g());
+                        let h = if crate::config::SEASON15 { me.g() } else { 2 * me.g() };
+                        c.add_tavern_turn_bonus(me.side, me.g(), h);
                     }
                 }),
                 listens: ev::HERO_DAMAGED,
@@ -225,7 +226,7 @@ pub fn scripts() -> Vec<(&'static str, Script)> {
             Script {
                 on_event: Some(|c, me, e| {
                     if aimed_at_me(c, me, e) {
-                        let h = if crate::config::SEASON15 { me.g() } else { 2 * me.g() };
+                        let h = 2 * me.g();
                         tavern_this_game(c, me.side, me.g(), h);
                     }
                 }),

@@ -230,8 +230,8 @@ impl Bank {
     }
 
     pub fn last_turn(&self, lobby: u16, mode: Mode, seats: usize) -> Option<u32> {
-        if self.global_curve.is_some() {
-            return Some(board::HORIZON);
+        if let Some(curve) = &self.global_curve {
+            return Some(curve.horizon());
         }
         if let Some(boards) = &self.boards {
             return boards.has_sources(lobby, seats).then_some(board::HORIZON);

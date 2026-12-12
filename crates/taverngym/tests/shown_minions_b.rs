@@ -262,7 +262,11 @@ fn gold_counters_show_the_gold_left() {
     );
     assert_eq!(
         board_text(&mut g, 2).as_deref(),
-        Some("After you spend 9 Gold, get a random Bounty. (5 Gold left!)")
+        Some(if cfg!(feature = "season15") {
+            "After you spend 10 Gold, get a random Bounty. (6 Gold left!)"
+        } else {
+            "After you spend 9 Gold, get a random Bounty. (5 Gold left!)"
+        })
     );
     // 7 Gold spent: both five-Gold thresholds have fired once, with remainder 2.
     spend(&mut g, 3);
@@ -279,7 +283,11 @@ fn gold_counters_show_the_gold_left() {
     );
     assert_eq!(
         board_text(&mut g, 2).as_deref(),
-        Some("After you spend 9 Gold, get a random Bounty. (2 Gold left!)")
+        Some(if cfg!(feature = "season15") {
+            "After you spend 10 Gold, get a random Bounty. (3 Gold left!)"
+        } else {
+            "After you spend 9 Gold, get a random Bounty. (2 Gold left!)"
+        })
     );
     // The normal Escapee prints "1 turn sooner".
     set_board(&mut g, 0, &[ESCAPEE]);

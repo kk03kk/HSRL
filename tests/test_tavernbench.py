@@ -59,7 +59,7 @@ def test_the_tool_harness_plays_on_a_released_state():
     tool_ids = [p["id"] for p in prompts if p["scenario"] in TOOL_SCENARIOS]
     assert len(tool_ids) == 144 and all(i in states for i in tool_ids)
     spec = states[next(i for i in tool_ids if i.startswith("P1"))]
-    if taverngym.server_rules_version() == "37.2-hsrl":
+    if taverngym.server_rules_version().startswith("37.2"):
         with pytest.raises(ValueError, match="saved with another card table"):
             E.from_state(spec["state"])
         return

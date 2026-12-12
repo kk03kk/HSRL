@@ -145,11 +145,11 @@ pub fn picked(c: &mut Ctx, side: Side, step1: bool, card: CardId) {
 }
 
 fn assemble(c: &mut Ctx, side: Side, base: CardId, part: CardId) -> Minion {
-    let (a, b) = (c.new_minion(side, base), c.new_minion(side, part));
+    let (a, b) = (c.printed_minion(base), c.printed_minion(part));
     let mut m = c.new_minion(side, cid(CREATION));
     m.set_stats(
-        a.atk.saturating_add(b.atk),
-        a.max_hp.saturating_add(b.max_hp),
+        a.atk.saturating_add(b.atk).saturating_add(m.pbonus_atk),
+        a.max_hp.saturating_add(b.max_hp).saturating_add(m.pbonus_hp),
     );
     m.give(a.kw);
     m.give(b.kw);

@@ -11,6 +11,7 @@ def test_versions_match_card_data():
     filename, client = {
         "37.0.3": ("cards.json", "37.0.2.256589"),
         "37.2-hsrl": ("cards-37.2.json", "37.2.0.258741"),
+        "37.2.2-hsrl": ("cards-37.2.json", "37.2.2"),
     }[rules]
     card_data = SOURCE / "crates" / "taverngym" / "data" / filename
     meta = json.loads(card_data.read_text(encoding="utf-8"))["meta"]

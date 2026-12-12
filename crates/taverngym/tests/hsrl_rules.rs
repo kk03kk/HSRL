@@ -31,10 +31,19 @@ fn research_budget_allows_menus_then_only_end_turn() {
     let cap = if cfg!(feature = "season15") { 150 } else { 100 };
     assert_eq!(g.action_cap_of(0), cap);
     g.players[0].actions_this_turn = cap - 1;
-    let budget = |g: &Game| obs::observe(g, 0).floats[obs::OBS_FLOATS - 2..].to_vec();
-    assert_eq!(budget(&g), [(cap - 1) as f32 / cap as f32, 1.0 / cap as f32]);
+    let tail = if cfg!(feature = "season15") { 3 } else { 2 };
+    let budget = |g: &Game| obs::observe(g, 0).floats[obs::OBS_FLOATS - tail..].to_vec();
+    let (before_freeze, after_freeze) = if cfg!(feature = "season15") {
+        (vec![1.0 / cap as f32, 1.0, 0.0], vec![0.0, 0.0, 0.0])
+    } else {
+        (
+            vec![(cap - 1) as f32 / cap as f32, 1.0 / cap as f32],
+            vec![1.0, 0.0],
+        )
+    };
+    assert_eq!(budget(&g), before_freeze);
     g.apply(0, Action::Freeze).unwrap();
-    assert_eq!(budget(&g), [1.0, 0.0]);
+    assert_eq!(budget(&g), after_freeze);
     assert!(g.apply(0, Action::Freeze).is_err());
     assert_eq!(g.players[0].actions_this_turn, cap);
 
@@ -46,7 +55,7 @@ fn research_budget_allows_menus_then_only_end_turn() {
     assert!(g.apply(0, Action::EndTurn).is_err());
     assert_eq!(g.legal_actions(0), [Action::Choose(0).encode()]);
     g.apply(0, Action::Choose(0)).unwrap();
-    assert_eq!(budget(&g)[1], 0.0);
+    assert_eq!(budget(&g)[if cfg!(feature = "season15") { 0 } else { 1 }], 0.0);
     assert_eq!(g.legal_actions(0), [A_END]);
     g.apply(0, Action::EndTurn).unwrap();
     assert!(!g.needs_action(0));
@@ -95,7 +104,9 @@ fn freeze_quota_is_visible_in_the_mask_but_not_in_8941_features() {
     let button = Action::Freeze.encode();
     assert!(mask[button]);
     g.players[0].freezes_this_turn = 1;
-    let spent = obs::observe(&g, 0);
+    let mut spent = obs::observe(&g, 0);
+    assert_eq!(spent.floats[obs::OBS_FLOATS - 2], 0.0);
+    spent.floats[obs::OBS_FLOATS - 2] = 1.0;
     assert_eq!(unused.floats, spent.floats);
     assert_eq!(unused.cards, spent.cards);
     mask[button] = false;

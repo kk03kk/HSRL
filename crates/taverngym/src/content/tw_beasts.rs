@@ -69,7 +69,7 @@ pub fn scripts() -> Vec<(&'static str, Script)> {
             Script {
                 on_event: Some(|c, me, e| {
                     if matches!(e, Event::DeathrattleTriggered { side, .. } if *side == me.side) {
-                        let base = if crate::config::SEASON15 { (4, 3) } else { (3, 2) };
+                        let base = if crate::config::SEASON15 { (5, 4) } else { (3, 2) };
                         c.buff_perm(me.side, me.eid, base.0 * me.g(), base.1 * me.g());
                     }
                 }),
@@ -313,8 +313,9 @@ pub fn scripts() -> Vec<(&'static str, Script)> {
                         && *side == me.side
                         && races.intersects(Races::BEAST)
                     {
-                        let health = if crate::config::SEASON15 { 3 } else { 2 };
-                        c.buff_perm(me.side, me.eid, 2 * me.g(), health * me.g());
+                        let health = if crate::config::SEASON15 { 4 } else { 2 };
+                        let atk = if crate::config::SEASON15 { 3 } else { 2 };
+                        c.buff_perm(me.side, me.eid, atk * me.g(), health * me.g());
                     }
                 }),
                 listens: ev::DIED,
@@ -391,7 +392,8 @@ pub fn scripts() -> Vec<(&'static str, Script)> {
                         let k = me
                             .g()
                             .saturating_add(c.minion(me.eid).map_or(0, |m| m.counter));
-                        c.buff(*eid, k.saturating_mul(4), k.saturating_mul(3));
+                        let hp = if crate::config::SEASON15 { 4 } else { 3 };
+                        c.buff(*eid, k.saturating_mul(4), k.saturating_mul(hp));
                     }
                     Event::SpellCast { side, .. } if *side == me.side => {
                         c.counter_perm(me.side, me.eid, me.g());
@@ -402,7 +404,8 @@ pub fn scripts() -> Vec<(&'static str, Script)> {
                 // "After you summon a Beast, give it +4/+3. Improves after you cast a spell."
                 shown: Some(|_, sh| {
                     let k = sh.g().saturating_add(sh.counter());
-                    vec![k.saturating_mul(4), k.saturating_mul(3)]
+                    let hp = if crate::config::SEASON15 { 4 } else { 3 };
+                    vec![k.saturating_mul(4), k.saturating_mul(hp)]
                 }),
                 flags: flag::IMPROVES,
                 ..E

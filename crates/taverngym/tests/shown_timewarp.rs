@@ -87,23 +87,30 @@ fn jungle_king_shows_its_improved_buff() {
     // Casting a spell improves it.
     give(&mut g, 0, "BG28_810");
     play_last(&mut g, 0);
-    assert_eq!(
-        board_text(&mut g, 0).as_deref(),
-        Some("Stealth After you summon a Beast, give it +8/+6. Improves after you cast a spell.")
-    );
+    let want = if cfg!(feature = "season15") {
+        "Stealth After you summon a Beast, give it +8/+8. Improves after you cast a spell."
+    } else {
+        "Stealth After you summon a Beast, give it +8/+6. Improves after you cast a spell."
+    };
+    assert_eq!(board_text(&mut g, 0).as_deref(), Some(want));
     // The text is what the next Beast gets (a 1/1 Tabbycat).
     give(&mut g, 0, "BG_CFM_315t");
     play_last(&mut g, 0);
-    assert_eq!(stats(&g, 0)[1], (1 + 8, 1 + 6));
+    assert_eq!(stats(&g, 0)[1], if cfg!(feature = "season15") { (1 + 8, 1 + 8) } else { (1 + 8, 1 + 6) });
 
     set_board(&mut g, 0, &["BG34_PreMadeChamp_004_G"]);
     give(&mut g, 0, "BG28_810");
     play_last(&mut g, 0);
     give(&mut g, 0, "BG28_810");
     play_last(&mut g, 0);
+    let gwant = if cfg!(feature = "season15") {
+        "Stealth After you summon a Beast, give it +24/+24. Improves after you cast a spell."
+    } else {
+        "Stealth After you summon a Beast, give it +24/+18. Improves after you cast a spell."
+    };
     assert_eq!(
         board_text(&mut g, 0).as_deref(),
-        Some("Stealth After you summon a Beast, give it +24/+18. Improves after you cast a spell.")
+        Some(gwant)
     );
 }
 
@@ -339,7 +346,8 @@ fn progress_counters_show_what_is_left() {
         )
     );
     let threshold = if cfg!(feature = "season15") { 7 } else { 8 };
-    for (card, spent, buff) in [(IMPFILTRATOR, 5, 3), ("BG34_PreMadeChamp_013_G", 7, 6)] {
+    let (norm, gold) = if cfg!(feature = "season15") { (4, 8) } else { (3, 6) };
+    for (card, spent, buff) in [(IMPFILTRATOR, 5, norm), ("BG34_PreMadeChamp_013_G", 7, gold)] {
         let left = threshold - spent;
         assert_eq!(counter_text(&mut g, card, spent),
             Some(format!("After you spend {threshold} Gold, give minions in the Tavern +{buff}/+{buff} this game. ({left} Gold left!)")));
@@ -349,19 +357,20 @@ fn progress_counters_show_what_is_left() {
 #[test]
 fn improved_amounts_follow_the_counter() {
     let mut g = game(22);
+    let v = if cfg!(feature = "season15") { 33 } else { 21 };
     assert_eq!(
         counter_text(&mut g, "BG34_Giant_313_G", 1).as_deref(),
-        Some(
-            "The Tavern offers two extra Demons with +21/+21 whenever it is Refreshed. \
+        Some(format!(
+            "The Tavern offers two extra Demons with +{v}/+{v} whenever it is Refreshed. \
              (Upgrades each turn!)"
-        )
+        ).as_str())
     );
     assert_eq!(
         counter_text(&mut g, KILJAEDEN, 2).as_deref(),
-        Some(
-            "The Tavern offers two extra Demons with +21/+21 whenever it is Refreshed. \
+        Some(format!(
+            "The Tavern offers two extra Demons with +{v}/+{v} whenever it is Refreshed. \
              (Upgrades each turn!)"
-        )
+        ).as_str())
     );
     assert_eq!(
         counter_text(&mut g, PROMO_DRAKE, 2).as_deref(),

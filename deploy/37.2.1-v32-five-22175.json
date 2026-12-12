@@ -1,0 +1,172 @@
+{
+  "artifacts": "artifacts/audits/37.2.1-v32-five-i0MlQVfe",
+  "submitted": "2026-12-08",
+  "jobs": {
+    "build_and_qualification": 1287223,
+    "training": 1287234,
+    "training_integrity": 1287235
+  },
+  "hours": 3,
+  "final_evaluation": {
+    "iteration": 23088,
+    "training_games_since_parent": 233728,
+    "parent_iteration": 22175,
+    "checkpoint_sha256": "7be4da75bea854274917e9f9dabad31393e450633921d6e7d0bfe14eee18ff6c",
+    "policy_sha256": "ae932d948796b61884ba87801d15609e915108485884de7b3b103321be3ac490",
+    "next_game_seed": "3722587467005910528",
+    "artifacts": "37.2.1-v32-five-night-Z4mG6jFS-eval1",
+    "exact_five_ranks": [501,704,774,468,309,138,65,41],
+    "report": "37.2.1-v32-five-night-Z4mG6jFS-eval1/final-comps/report.md",
+    "paired": "37.2.1-v32-five-night-Z4mG6jFS-eval1/final-comps/paired.json",
+    "paired_against": [22175,22510,22823],
+    "analysis": "docs/reports/37.2.1-five-22175-23088.md"
+  },
+  "two_hour_evaluation": {
+    "iteration": 22823,
+    "training_games_since_parent": 165888,
+    "artifacts": "two-hour-dTgN6pOB",
+    "checkpoint_sha256": "4c766a7c6a9c0ec85b5d1e5e255493821c1e7d990a02d790fff9a0b9a3a4e82f",
+    "jobs": {"freeze_and_export": 1287871, "exact_five": 1287875, "final_comp_report": 1287876},
+    "paired_against": [22175,22510],
+    "exact_five_ranks": [497,684,754,503,323,138,70,31],
+    "report": "two-hour-dTgN6pOB/final-comps/report.md",
+    "paired": "two-hour-dTgN6pOB/final-comps/paired.json"
+  },
+  "midpoint_evaluation": {
+    "iteration": 22510,
+    "training_games_since_parent": 85760,
+    "artifacts": "midpoint-2yXbSmVM",
+    "checkpoint_sha256": "1891b192b12a9e3310145e636c00be39a5fb7423382b74b6f805b5dd2e6a71f7",
+    "jobs": {"freeze_and_export": 1287584, "exact_five": 1287585, "paired_readout": 1287586},
+    "reference_iteration": 22175,
+    "exact_five_ranks": [469,675,771,509,323,142,72,39],
+    "results": "midpoint-2yXbSmVM/results.json"
+  },
+  "parent_baseline_evaluation": {
+    "iteration": 22175,
+    "artifacts": "baseline-eval",
+    "natural_job": 1287250,
+    "exact_five_job": 1287251,
+    "verification_job": 1287252,
+    "lineup_readout_job": 1287273,
+    "integer_count_readout_job": 1287308,
+    "verified_results": {
+      "natural": {"games": 3000, "lobbies": 252, "ranks": [1120,670,493,267,210,103,67,70]},
+      "five": {"games": 3000, "lobbies": 1, "ranks": [496,574,657,496,386,190,130,71]},
+      "natural_vs_21801_rank_improvement": 0.033,
+      "natural_vs_21801_lobby_bootstrap_ci95": [-0.04317,0.11001]
+    },
+    "games_per_panel": 3000,
+    "seed_manifest_sha256": "535689b01ebf91f6eaf0bc2f898a17295fe045805b7e71b5397e130256360293",
+    "bank_sha256": "4136247b8b8864e35cc43876e0f683b2f5913bf674d621007535ee3f560fc241",
+    "inference": "CPU BF16 greedy, 8 threads, 30-game dynamic batch",
+    "rank_results": "baseline-eval/results.json",
+    "route_results": "baseline-eval/details.json"
+  },
+  "previous_campaign": "deploy/37.2.1-v32-19951-next.json",
+  "parent": {
+    "iteration": 22175,
+    "checkpoint": "parent.pt",
+    "sha256": "1e2eeb161442597e7414aa7a2edea0e43f062bf784b25debb85767b169902ea3",
+    "policy": "parent-policy.pt",
+    "policy_sha256": "ae88d6b67b89a29ce2ff215d550a6b995eed53d7f04274d669eab6381a814a2f",
+    "next_game_seed": "3722587467005676800"
+  },
+  "course": {
+    "fraction": 1.0,
+    "tribes": [
+      "BEAST",
+      "DRAGON",
+      "MURLOC",
+      "PIRATE",
+      "UNDEAD"
+    ],
+    "mask": 357,
+    "engine": "0f6527ba77fa16c4",
+    "endpoint_holdout_evaluations_scheduled": 1,
+    "subsequent_training_scheduled": 0
+  },
+  "overnight_continuation": {
+    "status": "Original fixed-five jobs for stages 2-4 cancelled before start. Stage 1 and its exact-five evaluation retained.",
+    "replacement": "deploy/37.2.1-v32-mixed-night.json",
+    "campaign": "artifacts/audits/37.2.1-v32-five-night-Z4mG6jFS",
+    "scheduler_manifest": "jobs.json",
+    "input_verification_job": 1287642,
+    "hours_per_segment": 3,
+    "additional_gpu_hours_reserved": 9,
+    "continuation_dependency": "afterok(previous course-health job)",
+    "endpoint_evaluation": "3000 exact-five V3.2 holdout games on CPU, paired against 22175",
+    "official_final_comp_reports": {
+      "catalog": "tools/hsrl_score/hsreplay_s15_comps.json",
+      "historical_exact_five_first_pass": {"22175": 1287684, "22510": 1287685},
+      "historical_exact_five": {"22175": 1287799, "22510": 1287800},
+      "classifier_sha256": "c46f65c33e7cae00c8be467d22056b56679fbc3b09188c71355f967beafa1e81",
+      "endpoint_jobs_in_order": [1287686,1287687,1287688,1287689],
+      "output": "Each evaluation directory: final-comps/report.md, summary.json, boards.jsonl.gz"
+    },
+    "evaluation_output": "Under initial course artifacts, <campaign-name>-eval<N>/results.json",
+    "segments": [
+      {"segment": 1, "training": 1287234, "health": 1287235, "eval_prepare": 1287632, "eval_array": 1287633, "eval_summary": 1287634},
+      {"segment": 2, "training": 1287626, "after": 1287235, "health": 1287627, "evaluation": 1287638},
+      {"segment": 3, "training": 1287628, "after": 1287627, "health": 1287629, "evaluation": 1287639},
+      {"segment": 4, "training": 1287630, "after": 1287629, "health": 1287631, "evaluation": 1287640}
+    ]
+  },
+  "contract": {
+    "train_bank_sha256": "d192eb15ff64bbaf9661406c7aa58cf7ef96e24e7a29ef317f7276f91f354c5a",
+    "reward": [
+      1.0,
+      0.7142857142857143,
+      0.42857142857142855,
+      0.14285714285714285,
+      -0.14285714285714285,
+      -0.42857142857142855,
+      -0.7142857142857143,
+      -1.0
+    ],
+    "ppo": {
+      "root": {
+        "games": 256,
+        "concurrent": 256,
+        "workers": 8,
+        "policy_batch_size": 256,
+        "precision": "bf16",
+        "minibatch": 2048,
+        "microbatch": 512,
+        "actors": 1,
+        "resident_rollout": true,
+        "bc_kl_scale": 0.0,
+        "kl_check_every": 8,
+        "snapshot_every": 97
+      },
+      "branch": {
+        "temperature": 3,
+        "continuation_lr": 1e-05,
+        "entropy": 0.003,
+        "target_kl": 0,
+        "rollback_kl": 0.03
+      },
+      "recipe": {
+        "discount": 1.0,
+        "gae_lambda": 0.997,
+        "clip": 0.2,
+        "epochs_per_rollout": 1,
+        "grad_norm": 1.0,
+        "value": 0.5,
+        "placement": 0.05,
+        "temperature": 3,
+        "entropy": 0.003,
+        "target_kl": 0,
+        "rollback_kl": 0.03
+      }
+    }
+  },
+  "receipts": [
+    "course-proof.json",
+    "resume-entry.json",
+    "continuation.json",
+    "training/iteration-22176.json",
+    "endpoint.json",
+    "course-health.json"
+  ]
+}

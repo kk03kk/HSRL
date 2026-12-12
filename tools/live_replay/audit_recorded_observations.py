@@ -11,7 +11,7 @@ import sys
 sys.path.insert(0, str(Path(__file__).resolve().parents[2] / 'desktop'))
 from legacy_client.live.logs import LogReader
 from legacy_client.live.actions import bind_actions
-from legacy_client.live.projection import linked_shop_quotes
+from legacy_client.live.projection import hand_item_evidence, linked_shop_quotes, public_hand_lock
 
 
 def audit(folder):
@@ -80,6 +80,22 @@ def audit(folder):
                     differences[field] += 1
                     examples.setdefault(field, [old['turn'], old['log_position']])
             view = snap['view']
+            for card, item in zip(actual['hand'], view['hand']):
+                if card['card_id'] != item['card_id']:
+                    continue
+                evidence = hand_item_evidence(card, actual['controls'], actual['turn'])
+                for tag, field in [('MODEL_LOCKED_TURNS','locked'), ('MODEL_HELD_GOLD','held_gold'),
+                                   ('MODEL_SPELL_DATA','spell_data')]:
+                    expected = evidence.get(tag)
+                    observed = item.get(field, 0)
+                    if expected is None:
+                        if field != 'locked' or card['card_type'] != 'MINION' or not public_hand_lock(card) or observed:
+                            continue
+                        expected = 'at least 1'
+                    if observed != expected:
+                        model_diffs['hand.'+field] += 1
+                        numeric_details.append(dict(field='hand.'+field,turn=actual['turn'],cursor=old['log_position'],
+                            entity=card['entity_id'],card=card['card_id'],raw=expected,encoded=observed))
             quotes=linked_shop_quotes({**actual,'build':old.get('build')})
             for card,feature in zip(actual['shop'],view['shop']):
                 price=quotes.get(card['entity_id'])

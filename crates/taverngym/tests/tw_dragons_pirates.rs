@@ -263,10 +263,11 @@ fn peggy_buffs_pirates_when_a_card_is_added() {
     let busker = db().get(cid(BUSKER));
     set_board(&mut g, 0, &[PEGGY, BUSKER, DEVILSAUR]);
     give(&mut g, 0, STRIKE_OIL);
-    assert_eq!(stats(&g, 0), vec![(10, 6), (busker.atk + 1, busker.hp + 1), (8, 8)]);
+    let (oa, oh, da, dh) = if cfg!(feature = "season15") { (10, 7, 2, 3) } else { (10, 6, 1, 1) };
+    assert_eq!(stats(&g, 0), vec![(oa, oh), (busker.atk + da, busker.hp + dh), (8, 8)]);
     set_board(&mut g, 0, &["BG34_Giant_327_G", BUSKER, DEVILSAUR]);
     give(&mut g, 0, STRIKE_OIL);
-    assert_eq!(stats(&g, 0), vec![(20, 12), (busker.atk + 2, busker.hp + 2), (8, 8)]);
+    assert_eq!(stats(&g, 0), vec![(2 * oa, 2 * oh), (busker.atk + 2 * da, busker.hp + 2 * dh), (8, 8)]);
 }
 
 #[test]
@@ -412,24 +413,35 @@ fn raider_buffs_pirates_after_a_tier_4_plus_card() {
     play_last(&mut g, 0);
     give(&mut g, 0, STRIKE_OIL);
     play_last(&mut g, 0);
-    assert_eq!(stats(&g, 0), vec![(14, 6), (8, 8), (busker.atk, busker.hp)]);
+    let (base, ba, bh, ga, gh) = if cfg!(feature = "season15") {
+        (13, 5, 4, 26, 12)
+    } else {
+        (14, 3, 2, 28, 12)
+    };
+    assert_eq!(stats(&g, 0), vec![(base, 6), (8, 8), (busker.atk, busker.hp)]);
     // Tier 5 minion (a Pirate: it is in play when the effect resolves).
     give(&mut g, 0, PLUNDERER);
     play_last(&mut g, 0);
-    assert_eq!(stats(&g, 0), vec![(17, 8), (8, 8), (busker.atk + 3, busker.hp + 2), (18, 7)]);
+    assert_eq!(stats(&g, 0), vec![(base + ba, 6 + bh), (8, 8), (busker.atk + ba, busker.hp + bh), (15 + ba, 5 + bh)]);
     // Playing a Raider doesn't trigger itself, only the one already in play.
     give(&mut g, 0, "BG34_PreMadeChamp_065_G");
     play_last(&mut g, 0);
     assert_eq!(
         stats(&g, 0),
-        vec![(20, 10), (8, 8), (busker.atk + 6, busker.hp + 4), (21, 9), (31, 14)]
+        vec![(base + 2 * ba, 6 + 2 * bh), (8, 8), (busker.atk + 2 * ba, busker.hp + 2 * bh), (15 + 2 * ba, 5 + 2 * bh), (ga + ba, gh + bh)]
     );
     // Tier 6 spell (Azerite: +2/+2 twice to all); normal Raider once, golden twice.
     give(&mut g, 0, AZERITE);
     play_last(&mut g, 0);
     assert_eq!(
         stats(&g, 0),
-        vec![(33, 20), (12, 12), (busker.atk + 19, busker.hp + 14), (34, 19), (44, 24)]
+        vec![
+            (base + 5 * ba + 4, 6 + 5 * bh + 4),
+            (12, 12),
+            (busker.atk + 5 * ba + 4, busker.hp + 5 * bh + 4),
+            (15 + 5 * ba + 4, 5 + 5 * bh + 4),
+            (ga + 4 * ba + 4, gh + 4 * bh + 4),
+        ]
     );
 }
 

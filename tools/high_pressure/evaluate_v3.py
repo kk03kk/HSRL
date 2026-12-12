@@ -1,10 +1,13 @@
-"""Score one 30-game shard of the sealed V3.0 reference panel on CPU BF16."""
+"""Score a registered V3 reference shard on CPU BF16."""
 
 import argparse
 import gzip
 import hashlib
 import json
 from pathlib import Path
+import subprocess
+import sys
+import tempfile
 
 import numpy as np
 import torch
@@ -33,10 +36,55 @@ def terminal_board(arena, index, row):
                for m in board])
 
 
+def finish_panel(output, contract, seed_file, cards, policy_hash, iteration, project):
+    """Publish the report as a directory only after the last complete shard is visible."""
+    evaluation = read(contract)["evaluation"]
+    count, remainder = divmod(evaluation["games"], evaluation["shard_size"])
+    if remainder:
+        raise ValueError("Incomplete last shard in registered panel")
+    if any(not (output / f"candidate-{i}.json.gz").is_file() for i in range(count)):
+        return
+    destination = output / "final-comps"
+
+    def published():
+        path = destination / "summary.json"
+        if not path.is_file():
+            return False
+        result = read(path)
+        return (result["policy_sha256"] == policy_hash
+                and result["seed_manifest"] == evaluation["seeds_sha256"]
+                and (destination / "report.md").is_file() and (destination / "boards.jsonl.gz").is_file())
+
+    if published():
+        return
+    locations = (Path(__file__).with_name("final_comp_report.py"),
+                 Path(__file__).resolve().parent.parent / "hsrl_score/final_comp_report.py",
+                 project / "tools/hsrl_score/final_comp_report.py")
+    reporter = next((p for p in locations if p.is_file()), None)
+    if reporter is None:
+        raise FileNotFoundError("Include final_comp_report.py and hsreplay_s15_comps.json in the evaluation bundle")
+    with tempfile.TemporaryDirectory(dir=output) as staging:
+        ready = Path(staging) / "final-comps"
+        args = [sys.executable,str(reporter),"--panel",str(output),"--contract",str(contract),
+                "--seeds",str(seed_file),"--cards",str(cards),"--policy-sha256",policy_hash,"--output",str(ready)]
+        if iteration is not None:
+            args.extend(["--iteration",str(iteration)])
+        subprocess.run(args,check=True)
+        try:
+            ready.rename(destination)
+        except OSError:
+            if not published():
+                raise
+
+
 @torch.inference_mode()
 def evaluate(args):
     root = args.project.resolve()
-    release = read(root / "deploy/37.2-v3.0.json")
+    release_path = getattr(args, "release", None)
+    if release_path is None:
+        active = root / "deploy/37.2-active.json"
+        release_path = read(active)["simulation_release"] if active.exists() else "deploy/37.2-v3.0.json"
+    release = read(root / release_path)
     field = release["arena"]
     panel = release["evaluation"]
     work = root / release["artifacts"]
@@ -62,12 +110,27 @@ def evaluate(args):
         raise ValueError("Baseline weight digest differs")
     args.output.mkdir(parents=True, exist_ok=True)
     dest = args.output / f"candidate-{args.index}.json.gz"
+    bundle = torch.load(policy, map_location="cpu", weights_only=True)
+    iteration = bundle.get("iteration")
+    report_args = (args.output, root / release_path, seed_file,
+                   runtime / "source/crates/taverngym/data/cards-37.2.json", policy_hash, iteration, root)
     if dest.exists():
+        if not (args.output / "final-comps").exists() and all(
+                (args.output / f"candidate-{i}.json.gz").is_file() for i in range(panel["games"] // size)):
+            # A failed reporting step can be retried from the immutable validated shards.
+            finish_panel(*report_args)
+            return
         raise FileExistsError(dest)
     model = EntityPolicy().eval()
-    model.load_state_dict(torch.load(policy, map_location="cpu", weights_only=True)["model"])
+    model.load_state_dict(bundle["model"])
+    del bundle
     torch.set_num_threads(8)
-    arena = BcArena.with_warbands(seeds, True, 8, WarbandBank(str(bank_path)), 7, 1, 0, field["mode"])
+    lobby = {"fixed_lobby":panel["fixed_lobby"]} if "fixed_lobby" in panel else {}
+    from lobby_course import mask as draw_mask, registered_size, verify_rows
+    course_size = registered_size(release)
+    if course_size is not None:
+        lobby = {"lobby_masks": [draw_mask(seed, course_size) for seed in seeds]}
+    arena = BcArena.with_warbands(seeds, True, 8, WarbandBank(str(bank_path)), 7, 1, 0, field["mode"], **lobby)
     while True:
         slots, features, cards, mask = arena.observe()
         n = len(slots) // 4
@@ -88,14 +151,29 @@ def evaluate(args):
     rows = json.loads(arena.results())
     if [r["seed"] for r in rows] != seeds or any(r["seat"] != r["seed"] % 8 for r in rows):
         raise RuntimeError("Panel identity differs")
-    if args.capture_boards:
-        for index, row in enumerate(rows):
-            row["terminal"] = terminal_board(arena, index, row)
+    if course_size is not None:
+        verify_rows(rows, size=course_size)
+    if "score_definition" in panel:
+        weights = panel["score_weights"]
+        if len(weights) != 8 or any(not 1 <= row["rank"] <= 8 for row in rows):
+            raise ValueError("Invalid placement reward contract")
+        for row in rows:
+            row["placement_reward"] = weights[row["rank"] - 1]
+    for index, row in enumerate(rows):
+        row["terminal"] = terminal_board(arena, index, row)
     payload = dict(policy_sha256=policy_hash, engine=field["engine"], bank=field["holdout_bank_sha256"],
                    seed_manifest=panel["seeds_sha256"], precision=panel["inference"], rows=rows)
+    if field.get("top_four_rank_lock"):
+        from check_top_four import check_top_four
+
+        manifest = bank_path.parent / "manifest.json"
+        if digest(manifest) != field["pool_manifest_sha256"]:
+            raise ValueError("Warband provenance differs from the registered manifest")
+        turns = read(manifest)["splits"]["holdout"]["turns"]
+        sources = {(int(t), row["seed"]): row for t, v in turns.items() for row in v["provenance"]}
+        payload["top_four"] = check_top_four(rows, sources, calibrated="reference_power" in field)
     # Link a completed private temp file so concurrent submissions cannot overwrite a shard.
     import os
-    import tempfile
     with tempfile.NamedTemporaryFile(dir=args.output, delete=False) as tmp:
         partial = Path(tmp.name)
     try:
@@ -104,13 +182,15 @@ def evaluate(args):
         os.link(partial, dest)
     finally:
         partial.unlink(missing_ok=True)
+    finish_panel(*report_args)
 
 
 if __name__ == "__main__":
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--project", type=Path, required=True)
+    parser.add_argument("--release", type=Path, help="Override the project's active simulation release")
     parser.add_argument("--policy", type=Path, help="Candidate main-model policy, defaults to 8941")
     parser.add_argument("--index", type=int, required=True)
     parser.add_argument("--output", type=Path, required=True)
-    parser.add_argument("--capture-boards", action="store_true", help="Record the final recruit board for route analysis")
+    parser.add_argument("--capture-boards", action="store_true", help="Compatibility flag; final boards are always recorded")
     evaluate(parser.parse_args())

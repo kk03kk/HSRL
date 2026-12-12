@@ -176,7 +176,11 @@ class ReleasePolicy(B24):
             model = module.UnifiedPolicy(model, module.load_head(model, policy)).eval()
         self.name = name
         self.policy_schema = spec.get("policy_schema")
-        self.panel_bf16 = schema == "main-model-only" and spec.get("training_engine") == "94e161e04efe2e96"
+        precision = spec.get("inference_precision")
+        if precision not in (None, "cpu-bf16", "cpu-fp32"):
+            raise ValueError(f"{name} 的推理精度登记无效")
+        legacy_bf16 = precision is None and spec.get("training_engine") == "94e161e04efe2e96"
+        self.panel_bf16 = schema == "main-model-only" and (precision == "cpu-bf16" or legacy_bf16)
         self.model = model
         self.engine = engine
         self.torch = torch

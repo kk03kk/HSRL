@@ -1,5 +1,21 @@
-"""Observable combat corpus only. This is NOT the model's recruit-time memory."""
+"""Public combat evidence. Opening copies and attack frames have different timing."""
 from dataclasses import asdict
+
+
+def opponent_alive(state,frame):
+    """Prefer the explicit ghost flag, then the public non-combat hero's health."""
+    flag=frame.get('opponent_ghost')
+    if flag in ('0','1'):return flag=='0'
+    pid=frame['opponent']
+    if pid is None:return None
+    player=state.entities.get(state.players.get(pid))
+    if player and player.tags.get('PLAYSTATE') in ('PLAYING','1'):return True
+    heroes=[e.card() for e in state.entities.values()
+            if e.tags.get('PLAYER_ID')==str(pid) and 'PLAYER_LEADERBOARD_PLACE' in e.tags
+            and e.tags.get('BACON_COMBAT_PHASE_HERO')!='1' and e.card().card_type=='HERO'
+            and e.card().zone in ('PLAY','SETASIDE')]
+    if len(heroes)==1 and heroes[0].health is not None:return heroes[0].health>0
+    return None
 
 
 def combat_frame(state):
@@ -34,3 +50,51 @@ def combat_frame(state):
         timing='before_first_observed_attack',opening_effects_completion='not_certified',public_only=True,
         structural_check_passed=not reasons,exclusion_reasons=reasons,
         model_memory_compatible=False,training_library_eligible=False)
+
+def public_opening(state, created):
+    """The 258741 copy transaction closes before either side's opening abilities."""
+    if str(state.build) != '258741' or not created:
+        return None
+    frame = combat_frame(state)
+    player = state.entities.get(state.players.get(state.local_player_id))
+    if not frame['structural_check_passed'] or player is None:
+        return None
+    tags = player.tags
+    if (tags.get('BACON_CURRENT_COMBAT_PLAYER_ID') != str(state.local_player_id)
+            or tags.get('NEXT_OPPONENT_PLAYER_ID') != str(frame['opponent'])):
+        return None
+    cards = frame['opponent_board']
+    origins = [card['tags'].get('COPIED_FROM_ENTITY_ID') for card in cards]
+    if (not all(str(value).isdigit() and int(value) > 0 for value in origins)
+            or len(set(origins)) != len(cards)
+            or any(card['entity_id'] not in created or card['attack'] is None
+                   or card['health'] is None or card['health'] <= 0 for card in cards)):
+        return None
+    return frame
+
+
+def project_opening(cards, catalog):
+    """Use revealed stats and in-play keywords; private instance counters remain estimates."""
+    from .contracts import Blocked
+    from .projection import card_minion
+
+    board = []
+    for card in cards:
+        definition = catalog.get(card['card_id'])
+        if definition is None:
+            return []
+        tags = dict(card['tags'])
+        if 'ATK' not in tags or 'HEALTH' not in tags:
+            return []
+        races = definition.get('races', ())
+        tags.setdefault('CARDRACE', ','.join(races) or 'NONE')
+        tier = card.get('tier') or definition.get('tier', 0)
+        try:
+            unit = card_minion(dict(card, tier=tier, tags=tags), races)
+        except Blocked:
+            return []
+        unit['attached'] = 0
+        unit['shield_hits'] = int('DIVINE_SHIELD' in unit['keywords'])
+        unit['golden'] = bool(unit['golden'] or definition.get('normal'))
+        board.append(unit)
+    return board

@@ -133,7 +133,7 @@ def test_sanctify_after_magnetization_reaches_hammer_hero():
     row = record(game, ["Play { hand: 1, pos: 0 }", "Magnetize { hand: 0, board: 6 }"],
                  spell_atk=5, spell_hp=4)
     hammer = json.loads(game.state_json())["players"][0]["board"][-1]["eid"]
-    assert row["relation"] == "later_strict_gain" and row["gain"] == {hammer: [9, 4]}
+    assert row["relation"] == "later_strict_gain" and row["gain"] == {hammer: [9, 6]}
     assert row["preferred_first"] == ACTIONS["Magnetize { hand: 0, board: 6 }"]
     state = json.loads(game.state_json())
     state["players"][0]["stats"].update(spell_atk=5, spell_hp=4)
@@ -141,7 +141,7 @@ def test_sanctify_after_magnetization_reaches_hammer_hero():
     magnetize = ACTIONS["Magnetize { hand: 0, board: 6 }"]
     counters = Counter()
     pairs = mine(dict(state=state, seat=0, ranked=[cast, magnetize]), counters)
-    assert pairs == [(magnetize, cast, {hammer: [9, 4]})] and counters["later"] == 1
+    assert pairs == [(magnetize, cast, {hammer: [9, 6]})] and counters["later"] == 1
     f, c, m = (v[None, :] for v in obs(game, 0))
     model = EntityPolicy(width=32, layers=1, heads=4, feedforward=64)
     spell = next(r["cid"] + 1 for r in json.loads(tg.catalog_json()) if r["id"] == "BG33_817")
@@ -210,6 +210,6 @@ def test_sanctify_order_depends_on_the_target_receiving_divine_shield(natural):
             assert found is not None
             _, (good, bad), first, original, gain = found
             assert good == hp and NAMES[bad].startswith("Play {")
-            assert first and original == natural and list(gain.values()) == [[4, 0]]
+            assert first and original == natural and list(gain.values()) == [[4, 2]]
         else:
             assert found is None

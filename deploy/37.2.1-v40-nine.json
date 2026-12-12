@@ -1,0 +1,575 @@
+{
+  "iteration": 24983,
+  "rebind_parent_before_training": true,
+  "next_game_seed": "3722587467006395648",
+  "checkpoint": "artifacts/audits/37.2.1-v33-undead-7ycKYG8M/checkpoint.pt",
+  "checkpoint_sha256": "3b09147806b8d7f753f630b66c781ef1078467cdb8df98e134e8fa754309791e",
+  "policy": {
+    "path": "artifacts/audits/37.2.1-v33-undead-7ycKYG8M/policy.pt",
+    "schema": "main-model-only",
+    "sha256": "eb99b6fdfcdb92a4ebc7e377daebeb325dc5a90167ad2470418cc4462449a87a",
+    "loader_dir": "artifacts/audits/37.2-v2.0-ppo-2h-20261204/loader"
+  },
+  "arena": {
+    "rules_sha256": "ef2fe701ba910adc638d14b86016dc3deb52caf1bb784a09d7bf09c361ed9446",
+    "rules_registration": "deploy/37.2-recruit-150.json",
+    "mode": "board-replay-t1",
+    "replay_seats": 7,
+    "train": "pools/train.jsonl",
+    "holdout": "pools/holdout.jsonl",
+    "train_bank_sha256": "4e8797b5873e922f183a0d2b1b761d258b82e9b20cf3760b5e69e4b9ec7ad170",
+    "holdout_bank_sha256": "a999f3d1a8653afb7c8eed735dc7ab932fe6fa446c4aec90833b9a72ea7619e4",
+    "pool_manifest_sha256": "bb46c185665402bd61649d8648bd3cb41c3c2830040e6ec3d7db7a986825afe4",
+    "late_source_rounds": [
+      18,
+      19,
+      20,
+      21,
+      22,
+      23,
+      24,
+      25,
+      26,
+      27,
+      28,
+      29,
+      30,
+      31,
+      32,
+      33,
+      34,
+      35,
+      36,
+      37,
+      38,
+      39,
+      40,
+      41,
+      42,
+      43,
+      44,
+      45,
+      46,
+      47,
+      48,
+      49,
+      50,
+      51,
+      52,
+      53,
+      54,
+      55,
+      56,
+      57,
+      58,
+      59,
+      60,
+      61,
+      62,
+      63,
+      64,
+      65,
+      66,
+      67,
+      68,
+      69,
+      70,
+      71,
+      72,
+      73,
+      74,
+      75,
+      76,
+      77,
+      78,
+      79,
+      80,
+      81,
+      82,
+      83,
+      84,
+      85,
+      86,
+      87,
+      88,
+      89,
+      90,
+      91,
+      92,
+      93,
+      94,
+      95,
+      96,
+      97,
+      98,
+      99,
+      100
+    ],
+    "ranges": [
+      [
+        2,
+        6
+      ],
+      [
+        3,
+        8
+      ],
+      [
+        9,
+        20
+      ],
+      [
+        22,
+        34
+      ],
+      [
+        36,
+        54
+      ],
+      [
+        65,
+        100
+      ],
+      [
+        100,
+        174
+      ],
+      [
+        170,
+        368
+      ],
+      [
+        355,
+        985
+      ],
+      [
+        754,
+        2182
+      ],
+      [
+        1486,
+        4457
+      ],
+      [
+        3158,
+        9231
+      ],
+      [
+        5170,
+        16181
+      ],
+      [
+        7634,
+        25404
+      ],
+      [
+        10999,
+        40741
+      ],
+      [
+        14814,
+        59136
+      ],
+      [
+        18854,
+        79059
+      ],
+      [
+        23007,
+        99746
+      ],
+      [
+        27216,
+        120816
+      ],
+      [
+        31453,
+        142077
+      ],
+      [
+        35704,
+        163433
+      ],
+      [
+        39962,
+        184837
+      ],
+      [
+        44224,
+        206265
+      ],
+      [
+        48487,
+        227705
+      ],
+      [
+        52751,
+        249151
+      ],
+      [
+        57016,
+        270599
+      ],
+      [
+        61281,
+        292050
+      ],
+      [
+        65546,
+        313501
+      ],
+      [
+        69811,
+        334952
+      ],
+      [
+        74077,
+        356404
+      ],
+      [
+        78342,
+        377855
+      ],
+      [
+        82607,
+        399307
+      ],
+      [
+        86872,
+        420759
+      ],
+      [
+        91137,
+        442211
+      ],
+      [
+        95403,
+        463663
+      ],
+      [
+        99668,
+        485114
+      ],
+      [
+        103933,
+        506566
+      ],
+      [
+        108198,
+        528018
+      ],
+      [
+        112463,
+        549470
+      ],
+      [
+        116729,
+        570922
+      ],
+      [
+        120994,
+        592373
+      ],
+      [
+        125259,
+        613825
+      ],
+      [
+        129524,
+        635277
+      ],
+      [
+        133789,
+        656729
+      ],
+      [
+        138055,
+        678181
+      ],
+      [
+        142320,
+        699632
+      ],
+      [
+        146585,
+        721084
+      ],
+      [
+        150850,
+        742536
+      ],
+      [
+        155115,
+        763988
+      ],
+      [
+        159381,
+        785440
+      ],
+      [
+        163646,
+        806891
+      ],
+      [
+        167911,
+        828343
+      ],
+      [
+        172176,
+        849795
+      ],
+      [
+        176441,
+        871247
+      ],
+      [
+        180707,
+        892699
+      ],
+      [
+        184972,
+        914150
+      ],
+      [
+        189237,
+        935602
+      ],
+      [
+        193502,
+        957054
+      ],
+      [
+        197767,
+        978506
+      ],
+      [
+        202033,
+        999958
+      ],
+      [
+        206298,
+        1021409
+      ],
+      [
+        210563,
+        1042861
+      ],
+      [
+        214828,
+        1064313
+      ],
+      [
+        219093,
+        1085765
+      ],
+      [
+        223359,
+        1107217
+      ],
+      [
+        227624,
+        1128668
+      ],
+      [
+        231889,
+        1150120
+      ],
+      [
+        236154,
+        1171572
+      ],
+      [
+        240419,
+        1193024
+      ],
+      [
+        244685,
+        1214476
+      ],
+      [
+        248950,
+        1235927
+      ],
+      [
+        253215,
+        1257379
+      ],
+      [
+        257480,
+        1278831
+      ],
+      [
+        261745,
+        1300283
+      ],
+      [
+        266011,
+        1321735
+      ],
+      [
+        270276,
+        1343186
+      ],
+      [
+        274541,
+        1364638
+      ],
+      [
+        278806,
+        1386090
+      ],
+      [
+        283071,
+        1407542
+      ],
+      [
+        287337,
+        1428994
+      ],
+      [
+        291602,
+        1450445
+      ],
+      [
+        295867,
+        1471897
+      ],
+      [
+        300132,
+        1493349
+      ],
+      [
+        304397,
+        1514801
+      ],
+      [
+        308663,
+        1536253
+      ],
+      [
+        312928,
+        1557704
+      ],
+      [
+        317193,
+        1579156
+      ],
+      [
+        321458,
+        1600608
+      ],
+      [
+        325723,
+        1622060
+      ],
+      [
+        329989,
+        1643512
+      ],
+      [
+        334254,
+        1664963
+      ],
+      [
+        338519,
+        1686415
+      ],
+      [
+        342784,
+        1707867
+      ],
+      [
+        347049,
+        1729319
+      ],
+      [
+        351315,
+        1750771
+      ],
+      [
+        355580,
+        1772222
+      ],
+      [
+        359845,
+        1793674
+      ],
+      [
+        364110,
+        1815126
+      ],
+      [
+        368375,
+        1836578
+      ],
+      [
+        372641,
+        1858030
+      ]
+    ],
+    "top_four_rank_lock": true,
+    "runtime": "artifacts/audits/37.2.1-v40-human-prx1oYXc/runtime",
+    "engine": "430e0e6c83f59e4e",
+    "wheel_sha256": "a74257225408e81b313fa493bf642773a3d5c66eb28868dec494a4bb2afede4f",
+    "native_sha256": "6ebc511a303a71dbcf603f5467e7bf65853d42d7d117671ba3b18e3bf71ae5d2",
+    "top_four": {
+      "alive": [
+        3,
+        4
+      ],
+      "anchor": "previous round installed board of each seat on entry",
+      "target_jitter_permille": 25,
+      "selection": "nearest free calibrated percentile",
+      "two_survivors": "95% floor for both raw and reference power, and undead bonus between aura boards"
+    },
+    "pool_root": "artifacts/audits/37.2.1-v40-human-prx1oYXc/final",
+    "ghost_policy": "death-turn-board",
+    "reference_power": "Calibrated equivalent strength, actual stat sum separately registered."
+  },
+  "training": {
+    "package": "artifacts/audits/37.2.1-v40-human-prx1oYXc/nine/v40",
+    "policy_mode": "main-model-only",
+    "train_pool_fraction": 1.0,
+    "stop_at_focal_placement": true,
+    "recipe": "recipe.json",
+    "arena_plan": "train-arena.json",
+    "recipe_sha256": "cc5b8eb9a60ccb338e21c29ef197a5c241c744390f225c7492f9d26d32daecd0",
+    "arena_plan_sha256": "c3335044a97ac4b626694adcec6afc987a48a1f5c6be0c68fa23a97743f458e7",
+    "lobby_course": {
+      "scheme": "fixed-pool-v4",
+      "size": 9,
+      "allowed": 1007,
+      "draw": 5,
+      "salt": 3605073
+    },
+    "course_sha256": "84762f138800378939c72d3456b7e7da4da714be40b01f008294644ab0c73a9a",
+    "course_file": "tools/high_pressure/lobby_course.py",
+    "combat_retry_sha256": "efae8756f77b54bb20e320e08c125ffad9ff4ac6062cda2653ff42e410106340"
+  },
+  "evaluation": {
+    "games": 3000,
+    "shard_size": 30,
+    "lobbies": 126,
+    "greedy": true,
+    "inference": "CPU BF16 greedy, 8 threads, 30-game dynamic batch",
+    "score_weights": [
+      1.0,
+      0.7142857142857143,
+      0.42857142857142855,
+      0.14285714285714285,
+      -0.14285714285714285,
+      -0.42857142857142855,
+      -0.7142857142857143,
+      -1.0
+    ],
+    "seeds": "seeds.json",
+    "seeds_sha256": "535689b01ebf91f6eaf0bc2f898a17295fe045805b7e71b5397e130256360293",
+    "score_definition": "(9 - 2 * rank) / 7",
+    "seed_manifest": "seeds.json",
+    "seed_manifest_sha256": "535689b01ebf91f6eaf0bc2f898a17295fe045805b7e71b5397e130256360293",
+    "course_size": 9
+  },
+  "artifacts": "artifacts/audits/37.2.1-v40-human-prx1oYXc/final",
+  "purpose": "9 choose 5 evaluation baseline, frozen iteration 24983. Rebind verified parent before training.",
+  "version": "v40-nine-37.2.1"
+}

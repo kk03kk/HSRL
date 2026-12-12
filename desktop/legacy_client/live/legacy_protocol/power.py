@@ -56,6 +56,7 @@ class Entity:
     card_id: str = ""
     name: str = ""
     tags: dict[str, str] = field(default_factory=dict)
+    trinket_granting_power: str | None = field(default=None, init=False)
     _cached_key: tuple|None=field(default=None,init=False,repr=False,compare=False)
     _cached_card: Card|None=field(default=None,init=False,repr=False,compare=False)
 
@@ -423,7 +424,11 @@ class PowerState:
                 if full:self.entity(self.active_entity).tags.clear()
                 cm = re.search(r"CardID=(\w*)", body)
                 if cm:
-                    self.entity(self.active_entity).card_id = cm[1]
+                    entity = self.entity(self.active_entity)
+                    if cm[1] != entity.card_id:
+                        entity.trinket_granting_power = (entity.card_id if body.startswith('CHANGE_ENTITY')
+                            and entity.card_id in ('BG30_HERO_304p', 'BG32_HERO_002p') else None)
+                    entity.card_id = cm[1]
         elif tc := re.match(r"(?:TAG_CHANGE|HIDE_ENTITY -) Entity=(.*?) tag=(\w+) value=([^\s]+)", body):
             ref, tag, value = tc.groups()
             eid = self.resolve(ref)

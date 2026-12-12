@@ -6,7 +6,7 @@ import json
 from pathlib import Path
 import time
 
-from .contracts import Blocked,state_stamp,replace_file
+from .contracts import is_hero_draft,Blocked,state_stamp,replace_file
 
 
 def load(path):
@@ -59,7 +59,7 @@ def visual_state(backend,profile,data,previous=None,*,pending=None):
     if not stable(first,second,crop_box(region,second.size),profile.get('stability_threshold',3.)):
         raise Blocked('client animation has not settled')
     interaction=data.get('interaction') or {}
-    phase='hero' if data['choices'] and all(c['card_type']=='HERO' for c in data['choices']) else 'discover' if data['choices'] else data['phase']
+    phase='hero' if is_hero_draft(data) else 'discover' if data['choices'] else data['phase']
     guard=profile.get('scene_guards',{}).get(phase)
     if not guard:raise Blocked('no reviewed visual scene guard:'+phase)
     if not matches_template(second, profile, guard):raise Blocked('client scene disagrees with reviewed visual template')
@@ -431,7 +431,7 @@ def _run(root,args,run_token):
                     time.sleep(.01);continue
                 if (getattr(policy,'fresh_match_only',False) and policy.game is None
                         and (data.get('phase')!='choice' or not data.get('choices')
-                             or any(c['card_type']!='HERO' for c in data['choices']))):
+                             or not is_hero_draft(data))):
                     report('waiting for the operator to queue a fresh match',data)
                     time.sleep(.15);continue
                 if not controller.pending and getattr(policy,'fresh_match_only',False) and reader.history_complete:

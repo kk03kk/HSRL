@@ -95,7 +95,7 @@ def minion_facts(card, definition):
         result["golden"] = golden
     race = tags.get("CARDRACE")
     declared = tuple(definition.get("races", ()))
-    if race in ("26", "ALL"):
+    if race in ("26", "ALL") or (race is None and declared == ("ALL",)):
         result["races"] = RACES
     elif not set(declared).difference(RACES) and (
             race is None or RACE_IDS.get(race, race) in declared or (not declared and race in ("0", "NONE", "INVALID"))):

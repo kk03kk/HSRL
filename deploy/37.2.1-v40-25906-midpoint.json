@@ -1,0 +1,467 @@
+{
+  "date": "2026-12-09",
+  "artifact_root": "artifacts/audits/37.2.1-v40-midpoint-YWMfCVPA",
+  "baseline": 25449,
+  "jobs": {
+    "export": 1290649,
+    "panel": 1290650,
+    "paired": 1290651,
+    "slices": 1290653
+  },
+  "iteration": 25906,
+  "checkpoint_sha256": "93fb02f273d0cf224bb77f4e3e4e985e2f9e0d7b4690a8cc9bf562ab10c9f1a4",
+  "engine": "430e0e6c83f59e4e",
+  "panel": {
+    "iteration": 25906,
+    "panel": "panel",
+    "policy_sha256": "de6dfa847494ac7b3003b80905b4570bbd64c751ec1fd3ffba4d6786787943c1",
+    "mean_rank": 3.67,
+    "score": 0.23714285714285716,
+    "bank_sha256": "a999f3d1a8653afb7c8eed735dc7ab932fe6fa446c4aec90833b9a72ea7619e4",
+    "seed_manifest": "535689b01ebf91f6eaf0bc2f898a17295fe045805b7e71b5397e130256360293",
+    "source_sha256": "921899f960cad79a4b1bc7ff2b96234af35002a8d6ffd74dd8a1774576f03836",
+    "classifier_sha256": "c46f65c33e7cae00c8be467d22056b56679fbc3b09188c71355f967beafa1e81",
+    "ranks": [
+      487,
+      400,
+      644,
+      560,
+      369,
+      235,
+      144,
+      161
+    ],
+    "comps": {
+      "亡灵 - 溢出": {
+        "games": 8,
+        "top2": 2,
+        "wins": 0
+      },
+      "恶魔 - 手速强化酒馆": {
+        "games": 130,
+        "top2": 37,
+        "wins": 27
+      },
+      "鱼人 - 手速": {
+        "games": 61,
+        "top2": 17,
+        "wins": 10
+      },
+      "野兽 - 戈德林": {
+        "games": 8,
+        "top2": 2,
+        "wins": 0
+      },
+      "野猪人 - 关键词/回合结束": {
+        "games": 34,
+        "top2": 9,
+        "wins": 6
+      },
+      "龙 - 虚空幼龙": {
+        "games": 5,
+        "top2": 0,
+        "wins": 0
+      },
+      "畸变怪 - 软泥怪": {
+        "games": 8,
+        "top2": 0,
+        "wins": 0
+      },
+      "茶壶": {
+        "games": 171,
+        "top2": 51,
+        "wins": 21
+      },
+      "龙 - 巨龙风暴": {
+        "games": 0,
+        "top2": 0,
+        "wins": 0
+      },
+      "海盗 - 手速悬赏令": {
+        "games": 42,
+        "top2": 7,
+        "wins": 5
+      },
+      "电表红龙": {
+        "games": 21,
+        "top2": 5,
+        "wins": 1
+      },
+      "全种族光牙流": {
+        "games": 2,
+        "top2": 1,
+        "wins": 1
+      },
+      "机械 - 圣盾": {
+        "games": 0,
+        "top2": 0,
+        "wins": 0
+      },
+      "彩鳞龙回合末成长": {
+        "games": 138,
+        "top2": 54,
+        "wins": 25
+      },
+      "钩尾施法成长": {
+        "games": 121,
+        "top2": 0,
+        "wins": 0
+      },
+      "独行团出牌成长": {
+        "games": 452,
+        "top2": 88,
+        "wins": 32
+      },
+      "硬锤磁力": {
+        "games": 0,
+        "top2": 0,
+        "wins": 0
+      },
+      "诗心龙战斗留存": {
+        "games": 6,
+        "top2": 0,
+        "wins": 0
+      },
+      "暮光截击飞龙回合末": {
+        "games": 88,
+        "top2": 14,
+        "wins": 10
+      },
+      "招潮者法术鱼人": {
+        "games": 16,
+        "top2": 2,
+        "wins": 2
+      },
+      "船长施法海盗": {
+        "games": 11,
+        "top2": 2,
+        "wins": 2
+      },
+      "时空鱼人画家回合末": {
+        "games": 0,
+        "top2": 0,
+        "wins": 0
+      },
+      "痛苦汇集者自伤身材": {
+        "games": 623,
+        "top2": 113,
+        "wins": 35
+      },
+      "战斗针对混编": {
+        "games": 724,
+        "top2": 393,
+        "wins": 250
+      },
+      "未成型": {
+        "games": 312,
+        "top2": 87,
+        "wins": 60
+      },
+      "终局快照待核": {
+        "games": 19,
+        "top2": 3,
+        "wins": 0
+      }
+    },
+    "guide_grades": {
+      "茶壶": {
+        "1": 160,
+        "2": 4,
+        "3": 7
+      },
+      "鱼人 - 手速": {
+        "1": 56,
+        "2": 5
+      },
+      "电表红龙": {
+        "1": 14,
+        "2": 7
+      },
+      "恶魔 - 手速强化酒馆": {
+        "0": 59,
+        "2": 70,
+        "1": 1
+      },
+      "海盗 - 手速悬赏令": {
+        "3": 12,
+        "2": 8,
+        "0": 22
+      },
+      "龙 - 虚空幼龙": {
+        "1": 5
+      },
+      "野猪人 - 关键词/回合结束": {
+        "0": 8,
+        "1": 6,
+        "2": 19,
+        "3": 1
+      },
+      "野兽 - 戈德林": {
+        "1": 8
+      },
+      "亡灵 - 溢出": {
+        "1": 6,
+        "0": 2
+      },
+      "畸变怪 - 软泥怪": {
+        "1": 4,
+        "2": 3,
+        "0": 1
+      },
+      "全种族光牙流": {
+        "1": 2
+      }
+    },
+    "from_legacy": {}
+  },
+  "comparison": {
+    "paired_n": 3000,
+    "previous": {
+      "protected": 16753,
+      "max_anchor_distance_permille": 31,
+      "special_protected": 2691,
+      "duel_checked": 1241,
+      "budget": 13,
+      "freeze": 0,
+      "pending": 32,
+      "reach12": 2482
+    },
+    "current": {
+      "protected": 16353,
+      "max_anchor_distance_permille": 31,
+      "special_protected": 2594,
+      "duel_checked": 1426,
+      "budget": 33,
+      "freeze": 0,
+      "pending": 19,
+      "reach12": 2532
+    },
+    "delta_95": {
+      "rank": [
+        -0.193,
+        -0.2848388684708689,
+        -0.10116113152913112
+      ],
+      "win": [
+        0.027333333333333334,
+        0.009949329496360813,
+        0.044717337170305856
+      ],
+      "top2": [
+        0.037333333333333336,
+        0.01586083258694824,
+        0.058805834079718435
+      ],
+      "bottom2": [
+        -0.01,
+        -0.024665375472381037,
+        0.0046653754723810364
+      ]
+    }
+  },
+  "groups": {
+    "neither": {
+      "baseline": {
+        "games": 511,
+        "mean": 3.9510763209393347,
+        "ranks": [
+          65,
+          58,
+          116,
+          89,
+          63,
+          56,
+          29,
+          35
+        ],
+        "top2": 123,
+        "bottom2": 64,
+        "top4": 328,
+        "tech_wins": 28
+      },
+      "current": {
+        "games": 511,
+        "mean": 3.843444227005871,
+        "ranks": [
+          69,
+          66,
+          113,
+          96,
+          57,
+          46,
+          33,
+          31
+        ],
+        "top2": 135,
+        "bottom2": 64,
+        "top4": 344,
+        "tech_wins": 33
+      },
+      "paired_mean_rank": [
+        -0.10763209393346379,
+        -0.3377730913020369,
+        0.12250890343510931
+      ]
+    },
+    "demon": {
+      "baseline": {
+        "games": 856,
+        "mean": 3.7838785046728973,
+        "ranks": [
+          99,
+          121,
+          176,
+          189,
+          118,
+          75,
+          50,
+          28
+        ],
+        "top2": 220,
+        "bottom2": 78,
+        "top4": 585,
+        "tech_wins": 41
+      },
+      "current": {
+        "games": 856,
+        "mean": 3.4988317757009346,
+        "ranks": [
+          131,
+          121,
+          210,
+          176,
+          105,
+          58,
+          25,
+          30
+        ],
+        "top2": 252,
+        "bottom2": 55,
+        "top4": 638,
+        "tech_wins": 62
+      },
+      "paired_mean_rank": [
+        -0.2850467289719626,
+        -0.44666702315885676,
+        -0.12342643478506846
+      ]
+    },
+    "quilboar": {
+      "baseline": {
+        "games": 803,
+        "mean": 3.9339975093399753,
+        "ranks": [
+          129,
+          79,
+          155,
+          135,
+          113,
+          87,
+          60,
+          45
+        ],
+        "top2": 208,
+        "bottom2": 105,
+        "top4": 498,
+        "tech_wins": 74
+      },
+      "current": {
+        "games": 803,
+        "mean": 3.8866749688667497,
+        "ranks": [
+          134,
+          93,
+          162,
+          124,
+          99,
+          76,
+          52,
+          63
+        ],
+        "top2": 227,
+        "bottom2": 115,
+        "top4": 513,
+        "tech_wins": 74
+      },
+      "paired_mean_rank": [
+        -0.047322540473225407,
+        -0.23301001642304245,
+        0.13836493547659165
+      ]
+    },
+    "both": {
+      "baseline": {
+        "games": 830,
+        "mean": 3.8216867469879516,
+        "ranks": [
+          112,
+          112,
+          160,
+          167,
+          121,
+          70,
+          41,
+          47
+        ],
+        "top2": 224,
+        "bottom2": 88,
+        "top4": 551,
+        "tech_wins": 54
+      },
+      "current": {
+        "games": 830,
+        "mean": 3.5301204819277108,
+        "ranks": [
+          153,
+          120,
+          159,
+          164,
+          108,
+          55,
+          34,
+          37
+        ],
+        "top2": 273,
+        "bottom2": 71,
+        "top4": 596,
+        "tech_wins": 81
+      },
+      "paired_mean_rank": [
+        -0.29156626506024097,
+        -0.4646767600016897,
+        -0.11845577011879221
+      ]
+    }
+  },
+  "training": {
+    "from_iteration": 25449,
+    "captured_at": "2026-12-09T12:08:20.517370+08:00",
+    "panel_job": 1290650,
+    "evaluated": {
+      "iteration": 25906,
+      "train_games": 116992,
+      "optimizer_steps": 18005,
+      "lobbies": 126,
+      "kl_mean": 0.0023860952945010915,
+      "kl_max": 0.0033243218355804506,
+      "mean_sample_rank": 3.9078996854485775,
+      "trailing_50_mean_sample_rank": 3.826171875,
+      "turn_limit_replacements": 0,
+      "median_rollout_update_seconds": 11.581474129110575
+    },
+    "training": {
+      "iteration": 25931,
+      "train_games": 123392,
+      "optimizer_steps": 19007,
+      "lobbies": 126,
+      "kl_mean": 0.002389954437805257,
+      "kl_max": 0.0033243218355804506,
+      "mean_sample_rank": 3.901881807572614,
+      "trailing_50_mean_sample_rank": 3.797421875,
+      "turn_limit_replacements": 0,
+      "median_rollout_update_seconds": 11.592836285941303
+    }
+  },
+  "boards_sha256": "7aa8be0c592217b5b031e8ebf94f993592f541d1a9a9892e08ce64f2689f468a",
+  "replay": "candidate/panel/final-comps/boards.jsonl.gz"
+}

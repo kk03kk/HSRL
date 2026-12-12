@@ -1,0 +1,478 @@
+{
+  "iteration": 40909,
+  "next_game_seed": "3722587467010472704",
+  "checkpoint": "artifacts/audits/37.2.2-recovery-40909/checkpoint.pt",
+  "checkpoint_sha256": "4dfaa68902d783e7348ee5b50f8bdbad19e3eab8d31006e0868f17020e93e45d",
+  "policy": {
+    "path": "artifacts/audits/37.2.2-recovery-40909/checkpoint.pt",
+    "sha256": "4dfaa68902d783e7348ee5b50f8bdbad19e3eab8d31006e0868f17020e93e45d",
+    "schema": "main-model-only",
+    "loader_dir": "artifacts/audits/37.2-v2.0-ppo-2h-20261204/loader"
+  },
+  "arena": {
+    "rules_sha256": "ef2fe701ba910adc638d14b86016dc3deb52caf1bb784a09d7bf09c361ed9446",
+    "rules_registration": "37.2.2-hsrl",
+    "mode": "board-replay-t1",
+    "replay_seats": 7,
+    "train": "pools/train.jsonl",
+    "holdout": "pools/holdout.jsonl",
+    "train_bank_sha256": "da9d67af26fec43f4f6484d6946d9cd22e68c0cf6e5182bb5f476aa243a243d0",
+    "holdout_bank_sha256": "86d48343725a908c2e3121e44b55ffb2d10108a762d7ba8fd38d47761e68fbb3",
+    "pool_manifest_sha256": "833299320e92fc3ca7a3d6d066de7ad9aca16044ef8acbe8436d5630d042344d",
+    "ranges": [
+      [
+        1,
+        9
+      ],
+      [
+        1,
+        14
+      ],
+      [
+        1,
+        30
+      ],
+      [
+        1,
+        40
+      ],
+      [
+        1,
+        62
+      ],
+      [
+        1,
+        119
+      ],
+      [
+        1,
+        197
+      ],
+      [
+        1,
+        538
+      ],
+      [
+        1,
+        1010
+      ],
+      [
+        1,
+        3816
+      ],
+      [
+        1,
+        4920
+      ],
+      [
+        1,
+        10619
+      ],
+      [
+        1,
+        18768
+      ],
+      [
+        1,
+        26707
+      ],
+      [
+        1,
+        38129
+      ],
+      [
+        1,
+        62690
+      ],
+      [
+        1,
+        83058
+      ],
+      [
+        1,
+        89493
+      ],
+      [
+        1,
+        109181
+      ],
+      [
+        1,
+        129594
+      ],
+      [
+        1,
+        150492
+      ],
+      [
+        1,
+        171735
+      ],
+      [
+        1,
+        193292
+      ],
+      [
+        1,
+        215192
+      ],
+      [
+        1,
+        237525
+      ],
+      [
+        1,
+        260409
+      ],
+      [
+        1,
+        283989
+      ],
+      [
+        1,
+        308418
+      ],
+      [
+        1,
+        333862
+      ],
+      [
+        1,
+        360490
+      ],
+      [
+        1,
+        388467
+      ],
+      [
+        1,
+        417963
+      ],
+      [
+        1,
+        449154
+      ],
+      [
+        1,
+        482216
+      ],
+      [
+        1,
+        517328
+      ],
+      [
+        1,
+        554680
+      ],
+      [
+        1,
+        594455
+      ],
+      [
+        1,
+        636861
+      ],
+      [
+        1,
+        682108
+      ],
+      [
+        1,
+        730408
+      ],
+      [
+        1,
+        782000
+      ],
+      [
+        1,
+        837129
+      ],
+      [
+        1,
+        896047
+      ],
+      [
+        1,
+        959042
+      ],
+      [
+        1,
+        1026398
+      ],
+      [
+        1,
+        1098437
+      ],
+      [
+        1,
+        1175481
+      ],
+      [
+        1,
+        1257898
+      ],
+      [
+        1,
+        1346060
+      ],
+      [
+        1,
+        1440375
+      ],
+      [
+        1,
+        1541276
+      ],
+      [
+        1,
+        1649228
+      ],
+      [
+        1,
+        1764727
+      ],
+      [
+        1,
+        1888305
+      ],
+      [
+        1,
+        2020522
+      ],
+      [
+        1,
+        2161989
+      ],
+      [
+        1,
+        2313355
+      ],
+      [
+        1,
+        2475312
+      ],
+      [
+        1,
+        2648598
+      ],
+      [
+        1,
+        2834019
+      ],
+      [
+        1,
+        3032410
+      ],
+      [
+        1,
+        3244689
+      ],
+      [
+        1,
+        3471826
+      ],
+      [
+        1,
+        3714863
+      ],
+      [
+        1,
+        3974908
+      ],
+      [
+        1,
+        4253157
+      ],
+      [
+        1,
+        4550881
+      ],
+      [
+        1,
+        4869449
+      ],
+      [
+        1,
+        5210312
+      ],
+      [
+        1,
+        5575037
+      ],
+      [
+        1,
+        5965292
+      ],
+      [
+        1,
+        6382865
+      ],
+      [
+        1,
+        6829665
+      ],
+      [
+        1,
+        7307745
+      ],
+      [
+        1,
+        7819288
+      ],
+      [
+        1,
+        8366639
+      ],
+      [
+        1,
+        8952303
+      ],
+      [
+        1,
+        9578964
+      ],
+      [
+        1,
+        10249493
+      ],
+      [
+        1,
+        10966957
+      ],
+      [
+        1,
+        11734646
+      ],
+      [
+        1,
+        12556070
+      ],
+      [
+        1,
+        13434995
+      ],
+      [
+        1,
+        14375445
+      ],
+      [
+        1,
+        15381728
+      ],
+      [
+        1,
+        16458448
+      ],
+      [
+        1,
+        17610541
+      ],
+      [
+        1,
+        18843280
+      ],
+      [
+        1,
+        20162305
+      ],
+      [
+        1,
+        21573668
+      ],
+      [
+        1,
+        23083827
+      ],
+      [
+        1,
+        24699691
+      ],
+      [
+        1,
+        26428671
+      ],
+      [
+        1,
+        28278678
+      ],
+      [
+        1,
+        30258186
+      ],
+      [
+        1,
+        32376259
+      ],
+      [
+        1,
+        34642596
+      ],
+      [
+        1,
+        37067578
+      ],
+      [
+        1,
+        39662309
+      ],
+      [
+        1,
+        42438669
+      ]
+    ],
+    "runtime": "artifacts/audits/37.2.2-runtime-v3/runtime",
+    "engine": "33aa445f1ed242f0",
+    "wheel_sha256": "d703376216c4178685271699e91121a3706d1f2ffaffcf537559ecc2a4bf53cd",
+    "native_sha256": "d3731d33c6a3ae7da41f58c5fcafd4c0c09409dc90d6bff58f26b4ecf888e682",
+    "pool_root": "artifacts/audits/37.2.2-lv5-bank",
+    "ghost_policy": "death-turn-board",
+    "reference_power": "37.2.2-lv5-p70: T1-3 human, T4-7 P50 human, T8-14 P70 human, T15-100 HQ+curve, T8-100 6:2:2 ordinary:beast_aura:undead_aura"
+  },
+  "training": {
+    "policy_mode": "main-model-only",
+    "train_pool_fraction": 1.0,
+    "stop_at_focal_placement": true,
+    "recipe": "recipe.json",
+    "arena_plan": "train-arena.json",
+    "arena_plan_sha256": "918582133edf11c6fc56a10bed82a4ab9c176efd38e727314045d6c484bc1c0c",
+    "lobby_course": {
+      "scheme": "fixed-pool-v4",
+      "size": 10,
+      "allowed": 1023,
+      "draw": 5,
+      "salt": 3605073
+    },
+    "course_sha256": "84762f138800378939c72d3456b7e7da4da714be40b01f008294644ab0c73a9a",
+    "course_file": "lobby_course.py",
+    "package": "artifacts/audits/37.2.2-lv5-ten-cont/seg5",
+    "combat_retry_sha256": "efae8756f77b54bb20e320e08c125ffad9ff4ac6062cda2653ff42e410106340",
+    "recipe_sha256": "f99b0d8e3a214032d60159b0620d5b02fabab38573fa8c48e99821db23a1fd58"
+  },
+  "evaluation": {
+    "games": 1000,
+    "shard_size": 50,
+    "lobbies": 252,
+    "greedy": true,
+    "inference": "CPU BF16 greedy, 8 threads, 50-game shards, active decision rows",
+    "score_weights": [
+      1.0,
+      0.7142857142857143,
+      0.42857142857142855,
+      0.14285714285714285,
+      -0.14285714285714285,
+      -0.42857142857142855,
+      -0.7142857142857143,
+      -1.0
+    ],
+    "seeds": "seeds-1000.json",
+    "seeds_sha256": "acd0214824869d0ad2dc378a03d345b6af70d09197245cc5f1d2e83a3cd78a41",
+    "score_definition": "(9 - 2 * rank) / 7",
+    "seed_manifest": "seeds.json",
+    "seed_manifest_sha256": "535689b01ebf91f6eaf0bc2f898a17295fe045805b7e71b5397e130256360293",
+    "course_size": 10
+  },
+  "artifacts": "artifacts/audits/37.2.2-lv5-bank",
+  "purpose": "Historical 1000-game diagnostic panel, LV5 runtime-v3, evaluation only",
+  "rebind_parent_before_training": true
+}

@@ -1,0 +1,108 @@
+{
+  "artifacts": "artifacts/audits/37.2-v31-16023-nine-hour-20261208",
+  "parent_iteration": 16023,
+  "parent_policy_sha256": "53b4ef4cbc06097d8da073ac4b73c6c2ef9acc7fa34758e6cfd30a58eeff5207",
+  "status": "completed",
+  "inference_precision": "cpu-bf16",
+  "result": {
+    "endpoint_iteration": 19045,
+    "policy": "seg3/final-policy.pt",
+    "policy_sha256": "20566b0dfda81e4a3f468b78a7948224dafc0f1f5c446d017d077be383161a1a",
+    "checkpoint": "seg3/training/latest.pt",
+    "checkpoint_sha256": "cf9cdc1ef7d8f8711e1d9482bdd7ffe9934a06ae35bb9e90940858c47c3f2164"
+  },
+  "engine": "87386b3ae3962185",
+  "source_release": "deploy/37.2-v3.1.json",
+  "checkpoint_sha256": "30a162bf919d30ca407b9f5549aab29a91f9e273d348b931030f9664eb1a6ec9",
+  "next_game_seed": "3722587467004101888",
+  "recipe": {
+    "games": 256,
+    "concurrent": 256,
+    "minibatch": 2048,
+    "microbatch": 512,
+    "workers": 8,
+    "precision": "bf16",
+    "bc_kl_scale": 0.0,
+    "placement_utility": [
+      1.0,
+      0.5,
+      0.0,
+      -0.1,
+      -0.2,
+      -0.4,
+      -0.7,
+      -1.0
+    ],
+    "discount": 1.0,
+    "gae_lambda": 0.997,
+    "clip": 0.2,
+    "epochs_per_rollout": 1,
+    "value": 0.5,
+    "placement": 0.05,
+    "grad_norm": 1.0,
+    "policy_mode": "main-model-only",
+    "continuation_lr": 1e-05,
+    "temperature": 3,
+    "entropy": 0.003,
+    "target_kl": 0,
+    "rollback_kl": 0.03
+  },
+  "campaign_sha256": "fea9c1821485183087729936a6be4a91fb081659d34100aeb27050ee3da800f8",
+  "train_bank_sha256": "2f3249b9eba55b1f9e48e3e137668de1d4b7f01d3fef988c0f9237aa2234fc10",
+  "holdout_bank_sha256": "41fd1b97593e29676b0a223dbcab5fd7ee31cba452886f44dd2c0f22c17293e5",
+  "panel_seeds_sha256": "535689b01ebf91f6eaf0bc2f898a17295fe045805b7e71b5397e130256360293",
+  "jobs": {
+    "train1": 1281942,
+    "train2": 1281943,
+    "train3": 1281944,
+    "eval0": 1281945,
+    "eval1": 1281946,
+    "score1": 1281947,
+    "eval2": 1281949,
+    "score2": 1281950,
+    "eval3": 1281978,
+    "score3": 1281979,
+    "report": 1281980
+  },
+  "dependencies": {
+    "train1": [],
+    "train2": [
+      "train1"
+    ],
+    "train3": [
+      "train2"
+    ],
+    "eval0": [],
+    "eval1": [
+      "train1"
+    ],
+    "score1": [
+      "eval0",
+      "eval1"
+    ],
+    "eval2": [
+      "train2"
+    ],
+    "score2": [
+      "eval0",
+      "eval2"
+    ],
+    "eval3": [
+      "train3"
+    ],
+    "score3": [
+      "eval0",
+      "eval3"
+    ],
+    "report": [
+      "score1",
+      "score2",
+      "score3"
+    ]
+  },
+  "evaluation_games_per_endpoint": 3000,
+  "primary": "V3.1 9h vs 16023 paired HSRL Score; 95% lobby-cluster interval",
+  "report": "nine-hour-report.md",
+  "results": "nine-hour-results.json",
+  "paired_results": "seg{1,2,3}/paired-results.json"
+}

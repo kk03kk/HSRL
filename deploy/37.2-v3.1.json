@@ -1,0 +1,198 @@
+{
+  "version": "V3.1",
+  "iteration": 16023,
+  "purpose": "top-four percentile continuity",
+  "artifacts": "artifacts/audits/37.2-v31-top-four-ZKwzDpEB",
+  "policy": {
+    "path": "artifacts/audits/37.2-v3-13030-nine-hour-6KsG0rkJ/seg3/final-policy.pt",
+    "schema": "main-model-only",
+    "sha256": "53b4ef4cbc06097d8da073ac4b73c6c2ef9acc7fa34758e6cfd30a58eeff5207"
+  },
+  "checkpoint": {
+    "path": "artifacts/audits/37.2-v3-13030-nine-hour-6KsG0rkJ/seg3/training/latest.pt",
+    "sha256": "781cf137eb829a021d478d2cfbb69f0de6faa19e51c2bd7e39a4451ccc75db48"
+  },
+  "arena": {
+    "rules_sha256": "ef2fe701ba910adc638d14b86016dc3deb52caf1bb784a09d7bf09c361ed9446",
+    "rules_registration": "deploy/37.2-recruit-150.json",
+    "mode": "board-replay-t1",
+    "replay_seats": 7,
+    "train": "pools/train.jsonl",
+    "holdout": "pools/holdout.jsonl",
+    "train_bank_sha256": "2f3249b9eba55b1f9e48e3e137668de1d4b7f01d3fef988c0f9237aa2234fc10",
+    "holdout_bank_sha256": "41fd1b97593e29676b0a223dbcab5fd7ee31cba452886f44dd2c0f22c17293e5",
+    "pool_manifest_sha256": "bed0260c73023ac08f24de19cc5de7244876653ace05194ff63d9c002a6d132f",
+    "late_source_rounds": [
+      18,
+      19,
+      20
+    ],
+    "ranges": [
+      [
+        3,
+        6
+      ],
+      [
+        3,
+        7
+      ],
+      [
+        11,
+        21
+      ],
+      [
+        20,
+        36
+      ],
+      [
+        36,
+        64
+      ],
+      [
+        73,
+        114
+      ],
+      [
+        115,
+        226
+      ],
+      [
+        205,
+        500
+      ],
+      [
+        460,
+        1250
+      ],
+      [
+        1000,
+        2950
+      ],
+      [
+        2050,
+        6500
+      ],
+      [
+        4700,
+        13300
+      ],
+      [
+        8300,
+        26600
+      ],
+      [
+        15000,
+        40000
+      ],
+      [
+        22000,
+        65000
+      ],
+      [
+        30000,
+        90000
+      ],
+      [
+        40000,
+        115000
+      ],
+      [
+        50000,
+        140000
+      ],
+      [
+        60000,
+        160000
+      ],
+      [
+        70000,
+        180000
+      ]
+    ],
+    "top_four_rank_lock": true,
+    "runtime": "artifacts/audits/37.2-v31-top-four-ZKwzDpEB",
+    "engine": "87386b3ae3962185",
+    "wheel_sha256": "9e2084631024c3d21d5529e6e27ca938a058d4b452595edfafa45e49964c605f",
+    "native_sha256": "293bcb805b90831907f84fd19b02ba9da37e3d556d4a6e73aa2074ddde743fdd",
+    "top_four": {
+      "alive": [
+        3,
+        4
+      ],
+      "anchor": "previous round installed board of each seat on entry",
+      "target_jitter_permille": 25,
+      "selection": "nearest free donor rank within ordinary source round",
+      "two_survivors": "original finale_rank_lock"
+    }
+  },
+  "evaluation": {
+    "games": 3000,
+    "shard_size": 30,
+    "lobbies": 252,
+    "greedy": true,
+    "inference": "CPU BF16 greedy, 8 threads, 30-game dynamic batch",
+    "score_weights": [
+      1,
+      0.5,
+      0,
+      -0.1,
+      -0.2,
+      -0.4,
+      -0.7,
+      -1
+    ],
+    "seeds": "seeds.json",
+    "seeds_sha256": "535689b01ebf91f6eaf0bc2f898a17295fe045805b7e71b5397e130256360293"
+  },
+  "parent_simulation": "deploy/37.2-v3.0.json",
+  "stage": "top-four",
+  "next_game_seed": "3722587467004101888",
+  "windows_research": {
+    "directory": "runs/research/37.2-v31-top-four",
+    "wheel_sha256": "5f70584e87cf4002186e3d05a53de479806d1e4efbebfdf046d2ca1452be6e97",
+    "engine": "87386b3ae3962185"
+  },
+  "verification": {
+    "build_job": 1281726,
+    "panel_job": 1281736,
+    "validation_job": 1281781,
+    "summary": "validation.json",
+    "summary_sha256": "e9a97791f55ac3f27511ca7732dcd88f296833e2a4d3fc7b751025a6f7969516",
+    "games": 3000,
+    "top_four_boards": 15584,
+    "max_observed_anchor_distance_permille": 30,
+    "ranks_1_to_8": [
+      443,
+      516,
+      569,
+      431,
+      381,
+      273,
+      225,
+      162
+    ],
+    "score": 0.051
+  },
+  "next_training": {
+    "directory": "artifacts/audits/37.2-v31-top-four-ZKwzDpEB/next-16023",
+    "runtime": "artifacts/audits/37.2-v31-top-four-ZKwzDpEB",
+    "entrypoint": "run.sh",
+    "execution": "v3-throughput",
+    "start_iteration": 16023,
+    "next_game_seed": "3722587467004101888",
+    "checkpoint": "training/latest.pt",
+    "checkpoint_sha256": "30a162bf919d30ca407b9f5549aab29a91f9e273d348b931030f9664eb1a6ec9",
+    "parent_sha256": "781cf137eb829a021d478d2cfbb69f0de6faa19e51c2bd7e39a4451ccc75db48",
+    "preflight_job": 1281742,
+    "verification": "ppo-verification.json",
+    "verification_sha256": "41301f02837359c6cee5b70559de6d9c428f7e0ab99a6f5ed94cd404f60486af",
+    "sampled_games": 256,
+    "optimizer_updates": 0,
+    "optimizer_states": 127,
+    "manifests": {
+      "inputs.sha256": "6e907bbd9a648021e36faf34c14fb175ee3d49126323139af607cb8ffa6df987",
+      "continuation.sha256": "644ec15751b3206e19b314eb691dbc18753d4cc3b957bd1e649d8d4ccbb5f299",
+      "start.sha256": "17afb4a9b50b6e9ca687e1e08c4581278f061846ca3fa14bca45e48f0f9622b8"
+    }
+  }
+}

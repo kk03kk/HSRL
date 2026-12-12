@@ -16,7 +16,7 @@ pub const MINION_F: usize = 8 + Kw::NAMES.len() + Races::COUNT + 4 * crate::conf
 /// (Tavern: frozen; hand: dies if played this turn, Tomb Turning), kept from last turn
 /// (Tavern), marked (Tavern: Darkmoon Ticket; hand: linked group).
 pub const ITEM_F: usize = 9 + MINION_F + 4 * crate::config::SEASON15 as usize;
-pub const GLOBAL_F: usize = 42 + Races::COUNT + 8 * crate::config::SEASON15 as usize;
+pub const GLOBAL_F: usize = 42 - 3 * crate::config::SEASON15 as usize + Races::COUNT + 6 * crate::config::SEASON15 as usize;
 /// Active Quests shown (present, progress / goal each).
 pub const N_QUESTS: usize = 3;
 pub const QUEST_F: usize = 2;
@@ -28,7 +28,7 @@ pub const N_OPP: usize = 7;
 /// Opponent warband memory (last seen boards, 7 minions each).
 pub const OPP_BOARD_F: usize = N_OPP * N_BOARD * MINION_F;
 pub const PENDING_KINDS: usize = 9;
-pub const ACTION_BUDGET_F: usize = 2;
+pub const ACTION_BUDGET_F: usize = 2 + crate::config::SEASON15 as usize;
 
 pub const OBS_FLOATS: usize = GLOBAL_F
     + N_QUESTS * QUEST_F
@@ -86,12 +86,12 @@ fn push_minion(f: &mut Vec<f32>, m: Option<&Minion>) {
         // from the card ID; the learner needs these counts to choose a Ritual carrier.
         let grave_summons: f32 = m.grave_summons.iter().map(|&(_, count)| count as f32).sum();
         let ritual = crate::cardid!("PRE15_135260");
-        let ritual_summons = 2 * m.gained_dr.iter().filter(|&&card| card == ritual).count();
+        let ritual_summons = m.gained_dr.iter().filter(|&&card| card == ritual).count();
         f.push((grave_summons + ritual_summons as f32) / 3.0);
         // Only counters displayed to the player, in their printed units.
         let card = db().normal_of(m.card);
         let shown = if card == crate::cardid!("BG33_823") {
-            Some((9 - m.counter).max(0))
+            Some((10 - m.counter).max(0))
         } else if card == crate::cardid!("BG32_822") || card == crate::cardid!("BG26_523") {
             Some((1 + i32::from(m.golden)).saturating_add(m.counter).saturating_mul(2))
         } else {
@@ -201,7 +201,11 @@ pub fn observe_view(g: &Game, p: PlayerId, all: bool) -> Observation {
         pl.tier as f32 / 6.0,
         g.upgrade_price(p) as f32 / 10.0,
         g.refresh_price(p) as f32 / 2.0,
-        g.minion_price(p) as f32 / 3.0,
+    ]);
+    if !crate::config::SEASON15 {
+        f.push(g.minion_price(p) as f32 / 3.0);
+    }
+    f.extend([
         pl.free_refreshes as f32 / 3.0,
         pl.is_frozen() as u8 as f32,
         g.hero_power_usable(p, 0) as u8 as f32,
@@ -224,18 +228,26 @@ pub fn observe_view(g: &Game, p: PlayerId, all: bool) -> Observation {
         pl.board.len() as f32 / 7.0,
         pl.hand.len() as f32 / 10.0,
         pl.deity.is_some() as u8 as f32,
-        pl.hand_queue.len() as f32 / 5.0,
+    ]);
+    if !crate::config::SEASON15 {
+        f.push(pl.hand_queue.len() as f32 / 5.0);
+    }
+    f.extend([
         pl.next_is_ghost as u8 as f32,
         pl.stats.tavern_atk as f32 / 10.0,
         pl.stats.tavern_hp as f32 / 10.0,
-        pl.effects.len() as f32 / 5.0,
+    ]);
+    if !crate::config::SEASON15 {
+        f.push(pl.effects.len() as f32 / 5.0);
+    }
+    f.push(
         // Chronum to spend in an open Timewarp visit, else the Chronum saved for the next.
         match pl.pending.last() {
             Some(Pending::Timewarp { chronum, .. }) => *chronum,
             _ => pl.chronum_saved,
         } as f32
             / 4.0,
-    ]);
+    );
     for i in 0..Races::COUNT {
         f.push((g.lobby_races.0 >> i & 1) as f32);
     }
@@ -245,9 +257,7 @@ pub fn observe_view(g: &Game, p: PlayerId, all: bool) -> Observation {
             pl.stats.minions_bought_turn as f32 / 5.0,
             pl.stats.cards_discarded as f32 / 10.0,
             f32::from(pl.stats.summoned_last_combat),
-            1.0,
             pl.stats.gold_spent_turn as f32 / 10.0,
-            1.0,
             pl.stats.beast_bonus_atk as f32 / 10.0,
             pl.stats.beast_bonus_hp as f32 / 10.0,
         ]);
@@ -527,7 +537,24 @@ pub fn observe_view(g: &Game, p: PlayerId, all: bool) -> Observation {
     } else {
         cap.saturating_sub(pl.actions_this_turn) as f32 / scale as f32
     };
-    f.extend([pl.actions_this_turn as f32 / scale as f32, remaining]);
+    if crate::config::SEASON15 {
+        let freeze_cap = g.cfg.freeze_presses_per_turn;
+        let rem_freezes = if freeze_cap == 0 || freeze_cap == u32::MAX {
+            1.0
+        } else {
+            freeze_cap.saturating_sub(pl.freezes_this_turn) as f32
+        };
+        let rem_moves = if g.cfg.hsrl_actions {
+            0.0
+        } else if g.cfg.player150_order_guard {
+            3u32.saturating_sub(u32::from(pl.recruit_moves.spent())) as f32
+        } else {
+            1.0
+        };
+        f.extend([remaining, rem_freezes, rem_moves]);
+    } else {
+        f.extend([pl.actions_this_turn as f32 / scale as f32, remaining]);
+    }
     debug_assert_eq!(f.len(), OBS_FLOATS);
     debug_assert_eq!(c.len(), OBS_CARDS);
     Observation {

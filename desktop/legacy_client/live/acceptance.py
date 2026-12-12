@@ -68,6 +68,7 @@ def replay_power(folder, archive, receipts, market_requests):
     sent_options = set()
     confirmed_options = set()
     confirmed_choices = set()
+    choice_receipts = {}
     owned_offers = {}
     conceded = False
     offered = {}
@@ -142,7 +143,11 @@ def replay_power(folder, archive, receipts, market_requests):
             unverified.append(dict(decision_id=event['decision_id'],kind=kind))
             continue
         if kind == "choose":
-            confirmed_choices.add(str(event["choice_id"]))
+            request = str(event["choice_id"])
+            confirmed_choices.add(request)
+            choice_receipts[request] = dict(entity=send[0], submitted_at_line=send[1],
+                                            resolved_at_line=matches[0].log_position,
+                                            paid=market_requests.get(request))
         else:
             confirmed_options.update(r.submission["log_position"] for r in matches if r.submission)
         verified += 1
@@ -153,7 +158,7 @@ def replay_power(folder, archive, receipts, market_requests):
                 terminal=terminal["proof"] if terminal else None,
                 placement=(final.get("hero") or {}).get("tags",{}).get("PLAYER_LEADERBOARD_PLACE"),
                 conceded=conceded, unmatched_options=sorted(sent_options-confirmed_options),
-                unmatched_choices=sorted(set(reader.choice_sends)-confirmed_choices),
+                choice_receipts=choice_receipts, unmatched_choices=sorted(set(reader.choice_sends)-confirmed_choices),
                 unhandled_offers={req:entities for req,entities in owned_offers.items() if req not in confirmed_choices},
                 paid_choices={k:v[:2] for k,v in reader.market_debits.items()},
                 unmatched_purchases=sorted(set(reader.market_debits)-set(market_requests)))
@@ -162,6 +167,7 @@ def replay_power(folder, archive, receipts, market_requests):
 def check_match(folder, result):
     from .action_profiles import hsrl_can_freeze, shop_freeze_state
     errors = []
+    coverage_errors = []
     decisions = {r["decision_id"]: r for r in records(folder / "decisions.jsonl")}
     if any(d.get("binding_conflicts") for d in decisions.values()):
         errors.append("部分模型动作槽对应多个不同服务器选项，已屏蔽并记录，动作接口未完整验收")
@@ -175,12 +181,14 @@ def check_match(folder, result):
                 and child["checkpoint_sha256"] == result["model_sha256"]
                 and child["action"] in child["legal"] and child["target"] == child["source"]):
             target_choices[parent_id].add(child["target"])
-    events = list(records(folder / "agent-events.jsonl"))
+    events = [r for r in records(folder / "agent-events.jsonl") if r["event"] in (
+        "applied","expired_unverified_purchase","expired_closed_turn_input")
+        or r.get("model_choice_applied") is False or r["event"].startswith("retired_externally_resolved_")]
     receipts = [r for r in events if r["event"] == "applied"]
     if any(r["event"]=="expired_unverified_purchase" for r in events):
-        errors.append("上回合购买结果缺少回执，新回合已重新决策")
+        coverage_errors.append("上回合购买结果缺少回执，新回合已重新决策")
     if any(r["event"]=="expired_closed_turn_input" for r in events):
-        errors.append("有操作在旧回合结束时仍缺少回执，已归档并从新回合恢复")
+        coverage_errors.append("有操作在旧回合结束时仍缺少回执，已归档并从新回合恢复")
     applied_ids = {r["decision_id"] for r in receipts}
     last_by_turn = {}
     for d in decisions.values():
@@ -189,7 +197,7 @@ def check_match(folder, result):
     missed = [turn for turn, d in last_by_turn.items() if d["kind"] != "end"
               and d["decision_id"] not in applied_ids and d.get("parent_decision_id") not in applied_ids]
     if missed:
-        errors.append("回合结束前最后一个模型动作缺少回执：" + "、".join(map(str, missed)))
+        coverage_errors.append("回合结束前最后一个模型动作缺少回执：" + "、".join(map(str, missed)))
     if any(r.get("model_choice_applied") is False or r["event"].startswith("retired_externally_resolved_")
            for r in events):
         errors.append("客户端处理的操作与待确认模型决定发生偏离")
@@ -240,10 +248,13 @@ def check_match(folder, result):
     if illegal_freezes:
         errors.append("冻结决定违反正式掩码，决定序号："+"、".join(map(str,illegal_freezes)))
     if offered - purchased:
-        errors.append("时空酒馆的模型选择缺少购买回执")
-    first = next((d for d in decisions.values() if d["phase"] == "recruit" and d["turn"] == 1), None)
-    if hero is None or first is None or (first["pre"].get("hero") or {}).get("entity_id") != hero:
-        errors.append("缺少模型选英雄到第一回合本方英雄的同实体回执")
+        coverage_errors.append("时空酒馆的模型选择缺少购买回执")
+    first = next((d for d in decisions.values() if d["phase"] in ("recruit","choice") and d["turn"] == 1), None)
+    first_hero = (first["pre"].get("hero") or {}).get("entity_id") if first else None
+    if hero is None or first_hero is None:
+        coverage_errors.append("缺少模型选英雄到第一回合本方英雄的同实体回执")
+    elif first_hero != hero:
+        errors.append("模型所选英雄与第一回合本方英雄实体不同")
     if not any(d["phase"] == "recruit" and (d["kind"] == "end" or kinds[d["kind"]])
                for d in decisions.values()):
         errors.append("缺少招募阶段的模型决定")
@@ -252,19 +263,21 @@ def check_match(folder, result):
         errors.extend(f"Power.log 无法核对决定 {r['decision_id']} ({r['kind']})" for r in power.get('unverified',[]))
         skipped=sorted(int(t) for t in power.get("authorized_turns",{}) if int(t) not in last_by_turn)
         if skipped:
-            errors.append("服务端已提供本方招募或选择，但整回合没有模型决定："+"、".join(map(str,skipped)))
+            coverage_errors.append("服务端已提供本方招募或选择，但整回合没有模型决定："+"、".join(map(str,skipped)))
         if (power["terminal"] != result.get("terminal_proof") or str(power["placement"]) != str(result.get("placement"))
                 or result.get("placement_source") != "stable"):
             errors.append("原始日志终局或名次与结算记录不同")
         if power["unmatched_purchases"]:
-            errors.append("原始日志含有模型未确认的时空购买")
+            coverage_errors.append("原始日志含有模型未确认的时空购买")
         if power.get("unmatched_options") or power.get("unmatched_choices"):
-            errors.append("客户端存在没有对应模型回执的提交")
+            coverage_errors.append("客户端存在没有对应模型回执的提交")
         if power.get("unhandled_offers"):
-            errors.append("本方多选一请求没有模型确认，编号："+"、".join(power["unhandled_offers"]))
+            coverage_errors.append("本方多选一请求没有模型确认，编号："+"、".join(power["unhandled_offers"]))
         if power.get("conceded"):
             errors.append("本方投降，未达到自然结算验收条件")
     except (OSError, ValueError, KeyError, IndexError, TypeError) as exc:
         errors.append(str(exc))
         power = None
-    return dict(passed=not errors, hero_entity=hero, receipts=dict(kinds), raw_power=power, errors=sorted(set(errors)))
+    safe_terminal=bool(power and not errors)
+    errors.extend(coverage_errors)
+    return dict(passed=not errors, safe_terminal=safe_terminal, hero_entity=hero, receipts=dict(kinds), raw_power=power, errors=sorted(set(errors)))

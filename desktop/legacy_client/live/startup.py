@@ -18,23 +18,63 @@ def no_protocol_bytes(power):
     return power.stat().st_size==0
 
 
+def recent_matchmaking(current,now=None):
+    """An active same-session queue update can veto a lobby click, never authorize one."""
+    from .logs import line_time
+    signature=current.get('signature') or ()
+    if not signature or not isinstance(signature[0],(str,Path)):return False
+    power=Path(signature[0])
+    if power.name!='Power.log':return False
+    path=power.with_name('GameNetLogger.log')
+    now=time.time() if now is None else now
+    try:
+        modified=path.stat().st_mtime
+        if not -1<=now-modified<=45:return False
+        with path.open('rb') as stream:
+            size=stream.seek(0,2)
+            stream.seek(max(0,size-8192))
+            lines=stream.read(8192).split(b'\n')
+    except OSError:return False
+    for raw in reversed(lines[:-1]):  # A writer may still be appending the final line.
+        if b'GameMgr.ChangeFindGameState()' not in raw:continue
+        line=raw.decode('utf8',errors='replace')
+        status=re.search(r'\bstate: ([A-Z_]+)',line)
+        at=line_time(line,modified)
+        return bool(status and status[1] in ('CLIENT_STARTED','BNET_QUEUE_DELAYED','BNET_QUEUE_UPDATED',
+                                            'SERVER_GAME_CONNECTING','SERVER_GAME_STARTED')
+                    and at is not None and -1<=now-at<=45)
+    return False
+
+
 def prior_session_input(root,game_dir,current):
-    """只允许新客户端、首局前大厅隔离旧会话账本；不猜旧动作结果。"""
+    """Identify an older client's input at a verified idle Battlegrounds lobby."""
     path=Path(root)/'artifacts/runs/live-state/inflight.json'
-    if not path.exists() or current.get('power_status')!='awaiting_first_game' or current['active'] or current['rebuilding']:return None
+    if not path.exists() or current['active'] or current['rebuilding']:return None
     raw=path.read_bytes();record=json.loads(raw.decode('utf8'));gid=record['decision']['game_id']
     match=re.match(r'^(Hearthstone_[0-9_]+):game@',gid)
-    if not match:return None
+    if not match or any(row['decision']['game_id']!=gid for row in record.get('parents',[])):return None
     session=Path(current['signature'][0]).parent;power=session/'Power.log'
     sessions=[p for p in (Path(game_dir)/'Logs').glob('Hearthstone_*') if p.is_dir()]
     if (not sessions or session!=max(sessions,key=lambda p:p.name) or session.name<=match[1]
-            or str(power)!=current['signature'][0] or not no_protocol_bytes(power)):return None
+            or str(power)!=current['signature'][0]):return None
+    status=current.get('power_status')
+    if status=='awaiting_first_game' and no_protocol_bytes(power):
+        evidence='absent' if not power.exists() else 'empty'
+    else:
+        closed=current.get('closed_game') or {}
+        if status=='spectator_mode_ended':
+            evidence='spectator_mode_ended'
+        elif status=='present' and current.get('completed') and closed.get('game_id','').startswith(session.name+':game@'):
+            evidence='completed_game'
+        else:return None
+        stat=power.stat()
+        if current.get('idle_power_version')!=(stat.st_dev,stat.st_ino,stat.st_size,stat.st_mtime_ns):return None
     loading=session/'LoadingScreen.log'
     if not loading.is_file():return None
     scenes=re.findall(r'LoadingScreen.OnSceneLoaded\(\) - prevMode=\w+ currMode=(\w+)',loading.read_text(encoding='utf-8-sig'))
     if not scenes or scenes[-1]!='BACON':return None
     return dict(sha256=hashlib.sha256(raw).hexdigest(),old_game_id=gid,old_session=match[1],new_session=session.name,
-        new_power='absent' if not power.exists() else 'empty')
+        new_power=evidence)
 
 
 def retire_prior_session_input(root,game_dir,current,expected,out):
@@ -47,7 +87,7 @@ def retire_prior_session_input(root,game_dir,current,expected,out):
     # 同磁盘原子改名保留完整根动作、父子栈与阶段标记，不重放或记成功。
     path.rename(target)
     save(Path(out)/'startup/retired-input.json',dict(**proof,archive=str(target),
-        outcome='abandoned_prior_client_session_unknown_not_applied',basis='new client session, absent/zero-byte Power.log, logged BACON scene and two fresh lobby frames'))
+        outcome='abandoned_prior_client_session_unknown_not_applied',basis='new client session, verified idle power context, logged BACON scene and two fresh lobby frames'))
     return target
 
 
@@ -247,7 +287,14 @@ def lobby_context(reader,game_dir):
     data=reader.poll()
     if not reader.caught_up or reader.session!=session:
         return dict(active=False,rebuilding=True,completed=False,power_status='present',signature=signature)
-    if reader.spectating:raise Blocked('spectator session cannot be taken over')
+    if reader.spectating:
+        raise Blocked('正在观战，请退出观战并返回酒馆战棋单人大厅后再点开始')
+    version=(stat.st_dev,stat.st_ino,stat.st_size,stat.st_mtime_ns)
+    if reader.spectator_state == 'left':
+        # The last game belongs to the observed player. Only lobby OCR is eligible
+        # until another CREATE_GAME supplies a new player history.
+        return dict(active=False, rebuilding=False, completed=False,
+                    power_status='spectator_mode_ended', signature=signature, idle_power_version=version)
     empty=power.stat()
     if empty.st_size==0 and not reader.history_complete:
         # 255790 启动即创建 Power.log，但首局开始前不写入任何协议字节。0 字节
@@ -259,7 +306,8 @@ def lobby_context(reader,game_dir):
     if data['mode'] not in ('GT_BATTLEGROUNDS','unknown') and data['phase'] not in ('menu','unknown'):
         raise Blocked('another game mode is active; matchmaking forbidden')
     closed=closed_game_proof(reader,data)
-    return dict(active=active and not closed,rebuilding=False,completed=bool(closed),closed_game=closed,power_status='present',signature=signature)
+    return dict(active=active and not closed,rebuilding=False,completed=bool(closed),closed_game=closed,power_status='present',
+                signature=signature,idle_power_version=version if closed else None)
 
 
 def control_texts(kind):
@@ -345,7 +393,7 @@ def wait_for_match(root,args,backend,profile,out,*,clock=time.monotonic,sleep=ti
             print('Lobby: foreground unavailable; input paused. Waiting for Hearthstone foreground without re-sending queue input.',flush=True)
         focus_paused=True
     try:
-        while clock()-started<timeout:
+        while clock()-started<(max(timeout,600.) if flow.search_seen else timeout):
             if backend.stopped():
                 if control:raise OperatorStop('emergency stop in lobby')
                 raise Blocked('autoplay stopped before queue')
@@ -381,6 +429,10 @@ def wait_for_match(root,args,backend,profile,out,*,clock=time.monotonic,sleep=ti
                 print('Lobby: match running after %.1f s (%d lobby input(s)).'%(elapsed,inputs_sent),flush=True)
                 event('game_ready',seconds=elapsed)
                 args.lobby_ocr=ocr;return
+            if recent_matchmaking(current):
+                if not flow.search_seen:event('network_matchmaking_confirmed')
+                flow.state='awaiting_match';flow.search_seen=True;flow.proof=None
+                sleep(.25);continue
             try:image,window=backend.capture()
             except FocusUnavailable as exc:
                 if control:control.publish('waiting','foreground')
@@ -461,6 +513,8 @@ def wait_for_match(root,args,backend,profile,out,*,clock=time.monotonic,sleep=ti
                 identical=(image.size==check_image.size and image.mode==check_image.mode=='RGB'
                            and ImageChops.difference(image,check_image).getbbox() is None)
                 fresh_rows=rows if identical else lobby_ocr_rows(ocr,check_image)
+                if action.kind=='start' and recent_matchmaking(fresh):
+                    flow.proof=None;sleep(.05);continue
                 fresh_point=reverify_control(check_image,ocr,action,recognized=fresh_rows)
                 if fresh_point is None:
                     event('control_not_reverified',action=action.kind,point=list(action.point))
@@ -475,7 +529,7 @@ def wait_for_match(root,args,backend,profile,out,*,clock=time.monotonic,sleep=ti
                 evidence=dict(rows=fresh_rows,reused_identical_frame_ocr=identical,action=dict(kind=action.kind,point=action.point),
                     window_token=window.token(),context=current,screenshot=name+'.jpg')
                 writer=getattr(args,'live_trace',None)
-                rollback={k:getattr(flow,k) for k in ('state','restarts','sent_at','needs_restart','reconnects','quest_dismissals')}
+                rollback={k:getattr(flow,k) for k in ('state','restarts','sent_at','needs_restart','reconnects','quest_dismissals','search_seen','lobby_retries')}
                 flow.commit(action,clock());event('dispatch_intent',action=action.kind,point=action.point)
                 previous_guard=getattr(backend,'pre_press',None)
                 previous_hand_probe=getattr(backend,'locate_hand_press',None)
