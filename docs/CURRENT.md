@@ -1,13 +1,13 @@
 # 当前状态 · 2026-12-12
 
-**训练父本 41969，本地研究实机已切到 41969。** 1313144 已通过工程验收。Base 配对改善 0.261 名，争冠未确认。已获授权续训四段并评测。静态交接不代表后来作业状态。[结果与依赖](reports/37.2.2-night-41969.md) · [登记](../deploy/37.2.2-direct-v1.json) · [历史 41653 未晋级](reports/37.2.2-direct-v1.md)
+**训练父本 41969，本地研究实机已切到 41969。** 1313144 已通过工程验收。Base 配对改善 0.261 名，争冠未确认。已提交七段续训，评测覆盖前四段。静态交接不代表后来作业状态。[结果与依赖](reports/37.2.2-night-41969.md) · [登记](../deploy/37.2.2-direct-v1.json) · [历史 41653 未晋级](reports/37.2.2-direct-v1.md)
 
 | 范围 | 接手说明 |
 | --- | --- |
 | 模拟 | 37.2.2-hsrl。main 的候选指纹 67c734c928ddac2e，4707 浮点、130 牌槽、335 动作。旧真人库和 Windows 40909 旧包的冻结指纹 53d4342d65c4f5e0，4127 浮点。不要混用权重。 |
 | 父本 | 原始完整断点位于审计根的 37.2.2-recovery-40909/checkpoint.pt。候选目录内 tier40909.pt 是迁移副本。tier41653.pt 只作历史研究。验收不覆盖原件。 |
 | 短测 | 1312240 已在 smoke-ready 通过 SMOKE_ALL_OK，20 轮、5,120 局，最大 KL 0.00422，零替补。不得以短测产物替换父本。 |
-| 正式 | train-ready/training/latest.pt 为 41969。night/s1 至 s4 已排 4 × 3 小时，另有 6 个 CPU 评测。只读核对作业和回执，用户监控，勿重复提交或自动晋级。 |
+| 正式 | train-ready/training/latest.pt 为 41969。night/s1 至 s7 已排 7 × 3 小时，另有 6 个 CPU 评测。只读核对作业和回执，用户监控，勿重复提交或自动晋级。 |
 | Windows | runs/deployment/37.2-official/active.json 指向 Research-41969，4707 浮点、CPU BF16 贪心，客户端 37.2.2.260263。[发现与执行审计及两局复测](reports/37.2.2-live-41969.md)已更新。两局服务器选牌 37/37 有回执，另有 T9 手动抉择与 T12 技能误挂起。已离线修复，重开控制台后待实机复核。模型回退用 runs/deployment/staging/live41969/switch.py --rollback。[40909 旧局](reports/37.2.2-live-40909.md) |
 | 归档 | 旧 1311288 的 endpoint.json、course-health.json 和 eval/verdict.json 在 37.2.2-human-40909 下。原始评测、私有日志与模型保留在两端各自的资产目录。 |
 
@@ -19,8 +19,8 @@
 git status -sb
 squeue -u "$USER"
 cd artifacts/audits/37.2.2-direct-v1
-sacct -X -j 1313144,1314513,1314547,1314548,1314549,1314550,1314551,1314552,1314553,1314554,1314555,1314556 -o JobID,State,Elapsed
-cat night/receiptnight.txt
+sacct -X -j 1313144,1314513,1314547,1314548,1314549,1314550,1314551,1314552,1314553,1314554,1314555,1314556,1315731,1315732,1315733 -o JobID,State,Elapsed
+cat night/receiptnight.txt night/receipt567.txt
 ls night/{s?,base?,fresh4,stress4}/{course-health,comparison,stats}.json 2>/dev/null
 tail -20 smoke-ready/slurm-1312240.out
 cat tier40909.migration.json
