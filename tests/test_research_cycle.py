@@ -109,6 +109,19 @@ def test_trace_replay_checks_old_and_new(tmp_path):
         trace_probe(tmp_path, spec, candidate)
 
 
+def test_only_passive_hdt_overlay_is_allowed(tmp_path):
+    from desktop.client_window import is_hdt_overlay
+    exe = tmp_path / "HearthstoneDeckTracker.exe"
+    title = "HearthstoneOverlay"
+    style = 0x08080028
+    assert is_hdt_overlay(title, exe, style)
+    for bit in (0x80000, 0x20, 0x08000000):
+        assert not is_hdt_overlay(title, exe, style ^ bit)
+    assert not is_hdt_overlay("Settings", exe, style)
+    assert not is_hdt_overlay(title, None, style)
+    assert not is_hdt_overlay(title, tmp_path / "other.exe", style)
+
+
 def test_lobby_evidence():
     from tools.live_trial import lobby_ok
     rows = [{"text": "酒馆战棋", "confidence": .99, "point": [.4, .08]},

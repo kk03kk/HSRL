@@ -24,6 +24,14 @@ def installation_build(game_dir):
     return next(iter(versions)).decode("ascii") if len(versions) == 1 else None
 
 
+def is_hdt_overlay(title, image, style):
+    # WS_EX_LAYERED | WS_EX_TRANSPARENT | WS_EX_NOACTIVATE.
+    required = 0x80000 | 0x20 | 0x08000000
+    return (title == "HearthstoneOverlay" and image is not None
+            and image.name.casefold() == "hearthstonedecktracker.exe"
+            and style & required == required)
+
+
 class ClientWindow:
     def __init__(self, game_dir):
         self.game_path = game_dir.resolve() / "Hearthstone.exe"
@@ -39,6 +47,8 @@ class ClientWindow:
         self.user.IsIconic.restype = w.BOOL
         self.user.GetWindow.argtypes = (w.HWND, w.UINT)
         self.user.GetWindow.restype = w.HWND
+        self.user.GetWindowLongW.argtypes = (w.HWND, c.c_int)
+        self.user.GetWindowLongW.restype = w.LONG
         self.user.GetWindowRect.argtypes = (w.HWND, c.POINTER(w.RECT))
         self.user.GetWindowRect.restype = w.BOOL
         self.user.GetWindowTextW.argtypes = (w.HWND, w.LPWSTR, c.c_int)
@@ -120,6 +130,16 @@ class ClientWindow:
                 return after
         return None
 
+    def _passive_tracker(self, hwnd):
+        title = c.create_unicode_buffer(128)
+        self.user.GetWindowTextW(hwnd, title, len(title))
+        if title.value != "HearthstoneOverlay":
+            return False
+        pid = w.DWORD()
+        self.user.GetWindowThreadProcessId(hwnd, c.byref(pid))
+        return is_hdt_overlay(title.value, self.process_image(pid.value),
+                              self.user.GetWindowLongW(hwnd, -20))
+
     def has_covering_window(self, snapshot):
         """Check top-level overlaps, including nonactivating topmost windows."""
         window = snapshot["window"]
@@ -143,7 +163,8 @@ class ClientWindow:
                                                            c.byref(bounds), c.sizeof(bounds)) != 0
                                 and not self.user.GetWindowRect(above, c.byref(bounds))):
                             return True
-                        if left < bounds.right and bounds.left < right and top < bounds.bottom and bounds.top < bottom:
+                        if (left < bounds.right and bounds.left < right and top < bounds.bottom
+                                and bounds.top < bottom and not self._passive_tracker(above)):
                             return True
                 above = self.user.GetWindow(above, GW_HWNDPREV)
             return False
