@@ -5,7 +5,7 @@ import pytest
 
 from tools.nus.research_cycle import (
     anchor_weights, check_comps, check_mixed_starts, check_replacements, digest, inspect_iteration, panel, trace_probe,
-    route_report, transfer_report,
+    check_actor_tiers, route_report, transfer_report,
 )
 
 
@@ -59,6 +59,17 @@ def test_autonomous_live_requires_opt_in(tmp_path, monkeypatch):
         (tmp_path / stop).unlink()
     allow.unlink()
     assert live_trial.stop_requested()
+
+
+def test_actor_tiers_use_current_tier_and_all_decisions():
+    curriculum = dict(policy_advantage_weights=[.5, 2.], tier_threshold=5)
+    t = dict(counts=[0, 5, 6, 3, 5, 4, 2, 0], high=6, pre_rms=1., post_rms=1.1)
+    sample = dict(actor_tiers=t, decisions=25)
+    assert check_actor_tiers(sample, curriculum)["high"] == 6
+    for change in (dict(high=11), dict(counts=[0]*8), dict(post_rms=float("nan")),
+                   dict(pre_rms=.8), dict(post_rms=2.1)):
+        with pytest.raises(ValueError):
+            check_actor_tiers(dict(sample, actor_tiers={**t, **change}), curriculum)
 
 
 def test_mixed_decision_accounting():

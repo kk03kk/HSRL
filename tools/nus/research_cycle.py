@@ -67,6 +67,21 @@ def check_mixed_starts(s):
     return dict(forks=len(forks), decisions=high["decisions"], discarded=high["discarded_prefix"])
 
 
+def check_actor_tiers(s, curriculum):
+    """Count all current-tier choices, including games played from turn one."""
+    lo, hi = curriculum["policy_advantage_weights"]
+    threshold = curriculum["tier_threshold"]
+    t = s["actor_tiers"]
+    counts = t["counts"]
+    require(len(counts) == 8 and counts[0] == 0 and all(type(n) is int and n >= 0 for n in counts)
+            and sum(counts) == s["decisions"] and 1 < threshold < len(counts)
+            and sum(counts[threshold:]) == t["high"] and 0 < t["high"] < s["decisions"],
+            "actor tier counts")
+    require(0 < lo < hi and math.isfinite(hi) and abs(t["pre_rms"] - 1) < 1e-4
+            and lo * t["pre_rms"] <= t["post_rms"] <= hi * t["pre_rms"], "actor advantage scale")
+    return dict(high=t["high"], counts=counts, post_rms=t["post_rms"])
+
+
 def inspect_iteration(row, cfg, weights=None):
     s, o = row["sampling"], row["optimization"]
     before, after = o["before"]["kl"], o["after"]["kl"]
@@ -79,6 +94,10 @@ def inspect_iteration(row, cfg, weights=None):
                   cutoff=len(s["combat_cutoff_replacements"]), turn_limit=len(s["turn_limit_replacements"]))
     if "curriculum" in cfg:
         result["curriculum"] = check_mixed_starts(s)
+    if "policy_advantage_weights" in cfg.get("curriculum", {}):
+        result["actor_tiers"] = check_actor_tiers(s, cfg["curriculum"])
+    else:
+        require("actor_tiers" not in s, "unregistered actor weighting")
     if "anchor_coefficient" in cfg:
         require(weights is not None and o["anchor"] == 0 and math.isfinite(o["max_grad_norm"])
                 and math.isfinite(o["anchor_kl"]) and o["anchor_kl"] > 0, "KL anchor metrics")
