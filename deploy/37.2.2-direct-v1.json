@@ -8,6 +8,16 @@
   "rules": "37.2.2-hsrl",
   "training_submitted": true,
   "active_cycle": "anchor13",
+  "mix13": {
+    "parent": 44082,
+    "engine": "a72d51eb99d22980",
+    "report": "docs/reports/37.2.2-natural-curriculum.md",
+    "bridge": {"job": 1320689, "root": "night/mixBridge13", "train_origins": 501, "panel_sha256": "4fb711531d906af110541d2d58e51c089c8c70931d60da78087ede99444ac457", "receipts_sha256": "9ab887a2c0ed54b878fb9f80b5ba44947f5e8c9659853eec1da23b3b2d874aa4"},
+    "stage": {"job": 1320724, "root": "night/mixStage13c", "receipts_sha256": "607dcb6a9fcc6b3e6c84d24ccea87e8fe998d7f5e1d757696e9a9377c0e5d302", "superseded": [1320707, 1320709]},
+    "smoke": {"job": 1320726, "root": "night/mix13c-smoke", "inputs_sha256": "9c64b3a336c377a35a05fb681a692d64904ca0aa252227756e0727e3f6152406"},
+    "verify": {"job": 1320727, "root": "night/mixVerify13c", "afterok": 1320726, "frozen_sha256": "c60ca9caa38b5a2105cfe24d7b10f45cb05ad03d0ae295955d7613c64d2b3db0"},
+    "prepared": {"root": "night/sMix13c", "inputs_sha256": "8dc558b64eb4968fd0aa732ddef9a7c7cce706c015251b0901971724d3fbb4c6", "submitted": false}
+  },
   "natural_curriculum13": {
     "report": "docs/reports/37.2.2-natural-curriculum.md",
     "diagnostic_only": true,
