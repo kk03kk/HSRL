@@ -87,10 +87,12 @@ def server():
     folder = base / cfg["root"]
     train = cfg["train"]
     probe = cfg.get("decision_probe")
-    trace = cfg.get("trace_probe")
+    traces = dict(cfg.get("additional_traces", {}))
+    if "trace_probe" in cfg:
+        require("trace" not in traces, "duplicate trace key")
+        traces["trace"] = cfg["trace_probe"]
     children = [j["job"] for j in cfg["evaluations"]] + ([probe["job"]] if probe else [])
-    if trace:
-        children.append(trace["job"])
+    children.extend(trace["job"] for trace in traces.values())
     held = cfg["held_by_user_request"]
     ids = [train, *children, *held]
     require(len(ids) == len(set(ids)) and all(type(i) is int for i in ids), "job registry")
@@ -159,8 +161,13 @@ def server():
                 require(test["policy_sha256"] == end["policy_sha256"] and test["iteration"] == end["iteration"]
                         and test["panel_sha256"] == probe["panel_sha256"] and test["n"] == probe["n"], "probe")
                 result["probe"] = test
-            if trace and jobs.get(trace["job"], {}).get("state") == "COMPLETED":
-                result["trace"] = trace_probe(base, trace, end)
+            for key, trace in traces.items():
+                if jobs.get(trace["job"], {}).get("state") == "COMPLETED":
+                    checked = trace_probe(base, trace, end)
+                    if key == "trace":
+                        result["trace"] = checked
+                    else:
+                        result.setdefault("traces", {})[key] = checked
             if all(jobs.get(i, {}).get("state") == "COMPLETED" for i in children):
                 result["phase"] = "review"
     except (OSError, ValueError, IndexError, KeyError, TypeError) as exc:

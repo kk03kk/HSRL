@@ -50,6 +50,18 @@
       "baseline": "41969",
       "candidate": "sCool13"
     },
+    "additional_traces": {
+      "roll": {
+        "job": 1318569,
+        "afterok": 1318126,
+        "build": 1318568,
+        "root": "night/roll13/policy",
+        "inputs_sha256": "327e99ddd4e6bd1c04b382b6a0635da5dff5d27b86e42077d03fcc6084f6de77",
+        "decisions": 653,
+        "baseline": "44082",
+        "candidate": "sCool13"
+      }
+    },
     "automatic_promotion": false
   },
   "windows_research": {
