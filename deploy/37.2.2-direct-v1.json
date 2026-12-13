@@ -8,6 +8,19 @@
   "rules": "37.2.2-hsrl",
   "training_submitted": true,
   "active_cycle": "anchor13",
+  "lesson13": {
+    "report": "docs/reports/37.2.2-lesson13.md",
+    "parent_iteration": 44082,
+    "policy_sha256": "a325a2eb5d1af17f5bf4969c5deb7e3204221341a611e8342a4f1d5469865790",
+    "bank_split": "train",
+    "collection": {"job": 1319317, "root": "night/lesson13", "receipts_sha256": "a1d53b2dceadf51f6d77debaa469b75a932ac838be2e1fc1f7bcdf1d5b4524cc"},
+    "replay": {"job": 1319324, "afterok": 1319317, "root": "night/lesson13check", "receipts_sha256": "f488ea2df22fc6b130c5d07bb956dd269bf658f4a707d6f8e02c8e31f039b065"},
+    "starts": 1024,
+    "train_cases": 376,
+    "dev_cases": 112,
+    "recovered": 488,
+    "teaching_labels": 0
+  },
   "anchor13": {
     "report": "docs/reports/37.2.2-45148.md",
     "root": "night/sAnchor13",
