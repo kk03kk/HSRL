@@ -25,15 +25,17 @@ powershell.exe -NoProfile -ExecutionPolicy Bypass -File tools/nus/tunnel.ps1
 
 ## 接入上游和建基线
 
-每次接入新上游时先记录 URL、完整提交、上游分支、游戏补丁和卡表版本。首次直接在 NUS 克隆，在该提交创建研究分支。已有研究目录时，在独立分支和检出中验证新版本，保留旧运行所需的 wheel 和产物。当前演练使用的上游提交为 `1c2086a997afde46d68c6c5992cab194ddcfce88`。
+每次接入新上游时先记录 URL、完整提交、上游分支、游戏补丁和卡表版本。用独立冻结检出验证新版本，保留旧运行所需的 wheel 和产物。两端只维护 main。历史演练使用的上游提交为 `1c2086a997afde46d68c6c5992cab194ddcfce88`。
 
 ## 构建和冒烟测试
 
-当前 V3.0 使用引擎 `94e161e04efe2e96`、8941 权重和独立 3000 局面板。训练库、留出库和带优化器断点在 [V3.0 登记](../deploy/37.2-v3.0.json)；计算节点复测命令见 [V3.0 基线](reports/37.2-v3-baseline.md#资产与复现)。
+新作业按[自主研发手册](AUTONOMY.md)和[提交自检](MISTAKES.md#提交训练评测前的自检清单)执行。以活动段的冻结源码、引擎指纹、规则和运行回执为准。以下版本化命令和路径用于复现，不能直接套用到新训练。
+
+历史 V3.0 使用引擎 `94e161e04efe2e96`、8941 权重和独立 3000 局面板。训练库、留出库和带优化器断点在 [V3.0 登记](../deploy/37.2-v3.0.json)，计算节点复测命令见 [V3.0 基线](reports/37.2-v3-baseline.md#资产与复现)。
 
 历史 V2.1 使用引擎 `5976fa5d66d28685`。运行时位于 `artifacts/audits/37.2-percentile-finale-20261205/`，重放九小时实验使用每段目录中的配方。历史 V1.3 使用引擎 `12fa9cbb4e90ee40` 和该版冻结检出。[V2.1 登记](../deploy/37.2-v2.1.json) · [V1.3 登记](../deploy/37.2-v1.3.json)
 
-现役 Slurm 入口默认构建 37.2-hsrl。复验旧补丁使用原运行的冻结检出、轮子和种子，相关位置见 [37.0.3 收尾报告](reports/37.0.3-closeout.md)。
+以下示例基于 37.2-hsrl。复验旧补丁使用原运行的冻结检出、轮子和种子，相关位置见 [37.0.3 收尾报告](reports/37.0.3-closeout.md)。
 
 登录节点只做轻量操作。以下命令在登录节点准备冻结检出并提交 CPU 作业，编译和测试由 Slurm 执行。
 
@@ -72,7 +74,7 @@ sbatch -p gpu --gres=gpu:h100-47:1 -c 8 --mem=32G -t 00:12:00 --array=0-3%2 \
     deploy/slurm/v13_evaluate.sh "$PWD/artifacts/evaluations/v13-$(date +%Y%m%d-%H%M%S)"
 ```
 
-四个分片完成后，用 `python3 tools/high_pressure/score_v13.py "$PWD" --candidate <分片输出目录>` 复核固定种子、模型和场地，汇总配对分差。当前训练的入口迁移状态及配方见 [V1.3 续训审计](reports/37.2-v1.3-training-preflight.md)。
+四个分片完成后，用 `python3 tools/high_pressure/score_v13.py "$PWD" --candidate <分片输出目录>` 复核固定种子、模型和场地，汇总配对分差。当时的入口迁移状态及配方见 [V1.3 续训审计](reports/37.2-v1.3-training-preflight.md)。
 
 ### 历史 37.2 作业复现
 
@@ -113,4 +115,4 @@ V1.1 对应第 1880 轮，当时 PPO 与正式评测采用同一套 HSRL Score �
 - NUS 的 `origin` 指向 HSRL 发布仓库，`upstream` 保留 AutoTavern 源。检查双方提交后以普通快进推送同步代码。Windows 需要实机验证时检出对应版本，并单独构建其原生扩展。
 - 作业按固定检出和解释器运行。标准 GPU 分区时限为 3 小时，实际排队由调度器决定。九小时工作流按三段提交，Slurm 负责依赖和终评，连接断开后仍继续。
 - 断点恢复打开对应分支的原子检查点。先读 `sacct`、训练日志和 `events.jsonl`，区分调度时间、程序退出、数值保护及引擎非法终局。确认冻结配置与断点一致后再续训。
-- 研究记录见 [文档索引](README.md)。生产自动化见 [九小时运行手册](OVERNIGHT.md)。
+- 当前调度与恢复见[自主研发手册](AUTONOMY.md)，研究记录见[文档索引](README.md)。[九小时运行手册](OVERNIGHT.md)仅复现 37.0.3。

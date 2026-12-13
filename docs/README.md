@@ -1,10 +1,10 @@
 # HSRL 文档索引
 
-首次从 [HSRL 研发入口](HSRL.md) 进入，随后阅读 [研究流程](WORKFLOW.md) 和 [项目目录](PROJECT_LAYOUT.md)。
+首次接手先看[当前状态](CURRENT.md)、[自主研发手册](AUTONOMY.md)和[候选登记](../deploy/37.2.2-direct-v1.json)。技术细节见 [HSRL 研发入口](HSRL.md)、[研究流程](WORKFLOW.md)和[项目目录](PROJECT_LAYOUT.md)。
 
 [当前模型与续训交接](CURRENT.md) · [全项目审计](reports/37.2-global-audit-20261207.md) · [真实棋力研究路线](REAL_PLAY_ROADMAP.md)
 
-## 执行与验收
+## 历史实验与专题参考
 
 | 文档 | 用途 |
 | --- | --- |
@@ -27,7 +27,7 @@
 | [首轮 PPO](PPO.md) | 配方、整轮追溯、第 208 轮概率精度故障与恢复 |
 | [PPO 硬件对照](PPO_HARDWARE.md) | 整卡、并发、采样、训练吞吐和同权重核对 |
 | [战团库](WARBAND.md) | 库生成、压力分层、原局隔离、牌池及虚拟席处理 |
-| [九小时训练运行手册](OVERNIGHT.md) | 提交、恢复、自动决策、报告和结果检查 |
+| [37.0.3 九小时训练运行手册](OVERNIGHT.md) | 旧控制器的提交、恢复、自动决策、报告和结果检查 |
 | [37.0.3 研究记录](reports/37.0.3.md) | 主要结果、限制、训练曲线及实验证据位置 |
 | [37.0.3 收尾报告](reports/37.0.3-closeout.md) | 九小时最终评测、晋级模型和战团库训练经验 |
 | [PPO 288 轮独立验收详表](reports/37.0.3-ppo288.md) | 权重、配对区间、每回合战力、全流派与动作审计 |

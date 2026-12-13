@@ -5,7 +5,7 @@ HSRL 的目标是让模型在顶尖酒馆战棋天梯持续净上分。用完整
 
 新对话先读 [工作约定](../AGENTS.md)、本页和 [研究手册](WORKFLOW.md)。处理具体模块时按下表打开源码、该次实验的冻结清单和实际读取的产物。服务器的 `HEAD`、Windows 的 `HEAD`、现役训练冻结提交及 GitHub 发布基线各自有记录。
 
-当前只维护 main。工作源码与冻结运行要分别核验。[37.2.2 研究报告](reports/37.2.2-review.md)汇总历代证据、当前数据与下一段审核方案。追溯旧实验按 [deploy](../deploy/) 和 [reports](reports/) 的补丁、迭代号定位，旧报告内的“当前”以成文日期为准。
+当前只维护 main。工作源码与冻结运行要分别核验。[37.2.2 研究报告](reports/37.2.2-review.md)保留早期判断。追溯旧实验按 [deploy](../deploy/) 和 [reports](reports/) 的补丁、迭代号定位，旧报告内的“当前”以成文日期为准。
 
 ## 从牌局到可部署的策略
 
@@ -14,13 +14,13 @@ HSRL 的目标是让模型在顶尖酒馆战棋天梯持续净上分。用完整
 | 卡表与引擎 | 客户端静态卡定义加地区服务器规则，生成带来源的卡表与规则 Overlay。Rust 的招募、事件和战斗共享 `RulesConfig::hsrl()`，PyO3 暴露相同版本。先读 [37.2 规则验收](PATCH_37.2_HSRL.md) 和 [目录](PROJECT_LAYOUT.md)。 |
 | 模型决策 | 引擎将决策时刻的玩家状态编码，并提供合法动作掩码。模型读取显式状态、卡牌身份及卡文表示。选定动作后由引擎展开待选、目标和结算。参见 [观测合同与逐卡索引](reports/37.2-observation-audit.md) 和 [实体网络](../python/taverngym/entity_policy.py)。 |
 | BC | 用自然完整局收集教师的决策，再在学生做出的局面请求教师纠错。全局按局划分。用独立整局与教师配对比较后封存 PPO 初始权重。参见 [BC 基线](BC.md) 和 [37.2 审计](reports/37.2-engineering-audit.md#5-bc-与-ppo)。 |
-| PPO | 以当前策略采同轮完整局，按最终排名给奖励。同步完成采样、更新、断点和段末对比。校验旧策略复算、种子、有限值、KL 和恢复。参见 [PPO 运行手册](OVERNIGHT.md) 及 [研究手册](WORKFLOW.md)。 |
+| PPO | 当前策略从自然开局或已核验的练习起点采样至名次确定，历史前缀不参与更新。校验旧策略复算、种子、有限值、KL 和恢复。参见[自主研发](AUTONOMY.md)和[研究手册](WORKFLOW.md)。 |
 | 压力与评测 | 脚本席真实经营。战团席输入某个来源局的盘面，用于施加可控战斗压力。保留来源局和评测局的独立性、共享牌池条件、存活与成型分布。参见 [战团库](WARBAND.md) 和 [硬件证据](PPO_HARDWARE.md)。 |
 | Windows 验证 | `desktop/` 提供实机控制台和独立练习场。推理包的权重、卡表顺序、动作布局和观测版本作为一个合同校验。先做固定局面预测，再做正式客户端日志和可见状态的逐动作回放。参见 [练习场](../desktop/README.md) 和 [实机审计](reports/37.2-engineering-audit.md#9-真实游戏部署)。 |
 
 ## 去哪里找当前状态
 
-先读 [CURRENT](CURRENT.md)、[自主研发](AUTONOMY.md)和[端点登记](../deploy/37.2.2-direct-v1.json)。NUS 查实际作业和冻结文件，Windows 查 active.json 指向的包和桌面名单。[存储与协作](PROJECT_LAYOUT.md) · [接手操作](NUS.md)
+先读 [CURRENT](CURRENT.md)、[自主研发](AUTONOMY.md)和[端点登记](../deploy/37.2.2-direct-v1.json)。NUS 查实际作业和冻结文件。仅按用户明确的本地接入或复盘请求核对对应包或对局。[存储与协作](PROJECT_LAYOUT.md) · [接手操作](NUS.md)
 
 ## 维护节奏
 

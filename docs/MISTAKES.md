@@ -204,7 +204,7 @@
 2. `bind` 绑定的是**已验收端点**；`release.iteration / next_game_seed` 与父段 `endpoint.json` 一致。
 3. `release.policy.loader_dir` **存在**且指向冻结 PPO 内核目录，且该目录下有 `def same_state(`。
 4. 训练用 `pools/train.jsonl`、评测用 `pools/holdout.jsonl`，两者供体交集为 0。
-5. 合同字段一致：`training.lobby_course` == `evaluation.course_size` == 大厅数对应值（十族 252 / 九族 126 / 七族 21）。
+5. 检查 `training.lobby_course.size == evaluation.course_size`。当前两者均为 10，`draw` 为 5，允许十族，组合共 252 种。历史九抽五和七抽五分别为 126 和 21 种。种族数与组合数分开核对。
 6. 战团库里的每一张牌都能在真人盘面里找到（组牌池时尤其要查）。
 7. `ranges` 能容纳所有实际战力（引擎的 `power` 口径与 `Σ(atk+hp)` 可能不同，宁可留宽包络）。
 8. 分区与卡型：`-p gpu`、`gres=gpu:h100-96:1`（整卡），`--exclude=xgpi0`，时限与 `recipe.slurm_window_seconds` 一致。
