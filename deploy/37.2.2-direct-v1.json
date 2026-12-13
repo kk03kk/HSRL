@@ -13,12 +13,24 @@
     "preflight": 1319003,
     "smoke": 1319007,
     "audit": 1319011,
+    "audit_failed": {"iterations": 9, "elapsed_seconds": 100.588, "min_iterations": 12, "min_seconds": 180},
+    "loss_only_check": 1319121,
+    "retry": {
+      "preflight": 1319084,
+      "smoke": 1319086,
+      "audit": 1319090,
+      "smoke_root": "night/anchor13retry-smoke",
+      "smoke_manifest_sha256": "e2664839e0c2eb2ed45233e7feea5c6f700fa364c481fc4603096c8092b3b51f",
+      "receipt": "night/anchor13retry/checked.json"
+    },
     "evaluation_preflight": 1319033,
     "eval_manifest_sha256": "9a92a57d1c51b7bd21889a7793272a426be9d5c4e47b2bf1cc18c1b04a5c95d1",
     "fresh_seed_sha256": "ca13e88f6e4568a70be9bca6eb9e0d98356cb7d386d4c15a79fa287065f5582c",
     "parent_iteration": 44082,
     "temperature": 3,
     "anchor_coefficient": 0.02,
+    "anchor_policy_sha256": "a325a2eb5d1af17f5bf4969c5deb7e3204221341a611e8342a4f1d5469865790",
+    "first_rollout_sha256": "f28ae7e30268e294aa504fbe6607ad155ed11a99709a9a826fa2fcf4d6ec1dd5",
     "root": "night/sAnchor13",
     "smoke_root": "night/anchor13-smoke",
     "smoke_manifest_sha256": "1a7b90c38b37b15fa01c9d6c845e65b89f76aa7a85712530dc792d576732d46c",
@@ -28,7 +40,7 @@
     "review": {
       "report": "docs/reports/37.2.2-45148.md",
       "panels": "docs/reports/37.2.2-45148-panels.md",
-      "analysis_jobs": [1318973, 1318983, 1319006],
+      "analysis_jobs": [1318973, 1318983, 1319006, 1319098, 1319117, 1319122],
       "fresh_gain": -0.10233333333333333,
       "fresh_lobby_ci95_rounded": [-0.189, -0.016],
       "promoted": false

@@ -10,7 +10,7 @@
 | 父本 | 原始完整断点位于审计根的 37.2.2-recovery-40909/checkpoint.pt。候选目录内 tier40909.pt 是迁移副本。tier41653.pt 只作历史研究。验收不覆盖原件。 |
 | 短测 | 1312240 已在 smoke-ready 通过 SMOKE_ALL_OK，20 轮、5,120 局，最大 KL 0.00422，零替补。不得以短测产物替换父本。 |
 | 正式 | [Cool13 端点 45148 未晋级](reports/37.2.2-45148.md)。1318126 完成 1,066 轮。两组整局评测及决策复核完成，新种子配对均名改善 −0.102 [−0.189, −0.016]。停止该线。 |
-| 新实验 | Anchor13 以 44082 为冻结参考，温度 3。预检 1319003，短测 1319007，核验 1319011。私有 night/anchor13、anchor13-smoke、sAnchor13。正式作业提交前核实短测、全新种子与两套评测。 |
+| 新实验 | Anchor13 以 44082 为冻结参考，温度 3。首测仅 9 轮，1319011 未通过。独立复测预检 1319084 通过，短测 1319086，核验 1319090。先查 night/anchor13retry/checked.json、核验日志及评测预检 1319033。正式目录仍为 night/sAnchor13。 |
 | 决策诊断 | [一金刷新](reports/37.2.2-roll13.md)、[升本信号](reports/37.2.2-credit13.md)、[配合牌反事实](reports/37.2.2-mech13.md)。219 个起始局中强制买牌的均名改善 +0.024 [−0.242, +0.291]。不直接教学。 |
 | Windows | runs/deployment/37.2-official/active.json 指向 Research-41969，4707 浮点、CPU BF16 贪心，客户端 37.2.2.260263。[发现与执行审计及两局复测](reports/37.2.2-live-41969.md)已更新。两局服务器选牌 37/37 有回执，另有 T9 手动抉择与 T12 技能误挂起。已离线修复，重开控制台后待实机复核。模型回退用 runs/deployment/staging/live41969/switch.py --rollback。[40909 旧局](reports/37.2.2-live-40909.md) |
 | 归档 | 旧 1311288 的 endpoint.json、course-health.json 和 eval/verdict.json 在 37.2.2-human-40909 下。原始评测、私有日志与模型保留在两端各自的资产目录。 |
@@ -26,6 +26,7 @@ cd artifacts/audits/37.2.2-direct-v1
 sacct -X -j 1313144,1314513,1314547,1314548,1314549,1314550,1314551,1314552,1314553,1314554,1314555,1314556,1315731,1315732,1315733 -o JobID,State,Elapsed
 cat night/receiptnight.txt night/receipt567.txt
 sacct -X -j 1318961,1318973,1318983,1319006,1319003,1319007,1319011 -o JobID,State,Elapsed
+sacct -X -j 1319033,1319084,1319086,1319090,1319098,1319117,1319121,1319122 -o JobID,State,Elapsed
 sacct -X -j 1315731,1315732,1315733,1318014,1318052,1318126,1318127,1318128,1318215,1318221,1318428,1318569 -o JobID,State,Elapsed
 ls night/{sCool13,evalCool13,freshCool13}/{continuation,endpoint,course-health,comparison,stats}.json 2>/dev/null
 ls night/{s?,base?,fresh4,stress4}/{course-health,comparison,stats}.json 2>/dev/null
