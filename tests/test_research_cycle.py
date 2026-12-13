@@ -3,7 +3,9 @@ import json
 
 import pytest
 
-from tools.nus.research_cycle import check_comps, check_replacements, digest, inspect_iteration, panel, trace_probe
+from tools.nus.research_cycle import (
+    anchor_weights, check_comps, check_replacements, digest, inspect_iteration, panel, trace_probe,
+)
 
 
 def test_replacement_chain_and_seats():
@@ -63,6 +65,32 @@ def test_optimization_and_seed_chain():
     row["sampling"]["seed_range"][0] -= 1
     with pytest.raises(ValueError):
         inspect_iteration(row, cfg)
+
+
+def test_anchor_rejects_wrong_teacher_and_missing_loss():
+    cfg = dict(parent_iteration=9, next_game_seed="100", temperature=3,
+               anchor_coefficient=.02, anchor_policy_sha256="parent")
+    anchor = dict(policy="teacher", policy_sha256="parent", coef=.02, temperature=3)
+    release = dict(training={"kl_anchor": anchor}, policy=dict(path="teacher", sha256="parent"))
+    recipe = dict(ppo_contract=dict(root=dict(bc_kl_scale=0),
+                                   recipe=dict(temperature=3, value=.5, placement=.05, entropy=.003)))
+    weights = anchor_weights(cfg, release, recipe)
+    with pytest.raises(ValueError, match="unregistered"):
+        anchor_weights({}, release, recipe)
+    with pytest.raises(ValueError, match="contract"):
+        anchor_weights(dict(cfg, anchor_policy_sha256="other"), release, recipe)
+    opt = dict(before={"kl": 0}, after={"kl": .002}, stop="all_minibatches", updated_decisions=1234,
+               policy=.01, value=.1, placement=1, entropy=1, anchor=0, anchor_kl=.1, max_grad_norm=.8,
+               loss=.109)
+    row = dict(iteration=10, sampling=dict(seed_range=[100, 356], terminal_events=256, decisions=1234,
+               combat_cutoff_replacements=[], turn_limit_replacements=[]), optimization=opt)
+    assert inspect_iteration(row, cfg, weights)["anchor_kl"] == .1
+    opt["loss"] -= .002
+    with pytest.raises(ValueError, match="anchor loss"):
+        inspect_iteration(row, cfg, weights)
+    opt["anchor_kl"] = 0
+    with pytest.raises(ValueError, match="anchor metrics"):
+        inspect_iteration(row, cfg, weights)
 
 
 def test_panel_fails_closed_on_swapped_models(tmp_path):

@@ -32,7 +32,24 @@ def run(*args, timeout=40):
     return subprocess.check_output(args, cwd=ROOT, encoding="utf-8", timeout=timeout).strip()
 
 
-def inspect_iteration(row, cfg):
+def anchor_weights(cfg, release, recipe):
+    """Use the registered frozen parent, separately from the legacy BC penalty."""
+    anchor = release["training"].get("kl_anchor")
+    if "anchor_coefficient" not in cfg:
+        require(anchor is None, "unregistered KL anchor")
+        return None
+    policy = release["policy"]
+    coef = cfg["anchor_coefficient"]
+    weights = recipe["ppo_contract"]["recipe"]
+    require(math.isfinite(coef) and coef > 0 and policy["sha256"] == cfg["anchor_policy_sha256"]
+            and weights["temperature"] == cfg["temperature"]
+            and recipe["ppo_contract"]["root"]["bc_kl_scale"] == 0
+            and anchor == dict(policy=policy["path"], policy_sha256=policy["sha256"],
+                               coef=coef, temperature=cfg["temperature"]), "KL anchor contract")
+    return weights
+
+
+def inspect_iteration(row, cfg, weights=None):
     s, o = row["sampling"], row["optimization"]
     before, after = o["before"]["kl"], o["after"]["kl"]
     require(o["stop"] == "all_minibatches" and math.isfinite(before) and math.isfinite(after)
@@ -40,8 +57,16 @@ def inspect_iteration(row, cfg):
     seed = int(cfg["next_game_seed"]) + 256 * (row["iteration"] - cfg["parent_iteration"] - 1)
     require(s["seed_range"] == [seed, seed + 256] and s["terminal_events"] == 256
             and s["decisions"] == o["updated_decisions"] > 0, "seed range or sample count")
-    return dict(iteration=row["iteration"], decisions=s["decisions"], kl=after,
-                cutoff=len(s["combat_cutoff_replacements"]), turn_limit=len(s["turn_limit_replacements"]))
+    result = dict(iteration=row["iteration"], decisions=s["decisions"], kl=after,
+                  cutoff=len(s["combat_cutoff_replacements"]), turn_limit=len(s["turn_limit_replacements"]))
+    if "anchor_coefficient" in cfg:
+        require(weights is not None and o["anchor"] == 0 and math.isfinite(o["max_grad_norm"])
+                and math.isfinite(o["anchor_kl"]) and o["anchor_kl"] > 0, "KL anchor metrics")
+        loss = (o["policy"] + weights["value"] * o["value"] + weights["placement"] * o["placement"]
+                - weights["entropy"] * o["entropy"] + cfg["anchor_coefficient"] * o["anchor_kl"])
+        require(abs(o["loss"] - loss) < 2e-6, "KL anchor loss")
+        result["anchor_kl"] = o["anchor_kl"]
+    return result
 
 
 def check_replacements(original, paired, changes):
@@ -168,6 +193,7 @@ def server():
                 and recipe["temperature"] == recipe["natural_ppo"]["temperature"] == cfg["temperature"]
                 and recipe["parent_sha256"] == cfg["parent_sha256"] == release["checkpoint_sha256"]
                 and release["arena"]["engine"] == reg["engine"], "recipe")
+        weights = anchor_weights(cfg, release, recipe)
         job = jobs.get(train, {})
         if job.get("state") in ("RUNNING", "COMPLETED") or (folder / "continuation.json").exists():
             result["phase"] = "starting"
@@ -177,12 +203,22 @@ def server():
                 require(c["iteration"] == cfg["parent_iteration"] and c["parent_sha256"] == cfg["parent_sha256"]
                         and int(c["next_game_seed"]) == int(cfg["next_game_seed"]), "continuation")
                 require(files, "first iteration missing")
-                result["recent"] = [inspect_iteration(read(f), cfg) for f in files[-3:]]
+                if "first_rollout_sha256" in cfg:
+                    first = read(files[0])
+                    require(first["iteration"] == cfg["parent_iteration"] + 1 and
+                            first["sampling"]["rollout_sha256"] == cfg["first_rollout_sha256"],
+                            "first rollout mismatch")
+                    result["first"] = inspect_iteration(first, cfg, weights)
+                result["recent"] = [inspect_iteration(read(f), cfg, weights) for f in files[-3:]]
                 result["phase"] = "running"
                 if job.get("state") == "RUNNING":
                     require(time.time() - files[-1].stat().st_mtime < 600, "iteration stalled")
         if job.get("state") == "COMPLETED":
             end, health = (read(folder / f) for f in ("endpoint.json", "course-health.json"))
+            if weights is not None:
+                require(end["execution"]["kl_anchor"] == end["config"]["branch"]["kl_anchor"]
+                        == release["training"]["kl_anchor"] and end["execution"]["kl_anchor_sha256"]
+                        == digest(folder / "kl_anchor.py"), "KL anchor endpoint")
             require(all(end[k] == health[k] for k in ("iteration", "checkpoint_sha256", "policy_sha256"))
                     and end["iteration"] == result["recent"][-1]["iteration"]
                     and health["max_final_kl"] < .03 and health["games"] ==
