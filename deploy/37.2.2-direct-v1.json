@@ -7,6 +7,31 @@
   ],
   "rules": "37.2.2-hsrl",
   "training_submitted": true,
+  "cool13": {
+    "report": "docs/reports/37.2.2-cool13.md",
+    "diagnostic_panels": "docs/reports/37.2.2-cool13-panels.md",
+    "held_by_user_request": [1315731, 1315732, 1315733],
+    "root": "night/sCool13",
+    "parent_iteration": 44082,
+    "parent_checkpoint": "night/s2/training/latest.pt",
+    "parent_sha256": "2748f7cdb6e80404c236839853ee0464a0d9cf28c9e3d4f89fab071db2491fd5",
+    "next_game_seed": "3722587467011284992",
+    "bank": "Base",
+    "temperature": 2.5,
+    "segment_seconds": 10800,
+    "preflight": [1318009, 1318033],
+    "smoke": [1318014, 1318052],
+    "diagnostic_summaries": [1318067, 1318098],
+    "inputs_manifest_sha256": "11ad3c61b0060b3ab22b47d60f63779c87694f935ff97ccd16791729615e181b",
+    "eval_manifest_sha256": "59c7c7daf999e1c457d5afacbffdf5232820ee15d81e2f60269ec5864d607eae",
+    "fresh_seed_sha256": "1e67da12a181b88f5d622d18ed562b3a2eebd8cd0f0b550b2dd5752b9ea66565",
+    "train": 1318126,
+    "evaluations": [
+      {"job": 1318127, "afterok": 1318126, "reference": 41969, "n": 3000, "root": "night/evalCool13"},
+      {"job": 1318128, "afterok": 1318126, "reference": 44082, "n": 3000, "root": "night/freshCool13"}
+    ],
+    "automatic_promotion": false
+  },
   "windows_research": {
     "model": "Research-41969",
     "client": "37.2.2.260263",
