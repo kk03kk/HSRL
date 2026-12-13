@@ -8,6 +8,22 @@
   "rules": "37.2.2-hsrl",
   "training_submitted": true,
   "active_cycle": "anchor13",
+  "natural_undead13": {
+    "report": "docs/reports/37.2.2-natural-undead.md",
+    "diagnostic_only": true,
+    "teaching_labels": 0,
+    "bank_split": "train",
+    "collect": {"job": 1320077, "root": "night/undeadNatural13", "engine": "3e0f700afe7d409e", "train": 1536, "dev": 512, "receipts_sha256": "735f33c0c80cb148909ec8366138e5848fd083f1772fb94e81ecaa61fffc32e6"},
+    "fork_build": {"job": 1320081, "root": "night/studyFork13", "engine": "a72d51eb99d22980", "patch_sha256": "92ca4cbf6a564786f975000221d9304aa1d36e23d9ae2ce679871de782c9efe2", "receipts_sha256": "543eb61820318698670cf6a6c027f3b5f2cd678c3868b4f556c5ad7469e81dc1"},
+    "resume_check": {"job": 1320093, "root": "night/studyCheck13b", "failed_preflight": 1320091, "games": 1473, "receipts_sha256": "d8a464de09ea15975b6fa9c0deddda76e159d02cc2609a638a21512ad6bfb9dc"},
+    "routes": {"job": 1320095, "root": "night/undeadTest13", "origins": 261, "random_futures": 4, "branches": 7224, "receipts_sha256": "71980ecade6f01ed834b7ebc577e808a3ae26e9ff18b9d7e2192304625d6785a"},
+    "profile": {"job": 1320102, "root": "night/saleProfile13", "anchor_iterations_checked": 550, "receipts_sha256": "d33fcd023f102c6d5f1cee5a5b820ec6d284c6c8e29d67bc83b33f41aad5f92a"},
+    "audit": {"job": 1320108, "root": "night/undeadAudit13", "before_combat_deaths": 1, "receipts_sha256": "d4d4500d7b6137d63f343d2f1c6f8b3e0161e302b98624c1edaad5864297e405"},
+    "recruit_trace": {"job": 1320111, "root": "night/undeadDeath13", "receipts_sha256": "a49853489a7e8dcf65f81f0bac09495f04638bc29b65622dc2b56d0652ba99a1"},
+    "action_check": {"job": 1320112, "root": "night/undeadDeathCheck13", "receipts_sha256": "ce3696364353f8ad40c096dc57432a8de51fc25c07a741befee09032a4d024f7"},
+    "risk_scan": {"job": 1320118, "root": "night/lethal13", "receipts_sha256": "2126a46613ee01032ae2dda5fbf43d6d81229c0924a00ab5e244336290693ed5"},
+    "risk_check": {"job": 1320123, "root": "night/riskFork13", "receipts_sha256": "3f084e971b9c810c118a079e75db7b56d808d3a72795b80ed95c3f784c4ff109"}
+  },
   "weaver_dec13": {
     "report": "docs/reports/37.2.2-weaver.md",
     "engine": "3e0f700afe7d409e",
