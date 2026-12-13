@@ -8,6 +8,19 @@
   "rules": "37.2.2-hsrl",
   "training_submitted": true,
   "active_cycle": "anchor13",
+  "gardener_dec13": {
+    "report": "docs/reports/37.2.2-gardener.md",
+    "diagnostic_only": true,
+    "engine_switched": false,
+    "teaching_labels": 0,
+    "starts": {"job": 1319721, "root": "night/fishInfo13", "train_cases": 13, "receipts_sha256": "4a572554ca2ce44088cea5fd895384866b261283249342fec07b01e459a2b0fa"},
+    "routes": {"job": 1319733, "root": "night/fishStart13", "branches": 312, "receipts_sha256": "6393e299597295dbdaffc05f4ff3835886eb0c69399bdefb489b0b8fae2b5353"},
+    "route_audit": {"job": 1319809, "root": "night/fishTiming13b", "steps": 21313, "failed_relative_output_job": 1319807, "receipts_sha256": "74389e384a28029482635c1729beb14b1325951c6524e7401065a32825352578"},
+    "replays": {"job": 1319754, "root": "night/fishXML13e", "bank_split": "train", "build": 258741, "complete_traces": 36, "complete_origins": 21, "evidence_sha256": "7a3124950dcc64363f06f34553ce111cd0579f2cc4edcb8f6cf6a00861f364fa"},
+    "feed_check": {"job": 1319794, "root": "night/fishLive13b", "build_260263": 0, "receipts_sha256": "dfe3ba2f3720d72f92a47dbb4fbe516ea2375828b2c7c1d21eb8c5113b7ec323"},
+    "original": {"job": 1319715, "root": "night/gardenTest13", "receipts_sha256": "0c631459bd13ea99ce189645b5aa7966e3ec960556a5892f09efdf50afbd73d9"},
+    "isolated_fix": {"job": 1319798, "root": "night/gardenFix13b", "failed_old_expectation_job": 1319785, "passed": 1106, "ignored": 1, "patch_sha256": "edf07d73fa04fbca1bf5ab4610255f4a6de336f3c8f55746f9a6ce809fec34bd", "receipts_sha256": "c45f3dd680df27b331ff8e02b483d8591acb95b0df58ef6952e752f17a342d5b"}
+  },
   "guide_dec13": {
     "report": "docs/reports/37.2.2-guide-dec13.md",
     "catalog": "tools/hsrl_score/hsreplay_s15_20261213.json",
