@@ -7,6 +7,7 @@
   ],
   "rules": "37.2.2-hsrl",
   "training_submitted": true,
+  "active_cycle": "cool13",
   "cool13": {
     "report": "docs/reports/37.2.2-cool13.md",
     "diagnostic_panels": "docs/reports/37.2.2-cool13-panels.md",
@@ -27,9 +28,18 @@
     "fresh_seed_sha256": "1e67da12a181b88f5d622d18ed562b3a2eebd8cd0f0b550b2dd5752b9ea66565",
     "train": 1318126,
     "evaluations": [
-      {"job": 1318127, "afterok": 1318126, "reference": 41969, "n": 3000, "root": "night/evalCool13"},
-      {"job": 1318128, "afterok": 1318126, "reference": 44082, "n": 3000, "root": "night/freshCool13"}
+      {"job": 1318127, "afterok": 1318126, "reference": 41969, "reference_sha256": "4b38bc7e349c6b7b28c415b35c1e0a3a5e1cb33414c3b26e445c3e812236e905", "n": 3000, "root": "night/evalCool13"},
+      {"job": 1318128, "afterok": 1318126, "reference": 44082, "reference_sha256": "a325a2eb5d1af17f5bf4969c5deb7e3204221341a611e8342a4f1d5469865790", "n": 3000, "root": "night/freshCool13"}
     ],
+    "decision_probe": {
+      "build": 1318215,
+      "job": 1318221,
+      "afterok": 1318126,
+      "n": 420,
+      "receipt": "night/probe13b/sCool13.json",
+      "inputs_sha256": "a5a82d3460e3ef0dfcdefafe39310a4f4052933b3382ccabd3931727e880a784",
+      "panel_sha256": "512ac5f16b715287bd91e03a7a3fd02c5a5340e72acff5616e88f1193f73a014"
+    },
     "automatic_promotion": false
   },
   "windows_research": {

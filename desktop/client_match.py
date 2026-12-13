@@ -32,7 +32,7 @@ def status_text(status):
     return states.get(state, status.get("detail") or state)
 
 
-def play(runner, game_dir, model, count):
+def play(runner, game_dir, model, count, *, no_auto_focus=False):
     from client_window import installation_build
     installed = installation_build(game_dir)
     expected = runner.deployment.windows["client_build"]
@@ -57,7 +57,7 @@ def play(runner, game_dir, model, count):
     folder.mkdir(parents=True)
     args = SimpleNamespace(games=count, game_dir=game_dir, out=folder, checkpoint=runner.deployment.root / f"{model}.pt",
                            profile=Path(__file__).parent / "legacy_client/258741.json", player_id=None, device="cpu",
-                           desktop_control=True, shadow=False, no_queue=False, no_auto_focus=False,
+                           desktop_control=True, shadow=False, no_queue=False, no_auto_focus=no_auto_focus,
                            facts=None, seconds=0, timing="rapid", inference_threads=4,
                            preloaded_policy=None, load_desktop_policy=load_desktop_policy,
                            archive_run_root=root/"artifacts/runs")

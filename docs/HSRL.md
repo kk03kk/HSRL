@@ -20,7 +20,7 @@ HSRL 的目标是让模型在顶尖酒馆战棋天梯持续净上分。用完整
 
 ## 去哪里找当前状态
 
-先读 [CURRENT](CURRENT.md) 和 [端点登记](../deploy/37.2.2-lv5.json)。NUS 查实际作业和冻结文件，Windows 查 active.json 指向的包和桌面名单。[存储与协作](PROJECT_LAYOUT.md) · [接手操作](NUS.md)
+先读 [CURRENT](CURRENT.md)、[自主研发](AUTONOMY.md)和[端点登记](../deploy/37.2.2-direct-v1.json)。NUS 查实际作业和冻结文件，Windows 查 active.json 指向的包和桌面名单。[存储与协作](PROJECT_LAYOUT.md) · [接手操作](NUS.md)
 
 ## 维护节奏
 

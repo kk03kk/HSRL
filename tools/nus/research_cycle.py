@@ -1,0 +1,215 @@
+"""Read the active experiment and journal each wake. No submission or client input."""
+import argparse
+import datetime as dt
+import hashlib
+import json
+import math
+import os
+from pathlib import Path
+import subprocess
+import sys
+import time
+
+ROOT = Path(__file__).resolve().parents[2]
+STATE = ROOT / "runs/autonomy"
+REGISTRY = ROOT / "deploy/37.2.2-direct-v1.json"
+
+
+def read(p):
+    return json.loads(p.read_bytes())
+
+
+def digest(p):
+    return hashlib.sha256(p.read_bytes()).hexdigest()
+
+
+def require(ok, why):
+    if not ok:
+        raise ValueError(why)
+
+
+def run(*args, timeout=40):
+    return subprocess.check_output(args, cwd=ROOT, encoding="utf-8", timeout=timeout).strip()
+
+
+def inspect_iteration(row, cfg):
+    s, o = row["sampling"], row["optimization"]
+    before, after = o["before"]["kl"], o["after"]["kl"]
+    require(o["stop"] == "all_minibatches" and math.isfinite(before) and math.isfinite(after)
+            and abs(before) < 1e-6 and 0 <= after < .03, "optimization or KL")
+    seed = int(cfg["next_game_seed"]) + 256 * (row["iteration"] - cfg["parent_iteration"] - 1)
+    require(s["seed_range"] == [seed, seed + 256] and s["terminal_events"] == 256
+            and s["decisions"] == o["updated_decisions"] > 0, "seed range or sample count")
+    return dict(iteration=row["iteration"], decisions=s["decisions"], kl=after,
+                cutoff=len(s["combat_cutoff_replacements"]), turn_limit=len(s["turn_limit_replacements"]))
+
+
+def panel(folder, spec, policy, bank):
+    rows = read(folder / "comparison.json")["all"]
+    stats = read(folder / "stats.json")
+    paired = folder / "paired.json"
+    seeds = read(paired)
+    require(len(set(seeds)) == len(seeds) == spec["n"], "paired seed count")
+    result = {}
+    for side, key in (("a", "before"), ("b", "after")):
+        summary = read(folder / side / "final-comps/summary.json")
+        ranks = summary["ranks"]
+        expected = spec["reference"] if side == "a" else policy["iteration"]
+        require(summary["iteration"] == expected and summary["policy_sha256"] ==
+                (spec["reference_sha256"] if side == "a" else policy["policy_sha256"]),
+                "evaluated model does not match registration")
+        require(summary["seed_manifest"] == digest(paired) and summary["bank_sha256"] == bank,
+                "seed manifest or bank")
+        require(len(ranks) == 8 and sum(ranks) == rows[key]["n"] == stats[side]["all"]["n"]
+                == spec["n"] and ranks == rows[key]["ranks"], "rank receipts")
+        result[side] = ranks
+    result["replacements"] = len(read(folder / "replacements.json"))
+    return result
+
+
+def server():
+    reg = read(REGISTRY)
+    cfg = reg[reg["active_cycle"]]
+    base = ROOT / reg["private_root"]
+    folder = base / cfg["root"]
+    train = cfg["train"]
+    probe = cfg.get("decision_probe")
+    children = [j["job"] for j in cfg["evaluations"]] + ([probe["job"]] if probe else [])
+    held = cfg["held_by_user_request"]
+    ids = [train, *children, *held]
+    require(len(ids) == len(set(ids)) and all(type(i) is int for i in ids), "job registry")
+    lines = run("sacct", "-XnP", "-j", ",".join(map(str, ids)),
+                "-o", "JobIDRaw,State,ExitCode,ElapsedRaw").splitlines()
+    jobs = {}
+    for line in lines:
+        job, state, code, age = line.split("|")
+        jobs[int(job)] = dict(state=state, code=code, seconds=int(age))
+    live = {}
+    for line in run("squeue", "-h", "-u", os.environ["USER"], "-o", "%i|%T|%r|%E").splitlines():
+        job, state, reason, dep = line.split("|")
+        live[job] = dict(state=state, reason=reason, dependency=dep)
+    errors = []
+    result = dict(cycle=reg["active_cycle"], commit=run("git", "rev-parse", "HEAD"),
+                  jobs=jobs, live=live, errors=errors, panels={})
+    for i in ids:
+        q = live.get(str(i))
+        if i in held:
+            if not q or q["reason"] != "JobHeldUser":
+                errors.append(f"check held job {i}")
+            continue
+        if not q and jobs.get(i, {}).get("state") != "COMPLETED":
+            errors.append(f"missing or failed job {i}")
+        if q and (q["reason"] in ("JobHeldUser", "DependencyNeverSatisfied", "JobHeldAdmin")
+                  or (i in children and str(train) in live and f"afterok:{train}(" not in q["dependency"])):
+            errors.append(f"check queue {i}")
+    result["phase"] = "queued"
+    try:
+        require(digest(folder / "inputs.sha256") == cfg["inputs_manifest_sha256"], "inputs manifest")
+        recipe = read(folder / "recipe.json")
+        release = read(folder / "release.json")
+        require(digest(folder / "recipe.json") == release["training"]["recipe_sha256"]
+                and recipe["temperature"] == recipe["natural_ppo"]["temperature"] == cfg["temperature"]
+                and recipe["parent_sha256"] == cfg["parent_sha256"] == release["checkpoint_sha256"]
+                and release["arena"]["engine"] == reg["engine"], "recipe")
+        job = jobs.get(train, {})
+        if job.get("state") in ("RUNNING", "COMPLETED") or (folder / "continuation.json").exists():
+            result["phase"] = "starting"
+            files = sorted((folder / "training").glob("iteration-*.json"), key=lambda x: int(x.stem.split("-")[1]))
+            if files or job.get("seconds", 0) > 300 or job.get("state") == "COMPLETED":
+                c = read(folder / "continuation.json")
+                require(c["iteration"] == cfg["parent_iteration"] and c["parent_sha256"] == cfg["parent_sha256"]
+                        and int(c["next_game_seed"]) == int(cfg["next_game_seed"]), "continuation")
+                require(files, "first iteration missing")
+                result["recent"] = [inspect_iteration(read(f), cfg) for f in files[-3:]]
+                result["phase"] = "running"
+                if job.get("state") == "RUNNING":
+                    require(time.time() - files[-1].stat().st_mtime < 600, "iteration stalled")
+        if job.get("state") == "COMPLETED":
+            end, health = (read(folder / f) for f in ("endpoint.json", "course-health.json"))
+            require(all(end[k] == health[k] for k in ("iteration", "checkpoint_sha256", "policy_sha256"))
+                    and end["iteration"] == result["recent"][-1]["iteration"]
+                    and health["max_final_kl"] < .03 and health["games"] ==
+                    256 * (end["iteration"] - cfg["parent_iteration"]) > 0
+                    and int(end["next_game_seed"]) == int(cfg["next_game_seed"]) + health["games"], "endpoint")
+            result["phase"] = "evaluating"
+            result["endpoint"] = {k: health[k] for k in ("iteration", "policy_sha256", "games", "games_per_second",
+                                                          "turn_limit_replacements", "combat_cutoff_replacements")}
+            for spec in cfg["evaluations"]:
+                if jobs.get(spec["job"], {}).get("state") == "COMPLETED":
+                    result["panels"][spec["job"]] = panel(base / spec["root"], spec, end,
+                                                           release["arena"]["holdout_bank_sha256"])
+            if probe and jobs.get(probe["job"], {}).get("state") == "COMPLETED":
+                test = read(base / probe["receipt"])
+                require(test["policy_sha256"] == end["policy_sha256"] and test["iteration"] == end["iteration"]
+                        and test["panel_sha256"] == probe["panel_sha256"] and test["n"] == probe["n"], "probe")
+                result["probe"] = test
+            if all(jobs.get(i, {}).get("state") == "COMPLETED" for i in children):
+                result["phase"] = "review"
+    except (OSError, ValueError, IndexError, KeyError, TypeError) as exc:
+        errors.append(str(exc))
+    if errors:
+        result["phase"] = "investigate"
+    return result
+
+
+def desktop():
+    check = json.loads(run(sys.executable, "desktop/hsrl_live.py", "--check", timeout=120))
+    reg = read(REGISTRY)["windows_research"]
+    require(check["policy_sha256"] == reg["policy_sha256"] and check["engine"] == reg["engine"]
+            and check["installed"] == reg["client"], "Windows deployment")
+    result = {k: check[k] for k in ("model", "engine", "installed", "policy_sha256")}
+    result["window"] = bool(check["client_window"])
+    matches = sorted((ROOT / "runs/live/client/artifacts/runs").glob("*/match-*/decisions-full.jsonl.gz"))
+    for trace in reversed(matches):
+        folder = trace.parent
+        if not (folder / "exit.json").exists():
+            continue
+        if read(folder / "session.json").get("checkpoint_sha256") != reg["policy_sha256"]:
+            continue
+        replay = json.loads(run(sys.executable, "tools/replay_desktop_decisions.py", str(folder), timeout=240))
+        require(replay["mode"] == "original-policy-replay" and
+                replay["decisions"] == replay["identical_inputs"] == replay["same_actions"] > 0, "replay drift")
+        result.update(trace=trace.relative_to(ROOT).as_posix(), decisions=replay["decisions"],
+                      rebuilt=replay["rebuilt_public_views"], changed_logits=replay["changed_logits"])
+        break
+    return result
+
+
+def main():
+    parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument("--server", action="store_true")
+    parser.add_argument("--desktop", action="store_true")
+    parser.add_argument("--note")
+    args = parser.parse_args()
+    if args.server:
+        print(json.dumps(server()))
+        return
+    STATE.mkdir(parents=True, exist_ok=True)
+    now = dt.datetime.now(dt.timezone.utc)
+    record = dict(utc=now.isoformat(), commit=run("git", "rev-parse", "HEAD"))
+    if args.note:
+        record["note"] = args.note
+    elif (STATE / "PAUSE").exists():
+        record["paused"] = True
+    else:
+        try:
+            remote = json.loads(run("ssh", "-o", "BatchMode=yes", "-o", "ConnectTimeout=10", "hsai-nus",
+                                    "cd ~/projects/HSRL && python3 tools/nus/research_cycle.py --server"))
+            record["nus"] = remote
+            require(record["commit"] == remote["commit"], "git divergence")
+            require(not remote["errors"], "review Slurm and receipts")
+        except (OSError, ValueError, subprocess.SubprocessError) as exc:
+            record["remote_error"] = str(exc)
+        if args.desktop:
+            try:
+                record["desktop"] = desktop()
+            except (OSError, ValueError, KeyError, subprocess.SubprocessError) as exc:
+                record["desktop_error"] = str(exc)
+    with (STATE / "journal.jsonl").open("a", encoding="utf-8") as stream:
+        stream.write(json.dumps(record, ensure_ascii=False) + "\n")
+    print(json.dumps(record, ensure_ascii=False, indent=2))
+    return int("remote_error" in record or "desktop_error" in record)
+
+
+if __name__ == "__main__":
+    sys.exit(main())
