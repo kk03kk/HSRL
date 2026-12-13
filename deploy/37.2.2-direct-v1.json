@@ -8,6 +8,51 @@
   "rules": "37.2.2-hsrl",
   "training_submitted": true,
   "active_cycle": "anchor13",
+  "strategy_diagnostics13": {
+    "report": "docs/reports/37.2.2-lesson13.md",
+    "bank_split": "train",
+    "screening_jobs": [1319339, 1319385],
+    "musician": {
+      "collection": {"job": 1319349, "root": "night/musician13", "receipts_sha256": "b02d049f691d3c4f13d10bb29792abe16446580ffc467b1234384f51d1776608"},
+      "branches": {"job": 1319390, "root": "night/musicRoute13b", "receipts_sha256": "6a08e62ebdffc34d9d7c4e499c4aa176d94909b424e3315e6a84042800d2586e"},
+      "audit": {"job": 1319391, "afterok": 1319390, "root": "night/musicAudit13b", "receipts_sha256": "266cc4118f40c22ffc6f19191ed21ebfe16b68b3784f2dd07096140056186c15"},
+      "starts": 1536,
+      "train_cases": 218,
+      "dev_cases": 78,
+      "branches_checked": 3924
+    },
+    "tea": {
+      "inventory": {"job": 1319395, "root": "night/teaOffers13b", "receipts_sha256": "8c36641ec2a4b6b6f9b2beb38810325d9e2eb6b131bdef9154d514f9b1bed719"},
+      "execution": {"job": 1319397, "root": "night/teaDemo13", "receipts_sha256": "05f86118231d55f8414d2ea7ff1406109dd759a4b09e2a4d8b2adbecfba42618"},
+      "candidates": 13,
+      "targeted": 8,
+      "independent_pool": {
+        "collection": {"job": 1319419, "root": "night/teaPool13", "frozen_sha256": "722a0ca52d6f8ff11894bb4c154e43b971877b59e75b85e17d50781bdbf5e524"},
+        "replay": {"job": 1319444, "afterok": 1319419, "root": "night/teaCheck13", "frozen_sha256": "f012fbdc1f8d6e81e26a3932407fce009f41ce766d45f29a6557335bf1ef2aaa"},
+        "pool_receipts_sha256": "24023784f7edc6dca100a56cb4bf855fbfe76473d8d038df8977624c798544b5",
+        "check_receipts_sha256": "a74134d2c33fbde6217122ffe9d63affbb185d1af077851c7faa876f45901772",
+        "starts": 2048,
+        "train_cases": 49,
+        "dev_cases": 28,
+        "targeted": 9,
+        "route_smoke": {"job": 1319459, "root": "night/teaRoute13", "branches_checked": 216, "receipts_sha256": "32d8bc0fa04e2d7f7a98222884e59f5d4ed9db67c112e4bfae98f81876eccc51"}
+      }
+    },
+    "teaching_labels": 0
+  },
+  "lesson_six13": {
+    "report": "docs/reports/37.2.2-lesson13.md",
+    "parent_iteration": 44082,
+    "policy_sha256": "a325a2eb5d1af17f5bf4969c5deb7e3204221341a611e8342a4f1d5469865790",
+    "bank_split": "train",
+    "collection": {"job": 1319336, "root": "night/lessonSix13", "receipts_sha256": "a2a1c04c5353725b1d7ac0482227e0e60ba243fc2f0392a8d33a5c3f7e472c29"},
+    "replay": {"job": 1319337, "afterok": 1319336, "root": "night/lessonSix13check", "receipts_sha256": "f926626261ea543a4d64f4e284a9450d9564ac0d100b1dda79b8fc35e756d042"},
+    "starts": 1536,
+    "train_cases": 159,
+    "dev_cases": 55,
+    "recovered": 214,
+    "teaching_labels": 0
+  },
   "lesson13": {
     "report": "docs/reports/37.2.2-lesson13.md",
     "parent_iteration": 44082,
