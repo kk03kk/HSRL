@@ -19,6 +19,15 @@
     "previous": "Research-40909"
   },
   "overnight_20261212": {
+    "review_s1_s4": {
+      "report": "docs/reports/37.2.2-night-46270.md",
+      "panels": "docs/reports/37.2.2-night-46270-panels.md",
+      "iterations": [42998, 44082, 45180, 46270],
+      "games": 1101056,
+      "decisions": 263075480,
+      "analysis_jobs": [1317895, 1317898],
+      "promoted": false
+    },
     "report": "docs/reports/37.2.2-night-41969.md",
     "root": "night",
     "parent_job": 1313144,
