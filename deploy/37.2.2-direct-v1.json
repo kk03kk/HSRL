@@ -8,6 +8,81 @@
   "rules": "37.2.2-hsrl",
   "training_submitted": true,
   "active_cycle": "mix13",
+  "entry13": {
+    "engine": "a72d51eb99d22980",
+    "report": "docs/reports/37.2.2-entry13.md",
+    "bridge": {
+      "job": 1322193,
+      "root": "night/entryBridge13",
+      "train_origins": 1070,
+      "panel_sha256": "de70223ccf7c1fd4272ad902d68898ab421b596840e3e9ba971168227d22ae48",
+      "frozen_sha256": "3d8a715c55f11a78fca29d967cb27bbc20c6ffd3b459d809131fb8cae1cc28d4",
+      "receipts_sha256": "3d9b72871da21d98beee55173f02f8379ffc5cc2907ddc74223c688235c0b6b7"
+    },
+    "stage": {
+      "job": 1322199,
+      "root": "night/entryStage13",
+      "afterok": 1322193,
+      "frozen_sha256": "5123ad258b65e5e50703eb6c12451e98d3111aff22f94f32aa3d8d8170328588",
+      "receipts_sha256": "eeb7d2838f28f442405749a795f52b509ba6c30ba653373c9dd804433c5078a2"
+    },
+    "eval_preflight": {
+      "job": 1322198,
+      "root": "night/entryEval13",
+      "frozen_sha256": "1156077c4bd34b90f97f8a4068e5e458a9f16dbff78f2aa5c5150a3ae00b247f",
+      "receipts_sha256": "d0f100754e7c50d68aa0b6c42b917201a0dc272c836365575b9c1923b1b8afd1"
+    },
+    "parent_iteration": 44082,
+    "temperature": 3,
+    "anchor_coefficient": 0.02,
+    "anchor_policy_sha256": "a325a2eb5d1af17f5bf4969c5deb7e3204221341a611e8342a4f1d5469865790",
+    "parent_checkpoint": "night/s2/training/latest.pt",
+    "parent_sha256": "2748f7cdb6e80404c236839853ee0464a0d9cf28c9e3d4f89fab071db2491fd5",
+    "next_game_seed": "3722587467011284992",
+    "bank": "Base",
+    "segment_seconds": 10800,
+    "automatic_promotion": false,
+    "native_sha256": "3be9c3f7d26fd8153f98f7af7ce6ed574448ad94b8ef24cda2108deb9c5937e0",
+    "root": "night/sEntry13",
+    "curriculum": {
+      "version": "entry13",
+      "panel": "de70223ccf7c1fd4272ad902d68898ab421b596840e3e9ba971168227d22ae48",
+      "bridge": "523569ab0cbe67da68c8d11e3ce2191149001a03af92f6387f37b43bb7033a37"
+    },
+    "smoke": {
+      "job": 1322212,
+      "afterok": 1322199,
+      "root": "night/entry13-smoke",
+      "gate": "night/entryGate13",
+      "frozen_sha256": "c0d2a485112037b2d517063cfadfaba3140b23831e5700b59cef78346266c6b7",
+      "inputs_sha256": "c96048720387808dc8219cf2189c7de13b8f097a8989f10ef2379e6faec29fdb"
+    },
+    "verify": {
+      "job": 1322213,
+      "afterok": 1322212,
+      "root": "night/entryVerify13",
+      "frozen_sha256": "a17c644770d76853a44ff15108fa6f23ca42548124741941b1ed47dddfa5b3b8"
+    },
+    "inputs_manifest_sha256": "68f75245677ca68ed112d9c859e312e682b0074812204c7a46f2928b04a1d559",
+    "planned_evaluations": [
+      {
+        "reference": 44082,
+        "reference_sha256": "a325a2eb5d1af17f5bf4969c5deb7e3204221341a611e8342a4f1d5469865790",
+        "n": 3000,
+        "root": "night/evalEntry13",
+        "seeds": "pair0/paired.json",
+        "seeds_sha256": "1411e41aff56002a8d3780421d98de6e0c46a933c5be843c61ab8300a29bbbe9"
+      },
+      {
+        "reference": 44082,
+        "reference_sha256": "a325a2eb5d1af17f5bf4969c5deb7e3204221341a611e8342a4f1d5469865790",
+        "n": 3000,
+        "root": "night/freshEntry13",
+        "seeds": "entryEval13/seeds.json",
+        "seeds_sha256": "3e876f39aba7b2c1e7f3909eae0956fcc1e084fc8dcc2818f6aed9516a68a329"
+      }
+    ]
+  },
   "mix13": {
     "engine": "a72d51eb99d22980",
     "report": "docs/reports/37.2.2-natural-curriculum.md",
@@ -29,7 +104,9 @@
       "buy_gap": {"job": 1321913, "failed_import": 1321912, "root": "night/buyGap13b", "receipts_sha256": "a479b7e1cdf412b26ff5ad982409d97441c8eecf091a6a23a72f4c4654bf1790"},
       "demon_source": {"job": 1321957, "failed_missing_lobby": 1321941, "root": "night/demonSource13b", "iteration": 44082, "inputs_sha256": "79e5d67b1ecdd157851db1e4b7137675f06d22731a3ecf2f5fe1cf4686d3e3d7", "receipts_sha256": "4e0878cf19c480a9a3e632a3d401630aa668fa7d6fc5d08d356ccf1f2ebccbe6"},
       "demon_check": {"job": 1322085, "root": "night/demonCheck13", "origins": 413, "receipts_sha256": "7d00b903dd25f8cae8be3305206353203cd19ecf2f84633f0e1c7e71717d32b1"},
-      "demon_fork": {"job": 1322095, "root": "night/demonFork13", "salts": 8, "inputs_sha256": "03507782f4b2e84f31e398aa1ca468800192f0e3f2339a9ec78e03734acb4c6d"},
+      "demon_fork": {"job": 1322095, "root": "night/demonFork13", "salts": 8, "inputs_sha256": "03507782f4b2e84f31e398aa1ca468800192f0e3f2339a9ec78e03734acb4c6d", "receipts_sha256": "7a2410b6559528a4a94056b3f35a880f737b6eda431262a155d739f346a2023c"},
+      "demon_review": {"job": 1322211, "root": "night/demonReview13", "receipts_sha256": "dffbce824707a4720d81c922374940ff8cc2dfc3f2592fe16ee682b8ab38aa38"},
+      "hammer_timing": {"job": 1322109, "root": "night/hammerTiming13", "receipts_sha256": "801b77a2bb9a4847ce78fd69189fc536e8ef6004cd398d6b0d47887cf4cedcb7"},
       "trainer_replay": {"job": 1322087, "root": "night/trainerJump13", "receipts_sha256": "1a7cc7e34e09985920c8c17eece86a6161b295ba548b0ecfe2de8912615b94ac"},
       "trainer_bank": {"job": 1322099, "root": "night/trainerBank13", "receipts_sha256": "6f91ddadf2ffaa0679c511a2c61c1d8cb876e7efcace1f7e8c701bedaee09fee"}
     },
