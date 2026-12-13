@@ -7,7 +7,7 @@
   ],
   "rules": "37.2.2-hsrl",
   "training_submitted": true,
-  "active_cycle": "entry13",
+  "active_cycle": "focus14",
   "focus14": {
     "engine": "a72d51eb99d22980",
     "report": "docs/reports/37.2.2-focus14.md",
@@ -60,7 +60,9 @@
         "n": 3000,
         "root": "night/evalFocus14",
         "seeds": "pair0/paired.json",
-        "seeds_sha256": "1411e41aff56002a8d3780421d98de6e0c46a933c5be843c61ab8300a29bbbe9"
+        "seeds_sha256": "1411e41aff56002a8d3780421d98de6e0c46a933c5be843c61ab8300a29bbbe9",
+        "job": 1323334,
+        "afterok": 1323333
       },
       {
         "reference": 44082,
@@ -68,7 +70,9 @@
         "n": 3000,
         "root": "night/freshFocus14",
         "seeds": "focusEval14b/seeds.json",
-        "seeds_sha256": "85ff93777ce105a52e1a4aa92932e736b069de7a977cb74893ca9de09588545e"
+        "seeds_sha256": "85ff93777ce105a52e1a4aa92932e736b069de7a977cb74893ca9de09588545e",
+        "job": 1323335,
+        "afterok": 1323333
       }
     ],
     "smoke": {
@@ -83,10 +87,51 @@
       "job": 1323263,
       "afterok": 1323262,
       "root": "night/focusVerify14b",
-      "frozen_sha256": "43288def1d4f019794921aa8cf0e1499012a8efee400d2137bf2547e97e658ae"
+      "frozen_sha256": "43288def1d4f019794921aa8cf0e1499012a8efee400d2137bf2547e97e658ae",
+      "receipts_sha256": "305a4adec3e36565b6552cd2e0e08d4be813121d9af46257457dcaae83658a7d"
     },
     "inputs_manifest_sha256": "717dd0d1b6c773e878989d9ac816747c5f746f98fc638216d33137a0a5fda095",
-    "first_rollout_sha256": "df1fd58fcd11b41741765b6455b5c90598ae6cd614d0afed27fd6ac23b4e7e0b"
+    "first_rollout_sha256": "df1fd58fcd11b41741765b6455b5c90598ae6cd614d0afed27fd6ac23b4e7e0b",
+    "train": 1323333,
+    "plan_diagnostic": {
+      "job": 1323321,
+      "root": "night/plan14",
+      "frozen_sha256": "355af342abe05bf98005130396fbeba41852cb8760f06d4575c4e8c6f9a99726",
+      "planned_origins": 256,
+      "bank_split": "train",
+      "policy": 44082,
+      "search_futures": 4,
+      "validation_futures": 4,
+      "promotion": false
+    },
+    "endpoint_audit": {
+      "job": 1323336,
+      "afterok": 1323333,
+      "root": "night/focusAudit14",
+      "inputs_sha256": "222ca6cbb2a9345c2df480defa48064323843b51f8b5250a90cb1a3b6dff55c8"
+    },
+    "transfer": {
+      "job": 1323337,
+      "afterok": 1323336,
+      "root": "night/focusTransfer14",
+      "origins": 654,
+      "salts": 2,
+      "inputs_sha256": "57dddf385f7a6e2355eeb6a17c6b9424125216cae5f41998273f33e65676fe65"
+    },
+    "panel_audit": {
+      "job": 1323338,
+      "afterok": [
+        1323334,
+        1323335,
+        1323336
+      ],
+      "root": "night/focusReport14",
+      "inputs_sha256": "1d42eaf870c74f661b30b461151d99b4dcf16bef779930b25503a5435cc79fa9",
+      "panels": {
+        "固定": 1323334,
+        "新种子": 1323335
+      }
+    }
   },
   "entry13": {
     "engine": "a72d51eb99d22980",
