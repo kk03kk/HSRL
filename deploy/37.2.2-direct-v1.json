@@ -27,7 +27,7 @@
       "actions": {"job": 1321902, "afterok": 1321891, "root": "night/mixPlaySummary13", "receipts_sha256": "1c181972066da657431d13c4cfd5811916c15222ebeac15fc45efd73d12832e4"},
       "inventory": {"job": 1321920, "root": "night/count13", "receipts_sha256": "01f95a5472f74bbc97ff0468acdf0f965259173f9ec208cb72c49e338a48a02e"},
       "buy_gap": {"job": 1321913, "failed_import": 1321912, "root": "night/buyGap13b", "receipts_sha256": "a479b7e1cdf412b26ff5ad982409d97441c8eecf091a6a23a72f4c4654bf1790"},
-      "demon_source": {"job": 1321941, "root": "night/demonSource13", "iteration": 44082, "inputs_sha256": "e9b13c8a944a3ca1c7fcd1082d71ba4589248cbc8239fb612985ebdcef605c25"}
+      "demon_source": {"job": 1321957, "failed_missing_lobby": 1321941, "root": "night/demonSource13b", "iteration": 44082, "inputs_sha256": "79e5d67b1ecdd157851db1e4b7137675f06d22731a3ecf2f5fe1cf4686d3e3d7"}
     },
     "training_diagnostics": {
       "action_drift": {
