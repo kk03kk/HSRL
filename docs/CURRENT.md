@@ -9,7 +9,7 @@
 | 模拟 | 37.2.2-hsrl。main 的候选指纹 67c734c928ddac2e，4707 浮点、130 牌槽、335 动作。旧真人库和 Windows 40909 旧包的冻结指纹 53d4342d65c4f5e0，4127 浮点。不要混用权重。 |
 | 父本 | 原始完整断点位于审计根的 37.2.2-recovery-40909/checkpoint.pt。候选目录内 tier40909.pt 是迁移副本。tier41653.pt 只作历史研究。验收不覆盖原件。 |
 | 短测 | 1312240 已在 smoke-ready 通过 SMOKE_ALL_OK，20 轮、5,120 局，最大 KL 0.00422，零替补。不得以短测产物替换父本。 |
-| 正式 | night/sCool13 从 night/s2 完整恢复，1318126 单段 3 小时。成功后 1318127、1318128 各评 3,000 对，1318221 复核 420 个升本选择。与旧 s3 迭代号重叠，请按目录与摘要核对。勿重复提交或自动晋级。 |
+| 正式 | night/sCool13 从 night/s2 完整恢复，1318126 单段 3 小时。成功后 1318127、1318128 各评 3,000 对，1318221 复核 420 个升本选择，1318428 复算[实机酒馆币五个时点](reports/37.2.2-coin13.md)。与旧 s3 迭代号重叠，请按目录与摘要核对。勿重复提交或自动晋级。 |
 | Windows | runs/deployment/37.2-official/active.json 指向 Research-41969，4707 浮点、CPU BF16 贪心，客户端 37.2.2.260263。[发现与执行审计及两局复测](reports/37.2.2-live-41969.md)已更新。两局服务器选牌 37/37 有回执，另有 T9 手动抉择与 T12 技能误挂起。已离线修复，重开控制台后待实机复核。模型回退用 runs/deployment/staging/live41969/switch.py --rollback。[40909 旧局](reports/37.2.2-live-40909.md) |
 | 归档 | 旧 1311288 的 endpoint.json、course-health.json 和 eval/verdict.json 在 37.2.2-human-40909 下。原始评测、私有日志与模型保留在两端各自的资产目录。 |
 
@@ -23,7 +23,7 @@ squeue -u "$USER"
 cd artifacts/audits/37.2.2-direct-v1
 sacct -X -j 1313144,1314513,1314547,1314548,1314549,1314550,1314551,1314552,1314553,1314554,1314555,1314556,1315731,1315732,1315733 -o JobID,State,Elapsed
 cat night/receiptnight.txt night/receipt567.txt
-sacct -X -j 1315731,1315732,1315733,1318014,1318052,1318126,1318127,1318128,1318215,1318221 -o JobID,State,Elapsed
+sacct -X -j 1315731,1315732,1315733,1318014,1318052,1318126,1318127,1318128,1318215,1318221,1318428 -o JobID,State,Elapsed
 ls night/{sCool13,evalCool13,freshCool13}/{continuation,endpoint,course-health,comparison,stats}.json 2>/dev/null
 ls night/{s?,base?,fresh4,stress4}/{course-health,comparison,stats}.json 2>/dev/null
 tail -20 smoke-ready/slurm-1312240.out

@@ -3,7 +3,24 @@ import json
 
 import pytest
 
-from tools.nus.research_cycle import digest, inspect_iteration, panel
+from tools.nus.research_cycle import digest, inspect_iteration, panel, trace_probe
+
+
+def test_trace_replay_checks_old_and_new(tmp_path):
+    frozen = tmp_path / "frozen.sha256"
+    frozen.write_text("manifest")
+    spec = dict(root=".", baseline="a", candidate="b", decisions=2, inputs_sha256=digest(frozen))
+    (tmp_path / "prior.json").write_text(json.dumps({"a": {"actions": [1, 3]}}))
+    candidate = dict(a=dict(actions=[1, 3]), b=dict(actions=[1, 0]), policy_sha256="new")
+    output = tmp_path / "new.json"
+    output.write_text(json.dumps(candidate))
+    assert trace_probe(tmp_path, spec, candidate) == {"n": 2, "changed": 1}
+    with pytest.raises(ValueError):
+        trace_probe(tmp_path, spec, {"policy_sha256": "other"})
+    candidate["a"]["actions"][1] = 0
+    output.write_text(json.dumps(candidate))
+    with pytest.raises(ValueError):
+        trace_probe(tmp_path, spec, candidate)
 
 
 def test_lobby_evidence():

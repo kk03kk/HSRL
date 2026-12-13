@@ -40,6 +40,16 @@
       "inputs_sha256": "a5a82d3460e3ef0dfcdefafe39310a4f4052933b3382ccabd3931727e880a784",
       "panel_sha256": "512ac5f16b715287bd91e03a7a3fd02c5a5340e72acff5616e88f1193f73a014"
     },
+    "trace_probe": {
+      "job": 1318428,
+      "afterok": 1318126,
+      "build": 1318422,
+      "root": "night/t4coin13",
+      "inputs_sha256": "80559c1329eddd2830bbe2844c859c01f637cac5e779013ffd245baca4c2010f",
+      "decisions": 5,
+      "baseline": "41969",
+      "candidate": "sCool13"
+    },
     "automatic_promotion": false
   },
   "windows_research": {

@@ -67,6 +67,19 @@ def panel(folder, spec, policy, bank):
     return result
 
 
+def trace_probe(base, spec, policy):
+    folder = base / spec["root"]
+    require(digest(folder / "frozen.sha256") == spec["inputs_sha256"], "trace inputs")
+    expected = read(folder / "prior.json")
+    actual = read(folder / "new.json")
+    require(actual["policy_sha256"] == policy["policy_sha256"]
+            and expected and all(actual[k] == v for k, v in expected.items()), "trace replay")
+    baseline = expected[spec["baseline"]]["actions"]
+    actions = actual[spec["candidate"]]["actions"]
+    require(len(actions) == len(baseline) == spec["decisions"], "trace action count")
+    return dict(n=len(actions), changed=sum(a != b for a, b in zip(actions, baseline)))
+
+
 def server():
     reg = read(REGISTRY)
     cfg = reg[reg["active_cycle"]]
@@ -74,7 +87,10 @@ def server():
     folder = base / cfg["root"]
     train = cfg["train"]
     probe = cfg.get("decision_probe")
+    trace = cfg.get("trace_probe")
     children = [j["job"] for j in cfg["evaluations"]] + ([probe["job"]] if probe else [])
+    if trace:
+        children.append(trace["job"])
     held = cfg["held_by_user_request"]
     ids = [train, *children, *held]
     require(len(ids) == len(set(ids)) and all(type(i) is int for i in ids), "job registry")
@@ -143,6 +159,8 @@ def server():
                 require(test["policy_sha256"] == end["policy_sha256"] and test["iteration"] == end["iteration"]
                         and test["panel_sha256"] == probe["panel_sha256"] and test["n"] == probe["n"], "probe")
                 result["probe"] = test
+            if trace and jobs.get(trace["job"], {}).get("state") == "COMPLETED":
+                result["trace"] = trace_probe(base, trace, end)
             if all(jobs.get(i, {}).get("state") == "COMPLETED" for i in children):
                 result["phase"] = "review"
     except (OSError, ValueError, IndexError, KeyError, TypeError) as exc:
