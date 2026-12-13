@@ -3,7 +3,22 @@ import json
 
 import pytest
 
-from tools.nus.research_cycle import digest, inspect_iteration, panel, trace_probe
+from tools.nus.research_cycle import check_comps, check_replacements, digest, inspect_iteration, panel, trace_probe
+
+
+def test_replacement_chain_and_seats():
+    check_replacements([0, 1], [0, 17], [["a", 1, 9], ["b", 9, 17]])
+    for changes in ([], [["a", 1, 8]], [["b", 0, 8], ["b", 8, 0]], [["a", 2, 10]]):
+        with pytest.raises(ValueError):
+            check_replacements([0, 1], [0, 8], changes)
+
+
+def test_composition_counts_match_top_two_and_winners():
+    summary = dict(ranks=[1] * 8, comps={"line": dict(games=8, top2=2, wins=1)})
+    check_comps(summary)
+    for field, value in (("games", 9), ("wins", 2), ("top2", 1), ("wins", -1)):
+        with pytest.raises(ValueError):
+            check_comps(dict(summary, comps={"line": dict(summary["comps"]["line"], **{field: value})}))
 
 
 def test_trace_replay_checks_old_and_new(tmp_path):
@@ -63,10 +78,17 @@ def test_panel_fails_closed_on_swapped_models(tmp_path):
     save("stats.json", {k: {"all": row} for k in "ab"})
     for k in "ab":
         save(k + "/final-comps/summary.json", dict(iteration=2, policy_sha256=k,
+             classifier_sha256="frozen", comps={"line": dict(games=8, top2=2, wins=1)},
              ranks=ranks, bank_sha256="holdout", seed_manifest=digest(tmp_path / "paired.json")))
     spec = dict(n=8, reference=2, reference_sha256="a")
     candidate = dict(iteration=2, policy_sha256="b")
     assert panel(tmp_path, spec, candidate, "holdout")["b"] == ranks
+    save("original.json", list(range(8)))
+    configured = dict(spec, seeds=tmp_path.name + "/original.json", seeds_sha256=digest(tmp_path / "original.json"))
+    assert panel(tmp_path, configured, candidate, "holdout")["replacements"] == 0
+    save("original.json", list(reversed(range(8))))
+    with pytest.raises(ValueError):
+        panel(tmp_path, configured, candidate, "holdout")
     with pytest.raises(ValueError):
         panel(tmp_path, spec, candidate, "train")
     with pytest.raises(ValueError):

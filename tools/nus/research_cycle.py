@@ -44,15 +44,50 @@ def inspect_iteration(row, cfg):
                 cutoff=len(s["combat_cutoff_replacements"]), turn_limit=len(s["turn_limit_replacements"]))
 
 
+def check_replacements(original, paired, changes):
+    """Follow each paired retry, including retries of a replacement seed."""
+    require(len(original) == len(set(original)) == len(paired), "original seed count")
+    expected = list(original)
+    seen = set(expected)
+    for side, old, new in changes:
+        require(side in ("a", "b") and type(old) is int and type(new) is int
+                and old in expected and new not in seen and new % 8 == old % 8, "paired replacement")
+        expected[expected.index(old)] = new
+        seen.add(new)
+    require(expected == paired, "unexplained paired seed change")
+
+
+def check_comps(summary):
+    ranks = summary["ranks"]
+    require(len(ranks) == 8 and all(type(n) is int and n >= 0 for n in ranks), "rank counts")
+    totals = [0, 0, 0]
+    for counts in summary["comps"].values():
+        line = [counts[k] for k in ("games", "top2", "wins")]
+        require(all(type(n) is int for n in line) and line[0] >= line[1] >= line[2] >= 0,
+                "composition counts")
+        totals = [n + m for n, m in zip(totals, line)]
+    require(totals == [sum(ranks), sum(ranks[:2]), ranks[0]], "composition totals")
+
+
 def panel(folder, spec, policy, bank):
     rows = read(folder / "comparison.json")["all"]
     stats = read(folder / "stats.json")
     paired = folder / "paired.json"
     seeds = read(paired)
     require(len(set(seeds)) == len(seeds) == spec["n"], "paired seed count")
+    changes = read(folder / "replacements.json")
+    if "seeds_sha256" in spec:
+        original = folder.parent / spec["seeds"]
+        require(digest(original) == spec["seeds_sha256"], "original seed manifest")
+        check_replacements(read(original), seeds, changes)
     result = {}
+    classifier = None
     for side, key in (("a", "before"), ("b", "after")):
         summary = read(folder / side / "final-comps/summary.json")
+        check_comps(summary)
+        if side == "a":
+            classifier = summary["classifier_sha256"]
+        require(classifier and classifier == summary["classifier_sha256"], "composition classifier")
         ranks = summary["ranks"]
         expected = spec["reference"] if side == "a" else policy["iteration"]
         require(summary["iteration"] == expected and summary["policy_sha256"] ==
@@ -63,7 +98,7 @@ def panel(folder, spec, policy, bank):
         require(len(ranks) == 8 and sum(ranks) == rows[key]["n"] == stats[side]["all"]["n"]
                 == spec["n"] and ranks == rows[key]["ranks"], "rank receipts")
         result[side] = ranks
-    result["replacements"] = len(read(folder / "replacements.json"))
+    result["replacements"] = len(changes)
     return result
 
 
@@ -93,6 +128,9 @@ def server():
         traces["trace"] = cfg["trace_probe"]
     children = [j["job"] for j in cfg["evaluations"]] + ([probe["job"]] if probe else [])
     children.extend(trace["job"] for trace in traces.values())
+    audit = cfg.get("endpoint_audit")
+    if audit:
+        children.append(audit["job"])
     held = cfg["held_by_user_request"]
     ids = [train, *children, *held]
     require(len(ids) == len(set(ids)) and all(type(i) is int for i in ids), "job registry")
@@ -109,6 +147,7 @@ def server():
     errors = []
     result = dict(cycle=reg["active_cycle"], commit=run("git", "rev-parse", "HEAD"),
                   jobs=jobs, live=live, errors=errors, panels={})
+    result["outside_cycle"] = sorted(set(live) - set(map(str, ids)))
     for i in ids:
         q = live.get(str(i))
         if i in held:
@@ -150,6 +189,17 @@ def server():
                     256 * (end["iteration"] - cfg["parent_iteration"]) > 0
                     and int(end["next_game_seed"]) == int(cfg["next_game_seed"]) + health["games"], "endpoint")
             result["phase"] = "evaluating"
+            if audit and jobs.get(audit["job"], {}).get("state") == "COMPLETED":
+                location = base / audit["root"]
+                require(digest(location / "frozen.sha256") == audit["inputs_sha256"], "audit inputs")
+                checked = read(location / "checked.json")["end"]
+                require(all(checked[k] == health[k] for k in (
+                    "iteration", "checkpoint_sha256", "policy_sha256", "games", "decisions",
+                    "next_game_seed", "max_final_kl", "stops")), "endpoint audit mismatch")
+                result["audited_decisions"] = checked["decisions"]
+            if "verified_endpoint" in cfg:
+                require(all(str(health[k]) == str(v) for k, v in cfg["verified_endpoint"].items()),
+                        "registered endpoint mismatch")
             result["endpoint"] = {k: health[k] for k in ("iteration", "policy_sha256", "games", "games_per_second",
                                                           "turn_limit_replacements", "combat_cutoff_replacements")}
             for spec in cfg["evaluations"]:
