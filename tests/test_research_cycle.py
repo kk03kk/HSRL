@@ -5,7 +5,7 @@ import pytest
 
 from tools.nus.research_cycle import (
     anchor_weights, check_comps, check_mixed_starts, check_replacements, digest, inspect_iteration, panel, trace_probe,
-    check_actor_tiers, route_report, transfer_report,
+    check_actor_tiers, check_training_reward, route_report, transfer_report,
 )
 
 
@@ -59,6 +59,18 @@ def test_autonomous_live_requires_opt_in(tmp_path, monkeypatch):
         (tmp_path / stop).unlink()
     allow.unlink()
     assert live_trial.stop_requested()
+
+
+def test_training_utility_is_separate_from_linear_evaluation():
+    groups = {"mech": dict(ranks=[1, 1] + [0]*6), "other": dict(ranks=[0]*7 + [1])}
+    sample = dict(fields=dict(seven=dict(by_lobby=groups, utility=.5/3)), terminal_events=3, reward_sum=.5)
+    rewards = [1, .5, .25, 0, -.25, -.5, -.75, -1]
+    assert check_training_reward(sample, rewards) == .5
+    with pytest.raises(ValueError, match="reward sum"):
+        check_training_reward(sample, [(9 - 2*i)/7 for i in range(1, 9)])
+    groups["other"]["ranks"][7] = 0
+    with pytest.raises(ValueError, match="rank counts"):
+        check_training_reward(sample, rewards)
 
 
 def test_actor_tiers_use_current_tier_and_all_decisions():

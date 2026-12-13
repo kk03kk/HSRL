@@ -82,6 +82,18 @@ def check_actor_tiers(s, curriculum):
     return dict(high=t["high"], counts=counts, post_rms=t["post_rms"])
 
 
+def check_training_reward(s, rewards):
+    field = s["fields"]["seven"]
+    groups = [g["ranks"] for g in field["by_lobby"].values()]
+    require(len(rewards) == 8 and all(math.isfinite(v) for v in rewards)
+            and all(len(g) == 8 and all(type(n) is int and n >= 0 for n in g) for g in groups)
+            and sum(map(sum, groups)) == s["terminal_events"], "reward rank counts")
+    total = sum(sum(counts) * reward for counts, reward in zip(zip(*groups), rewards, strict=True))
+    require(abs(s["reward_sum"] - total) < .001
+            and abs(field["utility"] * s["terminal_events"] - total) < .001, "training reward sum")
+    return total
+
+
 def inspect_iteration(row, cfg, weights=None):
     s, o = row["sampling"], row["optimization"]
     before, after = o["before"]["kl"], o["after"]["kl"]
@@ -94,6 +106,8 @@ def inspect_iteration(row, cfg, weights=None):
                   cutoff=len(s["combat_cutoff_replacements"]), turn_limit=len(s["turn_limit_replacements"]))
     if "curriculum" in cfg:
         result["curriculum"] = check_mixed_starts(s)
+    if "train_reward" in cfg:
+        result["reward_sum"] = check_training_reward(s, cfg["train_reward"])
     if "policy_advantage_weights" in cfg.get("curriculum", {}):
         result["actor_tiers"] = check_actor_tiers(s, cfg["curriculum"])
     else:
@@ -302,6 +316,11 @@ def server():
                     and digest(folder / "bridge.py") == cfg["curriculum"]["bridge"]
                     and release["arena"]["native_sha256"] == cfg["native_sha256"]
                     == read(folder / "runtime/wheel.json")["native_sha256"], "mixed training inputs")
+        if "train_reward" in cfg or recipe.get("reward_mode") == "rank-plus-win":
+            require(cfg.get("train_reward") == recipe["train_reward"]
+                    and cfg.get("reward_mode") == recipe["reward_mode"]
+                    and release["evaluation"]["score_weights"] == [(9 - 2*i)/7 for i in range(1, 9)],
+                    "training and evaluation reward contracts")
         weights = anchor_weights(cfg, release, recipe)
         job = jobs.get(train, {})
         if job.get("state") in ("RUNNING", "COMPLETED") or (folder / "continuation.json").exists():

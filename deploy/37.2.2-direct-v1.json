@@ -8,6 +8,94 @@
   "rules": "37.2.2-hsrl",
   "training_submitted": true,
   "active_cycle": "focus14",
+  "crown14": {
+    "engine": "a72d51eb99d22980",
+    "report": "docs/reports/37.2.2-crown14.md",
+    "bridge": {
+      "job": 1322193,
+      "root": "night/entryBridge13",
+      "train_origins": 1070,
+      "panel_sha256": "de70223ccf7c1fd4272ad902d68898ab421b596840e3e9ba971168227d22ae48",
+      "frozen_sha256": "3d8a715c55f11a78fca29d967cb27bbc20c6ffd3b459d809131fb8cae1cc28d4",
+      "receipts_sha256": "3d9b72871da21d98beee55173f02f8379ffc5cc2907ddc74223c688235c0b6b7"
+    },
+    "stage": {
+      "job": 1323990,
+      "root": "night/crownStage14",
+      "frozen_sha256": "fddda37f2d075a732cb770a7d21d910ea642cf71772f5f035586fea3f8a06a30",
+      "receipts_sha256": "0fb41a6d6092908a885a36c2d655a6d5840a5881630136a7d1bdffb557292410"
+    },
+    "eval_preflight": {
+      "job": 1323991,
+      "root": "night/crownEval14",
+      "frozen_sha256": "5bb1b1de43473b0e38bea0ca71b78b912e505cb0c264e39d0ab364f7035cd38d",
+      "receipts_sha256": "7f8c5b9fd663674b6cfcb683d07c1fd352808d35c8556909e8447336c61edb71"
+    },
+    "parent_iteration": 44082,
+    "temperature": 3,
+    "anchor_coefficient": 0.02,
+    "anchor_policy_sha256": "a325a2eb5d1af17f5bf4969c5deb7e3204221341a611e8342a4f1d5469865790",
+    "parent_checkpoint": "night/s2/training/latest.pt",
+    "parent_sha256": "2748f7cdb6e80404c236839853ee0464a0d9cf28c9e3d4f89fab071db2491fd5",
+    "next_game_seed": "3722587467011284992",
+    "bank": "Base",
+    "segment_seconds": 10800,
+    "automatic_promotion": false,
+    "native_sha256": "3be9c3f7d26fd8153f98f7af7ce6ed574448ad94b8ef24cda2108deb9c5937e0",
+    "root": "night/sCrown14",
+    "curriculum": {
+      "version": "entry13",
+      "panel": "de70223ccf7c1fd4272ad902d68898ab421b596840e3e9ba971168227d22ae48",
+      "bridge": "523569ab0cbe67da68c8d11e3ce2191149001a03af92f6387f37b43bb7033a37"
+    },
+    "evaluations": [
+      {
+        "reference": 44082,
+        "reference_sha256": "a325a2eb5d1af17f5bf4969c5deb7e3204221341a611e8342a4f1d5469865790",
+        "n": 3000,
+        "root": "night/evalCrown14",
+        "seeds": "pair0/paired.json",
+        "seeds_sha256": "1411e41aff56002a8d3780421d98de6e0c46a933c5be843c61ab8300a29bbbe9"
+      },
+      {
+        "reference": 44082,
+        "reference_sha256": "a325a2eb5d1af17f5bf4969c5deb7e3204221341a611e8342a4f1d5469865790",
+        "n": 3000,
+        "root": "night/freshCrown14",
+        "seeds": "crownEval14/seeds.json",
+        "seeds_sha256": "c7bc38eb8ddf16c5326864d7cb947f14f85f990983fa198f968a08eaeaad7969"
+      }
+    ],
+    "smoke": {
+      "job": 1323992,
+      "afterok": [
+        1323990,
+        1323991
+      ],
+      "root": "night/crown14-smoke",
+      "gate": "night/crownGate14",
+      "frozen_sha256": "e9e8950eef2bd6b649770c8630327396de11218726c2af0bbb2e840c54a92fdd",
+      "inputs_sha256": "64712e63bad886107f135d78c6a6a7b357ab613706dbf76f9dc3311e256b5346"
+    },
+    "verify": {
+      "job": 1323993,
+      "afterok": 1323992,
+      "root": "night/crownVerify14",
+      "frozen_sha256": "a5e5a601e7eef9d11a264f4781fd664d74e930f03139ae289ceccdf6200b8a51"
+    },
+    "inputs_manifest_sha256": "dce32e4e1c6eaa42540e56862ff5ddab68c5e8a0e96cc1f73b7935eb48738aab",
+    "reward_mode": "rank-plus-win",
+    "train_reward": [
+      1,
+      0.5,
+      0.25,
+      0,
+      -0.25,
+      -0.5,
+      -0.75,
+      -1
+    ]
+  },
   "focus14": {
     "engine": "a72d51eb99d22980",
     "report": "docs/reports/37.2.2-focus14.md",
@@ -93,6 +181,33 @@
     "inputs_manifest_sha256": "717dd0d1b6c773e878989d9ac816747c5f746f98fc638216d33137a0a5fda095",
     "first_rollout_sha256": "df1fd58fcd11b41741765b6455b5c90598ae6cd614d0afed27fd6ac23b4e7e0b",
     "train": 1323333,
+    "verified_endpoint": {
+      "iteration": 45060,
+      "checkpoint_sha256": "718add1f87941e0b0e87676cb380508c4537612c296d2718b376f4fd5335f41c",
+      "policy_sha256": "2cc1032b73baf5cea45d75b584e3ffc4d62d7ee5444b0005cfb8af2d1417364b",
+      "next_game_seed": "3722587467011535360",
+      "games": 250368,
+      "decisions": 56943778
+    },
+    "arrival_diagnostic": {
+      "job": 1323984,
+      "root": "night/arrive14",
+      "frozen_sha256": "fb5df30aa5919f5f17af3ea92b38b1301a267398bf4952c83ac7c018ee4d470d",
+      "bank_split": "train",
+      "scheduled": 2016,
+      "opening_policies": [
+        44082,
+        45130,
+        45060
+      ],
+      "continuation_policies": [
+        41969,
+        44082,
+        45130,
+        45060
+      ],
+      "promotion": false
+    },
     "plan_diagnostic": {
       "job": 1323321,
       "root": "night/plan14",
@@ -131,12 +246,14 @@
       "job": 1323336,
       "afterok": 1323333,
       "root": "night/focusAudit14",
+      "receipts_sha256": "ecf246c8cc279450ea883deabf89a76d7f5469245e0d9338db5696a3383a0ded",
       "inputs_sha256": "222ca6cbb2a9345c2df480defa48064323843b51f8b5250a90cb1a3b6dff55c8"
     },
     "transfer": {
       "job": 1323337,
       "afterok": 1323336,
       "root": "night/focusTransfer14",
+      "receipts_sha256": "d35b81feedb97511b7985130e25e668e573d27f4ab591365818d8ea5b18e9816",
       "origins": 654,
       "salts": 2,
       "inputs_sha256": "57dddf385f7a6e2355eeb6a17c6b9424125216cae5f41998273f33e65676fe65"
@@ -149,6 +266,7 @@
         1323336
       ],
       "root": "night/focusReport14",
+      "receipts_sha256": "dfa49e89da48eb2e293cb59a0194e6a2c9ce8fefe01e51339eb66046d86398bc",
       "inputs_sha256": "1d42eaf870c74f661b30b461151d99b4dcf16bef779930b25503a5435cc79fa9",
       "panels": {
         "固定": 1323334,
