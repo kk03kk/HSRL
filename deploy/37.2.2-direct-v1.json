@@ -11,6 +11,41 @@
   "mix13": {
     "engine": "a72d51eb99d22980",
     "report": "docs/reports/37.2.2-natural-curriculum.md",
+    "training_diagnostics": {
+      "action_drift": {
+        "job": 1321668,
+        "root": "night/mixDist13b",
+        "failed_serialization": 1321654,
+        "snapshot": 44814,
+        "receipts_sha256": "cebd5265b6863d4d1a51dcdbc01e42ed5421fc8a44292734c74b9db08693bd8d"
+      },
+      "turn_switch": {
+        "job": 1321677,
+        "afterok": 1321668,
+        "root": "night/mixSwitch13",
+        "frozen_sha256": "937bbaeb56c32679422d0fb955d563b1295d813cd051e69e4fcc5da3f4aac2ae",
+        "receipts_sha256": "87c914436b2980145f5bc93b464021847f91cc13a2eae62ca1a00172696b026e"
+      },
+      "coverage": {
+        "job": 1321688,
+        "root": "night/mixCoverage13",
+        "receipts_sha256": "76846286decce0e43cfde0b2f8a100c4ef7107c992cdc1f5ca6de6bc8a370e61"
+      },
+      "within_turn": {
+        "job": 1321692,
+        "root": "night/mixEvent13",
+        "receipts_sha256": "488c5dfb36f28273380905e18cd0c8538de73a0b7c22bb63d47bd6a7eed37f48"
+      },
+      "restore": {
+        "job": 1321700,
+        "root": "night/mixEventCheck13b",
+        "failed_duplicate_seed": 1321698,
+        "train_origins": 657,
+        "states": 1088,
+        "used_in_mix13": false,
+        "receipts_sha256": "70a91c927180d8da1ed448d2e0aede4b33abe3455e0eeddcf9cf3e0b76de04c7"
+      }
+    },
     "midpoint": {
       "job": 1321397,
       "root": "night/mixMid400c",
