@@ -110,10 +110,11 @@ class ClientWindow:
             point = w.POINT()
             return (point.x, point.y) if physical and self.user.GetCursorPos(c.byref(point)) else None
 
-    def activate(self):
+    def activate(self, *, expected=None):
         """Request focus only for the uniquely verified, already running client."""
         before = self.current()
-        if before is None:
+        if before is None or (expected is not None and any(
+                before[k] != expected[k] for k in ("window", "process_id"))):
             return None
         if before['foreground']:
             return before

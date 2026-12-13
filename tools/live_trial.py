@@ -61,6 +61,75 @@ def eligible(client, game_dir):
     return snap, "eligible"
 
 
+def supervise(client, snap, runner, done, deadline, record, *, clock=time.monotonic,
+              escape=lambda: bool(ctypes.windll.user32.GetAsyncKeyState(0x1B) & 0x8000)):
+    """Keep the existing controller and pending receipts alive across focus changes."""
+    lost = clear_since = missing_since = None
+    attempts = 0
+    last_attempt = float("-inf")
+
+    def stop_reason():
+        if stop_requested():
+            return "permission_or_pause"
+        if escape():
+            return "escape"
+        if clock() >= deadline:
+            return "deadline"
+        return None
+
+    def stop(reason):
+        runner.stop.set()
+        record("stop", reason=reason)
+
+    while not done.wait(.1):
+        reason = stop_reason()
+        if reason:
+            return stop(reason)
+        current = client.current()
+        now = clock()
+        if current:
+            missing_since = None
+        elif missing_since is None:
+            missing_since = now
+        if current and any(current[k] != snap[k] for k in ("window", "process_id")):
+            return stop("client_replaced")
+        if current == snap and lost is None:
+            continue
+        if lost is None:
+            runner.pause.set()
+            lost = now
+            attempts = 0
+            record("pause", reason=("window_missing" if not current else
+                                    "focus_lost" if not current["foreground"] else "geometry_changed"))
+        if current == snap and client.clear_for_capture(current):
+            if clear_since is None:
+                clear_since = now
+            elif now - clear_since >= .3:
+                reason = stop_reason()
+                if reason:
+                    return stop(reason)
+                runner.pause.clear()
+                record("resume", seconds=round(now-lost, 3))
+                lost = clear_since = None
+            continue
+        clear_since = None
+        if missing_since is not None and now - missing_since >= 15:
+            return stop("window_missing")
+        # A brief taskbar popup often goes away on its own. Limit focus requests
+        # across repeated interruptions, and never start a second controller.
+        if (current and not current["foreground"] and attempts < 2
+                and now - lost >= 1 and now - last_attempt >= 6):
+            if done.is_set():
+                return
+            reason = stop_reason()
+            if reason:
+                return stop(reason)
+            last_attempt = now
+            attempts += 1
+            restored = client.activate(expected=snap)
+            record("refocus", attempt=attempts, foreground=bool(restored))
+
+
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--one", action="store_true")
@@ -86,27 +155,33 @@ def main():
     runner = Runner(None, deployment)
     done = threading.Event()
     deadline = time.monotonic() + 2700
+    started = time.time()
+    events = STATE / f"trial-{time.time_ns()}.jsonl"
+
+    def record(event, **fields):
+        with events.open("a", encoding="utf8") as stream:
+            print(json.dumps(dict(at=time.time(), event=event, **fields)), file=stream)
 
     def watch():
         try:
-            while not done.wait(.1):
-                if (time.monotonic() > deadline or stop_requested() or client.current() != snap
-                        or ctypes.windll.user32.GetAsyncKeyState(0x1B) & 0x8000):
-                    return
-        finally:
-            if not done.is_set():
-                runner.stop.set()
+            supervise(client, snap, runner, done, deadline, record)
+        except Exception as exc:
+            runner.stop.set()
+            record("stop", reason="watcher_error", error=type(exc).__name__)
+            raise
 
     with claim.open("x", encoding="utf8") as stream:
-        json.dump(dict(model=name, start=time.time()), stream)
+        json.dump(dict(model=name, start=started, events=events.name), stream)
     watcher = threading.Thread(target=watch, daemon=True)
     watcher.start()
     try:
         if client.current() != snap or stop_requested() or not client.clear_for_capture(snap):
+            record("stop", reason="preflight_changed")
             return
         print(play(runner, GAME_DIR, name, 1, no_auto_focus=True))
         if runner.stop.is_set():
-            raise RuntimeError("trial interrupted, check client receipts")
+            raise RuntimeError(f"trial interrupted, check {events.name} and client receipts")
+        record("completed")
     finally:
         done.set()
         watcher.join()
