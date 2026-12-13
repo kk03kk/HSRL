@@ -186,6 +186,29 @@ def transfer_report(report, spec, endpoint):
                 novel_high=report["novel_high"]["rank"])
 
 
+def route_report(data, endpoint, engine, panel_ids, panels):
+    require(data["policy"] == endpoint["policy_sha256"] and data["iteration"] == endpoint["iteration"]
+            and data["engine"] == engine, "route endpoint")
+    require(set(data["panels"]) == set(panel_ids), "route panel names")
+    result = {}
+    for title, job in panel_ids.items():
+        groups = data["panels"][title]
+        for label, side in (("before", "a"), ("after", "b")):
+            counts = [0] * 8
+            for lobby in ("全体", "有机械", "无机械"):
+                routes = groups[lobby]["routes"]
+                require(set(routes) == {"早升", "晚升", "未升"}, "route labels")
+                ranks = [sum(v) for v in zip(*(r[label] for r in routes.values()), strict=True)]
+                require(len(ranks) == 8 and sum(ranks) == groups[lobby]["n"], "route count")
+                if lobby == "全体":
+                    require(ranks == panels[job][side], "route ranks")
+                else:
+                    counts = [a + b for a, b in zip(counts, ranks)]
+            require(counts == panels[job][side], "route lobby split")
+        result[title] = {k: groups[k]["rank"] for k in ("全体", "有机械", "无机械")}
+    return result
+
+
 def server():
     reg = read(REGISTRY)
     cfg = reg[reg["active_cycle"]]
@@ -206,6 +229,16 @@ def server():
     if transfer:
         require(audit and transfer["afterok"] == audit["job"], "transfer dependency")
         children.append(transfer["job"])
+    dependencies = {job: [train] for job in children}
+    if transfer:
+        dependencies[transfer["job"]] = [transfer["afterok"]]
+    report = cfg.get("panel_audit")
+    if report:
+        eval_ids = {j["job"] for j in cfg["evaluations"]}
+        require(audit and set(report["panels"].values()) == eval_ids and
+                set(report["afterok"]) == eval_ids | {audit["job"]}, "panel audit dependency")
+        children.append(report["job"])
+        dependencies[report["job"]] = report["afterok"]
     held = cfg.get("held_by_user_request", [])
     ids = [train, *children, *held]
     require(len(ids) == len(set(ids)) and all(type(i) is int for i in ids), "job registry")
@@ -231,9 +264,9 @@ def server():
             continue
         if not q and jobs.get(i, {}).get("state") != "COMPLETED":
             errors.append(f"missing or failed job {i}")
-        predecessor = transfer["afterok"] if transfer and transfer["job"] == i else train
         if q and (q["reason"] in ("JobHeldUser", "DependencyNeverSatisfied", "JobHeldAdmin")
-                  or (i in children and str(predecessor) in live and f"afterok:{predecessor}(" not in q["dependency"])):
+                  or any(str(p) in live and f"afterok:{p}(" not in q["dependency"]
+                         for p in dependencies.get(i, []))):
             errors.append(f"check queue {i}")
     result["phase"] = "queued"
     try:
@@ -305,6 +338,15 @@ def server():
                 if jobs.get(spec["job"], {}).get("state") == "COMPLETED":
                     result["panels"][spec["job"]] = panel(base / spec["root"], spec, end,
                                                            release["arena"]["holdout_bank_sha256"])
+            if report and jobs.get(report["job"], {}).get("state") == "COMPLETED":
+                location = base / report["root"]
+                require(digest(location / "frozen.sha256") == report["inputs_sha256"], "panel audit inputs")
+                receipts = (location / "receipts.sha256").read_text().splitlines()
+                for name in ("routes.json", "panels.md", "comps.md", "check.log"):
+                    require(f"{digest(location / name)}  {name}" in receipts, "panel audit receipt")
+                require("ANALYSIS_PASS" in (location / "check.log").read_text().splitlines(), "panel analysis")
+                result["routes"] = route_report(read(location / "routes.json"), end, release["arena"]["engine"],
+                                                report["panels"], result["panels"])
             if probe and jobs.get(probe["job"], {}).get("state") == "COMPLETED":
                 test = read(base / probe["receipt"])
                 require(test["policy_sha256"] == end["policy_sha256"] and test["iteration"] == end["iteration"]

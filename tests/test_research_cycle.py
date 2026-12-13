@@ -5,8 +5,28 @@ import pytest
 
 from tools.nus.research_cycle import (
     anchor_weights, check_comps, check_mixed_starts, check_replacements, digest, inspect_iteration, panel, trace_probe,
-    transfer_report,
+    route_report, transfer_report,
 )
+
+
+def test_route_report_checks_each_lobby_and_endpoint():
+    def group(n):
+        return dict(n=3 * n, rank="equal", routes={
+            route: dict(before=[n] + [0]*7, after=[0]*7 + [n])
+            for route in ("早升", "晚升", "未升")})
+
+    groups = {"全体": group(3), "有机械": group(1), "无机械": group(2)}
+    data = dict(policy="candidate", engine="current", iteration=4, panels={"新种子": groups})
+    args = (data, dict(policy_sha256="candidate", iteration=4), "current", {"新种子": 1},
+            {1: dict(a=[9] + [0]*7, b=[0]*7 + [9])})
+    assert route_report(*args)["新种子"]["无机械"] == "equal"
+    data["engine"] = "old"
+    with pytest.raises(ValueError, match="route endpoint"):
+        route_report(*args)
+    data["engine"] = "current"
+    groups["无机械"]["routes"]["早升"]["after"].reverse()
+    with pytest.raises(ValueError, match="route lobby split"):
+        route_report(*args)
 
 
 def test_transfer_counts_origins_once():

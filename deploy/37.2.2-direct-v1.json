@@ -11,6 +11,25 @@
   "mix13": {
     "engine": "a72d51eb99d22980",
     "report": "docs/reports/37.2.2-natural-curriculum.md",
+    "midpoint": {
+      "job": 1321397,
+      "root": "night/mixMid400c",
+      "failed_analysis_attempts": [1321389, 1321391],
+      "through_iteration": 44482,
+      "receipts_sha256": "0a5a449e14a062bbf2b6d9ac6b553a398785d108d736b3234e0b75b536c2a8f7"
+    },
+    "panel_audit_pilot": {
+      "job": 1321361,
+      "root": "night/mixReportTest13d",
+      "receipts_sha256": "64fc158387144806b44092c1d6ba110aeb0f894811a01e49c658260eae14574c"
+    },
+    "panel_audit": {
+      "job": 1321377,
+      "root": "night/mixReport13d",
+      "afterok": [1320901, 1320902, 1321076],
+      "inputs_sha256": "fb9dd18b1d8168e78e41f8cb272a6d79eb6da91ce0050505340ecd184c9278e6",
+      "panels": {"固定": 1320901, "新种子": 1320902}
+    },
     "start_audit": {
       "job": 1321075,
       "root": "night/mixAuditStart13d",
