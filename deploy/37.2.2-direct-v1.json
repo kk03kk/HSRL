@@ -199,11 +199,6 @@
     "inputs_manifest_sha256": "88c71594923242580b6dd7c7774edfd2a94308c035dcacdcc8b4b86e8bf4f4a7",
     "eval_manifest_sha256": "9a92a57d1c51b7bd21889a7793272a426be9d5c4e47b2bf1cc18c1b04a5c95d1",
     "fresh_seed_sha256": "ca13e88f6e4568a70be9bca6eb9e0d98356cb7d386d4c15a79fa287065f5582c",
-    "held_by_user_request": [
-      1315731,
-      1315732,
-      1315733
-    ],
     "parent_checkpoint": "night/s2/training/latest.pt",
     "parent_sha256": "2748f7cdb6e80404c236839853ee0464a0d9cf28c9e3d4f89fab071db2491fd5",
     "next_game_seed": "3722587467011284992",
@@ -296,7 +291,6 @@
     },
     "report": "docs/reports/37.2.2-cool13.md",
     "diagnostic_panels": "docs/reports/37.2.2-cool13-panels.md",
-    "held_by_user_request": [1315731, 1315732, 1315733],
     "root": "night/sCool13",
     "parent_iteration": 44082,
     "parent_checkpoint": "night/s2/training/latest.pt",
@@ -406,6 +400,7 @@
       "1314555": 1314553, "1314556": 1314553,
       "1315731": 1314553, "1315732": 1315731, "1315733": 1315732
     },
+    "cancelled_before_start": [1315731, 1315732, 1315733],
     "train": [1314547, 1314549, 1314551, 1314553, 1315731, 1315732, 1315733],
     "base": [1314548, 1314550, 1314552, 1314554],
     "plus": 1314555,

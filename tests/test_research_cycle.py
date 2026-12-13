@@ -8,6 +8,21 @@ from tools.nus.research_cycle import (
 )
 
 
+def test_autonomous_live_requires_opt_in(tmp_path, monkeypatch):
+    from tools import live_trial
+    monkeypatch.setattr(live_trial, "STATE", tmp_path)
+    assert live_trial.stop_requested()
+    allow = tmp_path / "ALLOW-LIVE"
+    allow.touch()
+    assert not live_trial.stop_requested()
+    for stop in ("STOP-LIVE", "PAUSE"):
+        (tmp_path / stop).touch()
+        assert live_trial.stop_requested()
+        (tmp_path / stop).unlink()
+    allow.unlink()
+    assert live_trial.stop_requested()
+
+
 def test_replacement_chain_and_seats():
     check_replacements([0, 1], [0, 17], [["a", 1, 9], ["b", 9, 17]])
     for changes in ([], [["a", 1, 8]], [["b", 0, 8], ["b", 8, 0]], [["a", 2, 10]]):

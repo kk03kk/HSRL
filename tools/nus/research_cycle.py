@@ -156,7 +156,7 @@ def server():
     audit = cfg.get("endpoint_audit")
     if audit:
         children.append(audit["job"])
-    held = cfg["held_by_user_request"]
+    held = cfg.get("held_by_user_request", [])
     ids = [train, *children, *held]
     require(len(ids) == len(set(ids)) and all(type(i) is int for i in ids), "job registry")
     lines = run("sacct", "-XnP", "-j", ",".join(map(str, ids)),

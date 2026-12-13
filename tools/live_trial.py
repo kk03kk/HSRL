@@ -1,7 +1,6 @@
 """Check eligibility without input by default. --one runs one supervised desktop trial."""
 import argparse
 import ctypes
-import datetime as dt
 import json
 from pathlib import Path
 import sys
@@ -14,7 +13,9 @@ sys.path[:0] = [str(ROOT / "desktop"), str(ROOT / "tools/live_replay")]
 
 
 def stop_requested():
-    return any((STATE / f).exists() for f in ("PAUSE", "STOP-LIVE"))
+    # Only the autonomous entry point uses this opt-in. A fresh checkout is closed.
+    return (not (STATE / "ALLOW-LIVE").is_file()
+            or any((STATE / f).exists() for f in ("PAUSE", "STOP-LIVE")))
 
 
 def idle_seconds():
@@ -75,6 +76,9 @@ def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--one", action="store_true")
     args = parser.parse_args()
+    if stop_requested():
+        print("Live testing disabled or paused")
+        return
     from hsrl_live import ClientWindow, GAME_DIR, Runner, OfficialDeployment, installation_build
     from client_match import play
     spec = json.loads((ROOT / "deploy/37.2.2-direct-v1.json").read_bytes())["windows_research"]
@@ -89,7 +93,7 @@ def main():
     if not snap or not args.one:
         return
     STATE.mkdir(exist_ok=True, parents=True)
-    claim = STATE / f"trial-{dt.date.today()}.json"
+    claim = STATE / "trial-active.json"
     runner = Runner(None, deployment)
     done = threading.Event()
     deadline = time.monotonic() + 2700
@@ -117,6 +121,7 @@ def main():
     finally:
         done.set()
         watcher.join()
+        claim.rename(STATE / f"trial-{time.time_ns()}.json")
 
 
 if __name__ == "__main__":
