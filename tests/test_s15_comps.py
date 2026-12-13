@@ -16,6 +16,18 @@ def board(*names):
     return [(name, False, 2, 2, 0) for name in names]
 
 
+def test_independent_project_combinations():
+    pair = board("提克迪奥斯", "梦境审判官")
+    assert list(report.project_combinations(pair)) == ["自伤恶魔双核"]
+    four = pair + board("时空扭曲阿克蒙德", "舞蹈王子玛克扎尔")
+    assert report.classify(four, RULES)[0] == report.UNFORMED
+    assert list(report.project_combinations(four)) == ["自伤恶魔双核", "自伤恶魔四件"]
+    assert not list(report.project_combinations(four[1:] + four[1:]))
+    assert list(report.project_combinations(four + board("时空扭曲融合独行团"))) == [
+        "自伤恶魔双核", "自伤恶魔四件"]
+    assert list(report.project_combinations(board("硬锤英雄","偏折机器人","原型构筑机"))) == ["硬锤偏折原型"]
+
+
 def test_snapshot_and_full_core_examples():
     data = json.loads(report.DEC13.read_bytes())
     assert Counter(r["tier"] for r in data["rules"].values()) == {"S": 1, "A": 7, "B": 11}

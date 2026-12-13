@@ -51,6 +51,8 @@ python tools/hsrl_score/final_comp_report.py --panel PANEL --contract RELEASE.js
 
 ### 12 月 13 日的 S15 分类
 
+从 [45130 复盘](reports/37.2.2-45130.md)起，新增独立的项目组合计数，主标签保持不变。硬锤偏折原型要求硬锤英雄、偏折机器人和原型构筑机同场。自伤恶魔双核要求提克迪奥斯和梦境审判官，四件再要求舞蹈王子玛克扎尔和时空扭曲阿克蒙德。只计核验通过的终盘，允许与主类和其他组合重叠。双核包含四件，不能相加。对旧报告补查时用独立目录保存重标结果。
+
 已冻结任务保留原 13 类。新诊断加 `--guide-version 2026-12-13`，一并冻结[19 类清单](../tools/hsrl_score/hsreplay_s15_20261213.json)和原清单。每个版本、每个模型分别指定空的输出目录。使用面板内部最终分片对应的合同、配对种子与卡表，核对原始逐局盘面、席位、名次和种子不变，再比较同版标签。禁止用重标结果改写旧面板。只需重算终盘，无需重跑牌局。
 
 12 月 13 日查阅[中文总榜](https://hsreplay.net/zh-hans/battlegrounds/comps/)时页面显示一天前更新。表中的 tier 与 core 记录当日梯队和核心牌的正式 ID。按冻结卡表 official_id 或 id 一一转换。野猪人回合结束路线省略网页重复的种族名。signature、patterns、alternatives、support 是项目判据，未逐一复核所有详情页。等级不参与归类、奖励或模型输入。[手速鱼人详情](https://hsreplay.net/zh-hans/battlegrounds/comps/110/yu-ren-shou-su)给出的铜须和园丁组合只作入场证据。小瞎眼、新兵和合唱鱼人同时在场是更强的组合证据，仍不能据此确认站位、手牌或实际触发。

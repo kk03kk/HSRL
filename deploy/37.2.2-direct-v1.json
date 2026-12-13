@@ -11,6 +11,24 @@
   "mix13": {
     "engine": "a72d51eb99d22980",
     "report": "docs/reports/37.2.2-natural-curriculum.md",
+    "review_report": "docs/reports/37.2.2-45130.md",
+    "verified_endpoint": {
+      "iteration": 45130,
+      "checkpoint_sha256": "6256fb565c5822e9707383870a9f8be4c385b9755dd25e1ad9ac75b7440504f5",
+      "policy_sha256": "f9f4c0b58c34ceebb4df713cf0d2159ddd0563ed12c545d88b4e2d37c498e988",
+      "next_game_seed": "3722587467011553280",
+      "games": 268288,
+      "decisions": 57113958
+    },
+    "promoted": false,
+    "follow_up": {
+      "gallery": {"job": 1321886, "root": "night/mixGallery13", "receipts_sha256": "9fdc158cd3ce54e40c5582d5267df8dcc35328df4761f45a53e591c970dd01b8"},
+      "replay": {"job": 1321891, "root": "night/mixPlay13", "receipts_sha256": "9959d568e1c7917cb987239a369d34c8c99c9a6142a24a0cd9e887984ef9e173"},
+      "actions": {"job": 1321902, "afterok": 1321891, "root": "night/mixPlaySummary13", "receipts_sha256": "1c181972066da657431d13c4cfd5811916c15222ebeac15fc45efd73d12832e4"},
+      "inventory": {"job": 1321920, "root": "night/count13", "receipts_sha256": "01f95a5472f74bbc97ff0468acdf0f965259173f9ec208cb72c49e338a48a02e"},
+      "buy_gap": {"job": 1321913, "failed_import": 1321912, "root": "night/buyGap13b", "receipts_sha256": "a479b7e1cdf412b26ff5ad982409d97441c8eecf091a6a23a72f4c4654bf1790"},
+      "demon_source": {"job": 1321941, "root": "night/demonSource13", "iteration": 44082, "inputs_sha256": "e9b13c8a944a3ca1c7fcd1082d71ba4589248cbc8239fb612985ebdcef605c25"}
+    },
     "training_diagnostics": {
       "action_drift": {
         "job": 1321668,
@@ -60,6 +78,7 @@
     },
     "panel_audit": {
       "job": 1321377,
+      "receipts_sha256": "4f50a218fed12c48f0c22cb66e3cd41c64f907568f2b8585afbfcc5cdae1201c",
       "root": "night/mixReport13d",
       "afterok": [1320901, 1320902, 1321076],
       "inputs_sha256": "fb9dd18b1d8168e78e41f8cb272a6d79eb6da91ce0050505340ecd184c9278e6",
@@ -72,6 +91,7 @@
     },
     "endpoint_audit": {
       "job": 1321076,
+      "receipts_sha256": "3e2649c137af9c2048cdda66dce49bbeae4c59934f819dd61eda944caf44ccaa",
       "root": "night/mixAudit13d",
       "afterok": 1320900,
       "inputs_sha256": "88fdb016dbc8acd97fe2d135efc799c84d8d3940a0badb20a84d3f34ebf5f078"
@@ -84,6 +104,7 @@
     },
     "transfer": {
       "job": 1321104,
+      "receipts_sha256": "b6ffe4f3a9e818d27c0430962d44f9761ea0f942a7a3331b4de2ea392b641bc3",
       "root": "night/mixTransfer13e",
       "afterok": 1321076,
       "origins": 654,

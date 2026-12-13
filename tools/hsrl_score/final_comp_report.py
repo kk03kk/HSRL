@@ -148,6 +148,17 @@ def other_engines(board, primary, guides=GUIDES):
         routes.add("海盗 - 手速悬赏令")
     return sorted(routes.difference({primary}))
 
+def project_combinations(board):
+    """Non-exclusive evidence, independent of the primary label and rank."""
+    names = {m[0] for m in board}
+    if {"硬锤英雄", "偏折机器人", "原型构筑机"} <= names:
+        yield "硬锤偏折原型"
+    if {"提克迪奥斯", "梦境审判官"} <= names:
+        yield "自伤恶魔双核"
+        if {"舞蹈王子玛克扎尔", "时空扭曲阿克蒙德"} <= names:
+            yield "自伤恶魔四件"
+
+
 def read(path):
     return json.loads(path.read_bytes())
 
@@ -179,6 +190,12 @@ def write_markdown(dest, report, guides=GUIDES):
     lines+=['','每局按最后招募盘面计一个主标签。单核心命中表示只留有可辨认的标志牌，完整联动需另看逐局证据。'
             '电表红龙对应攻略“龙 - 手速火铸唤魔师”。先匹配可辨认的攻略核心，再匹配项目成长核心；只剩方向牌时按最适配攻略推断。快照校验异常单列。','',
             '[HSReplay 第 15 赛季中文攻略](https://hsreplay.net/zh-hans/battlegrounds/comps/)']
+    if report.get("project_combinations"):
+        lines += ["", "### 项目组合复核", "",
+                  "仅统计通过核验的终盘。允许跨主标签重复命中，四件包含在双核中。", ""]
+        for key, counts in report["project_combinations"].items():
+            lines.append(f"- {key}共 {counts['games']} 局，前二 {counts['top2']} 局，"
+                         f"冠军 {counts['wins']} 局，原标未成型 {counts['unformed']} 局。")
     dest.write_text('\n'.join(lines)+'\n',encoding='utf8')
 
 def main():
@@ -213,6 +230,7 @@ def main():
     assert len(seeds)%size==0
     totals={k:Counter(games=0,top2=0,wins=0) for k in [*guides,*CUSTOM,UNFORMED,INVALID]}
     migration=defaultdict(lambda:defaultdict(Counter))
+    combinations=defaultdict(lambda:Counter(games=0,top2=0,wins=0,unformed=0))
     grades=defaultdict(Counter)
     ranks=Counter()
     a.output.mkdir(parents=True,exist_ok=True)
@@ -236,6 +254,10 @@ def main():
                     old=classify_board(units(raw,catalog),valid)["primary"]
                     count(migration[old][label],rank)
                 count(totals[label],rank)
+                if valid and source == DEC13:
+                    for key in project_combinations(board):
+                        count(combinations[key],rank)
+                        combinations[key]["unformed"] += int(label == UNFORMED)
                 ranks[rank]+=1
                 if why and label in guides:
                     grades[label][str(why["grade"])]+=1
@@ -252,7 +274,8 @@ def main():
                 classifier_sha256=hashlib.sha256(Path(__file__).read_bytes()).hexdigest(),
                 ranks=[ranks[i] for i in range(1,9)],comps=totals,guide_grades=grades,from_legacy=migration)
     if source == DEC13:
-        report.update(guide_version=a.guide_version, cards_sha256=read(source)["cards_sha256"])
+        report.update(guide_version=a.guide_version, cards_sha256=read(source)["cards_sha256"],
+                      project_combinations=combinations)
     (a.output/"summary.json").write_text(json.dumps(report,indent=2,ensure_ascii=False)+"\n",encoding="utf8")
     write_markdown(a.output/"report.md",report,guides)
 
