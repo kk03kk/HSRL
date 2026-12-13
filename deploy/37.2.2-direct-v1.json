@@ -97,6 +97,29 @@
       "job": 1323321,
       "root": "night/plan14",
       "frozen_sha256": "355af342abe05bf98005130396fbeba41852cb8760f06d4575c4e8c6f9a99726",
+      "job_state": "FAILED",
+      "failure": "Combined prior and current opponent digest compared across resampled futures after all 8192 rollouts completed",
+      "inspection": {
+        "job": 1323422,
+        "root": "night/planInspect14",
+        "frozen_sha256": "e943c242094f363af004543087d8429b9fdd5b1019b852d6c6dc3d3b89e37dd7",
+        "receipts_sha256": "f288464850226f23f60d93e54e22d006e3fed92b2516449817d8fcc8026db1c4"
+      },
+      "audit": {
+        "job": 1323430,
+        "root": "night/planReview14",
+        "frozen_sha256": "fbb5977c87c2ef9a6cff6388b3bb21d7acf062191d99561b0abfe418d0735a71",
+        "receipts_sha256": "dbf97d7a3727bb00f482713eb8e829ebd88b3a68f2d1a4e99e7a5050067544b4",
+        "origins": 256,
+        "cuts": 0,
+        "use_training_labels": false
+      },
+      "noise": {
+        "job": 1323444,
+        "root": "night/planNoise14",
+        "frozen_sha256": "8ff416455ac9eae1d9d84396d1ac53e8f12ebfcdeca267bd78a4da3b59e1762a",
+        "receipts_sha256": "039637beb5bec9b6a69d95697d1c2736ec8680020423a5c3ad3b232134e4cc80"
+      },
       "planned_origins": 256,
       "bank_split": "train",
       "policy": 44082,
