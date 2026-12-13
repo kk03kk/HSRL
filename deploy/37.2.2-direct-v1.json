@@ -11,6 +11,18 @@
   "entry13": {
     "engine": "a72d51eb99d22980",
     "report": "docs/reports/37.2.2-entry13.md",
+    "level_diagnostic": {
+      "parent": {
+        "job": 1323024,
+        "root": "night/step14",
+        "frozen_sha256": "a5e87c64ede40ce50761d507b0706ce3f28fbb865e384dc97296aa879766938e"
+      },
+      "planned_games": 1512,
+      "turns": [8, 9, 10],
+      "salts": [1403722101, 1403722102],
+      "bank_split": "train",
+      "promotion": false
+    },
     "bridge": {
       "job": 1322193,
       "root": "night/entryBridge13",
