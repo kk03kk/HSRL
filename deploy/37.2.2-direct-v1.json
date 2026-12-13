@@ -7,7 +7,71 @@
   ],
   "rules": "37.2.2-hsrl",
   "training_submitted": true,
-  "active_cycle": "cool13",
+  "active_cycle": "anchor13",
+  "anchor13": {
+    "report": "docs/reports/37.2.2-45148.md",
+    "root": "night/sAnchor13",
+    "parent_iteration": 44082,
+    "temperature": 3,
+    "anchor_coefficient": 0.02,
+    "anchor_policy_sha256": "a325a2eb5d1af17f5bf4969c5deb7e3204221341a611e8342a4f1d5469865790",
+    "first_rollout_sha256": "f28ae7e30268e294aa504fbe6607ad155ed11a99709a9a826fa2fcf4d6ec1dd5",
+    "inputs_manifest_sha256": "88c71594923242580b6dd7c7774edfd2a94308c035dcacdcc8b4b86e8bf4f4a7",
+    "eval_manifest_sha256": "9a92a57d1c51b7bd21889a7793272a426be9d5c4e47b2bf1cc18c1b04a5c95d1",
+    "fresh_seed_sha256": "ca13e88f6e4568a70be9bca6eb9e0d98356cb7d386d4c15a79fa287065f5582c",
+    "held_by_user_request": [
+      1315731,
+      1315732,
+      1315733
+    ],
+    "parent_checkpoint": "night/s2/training/latest.pt",
+    "parent_sha256": "2748f7cdb6e80404c236839853ee0464a0d9cf28c9e3d4f89fab071db2491fd5",
+    "next_game_seed": "3722587467011284992",
+    "bank": "Base",
+    "segment_seconds": 10800,
+    "automatic_promotion": false,
+    "train": 1319238,
+    "preflight": [
+      1319003,
+      1319033,
+      1319084
+    ],
+    "smoke": [
+      1319086
+    ],
+    "smoke_audit": 1319090,
+    "evaluations": [
+      {
+        "job": 1319239,
+        "afterok": 1319238,
+        "reference": 41969,
+        "reference_sha256": "4b38bc7e349c6b7b28c415b35c1e0a3a5e1cb33414c3b26e445c3e812236e905",
+        "n": 3000,
+        "root": "night/evalAnchor13",
+        "seeds": "pair0/paired.json",
+        "seeds_sha256": "1411e41aff56002a8d3780421d98de6e0c46a933c5be843c61ab8300a29bbbe9"
+      },
+      {
+        "job": 1319240,
+        "afterok": 1319238,
+        "reference": 44082,
+        "reference_sha256": "a325a2eb5d1af17f5bf4969c5deb7e3204221341a611e8342a4f1d5469865790",
+        "n": 3000,
+        "root": "night/freshAnchor13",
+        "seeds": "anchor13/seeds.json",
+        "seeds_sha256": "ca13e88f6e4568a70be9bca6eb9e0d98356cb7d386d4c15a79fa287065f5582c"
+      }
+    ],
+    "decision_probe": {
+      "build": 1318215,
+      "job": 1319241,
+      "afterok": 1319238,
+      "n": 420,
+      "receipt": "night/probe13b/sAnchor13.json",
+      "inputs_sha256": "a5a82d3460e3ef0dfcdefafe39310a4f4052933b3382ccabd3931727e880a784",
+      "panel_sha256": "512ac5f16b715287bd91e03a7a3fd02c5a5340e72acff5616e88f1193f73a014"
+    }
+  },
   "anchor13_preparation": {
     "report": "docs/reports/37.2.2-45148.md",
     "preflight": 1319003,
@@ -21,7 +85,12 @@
       "audit": 1319090,
       "smoke_root": "night/anchor13retry-smoke",
       "smoke_manifest_sha256": "e2664839e0c2eb2ed45233e7feea5c6f700fa364c481fc4603096c8092b3b51f",
-      "receipt": "night/anchor13retry/checked.json"
+      "receipt": "night/anchor13retry/checked.json",
+      "receipt_sha256": "5cb49eddca4f072dfde7d9d4619589e8a371047faaf463bb770f1dfed4590ebb",
+      "iterations": 23,
+      "games": 5888,
+      "max_final_kl": 0.002903755649192743,
+      "performance_review": 1319243
     },
     "evaluation_preflight": 1319033,
     "eval_manifest_sha256": "9a92a57d1c51b7bd21889a7793272a426be9d5c4e47b2bf1cc18c1b04a5c95d1",
@@ -40,7 +109,7 @@
     "review": {
       "report": "docs/reports/37.2.2-45148.md",
       "panels": "docs/reports/37.2.2-45148-panels.md",
-      "analysis_jobs": [1318973, 1318983, 1319006, 1319098, 1319117, 1319122],
+      "analysis_jobs": [1318973, 1318983, 1319006, 1319098, 1319117, 1319122, 1319201, 1319205, 1319207],
       "fresh_gain": -0.10233333333333333,
       "fresh_lobby_ci95_rounded": [-0.189, -0.016],
       "promoted": false
