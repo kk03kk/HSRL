@@ -20,16 +20,16 @@
       "receipts_sha256": "3d9b72871da21d98beee55173f02f8379ffc5cc2907ddc74223c688235c0b6b7"
     },
     "stage": {
-      "job": 1323990,
-      "root": "night/crownStage14",
-      "frozen_sha256": "fddda37f2d075a732cb770a7d21d910ea642cf71772f5f035586fea3f8a06a30",
-      "receipts_sha256": "0fb41a6d6092908a885a36c2d655a6d5840a5881630136a7d1bdffb557292410"
+      "job": 1324041,
+      "root": "night/crownStage14b",
+      "frozen_sha256": "88d92cc45d0646d4824cfae4f56a88ffda609d94ba48b98e29ee6f9db915e6bb",
+      "receipts_sha256": "d688cf375cac6c0743e0d9d2922e64c19831ed2ad77db4324843a9f12f5d1514"
     },
     "eval_preflight": {
-      "job": 1323991,
-      "root": "night/crownEval14",
-      "frozen_sha256": "5bb1b1de43473b0e38bea0ca71b78b912e505cb0c264e39d0ab364f7035cd38d",
-      "receipts_sha256": "7f8c5b9fd663674b6cfcb683d07c1fd352808d35c8556909e8447336c61edb71"
+      "job": 1324042,
+      "root": "night/crownEval14b",
+      "frozen_sha256": "5750ad72d1884568e4b5c4b618bec5878dda2adb5ec58086eed6b156dd279a06",
+      "receipts_sha256": "00b22a716c2751be62be56549c534c0184f1733b9a4f6d81b941424c3e4c94c9"
     },
     "parent_iteration": 44082,
     "temperature": 3,
@@ -42,7 +42,7 @@
     "segment_seconds": 10800,
     "automatic_promotion": false,
     "native_sha256": "3be9c3f7d26fd8153f98f7af7ce6ed574448ad94b8ef24cda2108deb9c5937e0",
-    "root": "night/sCrown14",
+    "root": "night/sCrown14b",
     "curriculum": {
       "version": "entry13",
       "panel": "de70223ccf7c1fd4272ad902d68898ab421b596840e3e9ba971168227d22ae48",
@@ -62,28 +62,28 @@
         "reference_sha256": "a325a2eb5d1af17f5bf4969c5deb7e3204221341a611e8342a4f1d5469865790",
         "n": 3000,
         "root": "night/freshCrown14",
-        "seeds": "crownEval14/seeds.json",
+        "seeds": "crownEval14b/seeds.json",
         "seeds_sha256": "c7bc38eb8ddf16c5326864d7cb947f14f85f990983fa198f968a08eaeaad7969"
       }
     ],
     "smoke": {
-      "job": 1323992,
+      "job": 1324044,
       "afterok": [
-        1323990,
-        1323991
+        1324041,
+        1324042
       ],
-      "root": "night/crown14-smoke",
-      "gate": "night/crownGate14",
-      "frozen_sha256": "e9e8950eef2bd6b649770c8630327396de11218726c2af0bbb2e840c54a92fdd",
-      "inputs_sha256": "64712e63bad886107f135d78c6a6a7b357ab613706dbf76f9dc3311e256b5346"
+      "root": "night/crown14b-smoke",
+      "gate": "night/crownGate14b",
+      "frozen_sha256": "2f865f68c1ca8f6082a528f9134bad8fe049f10652aca276a643541b2159fff5",
+      "inputs_sha256": "9c667bc545b3bd0dab9f873bad3d0fa12d5f389b34e4fe5b4b39bceeffca64db"
     },
     "verify": {
-      "job": 1323993,
-      "afterok": 1323992,
-      "root": "night/crownVerify14",
-      "frozen_sha256": "a5e5a601e7eef9d11a264f4781fd664d74e930f03139ae289ceccdf6200b8a51"
+      "job": 1324046,
+      "afterok": 1324044,
+      "root": "night/crownVerify14b",
+      "frozen_sha256": "a4cddd2190416029a0de6d8e3d899f594aa90c1a34c6326b8a7a84c878270ee5"
     },
-    "inputs_manifest_sha256": "dce32e4e1c6eaa42540e56862ff5ddab68c5e8a0e96cc1f73b7935eb48738aab",
+    "inputs_manifest_sha256": "a527dc0506a4eb4a4805a06d9c71f4a7f04f8e1c220b5e29d6798476a0017ffe",
     "reward_mode": "rank-plus-win",
     "train_reward": [
       1,
@@ -94,7 +94,15 @@
       -0.5,
       -0.75,
       -1
-    ]
+    ],
+    "superseded_preflight": {
+      "stage": 1323990,
+      "eval": 1323991,
+      "smoke": 1323992,
+      "cancelled_verify": 1323993,
+      "root": "night/crown14-smoke",
+      "error": "post-training audit offset +0.25 per game; rollout rewards verified by stage 1324041"
+    }
   },
   "focus14": {
     "engine": "a72d51eb99d22980",
@@ -192,6 +200,12 @@
     "arrival_diagnostic": {
       "job": 1323984,
       "root": "night/arrive14",
+      "receipts_sha256": "3630ae1cea3983811bc8b8784710647c92dc1492616c2704be12db178a4c5e73",
+      "arrivals": [344, 298, 306],
+      "paired_origins": 948,
+      "cuts": 0,
+      "continuations": 3792,
+      "report": "docs/reports/37.2.2-crown14.md",
       "frozen_sha256": "fb5df30aa5919f5f17af3ea92b38b1301a267398bf4952c83ac7c018ee4d470d",
       "bank_split": "train",
       "scheduled": 2016,
