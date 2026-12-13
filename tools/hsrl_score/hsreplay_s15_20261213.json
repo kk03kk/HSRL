@@ -21,6 +21,6 @@
     "海盗 - 手速悬赏令": {"tier":"B","core":["BG33_823","BG33_826","BG_LOE_077","BG33_825"],"signature":[],"patterns":[["BG33_823","BG33_826","BG33_825"]],"alternatives":[["BG33_823","BG33_826"],["BG33_826","BG33_825"]],"support":[]},
     "龙 - 手速火铸唤魔师": {"tier":"B","core":["BG29_813","BG32_822","BG33_823","BG33_825"],"signature":["BG32_822"],"patterns":[["BG32_822","BG33_823","BG33_825"],["BG29_813","BG32_822"]],"alternatives":[],"support":[]},
     "全种族光牙流": {"tier":"B","core":["BG26_ICC_901","BG31_301","BG37_318"],"signature":["BG37_318"],"patterns":[["BG26_ICC_901","BG37_318"],["BG31_301","BG37_318"]],"alternatives":[],"support":[]},
-    "机械 - 圣盾": {"tier":"B","core":["BG37_173","BG35_883","BG37_182","BGS_071","BG37_178"],"signature":["BG37_173","BG37_178"],"patterns":[["BG37_173","BG37_178"]],"alternatives":[["BG37_182","BGS_071"]],"support":[]}
+    "机械 - 圣盾": {"tier":"B","core":["BG37_173","BG35_883","BG37_182","BGS_071","BG37_178"],"signature":["BG37_173","BG37_178"],"patterns":[["BG37_173","BG37_178"]],"alternatives":[["BG37_182","BGS_071","BG33_809"]],"support":["BG37_019","BG33_809","BG36_854"]}
   }
 }

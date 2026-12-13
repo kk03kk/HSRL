@@ -26,7 +26,7 @@ def test_snapshot_and_full_core_examples():
         assert report.classify(example[::-1], RULES)[0] == name
         assert set(rule["signature"]) <= set(rule["core"])
         for pattern in rule["patterns"] + rule["alternatives"]:
-            assert len(pattern) >= 2 and set(pattern) <= set(rule["core"])
+            assert len(pattern) >= 2 and set(pattern) <= set(rule["core"] + rule["support"])
 
 
 def test_legacy_unchanged_and_card_binding(tmp_path):
@@ -43,6 +43,8 @@ def test_legacy_unchanged_and_card_binding(tmp_path):
 @pytest.mark.parametrize("names,label", [
     (["高效机师", "达卡莱附魔师", "神殿守卫", "布莱恩·铜须"], report.UNFORMED),
     (["鳄鱼人园丁"], report.UNFORMED),
+    (["防御机械体", "偏折机器人", "硬锤英雄"], "硬锤磁力"),
+    (["防御机械体", "偏折机器人", "神圣火花机器人"], "机械 - 圣盾"),
     (["布莱恩·铜须", "鳄鱼人园丁"], "鱼人 - 手速"),
     (["滑滑", "血鳍智者"], "鱼人 - 斯奎基学者"),
     (["大地之歌萨满祭司", "神殿守卫"], report.UNFORMED),
