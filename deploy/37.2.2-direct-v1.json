@@ -11,6 +11,31 @@
   "mix13": {
     "engine": "a72d51eb99d22980",
     "report": "docs/reports/37.2.2-natural-curriculum.md",
+    "start_audit": {
+      "job": 1321075,
+      "root": "night/mixAuditStart13d",
+      "receipts_sha256": "2a84accfb50c7e797000ffa8237a83bb7bc26f242b2a848dfbcf10f424bb4d0c"
+    },
+    "endpoint_audit": {
+      "job": 1321076,
+      "root": "night/mixAudit13d",
+      "afterok": 1320900,
+      "inputs_sha256": "88fdb016dbc8acd97fe2d135efc799c84d8d3940a0badb20a84d3f34ebf5f078"
+    },
+    "transfer_pilot": {
+      "job": 1321085,
+      "root": "night/mixTransferTest13e",
+      "failed_before_sampling": 1321084,
+      "receipts_sha256": "9b19c6fea5b2f54ea55116eb45276f2935e2039c48314c029f402a2f50a1be71"
+    },
+    "transfer": {
+      "job": 1321104,
+      "root": "night/mixTransfer13e",
+      "afterok": 1321076,
+      "origins": 654,
+      "salts": 2,
+      "inputs_sha256": "abde33a5de717afa0d9f244f8bb3f94164b8ec9d92d5ef0acc326ddd9eb7d01a"
+    },
     "bridge": {
       "job": 1320689,
       "root": "night/mixBridge13",

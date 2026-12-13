@@ -160,6 +160,32 @@ def trace_probe(base, spec, policy):
     return dict(n=len(actions), changed=sum(a != b for a, b in zip(actions, baseline)))
 
 
+def transfer_report(report, spec, endpoint):
+    meta = report["meta"]
+    excluded = meta["excluded"]
+    require(meta["policy"] == endpoint["policy_sha256"] and meta["candidate"] == endpoint["iteration"],
+            "transfer endpoint")
+    require(len(excluded) == len(set(excluded)) and meta["origins"] + len(excluded) == spec["origins"]
+            and meta["pairs"] == meta["origins"] * spec["salts"], "transfer count")
+    for split in ("dev", "novel", "both"):
+        require(report[split + "_all"]["n"] == sum(report[split + "_" + t]["n"] for t in ("high", "ordinary")),
+                "transfer starts")
+        for track in ("all", "high", "ordinary"):
+            group = report[split + "_" + track]
+            if split == "both":
+                require(group["n"] == sum(report[k + "_" + track]["n"] for k in ("dev", "novel")),
+                        "transfer split")
+            for side in ("parent", "candidate"):
+                rows = group[side]
+                require(len(rows["ranks"]) == 8 and
+                        sum(rows["ranks"]) == sum(rows["comp"].values()) == group["n"] * spec["salts"],
+                        "transfer ranks")
+    require(report["both_all"]["n"] == meta["origins"], "transfer total")
+    return dict(origins=meta["origins"], pairs=meta["pairs"], excluded=len(excluded),
+                high=report["both_high"]["rank"], ordinary=report["both_ordinary"]["rank"],
+                novel_high=report["novel_high"]["rank"])
+
+
 def server():
     reg = read(REGISTRY)
     cfg = reg[reg["active_cycle"]]
@@ -176,6 +202,10 @@ def server():
     audit = cfg.get("endpoint_audit")
     if audit:
         children.append(audit["job"])
+    transfer = cfg.get("transfer")
+    if transfer:
+        require(audit and transfer["afterok"] == audit["job"], "transfer dependency")
+        children.append(transfer["job"])
     held = cfg.get("held_by_user_request", [])
     ids = [train, *children, *held]
     require(len(ids) == len(set(ids)) and all(type(i) is int for i in ids), "job registry")
@@ -201,8 +231,9 @@ def server():
             continue
         if not q and jobs.get(i, {}).get("state") != "COMPLETED":
             errors.append(f"missing or failed job {i}")
+        predecessor = transfer["afterok"] if transfer and transfer["job"] == i else train
         if q and (q["reason"] in ("JobHeldUser", "DependencyNeverSatisfied", "JobHeldAdmin")
-                  or (i in children and str(train) in live and f"afterok:{train}(" not in q["dependency"])):
+                  or (i in children and str(predecessor) in live and f"afterok:{predecessor}(" not in q["dependency"])):
             errors.append(f"check queue {i}")
     result["phase"] = "queued"
     try:
@@ -259,6 +290,12 @@ def server():
                     "iteration", "checkpoint_sha256", "policy_sha256", "games", "decisions",
                     "next_game_seed", "max_final_kl", "stops")), "endpoint audit mismatch")
                 result["audited_decisions"] = checked["decisions"]
+            if transfer and jobs.get(transfer["job"], {}).get("state") == "COMPLETED":
+                location = base / transfer["root"]
+                require(digest(location / "frozen.sha256") == transfer["inputs_sha256"], "transfer inputs")
+                require((digest(location / "summary.json") + "  summary.json") in
+                        (location / "receipts.sha256").read_text().splitlines(), "transfer receipt")
+                result["transfer"] = transfer_report(read(location / "summary.json"), transfer, end)
             if "verified_endpoint" in cfg:
                 require(all(str(health[k]) == str(v) for k, v in cfg["verified_endpoint"].items()),
                         "registered endpoint mismatch")

@@ -5,7 +5,25 @@ import pytest
 
 from tools.nus.research_cycle import (
     anchor_weights, check_comps, check_mixed_starts, check_replacements, digest, inspect_iteration, panel, trace_probe,
+    transfer_report,
 )
+
+
+def test_transfer_counts_origins_once():
+    spec = dict(origins=5, salts=2)
+    endpoint = dict(policy_sha256="policy", iteration=21)
+    report = dict(meta=dict(policy="policy", candidate=21, pairs=8, origins=4, excluded=[9]))
+    for split, size in (("dev", 1), ("novel", 1), ("both", 2)):
+        for track in ("high", "ordinary", "all"):
+            n = size * (2 if track == "all" else 1)
+            sample = dict(ranks=[2*n] + [0]*7, comp={"other": 2*n})
+            report[split + "_" + track] = dict(n=n, rank=[0, 0, 0], parent=sample, candidate=sample)
+    assert transfer_report(report, spec, endpoint)["origins"] == 4
+    with pytest.raises(ValueError, match="endpoint"):
+        transfer_report(report, spec, dict(endpoint, policy_sha256="wrong"))
+    report["novel_high"]["candidate"]["comp"]["other"] = 1
+    with pytest.raises(ValueError, match="ranks"):
+        transfer_report(report, spec, endpoint)
 
 
 def test_autonomous_live_requires_opt_in(tmp_path, monkeypatch):
