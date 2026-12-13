@@ -49,6 +49,12 @@ python tools/hsrl_score/final_comp_report.py --panel PANEL --contract RELEASE.js
 
 候选权重覆盖登记基线时，指定 `--policy-sha256` 和 `--iteration`。[HSReplay 中文攻略](https://hsreplay.net/zh-hans/battlegrounds/comps/) · [S15 规则目录](../tools/hsrl_score/hsreplay_s15_comps.json) · [分类和报告入口](../tools/hsrl_score/final_comp_report.py)
 
+### 12 月 13 日的 S15 分类
+
+已冻结任务保留原 13 类。新诊断加 `--guide-version 2026-12-13`，一并冻结[19 类清单](../tools/hsrl_score/hsreplay_s15_20261213.json)和原清单。每个版本、每个模型分别指定空的输出目录。使用面板内部最终分片对应的合同、配对种子与卡表，核对原始逐局盘面、席位、名次和种子不变，再比较同版标签。禁止用重标结果改写旧面板。只需重算终盘，无需重跑牌局。
+
+12 月 13 日查阅[中文总榜](https://hsreplay.net/zh-hans/battlegrounds/comps/)时页面显示一天前更新。表中的 tier 与 core 记录当日梯队和核心牌的正式 ID。按冻结卡表 official_id 或 id 一一转换。野猪人回合结束路线省略网页重复的种族名。signature、patterns、alternatives、support 是项目判据，未逐一复核所有详情页。等级不参与归类、奖励或模型输入。[手速鱼人详情](https://hsreplay.net/zh-hans/battlegrounds/comps/110/yu-ren-shou-su)给出的铜须和园丁组合只作入场证据。小瞎眼、新兵和合唱鱼人同时在场是更强的组合证据，仍不能据此确认站位、手牌或实际触发。
+
 正式棋力和晋级主指标为 HSRL Score。V1.3 在第二套留出池的 1,000 个锁定种子上，按 `[1, 0.5, 0, -0.1, -0.2, -0.4, -0.7, -1]` 计算逐局平均分。晋级使用同种子配对、按五族大厅为单位重抽的 95% 区间下界。平均名次、前四、吃鸡和回合战力用于诊断。V1.3 本段 PPO 的终局奖励按续训配方记录。 [V1.3 协议](../deploy/37.2-v1.3.json) · [续训配方](reports/37.2-recipe-audit-2734.md)
 
 历史 37.2 固定棋力评测 v1 使用冻结全 2713 场和原七席战团场，权重分别为 ⅔ 和 ⅓。每局按 `100 × (8 − 最终名次) / 7` 计分。原口径随历史结果保留。 [固定场地、种子与首轮选型](reports/37.2-strength-v1.md)

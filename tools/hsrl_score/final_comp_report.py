@@ -9,6 +9,7 @@ import sys
 
 HERE = Path(__file__).resolve().parent
 CATALOG = HERE / "hsreplay_s15_comps.json"
+DEC13 = HERE / "hsreplay_s15_20261213.json"
 RED = "电表红龙"
 RED_GUIDE = "龙 - 手速火铸唤魔师"
 GUIDES = {(RED if name == RED_GUIDE else name): rule
@@ -35,7 +36,32 @@ SECONDARY = {"空军上将罗杰斯":"海盗 - 手速悬赏令",
 UNFORMED = "未成型"
 INVALID = "终局快照待核"
 
-def classify(board):
+def december_guides(cards):
+    """Resolve the public guide's card IDs against the exact simulation catalog."""
+    data = json.loads(DEC13.read_bytes())
+    raw = cards.read_bytes()
+    if hashlib.sha256(raw).hexdigest() != data["cards_sha256"]:
+        raise ValueError("Guide requires its frozen 37.2.2 card table")
+    by_id = defaultdict(list)
+    for card in json.loads(raw)["cards"]:
+        if card["kind"] == "minion" and card["reachable"] and not card.get("normal"):
+            by_id[card.get("official_id") or card["id"]].append(card["name_zh"])
+
+    def resolve(keys):
+        if len(set(keys)) != len(keys) or any(len(by_id[k]) != 1 for k in keys):
+            raise ValueError(f"Duplicate, ambiguous or missing minion in {keys}")
+        return [by_id[k][0] for k in keys]
+
+    guides = {}
+    for name, item in data["rules"].items():
+        rule = {key: resolve(item[key]) for key in ("core", "support", "signature")}
+        for key in ("patterns", "alternatives"):
+            rule[key] = [resolve(group) for group in item[key]]
+        guides[RED if name == RED_GUIDE else name] = rule
+    return guides
+
+
+def classify(board, guides=GUIDES):
     """board rows are (normal card name, gold, attack, health, native race mask)."""
     stats = Counter()
     counts = Counter()
@@ -48,7 +74,7 @@ def classify(board):
     names = set(counts)
     candidates = {}
     evidence = {}
-    for label, rule in GUIDES.items():
+    for label, rule in guides.items():
         if (label==RED and "火铸唤魔师" not in names
                 or label=="龙 - 巨龙风暴" and "鳞甲龙君" not in names):
             continue
@@ -67,19 +93,27 @@ def classify(board):
         candidates[label] = (grade, len(core), len(support), sum(gold[n] for n in anchors),
                              sum(stats[n] for n in anchors))
         evidence[label] = dict(grade=grade,core=sorted(core),support=sorted(support))
-    pirate, demon = "海盗 - 手速悬赏令", "恶魔 - 手速强化酒馆"
+        if guides is not GUIDES:
+            evidence[label]["anchors"] = sorted(anchors)
+    pirate = "海盗 - 手速悬赏令"
+    demon = "恶魔 - 手速强化酒馆" if guides is GUIDES else "恶魔 - 法术/商店增益"
     fire = RED
     fire_payoff = fire in candidates and "火铸唤魔师" in names and (
         "执念诗心龙" in names or evidence[fire]["grade"]==3)
     demon_payoff = demon in candidates and "狂蝠恐惧卫士" in names and bool(
         names.intersection({"灰烬腐蚀者","散漫的睡魔","梦境审判官"}))
-    if pirate in candidates and (fire_payoff or demon_payoff):
+    undead_payoff = "亡灵 - 手速亡灵" in candidates and evidence["亡灵 - 手速亡灵"]["grade"] == 3
+    if pirate in candidates and (fire_payoff or demon_payoff or undead_payoff):
         # Shared pirate economy supports the identifiable payoff on this board.
         del candidates[pirate]
     if candidates:
         label = max(candidates,key=lambda k:(candidates[k],k))
         return label, evidence[label], list(evidence)
-    for lookup, basis in ((ENGINES, "项目核心"), (FLEX_ENGINES, "独立核心"), (SECONDARY, "方向牌推断")):
+    secondary = SECONDARY if guides is GUIDES else {
+        "冬拥食尸鬼": "亡灵 - 溢出", "蹒跚的暗影魔": "畸变怪 - 软泥怪",
+        "灰烬腐蚀者": demon, "蓄能女沙皇": "机械 - 圣盾",
+    }
+    for lookup, basis in ((ENGINES, "项目核心"), (FLEX_ENGINES, "独立核心"), (secondary, "方向牌推断")):
         matches = defaultdict(list)
         for n in names.intersection(lookup):
             matches[lookup[n]].append(n)
@@ -87,7 +121,7 @@ def classify(board):
             def fit(label):
                 anchors = matches[label]
                 others = names.difference(anchors)
-                corroboration = others.intersection(GUIDES[label]["core"]+GUIDES[label]["support"]) if label in GUIDES else set()
+                corroboration = others.intersection(guides[label]["core"]+guides[label]["support"]) if label in guides else set()
                 return (len(anchors), len(corroboration), sum(counts[n]+gold[n] for n in anchors),
                         sum(stats[n] for n in anchors), label)
             label = max(matches, key=fit)
@@ -100,14 +134,17 @@ def classify(board):
     return UNFORMED, {}, []
 
 
-def other_engines(board, primary):
+def other_engines(board, primary, guides=GUIDES):
     names = {ALIASES.get(m[0],m[0]) for m in board}
-    routes = {label for label,rule in GUIDES.items() if names.intersection(rule["signature"])}
+    routes = {label for label,rule in guides.items() if names.intersection(rule["signature"])}
+    if guides is not GUIDES:
+        routes.update(label for label,rule in guides.items()
+                      if any(names.issuperset(p) for p in rule["patterns"] + rule["alternatives"]))
     components = {"执念诗心龙":"火铸唤魔师", "暮光截击飞龙":"鳞甲龙君", "萨满招潮者":"原始鱼人画家"}
     for card,label in (ENGINES | FLEX_ENGINES).items():
         if card in names and components.get(card) not in names:
             routes.add(label)
-    if names.intersection({"空军上将罗杰斯","骄傲的私掠者"}) and primary!=RED:
+    if guides is GUIDES and names.intersection({"空军上将罗杰斯","骄傲的私掠者"}) and primary!=RED:
         routes.add("海盗 - 手速悬赏令")
     return sorted(routes.difference({primary}))
 
@@ -119,7 +156,7 @@ def count(target, rank):
     target["top2"] += int(rank<=2)
     target["wins"] += int(rank==1)
 
-def write_markdown(dest, report):
+def write_markdown(dest, report, guides=GUIDES):
     rows=report["comps"]
     n=sum(report["ranks"])
     ranks=report["ranks"]
@@ -130,12 +167,14 @@ def write_markdown(dest, report):
            '第一至第八名依次为 '+ '、'.join(map(str,ranks))+' 局。','',
            '| 终局主标签 | 局数 | 占全部 | 前二 | 冠军 | 类内前二率 | 类内夺冠率 | 单标志核心 | 方向牌推断 |',
            '| --- | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: |']
+    if "guide_version" in report:
+        lines[1:1] = ["", f'攻略快照 {report["guide_version"]}。规则命中只说明终盘留有组件。']
     for k in rows:
         r=rows[k]
         games=r["games"]
         rates=[f'{r[x]/games:.1%}' if games else '—' for x in ('top2','wins')]
-        lone=report['guide_grades'].get(k,{}).get('1',0) if k in GUIDES else '—'
-        inferred=report['guide_grades'].get(k,{}).get('0',0) if k in GUIDES else '—'
+        lone=report['guide_grades'].get(k,{}).get('1',0) if k in guides else '—'
+        inferred=report['guide_grades'].get(k,{}).get('0',0) if k in guides else '—'
         lines.append(f'| {k} | {games} | {games/n:.1%} | {r["top2"]} | {r["wins"]} | {rates[0]} | {rates[1]} | {lone} | {inferred} |')
     lines+=['','每局按最后招募盘面计一个主标签。单核心命中表示只留有可辨认的标志牌，完整联动需另看逐局证据。'
             '电表红龙对应攻略“龙 - 手速火铸唤魔师”。先匹配可辨认的攻略核心，再匹配项目成长核心；只剩方向牌时按最适配攻略推断。快照校验异常单列。','',
@@ -147,9 +186,15 @@ def main():
     for k in ("panel","contract","seeds","cards","output"):
         p.add_argument("--"+k,required=True,type=Path)
     p.add_argument("--legacy-dir",type=Path,help="Include a migration table from the frozen legacy labels")
+    p.add_argument("--guide-version", choices=("legacy", "2026-12-13"), default="legacy")
     p.add_argument("--policy-sha256",help="Policy digest when evaluating a candidate override")
     p.add_argument("--iteration",type=int,help="Candidate iteration when overriding the release policy")
     a=p.parse_args()
+    guides, source = GUIDES, CATALOG
+    if a.guide_version == "2026-12-13":
+        guides, source = december_guides(a.cards), DEC13
+        if a.output.exists() and any(a.output.iterdir()):
+            p.error("Use a separate empty output directory for the new guide")
     spec=read(a.contract)
     policy=a.policy_sha256 or spec["policy"]["sha256"]
     if policy!=spec["policy"]["sha256"] and a.iteration is None:
@@ -166,7 +211,7 @@ def main():
     assert len(seeds)==len(set(seeds))==config["games"]
     size=config["shard_size"]
     assert len(seeds)%size==0
-    totals={k:Counter(games=0,top2=0,wins=0) for k in [*GUIDES,*CUSTOM,UNFORMED,INVALID]}
+    totals={k:Counter(games=0,top2=0,wins=0) for k in [*guides,*CUSTOM,UNFORMED,INVALID]}
     migration=defaultdict(lambda:defaultdict(Counter))
     grades=defaultdict(Counter)
     ranks=Counter()
@@ -186,16 +231,16 @@ def main():
                 raw=[(m["card"]&65535,m["atk"],m["hp"],m["races"],m["kw"]|m["bonus_kw"],m["shield_hits"]) for m in t["board"]]
                 board=[(catalog[k][0]["name_zh"],catalog[k][1],at,hp,race) for k,at,hp,race,_,_ in raw]
                 valid=t["agrees_with_last_end"]
-                label,why,options=classify(board) if valid else (INVALID,{},[])
+                label,why,options=classify(board,guides) if valid else (INVALID,{},[])
                 if a.legacy_dir:
                     old=classify_board(units(raw,catalog),valid)["primary"]
                     count(migration[old][label],rank)
                 count(totals[label],rank)
                 ranks[rank]+=1
-                if why and label in GUIDES:
+                if why and label in guides:
                     grades[label][str(why["grade"])]+=1
                 ledger.write(json.dumps(dict(seed=str(seed),rank=rank,comp=label,evidence=why,
-                                  other_engines=other_engines(board,label) if valid else [],
+                                  other_engines=other_engines(board,label,guides) if valid else [],
                                   candidates=options,board=board),ensure_ascii=False)+"\n")
     assert sum(v["games"] for v in totals.values())==len(seeds)
     mean=sum(k*v for k,v in ranks.items())/len(seeds)
@@ -203,11 +248,13 @@ def main():
     report=dict(iteration=a.iteration if a.iteration is not None else spec["iteration"],
                 panel=a.panel.name,policy_sha256=policy,mean_rank=mean,score=score,
                 bank_sha256=spec["arena"]["holdout_bank_sha256"],seed_manifest=config["seeds_sha256"],
-                source_sha256=hashlib.sha256(CATALOG.read_bytes()).hexdigest(),
+                source_sha256=hashlib.sha256(source.read_bytes()).hexdigest(),
                 classifier_sha256=hashlib.sha256(Path(__file__).read_bytes()).hexdigest(),
                 ranks=[ranks[i] for i in range(1,9)],comps=totals,guide_grades=grades,from_legacy=migration)
+    if source == DEC13:
+        report.update(guide_version=a.guide_version, cards_sha256=read(source)["cards_sha256"])
     (a.output/"summary.json").write_text(json.dumps(report,indent=2,ensure_ascii=False)+"\n",encoding="utf8")
-    write_markdown(a.output/"report.md",report)
+    write_markdown(a.output/"report.md",report,guides)
 
 if __name__=="__main__":
     main()

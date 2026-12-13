@@ -1,0 +1,26 @@
+{
+  "source": "https://hsreplay.net/zh-hans/battlegrounds/comps/",
+  "observed": "2026-12-13",
+  "cards_sha256": "fc3f5bd5f6490d0ddeec35f4744e4d59b56ceabc973630b6b882047e2320ab9a",
+  "rules": {
+    "鱼人 - 手速": {"tier":"S","core":["BG37_022","BG_LOE_077","BG22_403","BG37_864","BG26_354"],"signature":[],"patterns":[["BG22_403","BG37_864","BG26_354"]],"alternatives":[["BG37_022","BG_LOE_077"],["BG37_022","BG37_864","BG26_354"]],"support":["BG33_893"]},
+    "亡灵 - 手速亡灵": {"tier":"A","core":["BG25_010","BG34_692","BG33_825","BG33_823"],"signature":["BG34_692"],"patterns":[["BG34_692","BG33_825","BG33_823"],["BG25_010","BG34_692"]],"alternatives":[],"support":[]},
+    "元素 - 亡语": {"tier":"A","core":["BG25_354","BG37_016","BG37_014","BGS_121","BGS_078"],"signature":["BG37_014"],"patterns":[["BG25_354","BG37_014"],["BG37_014","BGS_078"],["BG37_016","BG37_014"]],"alternatives":[],"support":[]},
+    "野猪人 - 关键词": {"tier":"A","core":["BG33_885","BG35_431","BG37_312","BG37_034","BG37_038"],"signature":["BG37_034"],"patterns":[["BG35_431","BG37_034"],["BG37_312","BG37_034"],["BG37_034","BG37_038"]],"alternatives":[["BG33_885","BG37_038"]],"support":[]},
+    "畸变怪 - 软泥怪": {"tier":"A","core":["BG37_052","BG37_512","BG37_051","BG25_354","BG37_514"],"signature":["BG37_514"],"patterns":[["BG37_052","BG37_514"],["BG37_512","BG37_514"],["BG37_051","BG37_514"]],"alternatives":[],"support":[]},
+    "恶魔 - 法术/商店增益": {"tier":"A","core":["BG37_006","BG32_892","BG31_871","BG32_873"],"signature":["BG31_871"],"patterns":[["BG37_006","BG31_871"],["BG32_892","BG31_871"],["BG31_871","BG32_873"]],"alternatives":[["BG37_006","BG32_873"],["BG32_892","BG32_873"],["BG37_006","BG32_892"]],"support":[]},
+    "亡灵 - 溢出": {"tier":"A","core":["BG30_129","BG25_354","BG37_871","BG34_694","BGS_078"],"signature":["BG30_129","BG37_871"],"patterns":[["BG30_129","BG25_354","BG37_871"],["BG25_354","BG37_871","BG34_694"]],"alternatives":[["BG25_354","BG34_694"]],"support":[]},
+    "茶壶": {"tier":"A","core":["BG_LOE_077","BG35_883","BG36_640"],"signature":["BG36_640"],"patterns":[["BG35_883","BG36_640"]],"alternatives":[],"support":["BG32_821"]},
+    "龙 - 巨龙风暴": {"tier":"B","core":["BG31_301","BG37_012","BG26_ICC_901","BG32_821","BG37_011"],"signature":["BG37_011"],"patterns":[["BG31_301","BG37_012","BG37_011"],["BG37_012","BG26_ICC_901","BG37_011"],["BG32_821","BG37_011"]],"alternatives":[],"support":[]},
+    "野兽 - 戈德林": {"tier":"B","core":["BGS_018","BG25_354","BGS_078","BG26_802","BG35_604"],"signature":["BGS_018"],"patterns":[["BGS_018","BGS_078"],["BGS_018","BG25_354"]],"alternatives":[],"support":[]},
+    "元素 - 关键词": {"tier":"B","core":["BG37_888","BG37_312"],"signature":["BG37_888"],"patterns":[["BG37_888","BG37_312"]],"alternatives":[],"support":[]},
+    "野兽 - 月兽": {"tier":"B","core":["BG26_802","BG35_604","BG37_328","BG37_326","BG35_883"],"signature":["BG37_328"],"patterns":[["BG37_328","BG37_326"],["BG37_328","BG35_883"]],"alternatives":[],"support":[]},
+    "龙 - 虚空幼龙": {"tier":"B","core":["BG26_ICC_901","BG24_003","BG31_301"],"signature":["BG24_003"],"patterns":[["BG26_ICC_901","BG24_003"],["BG24_003","BG31_301"]],"alternatives":[],"support":[]},
+    "野猪人 - 回合结束时": {"tier":"B","core":["BG35_431","BG37_312","BG23_017","BG22_403","BG26_ICC_901"],"signature":[],"patterns":[["BG35_431","BG23_017","BG22_403"],["BG35_431","BG23_017","BG26_ICC_901"]],"alternatives":[["BG35_431","BG23_017"],["BG23_017","BG22_403"]],"support":[]},
+    "鱼人 - 斯奎基学者": {"tier":"B","core":["BG35_883","BG37_862","BG37_023","BG26_ICC_901"],"signature":["BG37_023"],"patterns":[["BG37_862","BG37_023"],["BG37_023","BG26_ICC_901"]],"alternatives":[],"support":[]},
+    "海盗 - 手速悬赏令": {"tier":"B","core":["BG33_823","BG33_826","BG_LOE_077","BG33_825"],"signature":[],"patterns":[["BG33_823","BG33_826","BG33_825"]],"alternatives":[["BG33_823","BG33_826"],["BG33_826","BG33_825"]],"support":[]},
+    "龙 - 手速火铸唤魔师": {"tier":"B","core":["BG29_813","BG32_822","BG33_823","BG33_825"],"signature":["BG32_822"],"patterns":[["BG32_822","BG33_823","BG33_825"],["BG29_813","BG32_822"]],"alternatives":[],"support":[]},
+    "全种族光牙流": {"tier":"B","core":["BG26_ICC_901","BG31_301","BG37_318"],"signature":["BG37_318"],"patterns":[["BG26_ICC_901","BG37_318"],["BG31_301","BG37_318"]],"alternatives":[],"support":[]},
+    "机械 - 圣盾": {"tier":"B","core":["BG37_173","BG35_883","BG37_182","BGS_071","BG37_178"],"signature":["BG37_173","BG37_178"],"patterns":[["BG37_173","BG37_178"]],"alternatives":[["BG37_182","BGS_071"]],"support":[]}
+  }
+}
