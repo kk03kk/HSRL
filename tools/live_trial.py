@@ -18,15 +18,6 @@ def stop_requested():
             or any((STATE / f).exists() for f in ("PAUSE", "STOP-LIVE")))
 
 
-def idle_seconds():
-    class LastInput(ctypes.Structure):
-        _fields_ = [("size", ctypes.c_uint32), ("tick", ctypes.c_uint32)]
-    x = LastInput(ctypes.sizeof(LastInput), 0)
-    if not ctypes.windll.user32.GetLastInputInfo(ctypes.byref(x)):
-        return 0
-    return ((ctypes.windll.kernel32.GetTickCount() - x.tick) & 0xffffffff) / 1000
-
-
 def lobby_ok(rows):
     from legacy_client.live.lobby import start_button, trusted_rows
     if any(word in r["text"] for r in rows for word in ("双人", "组队", "队友", "邀请", "观战")):
@@ -40,8 +31,6 @@ def eligible(client, game_dir):
     snap = client.current()
     if not snap or not snap["foreground"] or not client.clear_for_capture(snap):
         return None, "client not clear in foreground"
-    if idle_seconds() < 600:
-        return None, "desktop in use"
     from live_session import RELEASE
     sys.path.insert(0, str(RELEASE / "ocr-site"))
     from PIL import ImageGrab
@@ -66,7 +55,7 @@ def eligible(client, game_dir):
         if not lobby_ok(lobby_ocr_rows(ocr, frame)):
             return None, "lobby not verified"
         time.sleep(.3)
-    if (idle_seconds() < 600 or stop_requested() or client.current() != snap
+    if (stop_requested() or client.current() != snap
             or not client.clear_for_capture(snap)):
         return None, "interrupted"
     return snap, "eligible"
@@ -113,7 +102,7 @@ def main():
     watcher = threading.Thread(target=watch, daemon=True)
     watcher.start()
     try:
-        if client.current() != snap or stop_requested() or idle_seconds() < 600:
+        if client.current() != snap or stop_requested() or not client.clear_for_capture(snap):
             return
         print(play(runner, GAME_DIR, name, 1, no_auto_focus=True))
         if runner.stop.is_set():
