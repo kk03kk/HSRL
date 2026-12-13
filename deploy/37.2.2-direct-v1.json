@@ -27,7 +27,11 @@
       "actions": {"job": 1321902, "afterok": 1321891, "root": "night/mixPlaySummary13", "receipts_sha256": "1c181972066da657431d13c4cfd5811916c15222ebeac15fc45efd73d12832e4"},
       "inventory": {"job": 1321920, "root": "night/count13", "receipts_sha256": "01f95a5472f74bbc97ff0468acdf0f965259173f9ec208cb72c49e338a48a02e"},
       "buy_gap": {"job": 1321913, "failed_import": 1321912, "root": "night/buyGap13b", "receipts_sha256": "a479b7e1cdf412b26ff5ad982409d97441c8eecf091a6a23a72f4c4654bf1790"},
-      "demon_source": {"job": 1321957, "failed_missing_lobby": 1321941, "root": "night/demonSource13b", "iteration": 44082, "inputs_sha256": "79e5d67b1ecdd157851db1e4b7137675f06d22731a3ecf2f5fe1cf4686d3e3d7"}
+      "demon_source": {"job": 1321957, "failed_missing_lobby": 1321941, "root": "night/demonSource13b", "iteration": 44082, "inputs_sha256": "79e5d67b1ecdd157851db1e4b7137675f06d22731a3ecf2f5fe1cf4686d3e3d7", "receipts_sha256": "4e0878cf19c480a9a3e632a3d401630aa668fa7d6fc5d08d356ccf1f2ebccbe6"},
+      "demon_check": {"job": 1322085, "root": "night/demonCheck13", "origins": 413, "receipts_sha256": "7d00b903dd25f8cae8be3305206353203cd19ecf2f84633f0e1c7e71717d32b1"},
+      "demon_fork": {"job": 1322095, "root": "night/demonFork13", "salts": 8, "inputs_sha256": "03507782f4b2e84f31e398aa1ca468800192f0e3f2339a9ec78e03734acb4c6d"},
+      "trainer_replay": {"job": 1322087, "root": "night/trainerJump13", "receipts_sha256": "1a7cc7e34e09985920c8c17eece86a6161b295ba548b0ecfe2de8912615b94ac"},
+      "trainer_bank": {"job": 1322099, "root": "night/trainerBank13", "receipts_sha256": "6f91ddadf2ffaa0679c511a2c61c1d8cb876e7efcace1f7e8c701bedaee09fee"}
     },
     "training_diagnostics": {
       "action_drift": {
