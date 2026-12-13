@@ -49,6 +49,24 @@ def anchor_weights(cfg, release, recipe):
     return weights
 
 
+def check_mixed_starts(s):
+    field = s["fields"]["seven"]
+    forks = field["forks"]
+    high, normal = (field["starts"][key] for key in ("high", "normal"))
+    require(len(forks) == len({f[0] for f in forks}) == len({f[1] for f in forks})
+            == high["no_mech"] == sum(high["ranks"]), "mixed origin count")
+    require(len(forks) + sum(normal["ranks"]) == s["terminal_events"]
+            and normal["discarded_prefix"] == 0
+            and sum(f[3] for f in forks) == high["discarded_prefix"]
+            and sum(f[4] for f in forks) == high["decisions"]
+            and normal["decisions"] + high["decisions"] == s["decisions"], "mixed decision count")
+    require(all(f[0] in range(*s["seed_range"]) and f[0] % 8 == f[1] % 8 == f[2] % 8
+                and f[3] > 0 and f[4] > 0 and 1 <= f[5] <= 8 for f in forks)
+            and high["ranks"] == [sum(f[5] == rank for f in forks) for rank in range(1, 9)],
+            "mixed seat or rank")
+    return dict(forks=len(forks), decisions=high["decisions"], discarded=high["discarded_prefix"])
+
+
 def inspect_iteration(row, cfg, weights=None):
     s, o = row["sampling"], row["optimization"]
     before, after = o["before"]["kl"], o["after"]["kl"]
@@ -59,6 +77,8 @@ def inspect_iteration(row, cfg, weights=None):
             and s["decisions"] == o["updated_decisions"] > 0, "seed range or sample count")
     result = dict(iteration=row["iteration"], decisions=s["decisions"], kl=after,
                   cutoff=len(s["combat_cutoff_replacements"]), turn_limit=len(s["turn_limit_replacements"]))
+    if "curriculum" in cfg:
+        result["curriculum"] = check_mixed_starts(s)
     if "anchor_coefficient" in cfg:
         require(weights is not None and o["anchor"] == 0 and math.isfinite(o["max_grad_norm"])
                 and math.isfinite(o["anchor_kl"]) and o["anchor_kl"] > 0, "KL anchor metrics")
@@ -192,7 +212,13 @@ def server():
         require(digest(folder / "recipe.json") == release["training"]["recipe_sha256"]
                 and recipe["temperature"] == recipe["natural_ppo"]["temperature"] == cfg["temperature"]
                 and recipe["parent_sha256"] == cfg["parent_sha256"] == release["checkpoint_sha256"]
-                and release["arena"]["engine"] == reg["engine"], "recipe")
+                and release["arena"]["engine"] == recipe["engine"] == cfg.get("engine", reg["engine"]), "recipe")
+        if "curriculum" in cfg:
+            require(release["training"]["curriculum"] == cfg["curriculum"]
+                    and digest(folder / "panel.json") == cfg["curriculum"]["panel"]
+                    and digest(folder / "bridge.py") == cfg["curriculum"]["bridge"]
+                    and release["arena"]["native_sha256"] == cfg["native_sha256"]
+                    == read(folder / "runtime/wheel.json")["native_sha256"], "mixed training inputs")
         weights = anchor_weights(cfg, release, recipe)
         job = jobs.get(train, {})
         if job.get("state") in ("RUNNING", "COMPLETED") or (folder / "continuation.json").exists():

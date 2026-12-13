@@ -4,7 +4,7 @@ import json
 import pytest
 
 from tools.nus.research_cycle import (
-    anchor_weights, check_comps, check_replacements, digest, inspect_iteration, panel, trace_probe,
+    anchor_weights, check_comps, check_mixed_starts, check_replacements, digest, inspect_iteration, panel, trace_probe,
 )
 
 
@@ -21,6 +21,22 @@ def test_autonomous_live_requires_opt_in(tmp_path, monkeypatch):
         (tmp_path / stop).unlink()
     allow.unlink()
     assert live_trial.stop_requested()
+
+
+def test_mixed_decision_accounting():
+    high = dict(no_mech=1, ranks=[1] + [0]*7, discarded_prefix=22, decisions=3)
+    normal = dict(ranks=[0]*7 + [1], discarded_prefix=0, decisions=15)
+    fork = [16, 32, 24, 22, 3, 1]
+    seven = dict(starts=dict(high=high, normal=normal), forks=[fork])
+    sample = dict(fields=dict(seven=seven), decisions=18, terminal_events=2, seed_range=[16, 18])
+    assert check_mixed_starts(sample) == dict(forks=1, decisions=3, discarded=22)
+    sample["decisions"] += 22
+    with pytest.raises(ValueError, match="mixed decision"):
+        check_mixed_starts(sample)
+    sample["decisions"] -= 22
+    fork[2] += 1
+    with pytest.raises(ValueError, match="mixed seat"):
+        check_mixed_starts(sample)
 
 
 def test_replacement_chain_and_seats():
