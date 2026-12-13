@@ -110,6 +110,16 @@
     },
     "train": 1324077,
     "first_rollout_sha256": "8c13fa2a1b8d0d21c354cc883793740e22833f3e95ab2a3f3a804151b714c361",
+    "guide_continuation_diagnostic": {
+      "job": 1324178,
+      "root": "night/hold14",
+      "frozen_sha256": "2389b086c9ffcf28617385f7822c04aeb17616a6667f5a677ec15aec6156b438",
+      "reference": 44082,
+      "bank_split": "train",
+      "planned_origins": 657,
+      "salts": 4,
+      "promotion": false
+    },
     "endpoint_audit": {
       "job": 1324080,
       "afterok": 1324077,
