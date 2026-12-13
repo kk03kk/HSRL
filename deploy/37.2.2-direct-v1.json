@@ -15,7 +15,16 @@
       "parent": {
         "job": 1323024,
         "root": "night/step14",
-        "frozen_sha256": "a5e87c64ede40ce50761d507b0706ce3f28fbb865e384dc97296aa879766938e"
+        "frozen_sha256": "a5e87c64ede40ce50761d507b0706ce3f28fbb865e384dc97296aa879766938e",
+        "receipts_sha256": "50030c590512e19e6c426cbc9727a635c495b1b356ac3d81828b4ae1229299d7",
+        "eligible": 1185,
+        "cuts": 0
+      },
+      "candidate": {
+        "job": 1323130,
+        "root": "night/stepEntry14",
+        "afterok": 1322254,
+        "frozen_sha256": "3bd471b0a12bd472dce437ba979f396e1ad6ab5ef1ac21d96695bab0faef23bf"
       },
       "planned_games": 1512,
       "turns": [8, 9, 10],
