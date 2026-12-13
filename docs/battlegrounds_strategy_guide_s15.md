@@ -1,5 +1,7 @@
 # 酒馆战棋流派攻略 · 第 15 赛季
 
+> 本文保留 12 月 9 日的历史快照。12 月 13 日的[19 条路线及评测复核](reports/37.2.2-guide-dec13.md)与[新版核心牌清单](../tools/hsrl_score/hsreplay_s15_20261213.json)另行维护。下列梯队和玩法不能直接当作当前训练标签。
+
 **2026-12-09 夜更新。** 本次按 HSReplay 当天页面重新核对：页面标注"最近更新：4 小时前"，共 **14 条路线（3 S / 4 A / 7 B）**，比此前 12-03 快照（13 条：3 S / 5 A / 5 B）**多了一条「元素 - 关键词」**。逐条的核心随从取自页面表格原文（卡牌 ID 已对齐正式 37.2.0.258741 卡表）；附加卡牌、玩法说明、成型组合与过渡随从沿用此前从同一来源整理的内容，标注为项目整理。
 
 [HSReplay 第 15 赛季流派榜](https://hsreplay.net/zh-hans/battlegrounds/comps/) · [37.2 卡表和规则](PATCH_37.2_HSRL.md) · [第 14 赛季攻略](battlegrounds_strategy_guide.md) · [S15 规则目录](../tools/hsrl_score/hsreplay_s15_comps.json)

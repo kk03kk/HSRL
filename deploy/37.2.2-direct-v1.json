@@ -8,6 +8,22 @@
   "rules": "37.2.2-hsrl",
   "training_submitted": true,
   "active_cycle": "anchor13",
+  "guide_dec13": {
+    "report": "docs/reports/37.2.2-guide-dec13.md",
+    "catalog": "tools/hsrl_score/hsreplay_s15_20261213.json",
+    "catalog_sha256": "18f8c69685122d94b5c63361325a9368908d8891cf0f5ff64f04bf045242b7ca",
+    "classifier_sha256": "c64e4edc71560448ad13ca5613e154e7242a3ec30d98af4e1e5a4b504672f423",
+    "cards_sha256": "fc3f5bd5f6490d0ddeec35f4744e4d59b56ceabc973630b6b882047e2320ab9a",
+    "diagnostic_only": true,
+    "relabel": {"job": 1319591, "root": "night/guideDec13b", "panel": "night/base2", "pairs": 3000, "receipts_sha256": "00ecbd0d3ed1cf28cf40e977a48020fce026a94921169aec46c620d1c58db712"},
+    "recruit_trace": {"job": 1319597, "root": "night/turnDec13b", "bank_split": "train", "n": 535, "paired_turn_ends": 534, "receipts_sha256": "14788bc2db164ae0d4724021fc97185c39f99df0d3449c1daf99e441b150903c"},
+    "collection": {"job": 1319602, "root": "night/sigDec13", "bank_split": "train", "starts": 3072, "cases": 114, "receipts_sha256": "6b497a37422234e8dbba4c9882152b7c948b08b69b5756fa8cdf8a926f48758a"},
+    "routes": {"job": 1319613, "afterok": 1319602, "root": "night/sigCheck13", "state": "failed_in_summary", "frozen_sha256": "216fab660bac717a54ab5c137e138149547372e33f6c0b8799138ed11d8ce60c"},
+    "route_audit": {"job": 1319629, "root": "night/sigAudit13", "branches_checked": 2196, "exploratory": 69, "independent": 114, "receipts_sha256": "ae2b4656a201dc53cc63bd8fe3f2d48a6d048e897f852d8ccb75e6aff438bffa"},
+    "murloc": {"job": 1319633, "root": "night/fishDec13", "bank_split": "train", "train_starts": 768, "dev_starts": 256, "receipts_sha256": "13f937f00458fb4a9f5aed504b546a655125bbb33f18d5c7f3631c99d292400f"},
+    "murloc_replay": {"job": 1319636, "afterok": 1319633, "root": "night/fishCheck13", "prefixes": 491, "receipts_sha256": "80a96370dd1e64792642ac5bf19e7782cb78ea5838a09f5778c91836985677cb"},
+    "teaching_labels": 0
+  },
   "strategy_diagnostics13": {
     "report": "docs/reports/37.2.2-lesson13.md",
     "bank_split": "train",
