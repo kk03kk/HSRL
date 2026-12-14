@@ -101,6 +101,25 @@ def test_actor_tiers_use_current_tier_and_all_decisions():
             check_actor_tiers(dict(sample, actor_tiers={**t, **change}), curriculum)
 
 
+def test_lift_mixed_origins_rebuild_both_lobbies_and_reject_prior_course_drift():
+    high = dict(no_mech=1, ranks=[1, 1]+[0]*6, discarded_prefix=42, decisions=7)
+    normal = dict(ranks=[0]*7+[1], discarded_prefix=0, decisions=15)
+    forks = [[16, 2640, 16, 22, 3, 1], [18, 762, 26, 20, 4, 2]]
+    seven = dict(starts=dict(high=high, normal=normal), forks=forks)
+    sample = dict(fields=dict(seven=seven), decisions=22, terminal_events=3, seed_range=[16, 19])
+    course = dict(version="lift14")
+    assert check_mixed_starts(sample, course) == dict(forks=2, decisions=7, discarded=42)
+    with pytest.raises(ValueError, match="mixed origin"):
+        check_mixed_starts(sample, dict(version="kit14"))
+    high["no_mech"] = 2
+    with pytest.raises(ValueError, match="mixed origin"):
+        check_mixed_starts(sample, course)
+    high["no_mech"] = 1
+    forks[1][1] = 26
+    with pytest.raises(ValueError, match="mixed lobby"):
+        check_mixed_starts(sample, course)
+
+
 def test_mixed_decision_accounting():
     high = dict(no_mech=1, ranks=[1] + [0]*7, discarded_prefix=22, decisions=3)
     normal = dict(ranks=[0]*7 + [1], discarded_prefix=0, decisions=15)

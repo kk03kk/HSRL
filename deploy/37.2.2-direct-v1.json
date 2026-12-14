@@ -8,6 +8,28 @@
   "rules": "37.2.2-hsrl",
   "training_submitted": true,
   "active_cycle": "kit14",
+  "lift14_preparation": {
+    "report": "docs/reports/37.2.2-lift14.md",
+    "scope": "train_source_prefixes_only",
+    "source_commit": "de69fd8d5700998e36d71c4b3d129b08170dde15",
+    "engine": "4ee82485ab9ace9c",
+    "prefix_iteration": 44082,
+    "bank": "Base",
+    "size": 10,
+    "opponents": 7,
+    "pool": {
+      "job": 1325823,
+      "root": "night/liftPool14",
+      "planned": 4032,
+      "inputs_sha256": "0009b883b1b2cb3f4619ca2fba99f8f61e1689bf237fe8cdfe733e3131446c9b"
+    },
+    "bridge": {
+      "job": 1325828,
+      "afterok": 1325823,
+      "root": "night/liftBridge14",
+      "inputs_sha256": "155aade2e1f580446a5b671acb34575cc89aa0305bcff45c3dddbe86f7b7db30"
+    }
+  },
   "gap14": {
     "report": "docs/reports/37.2.2-gap14.md",
     "scope": "train_only_fork_diagnostic",
@@ -21,6 +43,7 @@
     "pilot": {
       "job": 1325734,
       "root": "night/gapPilot14",
+      "receipts_sha256": "cdf0c230deeb82919572c5cee787cc8278c46c065c8943a29981126ce6096c12",
       "inputs_sha256": "da9afb36730db382b9dc381f556af3a1b22c20dd084441dfffc70021309b76c6",
       "planned": 256
     },

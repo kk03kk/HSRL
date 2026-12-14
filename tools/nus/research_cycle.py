@@ -1,6 +1,7 @@
 """Read the active experiment and journal each wake. No submission or client input."""
 import argparse
 import datetime as dt
+from functools import lru_cache
 import hashlib
 import json
 import math
@@ -49,12 +50,32 @@ def anchor_weights(cfg, release, recipe):
     return weights
 
 
-def check_mixed_starts(s):
+@lru_cache(maxsize=1)
+def lift_lobby_mask():
+    """Use the same frozen ten-tribe draw in the repo and standalone audit."""
+    import runpy
+    path = ROOT / "tools/high_pressure/lobby_course.py"
+    if not path.is_file():
+        path = Path(__file__).resolve().with_name("lobby_course.py")
+    require(digest(path) == "84762f138800378939c72d3456b7e7da4da714be40b01f008294644ab0c73a9a",
+            "lift lobby draw changed")
+    return runpy.run_path(str(path))["mask"]
+
+
+def check_mixed_starts(s, curriculum=None):
     field = s["fields"]["seven"]
     forks = field["forks"]
     high, normal = (field["starts"][key] for key in ("high", "normal"))
     require(len(forks) == len({f[0] for f in forks}) == len({f[1] for f in forks})
-            == high["no_mech"] == sum(high["ranks"]), "mixed origin count")
+            == sum(high["ranks"]), "mixed origin count")
+    expected_no_mech = len(forks)
+    if (curriculum or {}).get("version") == "lift14":
+        mask = lift_lobby_mask()
+        # A retry may change the future salt, never the logical lobby.
+        lobbies = [mask(f[0], 10) for f in forks]
+        require(lobbies == [mask(f[1], 10) for f in forks], "mixed lobby mismatch")
+        expected_no_mech = sum(not (lobby & 16) for lobby in lobbies)
+    require(high["no_mech"] == expected_no_mech, "mixed origin count")
     require(len(forks) + sum(normal["ranks"]) == s["terminal_events"]
             and normal["discarded_prefix"] == 0
             and sum(f[3] for f in forks) == high["discarded_prefix"]
@@ -105,7 +126,7 @@ def inspect_iteration(row, cfg, weights=None):
     result = dict(iteration=row["iteration"], decisions=s["decisions"], kl=after,
                   cutoff=len(s["combat_cutoff_replacements"]), turn_limit=len(s["turn_limit_replacements"]))
     if "curriculum" in cfg:
-        result["curriculum"] = check_mixed_starts(s)
+        result["curriculum"] = check_mixed_starts(s, cfg["curriculum"])
     if "train_reward" in cfg:
         result["reward_sum"] = check_training_reward(s, cfg["train_reward"])
     if "policy_advantage_weights" in cfg.get("curriculum", {}):
