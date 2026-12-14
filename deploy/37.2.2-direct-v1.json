@@ -8,6 +8,32 @@
   "rules": "37.2.2-hsrl",
   "training_submitted": true,
   "active_cycle": "crown14",
+  "mean14": {
+    "report": "docs/reports/37.2.2-mean14.md",
+    "engine": "a72d51eb99d22980",
+    "reference": 44082,
+    "policy_only": true,
+    "automatic_promotion": false,
+    "contributors": [45130, 45045, 45060],
+    "method": "uniform_parameter_mean_fp64",
+    "stage": {
+      "job": 1324211,
+      "root": "night/meanStage14",
+      "frozen_sha256": "615732912303a961a224967ade4b9589be1c3934772a1208c16d187679996434",
+      "receipts_sha256": "f8ed0467bee9af255a06f21958bfbfda18ce7e04908517e4600059c25c5481bd",
+      "policy": "mean.pt",
+      "policy_sha256": "3f0844cb2a2dcc78ec9c6ff71da811d44d868d247ad44f8f2b49c8dc394edca9"
+    },
+    "evaluation": {
+      "job": 1324213,
+      "root": "night/meanPanel14",
+      "frozen_sha256": "6c0d8a8ec58a5813339b19561d73d739118c98b954d44d410e3c7b8ad4517b3e",
+      "n": 9000,
+      "bank_split": "holdout",
+      "seeds": "night/meanStage14/seeds.json",
+      "seeds_sha256": "19db177aa0bfcbff467318be6c602f597b9f78783cb619ee67e3f16179a90b1f"
+    }
+  },
   "crown14": {
     "engine": "a72d51eb99d22980",
     "report": "docs/reports/37.2.2-crown14.md",
@@ -114,6 +140,11 @@
       "job": 1324178,
       "root": "night/hold14",
       "frozen_sha256": "2389b086c9ffcf28617385f7822c04aeb17616a6667f5a677ec15aec6156b438",
+      "receipts_sha256": "d47b8dbf72d8d5ffb239d82988ff290abaa4d0a6e9a443469a7945a2d838a070",
+      "pairs": 2628,
+      "cuts": 0,
+      "changed": 1191,
+      "decision": "no_guide_labels",
       "reference": 44082,
       "bank_split": "train",
       "planned_origins": 657,
