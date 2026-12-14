@@ -17,17 +17,29 @@
     "bank": "Base",
     "size": 10,
     "opponents": 7,
+    "superseded": {
+      "reason": "xcne0_walltime_risk",
+      "state": "CANCELLED",
+      "pool": {"job": 1325823, "root": "night/liftPool14", "same_inputs_as_retry": true},
+      "bridge": {
+        "job": 1325828,
+        "afterok": 1325823,
+        "root": "night/liftBridge14",
+        "inputs_sha256": "155aade2e1f580446a5b671acb34575cc89aa0305bcff45c3dddbe86f7b7db30"
+      }
+    },
     "pool": {
-      "job": 1325823,
-      "root": "night/liftPool14",
+      "job": 1325910,
+      "root": "night/liftPool14b",
       "planned": 4032,
       "inputs_sha256": "0009b883b1b2cb3f4619ca2fba99f8f61e1689bf237fe8cdfe733e3131446c9b"
     },
     "bridge": {
-      "job": 1325828,
-      "afterok": 1325823,
-      "root": "night/liftBridge14",
-      "inputs_sha256": "155aade2e1f580446a5b671acb34575cc89aa0305bcff45c3dddbe86f7b7db30"
+      "job": 1325911,
+      "afterok": 1325910,
+      "root": "night/liftBridge14b",
+      "source_commit": "6147676904ca940d557003158ba854b6431872af",
+      "inputs_sha256": "bd7eafba4ce4d4188b724f5ec9e6d8ba1ba55138659a43657f5829ead4c92a01"
     }
   },
   "gap14": {
@@ -47,10 +59,18 @@
       "inputs_sha256": "da9afb36730db382b9dc381f556af3a1b22c20dd084441dfffc70021309b76c6",
       "planned": 256
     },
-    "comparison": {
+    "superseded": {
       "job": 1325745,
       "afterok": 1325734,
       "root": "night/gap14",
+      "state": "CANCELLED",
+      "reason": "xcne0_walltime_risk",
+      "same_inputs_as_retry": true
+    },
+    "comparison": {
+      "job": 1325903,
+      "verified_pilot": 1325734,
+      "root": "night/gap14b",
       "inputs_sha256": "a4b44f9d4c4f92dcc2451d34634cb06728ea72be50979ad4ad4c9a3151746cc1",
       "planned": 3024,
       "futures": 4,
