@@ -45,8 +45,47 @@
       "root": "night/paceSample14",
       "source_commit": "d4ea309f9a448af2529873bfa39724b8487d30d5",
       "inputs_sha256": "28e63cd27b1321d6ad3526667ef63264a15a1c0751d1989d99473694a7d495fe",
+      "receipts_sha256": "f360c24ae08b0d41f084dbc037e44607b3ecb52455e319820157cebf478520e3",
+      "samples": 4096,
+      "origins": 4001,
       "planned": 4096,
       "temperature": 3
+    }
+  },
+  "link14": {
+    "report": "docs/reports/37.2.2-link14.md",
+    "source_commit": "42a7e59037783c484b0cef9e9dee69e02044b030",
+    "scope": "train_only_purchase_opportunities",
+    "iteration": 45063,
+    "engine": "4ee82485ab9ace9c",
+    "policy_sha256": "d29160ac0f2f78455c15383997f4ca38a5fd50186ecdba316c4aec78107e7789",
+    "pilot": {
+      "job": 1326359,
+      "root": "night/linkPilot14b",
+      "inputs_sha256": "af4783a250fd7d5e51744d3e8746df24f340a0c5502efc5eda4d92a244160cc1",
+      "receipts_sha256": "8c9e815289690971b25e694d9124ed362965f1baea37cf90aaa1900280838b95",
+      "origins": 126
+    },
+    "pool": {
+      "job": 1326360,
+      "root": "night/linkPool14",
+      "inputs_sha256": "c3c66e0b3af1b3c3fd8f8805e400e6b3a2346d5039316f128e8d9133b815d421",
+      "planned": 12096,
+      "temperature": 3
+    },
+    "probe_pilot": {
+      "job": 1326377,
+      "root": "night/linkPayTest14",
+      "inputs_sha256": "a32e810c5a1909840a3138e2a06c3d9034d01ad82e504268bfb81250c355d813",
+      "receipts_sha256": "dbb4decf1babaf1154a7571306f4825882fc04995f951e19ee98e692ccfe2fd9"
+    },
+    "probe": {
+      "job": 1326385,
+      "root": "night/linkPay14",
+      "inputs_sha256": "5adf035fb0b63122e0ad311182a19e1d57f6f0d0a5dc399556ded15ddc1edd41",
+      "afterok": 1326360,
+      "planned": 2048,
+      "salts": 2
     }
   },
   "lift14": {
