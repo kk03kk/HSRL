@@ -507,9 +507,10 @@ fn timewarped() -> Vec<(&'static str, Script)> {
                         .map(|m| (m.atk, m.eid, m.max_hp))
                         .collect();
                     candidates.sort_unstable();
-                    let weight = if me.golden { 3 } else { 1 };
+                    // The buff adds to the current stats. Golden triples the total.
+                    let weight = if me.golden { 2 } else { 1 };
                     for (a, t, h) in candidates.into_iter().take(2) {
-                        c.buff(t, a * weight, h * weight);
+                        c.buff(t, a.saturating_mul(weight), h.saturating_mul(weight));
                     }
                 })),
                 ..E

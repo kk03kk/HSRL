@@ -8,6 +8,257 @@
   "rules": "37.2.2-hsrl",
   "training_submitted": true,
   "active_cycle": "relay14",
+  "direct_v2": {
+    "monitor": true,
+    "root": "artifacts/audits/37.2.2-direct-v2",
+    "report": "docs/reports/37.2.2-direct-v2.md",
+    "source_commit": "5cd7bbc89252b39bef55bbd8c153efbc05a14a59",
+    "patch_sha256": "3e3ea8592ab5dd4afa0e51a96f85c33703fd612f5034cc99893743a24b3c05b6",
+    "engine": "6f6f0c7fbe9ea8aa",
+    "wheel_sha256": "c5d8609738a5b1efd1c9d6428833aec939497e113109fb440358f761fc993d4e",
+    "native_sha256": "42bd7eb49e2ee42d56d8da99d1bb4b4fbd2f18db038ed5001e00249ed794be2b",
+    "parent_iteration": 45063,
+    "parent_sha256": "d8ad4f6d8f3d969402cf5e3a665e2dc9c7599bdc7465d29a6fa7f90d01103537",
+    "next_game_seed": "3722587467011536128",
+    "curve": "bridge",
+    "train_sha256": "4e01c1505cf661087160ebc3938dd0e390fc944972d2cebc5e163b99d280310f",
+    "holdout_sha256": "47762f57eec1e7ed59276be3581ec08d2119fddda3e583204bf4e2336ca28620",
+    "segment_seconds": 10800,
+    "automatic_promotion": false,
+    "smoke": "smokeC",
+    "jobs": {
+      "smokeC": {
+        "job": 1327829,
+        "key": "smoke",
+        "afterok": [],
+        "frozen_sha256": "bfaa7f19a2dcddef7b03105f31e5b9be36b59c57a4bc0c2968e9d6b563b83bbd",
+        "parent": "artifacts/audits/37.2.2-direct-v1/night/sKit14"
+      },
+      "segment1": {
+        "job": 1327836,
+        "key": "train",
+        "afterok": [
+          1327829
+        ],
+        "frozen_sha256": "7932915eb4c45ce8e2b181b2cc58e1fabe8cbfe59b8f8eec54807ddec83a615d",
+        "parent": "artifacts/audits/37.2.2-direct-v1/night/sKit14"
+      },
+      "segment2": {
+        "job": 1327839,
+        "key": "train",
+        "afterok": [
+          1327836
+        ],
+        "frozen_sha256": "952696ec03f92e144601bb989b3b6934eef2daeb6e673ccdf1cdb9fad52f985b",
+        "parent": "artifacts/audits/37.2.2-direct-v2/segment1"
+      },
+      "segment3": {
+        "job": 1327842,
+        "key": "train",
+        "afterok": [
+          1327839
+        ],
+        "frozen_sha256": "b07e611092ce04b7b90e5a650c3b5cd41f2c7a303457b56bd0d0be8c4f81e1a4",
+        "parent": "artifacts/audits/37.2.2-direct-v2/segment2"
+      },
+      "segment4": {
+        "job": 1327845,
+        "key": "train",
+        "afterok": [
+          1327842
+        ],
+        "frozen_sha256": "a7bab13f84baf5fab4e25ee6a548b56327331d66915b18642f8c07b423422b08",
+        "parent": "artifacts/audits/37.2.2-direct-v2/segment3"
+      },
+      "selection1": {
+        "job": 1327837,
+        "key": "eval",
+        "afterok": [
+          1327836
+        ],
+        "frozen_sha256": "9aa13172feb23b2a75a1e7d51738d13c56469181fddba2d199bfe4388c0e0430",
+        "bank_sha256": "47762f57eec1e7ed59276be3581ec08d2119fddda3e583204bf4e2336ca28620"
+      },
+      "selection2": {
+        "job": 1327840,
+        "key": "eval",
+        "afterok": [
+          1327839
+        ],
+        "frozen_sha256": "1a82b8864088899c5fc5ec39a27b2a529846ca7950afb3778e60cc37f06f6f86",
+        "bank_sha256": "47762f57eec1e7ed59276be3581ec08d2119fddda3e583204bf4e2336ca28620"
+      },
+      "selection3": {
+        "job": 1327843,
+        "key": "eval",
+        "afterok": [
+          1327842
+        ],
+        "frozen_sha256": "9c7bacc032e32af237f68010f6ed211892d329831a53487084d501d7f17c7a1d",
+        "bank_sha256": "47762f57eec1e7ed59276be3581ec08d2119fddda3e583204bf4e2336ca28620"
+      },
+      "selection4": {
+        "job": 1327846,
+        "key": "eval",
+        "afterok": [
+          1327845
+        ],
+        "frozen_sha256": "6d76d0525aa7b424f832936649cddd9a3e9d1a89e7e644b7cf041be9b803ae8d",
+        "bank_sha256": "47762f57eec1e7ed59276be3581ec08d2119fddda3e583204bf4e2336ca28620"
+      },
+      "legacy1": {
+        "job": 1327838,
+        "key": "eval",
+        "afterok": [
+          1327836
+        ],
+        "frozen_sha256": "e9eb72be32e8fef6c94d18f8bf98bf0e8e0c7bc6afff545cd30c09766c7c19e2",
+        "bank_sha256": "e918403fe843a31c9976347f999f8460cb7123469098ada25cbf853e10df0707"
+      },
+      "legacy2": {
+        "job": 1327841,
+        "key": "eval",
+        "afterok": [
+          1327839
+        ],
+        "frozen_sha256": "e77e0496efcbf2b2a74eeab9bfd0226f48ec4e46faefdcb0b13377e10ad6ce4b",
+        "bank_sha256": "e918403fe843a31c9976347f999f8460cb7123469098ada25cbf853e10df0707"
+      },
+      "legacy3": {
+        "job": 1327844,
+        "key": "eval",
+        "afterok": [
+          1327842
+        ],
+        "frozen_sha256": "43dd1551b1273d272aafdc7d69b5ea9d229a68f0bd50062b6652ea858e1db531",
+        "bank_sha256": "e918403fe843a31c9976347f999f8460cb7123469098ada25cbf853e10df0707"
+      },
+      "legacy4": {
+        "job": 1327847,
+        "key": "eval",
+        "afterok": [
+          1327845
+        ],
+        "frozen_sha256": "9d495409c4828036ac70b3a1de6d00a21458da898889690e6eb3a08fb92850f8",
+        "bank_sha256": "e918403fe843a31c9976347f999f8460cb7123469098ada25cbf853e10df0707"
+      },
+      "pick": {
+        "job": 1327848,
+        "key": "pick",
+        "afterok": [
+          1327837,
+          1327838,
+          1327840,
+          1327841,
+          1327843,
+          1327844,
+          1327846,
+          1327847
+        ],
+        "frozen_sha256": "45b21ba495724dd3fc5a94387c539178eb4bdd77403d1bd52f5a6e008178673a"
+      },
+      "final": {
+        "job": 1327849,
+        "key": "eval",
+        "afterok": [
+          1327848
+        ],
+        "frozen_sha256": "66ebd52e72f1f4c472f0a30892aaea46412b8d08b86141610bc3f1cd848bec1e",
+        "bank_sha256": "47762f57eec1e7ed59276be3581ec08d2119fddda3e583204bf4e2336ca28620"
+      },
+      "control": {
+        "job": 1327850,
+        "key": "eval",
+        "afterok": [
+          1327848
+        ],
+        "frozen_sha256": "cec2adadbe59ef4516647c0ef0f74c15ddec2789106f00f057173d3985a00c81",
+        "bank_sha256": "e918403fe843a31c9976347f999f8460cb7123469098ada25cbf853e10df0707"
+      }
+    },
+    "preparation": {
+      "exposure": {
+        "job": 1327859,
+        "frozen_sha256": "38e5c6adb76957575b85b3031ccab0cf84149d122940f79a3944acf76d3c1702",
+        "receipts_sha256": "2dec1d5f33fc7dae46006af0fa55331377020120a698820c0872d4e4e920ce49"
+      },
+      "data": {
+        "job": 1327661,
+        "frozen_sha256": "aca04302f011a51ad349a48c9a6b87ce1d8e71e88096a217f1aab473dd7c98bc",
+        "receipts_sha256": "1301dde6cb668cce967a79075223f8d6d519dc65630472102c8b8aba07d927b3"
+      },
+      "build": {
+        "job": 1327714,
+        "frozen_sha256": "765d5850ea7fdcac3d41c6dc88a2a874a04081f3121f43ae01a3b5d8bb6d555a",
+        "receipts_sha256": "cd17badd2eb400f2e46911319be0f33a72bd556a21ea745c0abf09b1bde8f7ac"
+      },
+      "clean": {
+        "job": 1327707,
+        "frozen_sha256": "7ece4fde2d71b4f4c78c2abcab535d15f47321595865bd519e006cfb731d11ed",
+        "receipts_sha256": "9a62d129826ae18e8029336c27e408ccafabbeaeb8bfd276049df760f49d9954"
+      },
+      "trainB": {
+        "job": 1327737,
+        "frozen_sha256": "f743792a8685df9974a5956de3e927d15800fd0fc62d9a7d3ed145f9b73dbdb1",
+        "receipts_sha256": "a507ea382ee942dbaf3c8f1602614bd3a970fcdc34ea65fda5547854004523b6"
+      },
+      "holdoutB": {
+        "job": 1327742,
+        "frozen_sha256": "8c33babc6ba662e93af2380edf9c0f4ba3da52694ae5b2cb7d1c4532c692b708",
+        "receipts_sha256": "a06663108aaa371137b9f177f7aa600e9800e3e28d0556f7fd6c70cd1c3b909e"
+      },
+      "checks": {
+        "job": 1327747,
+        "frozen_sha256": "f5da788d2d9bad1a4a7cddaa2b282ca6884018f99267fa247af78dc6395edbbe",
+        "receipts_sha256": "69f053bf79eb438d68185e879b9e1b5ffd52948f46e1bf51209ad649e4d0a020"
+      },
+      "review": {
+        "job": 1327779,
+        "frozen_sha256": "45fba292f3c83ab363f340427d38fcd7f1c4cc03638687f8a02622b5fdf75396",
+        "receipts_sha256": "066916fa9ce2f2a6a4e825e43c73dbe66058278fdd264cc09897a6b201057248"
+      },
+      "baseB": {
+        "job": 1327750,
+        "frozen_sha256": "39a939152322d5a20dd4d097e5237ae8292c352c0f57650cf4d2e662270519d7",
+        "receipts_sha256": "ce6dcd6ee1e4d5c21e7ecb1469873d8baee3b3db50429f8d1d92fa9e4a7ddbbb"
+      },
+      "crestB": {
+        "job": 1327752,
+        "frozen_sha256": "3dae3ff96266149d0f73ca14ff419c0a4416a607713e545c319eb7da602c9990",
+        "receipts_sha256": "d818d1d7c451406bafae4ddb46e77b713be52c705dedb1b1cbd686b3b4ec0f9b"
+      },
+      "bridgeB": {
+        "job": 1327751,
+        "frozen_sha256": "2a3d97b586c6c5a6f9ae01c98aa28c558e3bce16efc02aeb2befe71627b7d3d2",
+        "receipts_sha256": "03ccced28fd303ae915f343dbded9a4e70617c60080bb1720e6908d6fb2c1e11"
+      },
+      "compare": {
+        "job": 1327754,
+        "frozen_sha256": "9b3c0d9dccd6b81d77694dc928c3357a129e9ddfae8e7f7e81d133a569fe878c",
+        "receipts_sha256": "28647021a495f6a1256e047865acac7ec4b433d16b3f5160339c64aa959f9265"
+      },
+      "package": {
+        "job": 1327758,
+        "frozen_sha256": "c4c54b3cb3d7dbb5e75def5a75402a63713c7bcfc477f7722fbeddbd61e361bc",
+        "receipts_sha256": "b33cb9b783a70a345edc4cd9b3d154e2a923eb11cc6cb4cfe2d6d67066bc1cd2"
+      },
+      "runnersC": {
+        "job": 1327821,
+        "frozen_sha256": "f906c8a9eb56d5d43562721531611c4a9dd777c9ef40d479fec54957e59109fb",
+        "receipts_sha256": "c6c051481e7a191e316a50e4fe24601c361e712f0491c34895c1643137299064"
+      },
+      "bench": {
+        "job": 1327773,
+        "frozen_sha256": "89aea74d0fc3a19f9c6b78abfd7837a3df1d801b9514e03bdbf57b0a33a11ea0",
+        "receipts_sha256": "c2ac60f0c1642ac109eb01d1857fb80ff208657eb522c43188f9a39ff98a6b35"
+      },
+      "chaincheck": {
+        "job": 1327786,
+        "frozen_sha256": "1ca656097579dd9d18299f9f8a53f5407b789b597f963b08fd1a7e2fd83af4e7",
+        "receipts_sha256": "4fed7a26731c483bb572755fb7102d707d3ed5e4f10fab68c29c51b24f093711"
+      }
+    }
+  },
   "relay14": {
     "parent_iteration": 45063,
     "parent_checkpoint": "night/sKit14/training/latest.pt",
@@ -25,6 +276,8 @@
     "report": "docs/reports/37.2.2-relay14.md",
     "source_commit": "9afe7e4d6d576932133c332e64ecdbff658ef522",
     "root": "night/sRelay14",
+    "continuation_manifest_sha256": "3b93361c12780d7fc453b9c59d9e3ca6c9b311e004dfe4d32e613534349dfec8",
+    "start_manifest_sha256": "9542badfbd5923aef2436c6e323afa3b5bbc196905a637df0c0ced14e7d05579",
     "inputs_manifest_sha256": "0c61807255253873f0968b00bcac6f4e454cd40f92b9ed0574086d955223c608",
     "curriculum": {
       "version": "link14",

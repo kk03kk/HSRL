@@ -853,6 +853,26 @@ fn squirky_only_marks_the_selected_tavern_spell_and_buff_survives_save() {
 }
 
 #[test]
+fn clan_trainer_multiplies_only_the_two_lowest_attack_minions() {
+    for (trainer, factor) in [("PRE15_135908", 2), ("PRE15_135908_G", 3)] {
+        let mut g = game(372214);
+        set_board(&mut g, 0, &[trainer, "BG25_010", "BG25_010"]);
+        for (m, (atk, hp)) in g.players[0].board.iter_mut().zip([(15, 16), (4, 7), (2, 9)]) {
+            m.atk = atk;
+            m.hp = hp;
+            m.max_hp = hp;
+        }
+        g.players[0].gold = 3;
+        g.apply(0, Action::Activate(0)).unwrap();
+        assert_eq!(g.players[0].gold, 0);
+        assert_eq!(
+            stats(&g, 0),
+            [(15, 16), (4 * factor, 7 * factor), (2 * factor, 9 * factor)]
+        );
+    }
+}
+
+#[test]
 fn golden_squirky_applies_its_full_bonus_to_a_delayed_effect() {
     let mut g = game(370221);
     set_board(&mut g, 0, &["PRE15_135479_G", "AV_113t3t2"]);
@@ -1124,11 +1144,7 @@ fn sea_dragon_gardener_converts_minion_rotation_into_tavern_spells() {
     use taverngym::content::is_tavern_spell_instance;
     let mut game = sea_dragon_game(372415);
     game.lobby_races = game.lobby_races.union(Races::MURLOC);
-    set_board(
-        &mut game,
-        0,
-        &["BG33_823", "BG33_825", "BG32_822", "BG29_813"],
-    );
+    set_board(&mut game, 0, &["BG33_823", "BG33_825", "BG32_822"]);
     give(&mut game, 0, "BG21_015");
     give(&mut game, 0, "PRE15_134555");
     give(&mut game, 0, "BG33_826");
@@ -1140,6 +1156,14 @@ fn sea_dragon_gardener_converts_minion_rotation_into_tavern_spells() {
         assert!(matches!(action, Action::Play { .. }));
         game.apply(0, action).unwrap();
     }
+    // Gardeners only count subsequent plays. Leave room for the third one.
+    assert!(!game.players[0].hand.iter().any(|h| {
+        matches!(h.item, Item::Spell { card, data } if is_tavern_spell_instance(card, data))
+    }));
+    give(&mut game, 0, "BG25_010");
+    let third = sea_dragon_action(&game);
+    assert!(matches!(third, Action::Play { .. }));
+    game.apply(0, third).unwrap();
     assert!(game.players[0].hand.iter().any(|h| {
         matches!(h.item, Item::Spell { card, data } if is_tavern_spell_instance(card, data))
     }));

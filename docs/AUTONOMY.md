@@ -9,7 +9,7 @@
 ## 每轮如何接手
 
 1. 先读用户最新指示和本地 runs/autonomy/PAUSE。存在暂停标志时不开展新工作。遵循[协作约定](../AGENTS.md)，结合[现况](CURRENT.md)和私有 journal.jsonl 末尾确认当前问题。
-2. 按 [NUS 手册](NUS.md)连接，核对双端 Git。运行 `python tools/nus/research_cycle.py`，将[登记](../deploy/37.2.2-direct-v1.json)、Slurm、实际回执交叉核对。active_cycle 指正式段，另查关联的预检、冒烟及专项任务。未登记作业先确认归属。断网、日志写入中或证据缺失时先复核，避免重复提交。
+2. 按 [NUS 手册](NUS.md)连接，核对双端 Git。运行 `python tools/nus/research_cycle.py`，将[登记](../deploy/37.2.2-direct-v1.json)、Slurm、实际回执交叉核对。active_cycle 跟踪单段，启用 monitor 的 direct_v2 同时跟踪多段链，两者各有独立状态。另查未登记的预检和专项任务，确认归属后再处理。断网、日志写入中或证据缺失时先复核，避免重复提交。
 3. 先处理会让结论失效的故障。运行中核验断点、首轮 KL、吞吐和异常，排队时可准备评测或独立验证。完成后按证据选择下一步。没有新问题时允许等待，不为填满唤起时间重复分析或改参数。
 4. 用 `python tools/nus/research_cycle.py --note "结论、证据、下一步和停止条件"` 留私有交接。有变化时替换 CURRENT 中的当前问题和下一步，登记存作业与摘要，详细实验留报告。不要把历史作业号、临时参数或已完成事项复制进定时提示词。
 

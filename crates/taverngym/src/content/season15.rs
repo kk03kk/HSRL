@@ -854,7 +854,7 @@ fn minion_scripts() -> Vec<(&'static str, Script)> {
             "PRE15_134555",
             Script {
                 on_event: Some(|c, me, e| {
-                    if matches!(e, Event::Played { side, .. } if *side == me.side)
+                    if matches!(e, Event::Played { side, eid, .. } if *side == me.side && *eid != me.eid)
                         && let Some(m) = c.minion_mut(me.eid)
                     {
                         m.counter += 1;

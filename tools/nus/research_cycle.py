@@ -339,6 +339,99 @@ def route_report(data, endpoint, engine, panel_ids, panels):
     return result
 
 
+def check_chain(spec, live):
+    """Read only the declared job graph and small receipts. Never bind or submit."""
+    root = ROOT / spec["root"]
+    jobs = spec["jobs"]
+    ids = {str(job["job"]): name for name, job in jobs.items()}
+    require(len(ids) == len(jobs), "duplicate chain job")
+    lines = run("sacct", "-XnP", "-j", ",".join(ids),
+                "-o", "JobIDRaw,State,ExitCode,ElapsedRaw").splitlines()
+    history = {row[0]: row[1:] for row in (line.split("|") for line in lines)}
+    report = {}
+    for name, job in jobs.items():
+        work = root / name
+        key = str(job["job"])
+        queue = live.get(key)
+        state, code, elapsed = history.get(key, ("UNKNOWN", "", "0"))
+        require(digest(work / "frozen.sha256") == job["frozen_sha256"], name + " frozen")
+        require((work / ".jobs" / (job["key"] + ".job")).read_text().strip() == key, name + " ledger")
+        entry = report[name] = dict(job=job["job"], state=queue["state"] if queue else state)
+        if queue:
+            require(queue["reason"] not in ("JobHeldUser", "DependencyNeverSatisfied", "JobHeldAdmin"),
+                    name + " held")
+            for parent in job["afterok"]:
+                if str(parent) in live and live[str(parent)]["state"] != "COMPLETING":
+                    require(f"afterok:{parent}(" in queue["dependency"], name + " missing dependency")
+        else:
+            require(state == "COMPLETED" and code == "0:0", name + " " + state + " " + code)
+        if entry["state"] in ("PENDING", "CONFIGURING", "COMPLETING"):
+            continue
+        if job["key"] in ("train", "smoke"):
+            if not (work / "continuation.json").exists() and queue and int(elapsed) < 360:
+                continue
+            parent = ROOT / job["parent"]
+            prev = read(parent / "endpoint.json")
+            release = read(work / "release.json")
+            resume = read(work / "continuation.json")
+            require(prev["checkpoint_sha256"] == release["checkpoint_sha256"] == resume["parent_sha256"]
+                    and prev["iteration"] == resume["iteration"]
+                    and int(prev["next_game_seed"]) == int(resume["next_game_seed"])
+                    and release["policy"]["sha256"] == prev["policy_sha256"], name + " continuation")
+            if name in (spec["smoke"], "segment1"):
+                require(prev["checkpoint_sha256"] == spec["parent_sha256"]
+                        and prev["iteration"] == spec["parent_iteration"]
+                        and int(prev["next_game_seed"]) == int(spec["next_game_seed"]), name + " origin")
+            require(release["arena"]["engine"] == spec["engine"]
+                    and release["arena"]["native_sha256"] == spec["native_sha256"]
+                    and release["arena"]["wheel_sha256"] == spec["wheel_sha256"]
+                    and release["arena"]["train_bank_sha256"] == spec["train_sha256"]
+                    and release["arena"]["holdout_bank_sha256"] == spec["holdout_sha256"],
+                    name + " field")
+            cfg = dict(parent_iteration=prev["iteration"], next_game_seed=resume["next_game_seed"],
+                       anchor_coefficient=.02, anchor_policy_sha256=prev["policy_sha256"], temperature=3)
+            weights = anchor_weights(cfg, release, read(work / "recipe.json"))
+            first = work / "training" / f"iteration-{prev['iteration']+1}.json"
+            if not first.exists() and queue and int(elapsed) < 360:
+                continue
+            row = read(first)
+            entry["first"] = inspect_iteration(row, cfg, weights)
+            if name == "segment1":
+                smoke = read(root / spec["smoke"] / "verified.json")
+                require(row["sampling"]["rollout_sha256"] == smoke["first"]["rollout"]
+                        and smoke["train"] == spec["train_sha256"]
+                        and smoke["parent"]["checkpoint_sha256"] == prev["checkpoint_sha256"],
+                        "first rollout")
+            if queue:
+                last = max(first.parent.glob("iteration-*.json"), key=lambda f: int(f.stem.split("-")[1]))
+                require(time.time()-last.stat().st_mtime < 600, name + " stalled")
+                entry["recent"] = inspect_iteration(read(last), cfg, weights)
+            else:
+                receipt = work / "verified.json"
+                require(any(line.split()[0] == digest(receipt) and line.endswith("/verified.json")
+                            for line in (work/"verified.sha256").read_text().splitlines()), name + " receipt")
+                verified = read(receipt)
+                end = read(work/"endpoint.json")
+                require(verified["policy"] == end["policy_sha256"] and
+                        verified["endpoint"]["checkpoint_sha256"] == end["checkpoint_sha256"]
+                        and verified["max_kl"] < .03, name + " endpoint")
+                entry.update(end=end["iteration"], gps=verified["gps"], decisions=verified["decisions"])
+        elif not queue:
+            filename = "selected.json" if name == "pick" else "results.json"
+            require(f"{digest(work/filename)}  {filename}" in
+                    (work/"receipts.sha256").read_text().splitlines(), name + " receipt")
+            result = read(work / filename)
+            if name == "pick":
+                entry["selected"] = result["stage"]
+            else:
+                require(result["all"]["n"] == 3000 and result["bank"] == job["bank_sha256"]
+                        and result["policy"] == read(Path(result["target"])/"endpoint.json")["policy_sha256"],
+                        name + " panel")
+                entry.update(candidate=result["candidate"], gain=result["all"]["gain"]["delta"],
+                             wins=result["all"]["win"]["totals"], high=result["all"]["high_win"]["totals"])
+    return report
+
+
 def server():
     reg = read(REGISTRY)
     cfg = reg[reg["active_cycle"]]
@@ -523,6 +616,17 @@ def server():
                 result["phase"] = "review"
     except (OSError, ValueError, IndexError, KeyError, TypeError) as exc:
         errors.append(str(exc))
+    try:
+        if reg.get("direct_v2", {}).get("monitor"):
+            chain = check_chain(reg["direct_v2"], live)
+            result["direct_v2"] = chain
+            states = {row["state"] for row in chain.values()}
+            result["direct_v2_phase"] = ("review" if states == {"COMPLETED"}
+                                         else "running" if "RUNNING" in states else "scheduled")
+            known = {str(row["job"]) for row in chain.values()}
+            result["outside_cycle"] = sorted(set(result["outside_cycle"]) - known)
+    except (OSError, ValueError, IndexError, KeyError, TypeError, subprocess.SubprocessError) as exc:
+        errors.append("direct_v2 " + str(exc))
     if errors:
         result["phase"] = "investigate"
     return result

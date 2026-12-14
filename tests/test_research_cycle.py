@@ -2,11 +2,54 @@
 import json
 
 import pytest
+from tools.nus import research_cycle
 
 from tools.nus.research_cycle import (
     anchor_weights, check_comps, check_mixed_starts, check_replacements, digest, inspect_iteration, panel, trace_probe,
     check_actor_tiers, check_training_reward, check_lesson_review, lesson_report, route_report, transfer_report,
 )
+
+
+def test_chain_rejects_wrong_dependency_and_stale_ledger(tmp_path, monkeypatch):
+    monkeypatch.setattr(research_cycle, "ROOT", tmp_path)
+    monkeypatch.setattr(research_cycle, "run", lambda *args: "42|PENDING|0:0|0")
+    folder = tmp_path / "night" / "segment2"
+    (folder / ".jobs").mkdir(parents=True)
+    (folder / "frozen.sha256").write_text("template")
+    ledger = folder / ".jobs" / "train.job"
+    ledger.write_text("42")
+    spec = {"root": "night", "jobs": {"segment2": dict(
+        job=42, key="train", afterok=[41], frozen_sha256=digest(folder / "frozen.sha256"))}}
+    live = {"41": dict(state="RUNNING"),
+            "42": dict(state="PENDING", reason="Dependency", dependency="afterok:41(unfulfilled)")}
+    assert research_cycle.check_chain(spec, live)["segment2"]["state"] == "PENDING"
+    live["42"]["dependency"] = "afterok:411(unfulfilled)"
+    with pytest.raises(ValueError, match="missing dependency"):
+        research_cycle.check_chain(spec, live)
+    ledger.write_text("43")
+    with pytest.raises(ValueError, match="ledger"):
+        research_cycle.check_chain(spec, live)
+
+
+def test_chain_checks_completed_selection_receipt(tmp_path, monkeypatch):
+    monkeypatch.setattr(research_cycle, "ROOT", tmp_path)
+    monkeypatch.setattr(research_cycle, "run", lambda *args: "51|COMPLETED|0:0|1")
+    folder = tmp_path / "night" / "pick"
+    (folder / ".jobs").mkdir(parents=True)
+    (folder / ".jobs" / "pick.job").write_text("51")
+    (folder / "frozen.sha256").write_text("inputs")
+    selection = folder / "selected.json"
+    selection.write_text('{"stage": 3}')
+    (folder / "receipts.sha256").write_text(digest(selection) + "  selected.json\n")
+    spec = {"root": "night", "jobs": {"pick": {
+        "job": 51, "key": "pick", "afterok": [], "frozen_sha256": digest(folder / "frozen.sha256")}}}
+    assert research_cycle.check_chain(spec, {})["pick"]["selected"] == 3
+    selection.write_text('{"stage": 4}')
+    with pytest.raises(ValueError, match="receipt"):
+        research_cycle.check_chain(spec, {})
+    monkeypatch.setattr(research_cycle, "run", lambda *args: "51|FAILED|1:0|1")
+    with pytest.raises(ValueError, match="FAILED"):
+        research_cycle.check_chain(spec, {})
 
 
 def test_lesson_review_requires_original_shards_and_whole_origin_exclusion(tmp_path):
