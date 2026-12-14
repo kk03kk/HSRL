@@ -23,19 +23,23 @@
       "panels": {
         "hist12005": {
           "job": 1329575,
-          "frozen_sha256": "af48a59e1307d32cadb4dba517652003ecaab79a959f868a386853b08a543763"
+          "frozen_sha256": "af48a59e1307d32cadb4dba517652003ecaab79a959f868a386853b08a543763",
+          "receipts_sha256": "cad1bdffe5cd5035fb8cd060ff4b60ced928a443520be642faccb55969d49d27"
         },
         "hist19045": {
           "job": 1329576,
-          "frozen_sha256": "49a642f4580d2a951a805232d447f1bcea739c8bdaaa4c66bfc6f3406aa121f2"
+          "frozen_sha256": "49a642f4580d2a951a805232d447f1bcea739c8bdaaa4c66bfc6f3406aa121f2",
+          "receipts_sha256": "95f82c5e015d1c0e11408d6d8bfc35d6d79766b3b4d3a924abe16fe47dea9c14"
         },
         "hist28107": {
           "job": 1329577,
-          "frozen_sha256": "b6be56e40b4bf0bcba36f7f1d4216ca0dcd22176f6036f7efcfdee87cfdc6011"
+          "frozen_sha256": "b6be56e40b4bf0bcba36f7f1d4216ca0dcd22176f6036f7efcfdee87cfdc6011",
+          "receipts_sha256": "4ee140fba149f35ba43ba41f16754d335990e50acca9af947b7c636745597843"
         },
         "hist33516": {
           "job": 1329578,
-          "frozen_sha256": "4b931b364e00c6be731598d1d010f26b6d5d319b32e0321383b61ddb4cbd7b28"
+          "frozen_sha256": "4b931b364e00c6be731598d1d010f26b6d5d319b32e0321383b61ddb4cbd7b28",
+          "receipts_sha256": "c946b2a16bc778cca107c627855931fae01910146207af661a16374a776036dc"
         },
         "hist34719": {
           "job": 1329551,
@@ -54,19 +58,23 @@
         },
         "hist40909": {
           "job": 1329554,
-          "frozen_sha256": "9657678c86c681728c54e9bb4e61fd03f46af4d61d85a64bf4059f15aa398694"
+          "frozen_sha256": "9657678c86c681728c54e9bb4e61fd03f46af4d61d85a64bf4059f15aa398694",
+          "receipts_sha256": "d44ea634a06d5750f95b3d09ef4b7a4b6f640c2f8c0d6759ab4dac3f4c5c92d4"
         },
         "hist41969": {
           "job": 1329555,
-          "frozen_sha256": "4cbbb37fb2e2d4cc27afb13757bdd322f28d1721f00c7f42d4d8e689c739b700"
+          "frozen_sha256": "4cbbb37fb2e2d4cc27afb13757bdd322f28d1721f00c7f42d4d8e689c739b700",
+          "receipts_sha256": "a1e70d7c94d34751780129afe7585775c8545bf32ffc4f00fc1a9855fd450602"
         },
         "hist46270": {
           "job": 1329556,
-          "frozen_sha256": "5f4f7f1266603c7662eb6effa70bf9d8c43844873cceb927caead4512ad17374"
+          "frozen_sha256": "5f4f7f1266603c7662eb6effa70bf9d8c43844873cceb927caead4512ad17374",
+          "receipts_sha256": "6952bfbea8f976b1caa4a7227e58b8dd7027d359ca8e7682c32fcb2437d34740"
         },
         "histMean14": {
           "job": 1329557,
-          "frozen_sha256": "151713d7aa08e8a85f25a0f664f83306f02cbdbc4e3eb43f1220d38f0308fb03"
+          "frozen_sha256": "151713d7aa08e8a85f25a0f664f83306f02cbdbc4e3eb43f1220d38f0308fb03",
+          "receipts_sha256": "d4a4a5fcd47f5e3851bae3befb4d043778205bbed8d6ff2cf096c606e0874f59"
         }
       },
       "summaries": {
@@ -89,7 +97,8 @@
             1329556,
             1329557
           ],
-          "frozen_sha256": "a17b86050b9e3a877ea6daa728b5915cf0018757911465a2c21bfeee8de4ec6a"
+          "frozen_sha256": "a17b86050b9e3a877ea6daa728b5915cf0018757911465a2c21bfeee8de4ec6a",
+          "receipts_sha256": "a6aea4ca5e9f31c47e5354c1696b5d39b476be7486c2836ceb7a63337f793fb8"
         },
         "boardStage15": {
           "job": 1329586,
@@ -98,6 +107,11 @@
             1327837
           ],
           "frozen_sha256": "af859946fb4368f17f9a6301ab555bb84dcd66fc92318ae4ab4546ed6bdff319"
+        },
+        "histSix15": {
+          "job": 1329775,
+          "frozen_sha256": "ab45afa1fc31959525608fa814e9f37af88733ab6398d50aa59bebfb1c700aff",
+          "receipts_sha256": "b06ad5f4edfc09ba9df9ccc911c53b38b422e7bfec1375868967dea6f4071395"
         }
       }
     },
