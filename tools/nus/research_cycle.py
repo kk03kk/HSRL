@@ -424,6 +424,8 @@ def check_chain(spec, live):
             if name == "pick":
                 entry["selected"] = result["stage"]
             else:
+                if "target" in job:
+                    require(Path(result["target"]) == ROOT / job["target"], name + " target")
                 require(result["all"]["n"] == 3000 and result["bank"] == job["bank_sha256"]
                         and result["policy"] == read(Path(result["target"])/"endpoint.json")["policy_sha256"],
                         name + " panel")

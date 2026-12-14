@@ -27,6 +27,24 @@
     "automatic_promotion": false,
     "smoke": "smokeC",
     "jobs": {
+      "qualOld": {
+        "job": 1328128,
+        "key": "eval",
+        "afterok": [],
+        "frozen_sha256": "f99cf57d2c565e429bad68abaf8a917846ac223ea717b581f8f8d0669578bbe1",
+        "bank_sha256": "47762f57eec1e7ed59276be3581ec08d2119fddda3e583204bf4e2336ca28620",
+        "target": "artifacts/audits/37.2.2-direct-v1/night/s2"
+      },
+      "qualRelay": {
+        "job": 1328129,
+        "key": "eval",
+        "afterok": [
+          1327391
+        ],
+        "frozen_sha256": "cdae082325e29e6dc21846daac54b5895730b760ac34b8855b59f822272d424a",
+        "bank_sha256": "47762f57eec1e7ed59276be3581ec08d2119fddda3e583204bf4e2336ca28620",
+        "target": "artifacts/audits/37.2.2-direct-v1/night/sRelay14"
+      },
       "smokeC": {
         "job": 1327829,
         "key": "smoke",
