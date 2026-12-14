@@ -27,7 +27,26 @@
       "root": "night/pace14",
       "planned": 2016,
       "branches": 3,
-      "inputs_sha256": "7082c8483a0fd1af13d35d920640036390cb4a95f7d8664844747470bc752fc3"
+      "inputs_sha256": "7082c8483a0fd1af13d35d920640036390cb4a95f7d8664844747470bc752fc3",
+      "receipts_sha256": "db7e29dec30c040d2c3128d321d5948e0a183307644f9ab75e542a7ff94a7f24",
+      "origins": 2016,
+      "cuts": 0
+    },
+    "replay": {
+      "job": 1326274,
+      "root": "night/paceFlow14",
+      "source_commit": "d4ea309f9a448af2529873bfa39724b8487d30d5",
+      "inputs_sha256": "9c3265ce9d1f26b1a57cb9b8ef785ba6e43dff8fcd6a2d3bcd839e23b85859c4",
+      "receipts_sha256": "0e850b62e083cd318391e41a0a67cfae1d7ee966bef9820795d09ad74ec43a82",
+      "games": 4032
+    },
+    "exposure": {
+      "job": 1326308,
+      "root": "night/paceSample14",
+      "source_commit": "d4ea309f9a448af2529873bfa39724b8487d30d5",
+      "inputs_sha256": "28e63cd27b1321d6ad3526667ef63264a15a1c0751d1989d99473694a7d495fe",
+      "planned": 4096,
+      "temperature": 3
     }
   },
   "lift14": {
@@ -81,6 +100,8 @@
       "receipts_sha256": "ed7f2a4f6be8d871b97fc54272f67ed8c52a7f84015efc494e5fe41a88bc35f0"
     },
     "train": 1326125,
+    "continuation_manifest_sha256": "bbbc7b7e407deede9c75526c2d1509305f7173c661398d4f0e77a3306d6b0054",
+    "start_manifest_sha256": "b2b7a3ef27c666c0956d8d9b748072ab4b4587c72a829389c88ea14aa4a52c54",
     "first_rollout_sha256": "5f2c9a538291a7ccf010e864399093cede127348f6d230817cf9f78f0707d060",
     "evaluations": [
       {
