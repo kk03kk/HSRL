@@ -418,6 +418,9 @@ def check_chain(spec, live):
                 entry.update(end=end["iteration"], gps=verified["gps"], decisions=verified["decisions"])
         elif not queue:
             filename = "selected.json" if name == "pick" else "results.json"
+            if "receipts_sha256" in job:
+                require(digest(work / "receipts.sha256") == job["receipts_sha256"],
+                        name + " receipts manifest")
             require(f"{digest(work/filename)}  {filename}" in
                     (work/"receipts.sha256").read_text().splitlines(), name + " receipt")
             result = read(work / filename)

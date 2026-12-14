@@ -29,6 +29,8 @@
     "jobs": {
       "qualOld": {
         "job": 1328128,
+        "receipts_sha256": "25dae1903b8f18bc3b88169d5caeebfc680eb354e5d4ec1d972faa4e27ff5a54",
+        "report": "docs/reports/37.2.2-direct-v2-starts.md",
         "key": "eval",
         "afterok": [],
         "frozen_sha256": "f99cf57d2c565e429bad68abaf8a917846ac223ea717b581f8f8d0669578bbe1",
@@ -195,6 +197,11 @@
       }
     },
     "preparation": {
+      "qualRoute": {
+        "job": 1328279,
+        "frozen_sha256": "ce742bc0d3509e7818d60cad51b7bcbd38f46b2d885201329a876c4b5dc5fc3a",
+        "receipts_sha256": "9ab23d1f6978c22beb17fa7968e8ec4a80f057d87110fcd41df8feb843917290"
+      },
       "exposure": {
         "job": 1327859,
         "frozen_sha256": "38e5c6adb76957575b85b3031ccab0cf84149d122940f79a3944acf76d3c1702",
