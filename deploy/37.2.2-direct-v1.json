@@ -7,7 +7,134 @@
   ],
   "rules": "37.2.2-hsrl",
   "training_submitted": true,
-  "active_cycle": "lift14",
+  "active_cycle": "relay14",
+  "relay14": {
+    "parent_iteration": 45063,
+    "parent_checkpoint": "night/sKit14/training/latest.pt",
+    "parent_sha256": "d8ad4f6d8f3d969402cf5e3a665e2dc9c7599bdc7465d29a6fa7f90d01103537",
+    "next_game_seed": "3722587467011536128",
+    "temperature": 3,
+    "anchor_coefficient": 0.02,
+    "anchor_policy_sha256": "d29160ac0f2f78455c15383997f4ca38a5fd50186ecdba316c4aec78107e7789",
+    "bank": "Base",
+    "segment_seconds": 10800,
+    "automatic_promotion": false,
+    "engine": "4ee82485ab9ace9c",
+    "evaluation_engine": "a72d51eb99d22980",
+    "native_sha256": "595956ae93bbf80476bab0ded1fc594c0771b208722fd8cf43ebbfd4486e8727",
+    "report": "docs/reports/37.2.2-relay14.md",
+    "source_commit": "9afe7e4d6d576932133c332e64ecdbff658ef522",
+    "root": "night/sRelay14",
+    "inputs_manifest_sha256": "0c61807255253873f0968b00bcac6f4e454cd40f92b9ed0574086d955223c608",
+    "curriculum": {
+      "version": "link14",
+      "panel": "ccebcd93a6d2a549d000a2028eec9cd48de17519e9f9f420e8f2255d4d5bae04",
+      "bridge": "1748f1019470ab786944becff9442e961ce2da4b4204841cc392d9f898e8309c"
+    },
+    "first_rollout_sha256": "79969f99fabd7914b2800ab78b6e6b7131f25d9584af94eab1ee3c548a61a541",
+    "stage": {
+      "job": 1327350,
+      "root": "night/relayStage14",
+      "frozen_sha256": "ba3cf1eeaba11c27f208ae1857f3d8db4b6df972a8b01abd022a737c4eb62283",
+      "receipts_sha256": "955268487c1296e5e39ff2e57110b5357ea3acb54132e067407876d305083c4a"
+    },
+    "eval_preflight": {
+      "job": 1327351,
+      "root": "night/relayEval14",
+      "frozen_sha256": "0d90807fefab69dbcdf683c21477ee2b6ee63d1c287af5676c391dd95090f5be",
+      "receipts_sha256": "e4ee5d8897d012358679be0aa1784393f5a33eb39120f817642370909857737d",
+      "seeds_sha256": "c8683b5d52256d44d5591ddf068006faf1fefc7f714d23f64bb657fb131e02f9"
+    },
+    "smoke": {
+      "job": 1327356,
+      "root": "night/relay14-smoke",
+      "gate": "night/relayGate14",
+      "frozen_sha256": "dc8a567f8b27e7b12e0cde991a4967421d7f06f3924740fc9670e43c9414b5e8",
+      "inputs_sha256": "4c64b31711f39e4a75841e4b8ce42b222bbe4bfa433c2b00a3dfaed7410cba5f"
+    },
+    "verify": {
+      "job": 1327358,
+      "root": "night/relayVerify14",
+      "frozen_sha256": "faa9f429e52196d1b1be53c1a19de801c7041d3ab7bbecae38fc93f991790746",
+      "receipts_sha256": "3bb991f43d9b4ac35a1f226f40da6d4adaa07c9bc8654a63585af4d8c92b467e",
+      "afterok": 1327356
+    },
+    "train": 1327388,
+    "evaluations": [
+      {
+        "reference": 45063,
+        "reference_sha256": "d29160ac0f2f78455c15383997f4ca38a5fd50186ecdba316c4aec78107e7789",
+        "n": 3000,
+        "root": "night/evalRelay14",
+        "seeds": "pair0/paired.json",
+        "seeds_sha256": "1411e41aff56002a8d3780421d98de6e0c46a933c5be843c61ab8300a29bbbe9",
+        "job": 1327389,
+        "afterok": 1327388
+      },
+      {
+        "reference": 45063,
+        "reference_sha256": "d29160ac0f2f78455c15383997f4ca38a5fd50186ecdba316c4aec78107e7789",
+        "n": 3000,
+        "root": "night/freshRelay14",
+        "seeds": "relayEval14/seeds.json",
+        "seeds_sha256": "c8683b5d52256d44d5591ddf068006faf1fefc7f714d23f64bb657fb131e02f9",
+        "job": 1327390,
+        "afterok": 1327388
+      }
+    ],
+    "endpoint_audit": {
+      "job": 1327391,
+      "root": "night/relayAudit14",
+      "afterok": 1327388,
+      "inputs_sha256": "dfaa9dde97e30f77177c09aa5b994a1c2dc0eb435ab26429b1728707a2892175"
+    },
+    "panel_audit": {
+      "job": 1327392,
+      "root": "night/relayReport14",
+      "afterok": [
+        1327389,
+        1327390,
+        1327391
+      ],
+      "inputs_sha256": "d4ae88ea7d6b2a9acb803a74ae666fbf4cc945e3639cd7da43131ee04de7e00d",
+      "panels": {
+        "固定": 1327389,
+        "新种子": 1327390
+      }
+    },
+    "transfer": {
+      "job": 1327393,
+      "root": "night/relayTransfer14",
+      "afterok": 1327391,
+      "inputs_sha256": "90dade452451b1de160c1f7388151846818592cbfae4d4d90a27d523d19dea2a",
+      "origins": 654,
+      "salts": 2
+    },
+    "lesson_pilot": {
+      "job": 1326583,
+      "root": "night/relayPilot14",
+      "source_commit": "6cf0c8a930dad372a0e8e11f8e3dbf50e0b76953",
+      "inputs_sha256": "7bccc3f00d4478151fc06962eae3b3febfc72ed9bb72840468c7b52a46d82630",
+      "receipts_sha256": "879fbdbf63daa8696645acb72de82f63bd79766a3cace3de7305492400f6527e",
+      "origins": 32,
+      "salts": 2
+    },
+    "lesson_evaluation": {
+      "kind": "link14",
+      "job": 1327394,
+      "root": "night/relayDev14",
+      "afterok": 1327391,
+      "inputs_sha256": "14fecd1f73427ee6a6b03198b1ab7095e06cbadbe786ad200b5d489ded3d82a6",
+      "origins": 1161,
+      "salts": 2,
+      "bank_split": "train",
+      "conditions": [
+        "free",
+        "paid"
+      ],
+      "reference_sha256": "d29160ac0f2f78455c15383997f4ca38a5fd50186ecdba316c4aec78107e7789"
+    }
+  },
   "pace14": {
     "report": "docs/reports/37.2.2-pace14.md",
     "scope": "train_only_paired_intervention",
@@ -232,7 +359,8 @@
       "panels": {
         "固定": 1326126,
         "新种子": 1326127
-      }
+      },
+      "receipts_sha256": "7a4a514c9f9479e2a3f03eaa19f51e6d1a79c95e1cd9f94ef03086e8137f74ab"
     },
     "transfer": {
       "job": 1326140,
@@ -240,7 +368,8 @@
       "root": "night/liftTransfer14",
       "origins": 654,
       "salts": 2,
-      "inputs_sha256": "75e1f7fe8213b2eddd88d3bdc4e1f39a7e960222bbc69324cad43fefdff029cd"
+      "inputs_sha256": "75e1f7fe8213b2eddd88d3bdc4e1f39a7e960222bbc69324cad43fefdff029cd",
+      "receipts_sha256": "e32643786b4189362052ea2e222a092b425001f8ba7a411d7279b63a30ec4678"
     },
     "lesson_pilot": {
       "job": 1326142,
@@ -261,7 +390,8 @@
         "free",
         "paid"
       ],
-      "reference_sha256": "d29160ac0f2f78455c15383997f4ca38a5fd50186ecdba316c4aec78107e7789"
+      "reference_sha256": "d29160ac0f2f78455c15383997f4ca38a5fd50186ecdba316c4aec78107e7789",
+      "receipts_sha256": "68db9193822ab3a4547026a5069d1fe5bc0fbc14e6fe66a03715cd3e388fb894"
     },
     "verified_endpoint": {
       "iteration": 46064,
@@ -270,6 +400,43 @@
       "next_game_seed": "3722587467011792384",
       "checkpoint_sha256": "63eca557527cb574cb591f3097f187b16f9f329ea0ea0f6d633ebdb89415e4af",
       "policy_sha256": "bac7790efbd450d129912b4792e5d5dbb17224b14f13679b9b246d030aa7f8a5"
+    },
+    "decision": {
+      "training_parent": false,
+      "retain_parent": 45063,
+      "fresh_rank_gain_95": [
+        0.031,
+        -0.059,
+        0.122
+      ],
+      "fresh_wins": [
+        472,
+        525
+      ],
+      "fresh_never_five_wins": [
+        185,
+        237
+      ],
+      "fresh_ever_six": [
+        173,
+        121
+      ],
+      "fresh_six_wins": [
+        55,
+        37
+      ],
+      "free_rank_gain_95": [
+        0.08102,
+        0.00481,
+        0.15724
+      ],
+      "paid_rank_gain_95": [
+        -0.06163,
+        -0.1324,
+        0.00913
+      ],
+      "expand_lift": false,
+      "panels": "docs/reports/37.2.2-lift14-panels.md"
     }
   },
   "lift14_preparation": {
