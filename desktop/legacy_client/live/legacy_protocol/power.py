@@ -146,7 +146,10 @@ class PowerState:
             if tags != {attack_tag, health_tag} or eid in new_links:
                 continue
             attachment = self.entities[eid]
-            if (source.card_id and attachment.card_id == source.card_id + 'e'
+            # In 258741 BG26_146 stacks on its existing e2 enchantment,
+            # including a copy carried over from a previous combat.
+            if (source.card_id and (attachment.card_id == source.card_id + 'e'
+                    or (source.card_id, attachment.card_id) == ('BG26_146', 'BG26_146e2'))
                     and attachment.tags.get('MAGNETIC') == '1'
                     and attachment.tags.get('CARDTYPE') == 'ENCHANTMENT'
                     and attachment.tags.get('CONTROLLER') == str(self.local_player_id)

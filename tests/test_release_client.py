@@ -137,6 +137,10 @@ def test_acceptance_rejects_target_divergence_and_missing_hero(bridge, tmp_path,
     (tmp_path / "archive-status.json").write_text('{"complete": true}')
     result = dict(game_id="game", model_sha256="model", placement=4, placement_source="stable", terminal_proof="LOST", combat_seen=True)
     assert check_match(tmp_path,result)["passed"]
+    for slot in (54, 0, 8):
+        write("decisions.jsonl", [hero, dict(buy, binding_conflicts={str(slot): {}})])
+        flagged = check_match(tmp_path,result)
+        assert not flagged["passed"] and flagged["safe_terminal"] == (slot == 54)
     write("decisions.jsonl", [hero, dict(buy, pre={"hero":{"entity_id":105}})])
     mismatch = check_match(tmp_path,result)
     assert not mismatch["passed"] and not mismatch["safe_terminal"]

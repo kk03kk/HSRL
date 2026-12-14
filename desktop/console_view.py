@@ -8,7 +8,7 @@ from tkinter import ttk
 from match_history import matches, round_details
 
 BG, CARD, INK, SUB = "#eff3f6", "#ffffff", "#172d39", "#465f69"
-NAVY, TEAL, LINE = "#142f3b", "#046d67", "#d4dfe3"
+TEAL, LINE = "#046d67", "#d4dfe3"
 FONT = "Microsoft YaHei UI"
 ALL = "所有模型"
 
@@ -66,10 +66,10 @@ class ConsoleView:
         self.px = px = lambda size: round(size * scale)
         w.title("HSRL Desktop")
         w.configure(bg=BG)
-        w.geometry(f"{min(px(1080), w.winfo_screenwidth()-px(32))}x{min(px(625), w.winfo_screenheight()-px(64))}")
-        w.minsize(min(px(840), w.winfo_screenwidth()-px(24)), min(px(535), w.winfo_screenheight()-px(64)))
         w.columnconfigure(0, weight=1)
         w.rowconfigure(1, weight=1)
+        self.expanded = False
+        self.history_dirty = False
         style = ttk.Style(w)
         style.theme_use("clam")
         style.configure("TCombobox", padding=px(5), fieldbackground=CARD, foreground=INK,
@@ -82,76 +82,57 @@ class ConsoleView:
         style.configure("Treeview.Heading", font=(FONT, 9, "bold"), background="#e8eff1",
                         foreground=SUB, padding=px(6), borderwidth=0)
         style.map("Treeview", background=[("selected", "#c6e7e1")], foreground=[("selected", INK)])
-        head = tk.Frame(w, bg=NAVY, padx=px(24), pady=px(16))
-        head.grid(row=0, column=0, sticky="ew")
-        label(head, "HSRL", 23, bg=NAVY, fg="#83dbcc", bold=True).pack(side="left")
-        label(head, "实机控制台", 17, bg=NAVY, fg="white", bold=True).pack(side="left", padx=px(18))
-        label(head, f"{app.mode.get()}   /   37.2", bg=NAVY, fg="#d0e2e4").pack(side="right")
-
-        body = tk.Frame(w, bg=BG)
-        body.grid(row=1, column=0, sticky="nsew", padx=px(18), pady=px(18))
-        body.columnconfigure(1, weight=1)
-        body.rowconfigure(0, weight=1)
-        def card(col):
-            frame = tk.Frame(body, bg=CARD, padx=px(16), pady=px(14),
-                             highlightthickness=1, highlightbackground=LINE)
-            frame.grid(row=0, column=col, sticky="nsew", padx=(0, px(12) if col == 0 else 0))
-            return frame
-        controls = card(0)
-        controls.configure(width=px(270))
-        controls.pack_propagate(False)
-        label(controls, "对局设置", 15, bold=True).pack(fill="x")
+        panel = tk.Frame(w, bg=CARD, padx=px(18), pady=px(14))
+        panel.grid(row=0, column=0, sticky="nsew")
+        panel.columnconfigure(0, weight=1)
+        panel.columnconfigure(1, minsize=px(118))
+        header = tk.Frame(panel, bg=CARD)
+        header.grid(row=0, column=0, columnspan=2, sticky="ew")
+        label(header, app.mode.get(), 13, bold=True).pack(side="left")
+        self.history_button = button(header, "对局记录", self.toggle_history)
+        self.history_button.pack(side="right")
         app.selectors = []
-        for caption, variable, choices, state in (
-                ("推理模型", app.model, models, "readonly"), ("局数", app.scope, ("单局", "3", "5", "10", "连续"), "normal")):
-            label(controls, caption, fg=SUB).pack(fill="x", pady=(px(12), px(4)))
-            combo = ttk.Combobox(controls, textvariable=variable, values=choices, state=state, width=22, font=(FONT, 10))
-            combo.pack(fill="x")
+        for col, (caption, variable, choices, state) in enumerate((
+                ("模型", app.model, models, "readonly"), ("局数", app.scope, ("单局", "3", "5", "10", "连续"), "normal"))):
+            gap = (0, px(12)) if not col else 0
+            label(panel, caption, 9, fg=SUB).grid(row=1, column=col, sticky="w", pady=(px(8), px(3)))
+            combo = ttk.Combobox(panel, textvariable=variable, values=choices, state=state, width=9, font=(FONT, 10))
+            combo.grid(row=2, column=col, sticky="ew", padx=gap)
             app.selectors.append(combo)
-        buttons = tk.Frame(controls, bg=CARD)
-        buttons.pack(fill="x", pady=(px(16), px(12)))
+        info = tk.Frame(panel, bg="#edf5f3", padx=px(12), pady=px(8))
+        info.grid(row=3, column=0, columnspan=2, sticky="ew", pady=px(14))
+        self.status_label = label(info, "", 12, bg="#edf5f3", fg=TEAL, bold=True, textvariable=app.status)
+        self.status_label.pack(fill="x")
+        label(info, "", 9, bg="#edf5f3", fg=SUB, textvariable=app.detail).pack(fill="x")
+        self.issue = None
+        self.status_label.bind("<Button-1>", self.show_issue)
+        buttons = tk.Frame(panel, bg=CARD)
+        buttons.grid(row=4, column=0, columnspan=2, sticky="ew")
         app.start_button = button(buttons, "开始", app.start, primary=True)
         app.pause_button = button(buttons, "暂停", app.toggle)
         app.pause_button.bind("<space>", app.space)
         app.stop_button = button(buttons, "停止", app.halt)
         for i, btn in enumerate((app.start_button, app.pause_button, app.stop_button)):
-            btn.pack(side="left", fill="x", expand=True, padx=(0, px(4) if i < 2 else 0))
+            buttons.columnconfigure(i, weight=1, uniform="commands")
+            btn.grid(row=0, column=i, sticky="ew", padx=(0, px(8) if i < 2 else 0))
             if i:
                 btn.configure(state="disabled")
-        tk.Frame(controls, height=1, bg=LINE).pack(fill="x", pady=px(6))
-        label(controls, "运行状态", fg=SUB).pack(fill="x", pady=(px(8), 0))
-        for var, size, colour in ((app.status, 12, TEAL), (app.detail, 9, SUB)):
-            field = label(controls, "", size, fg=colour, bold=var is app.status, textvariable=var,
-                          justify="left", wraplength=px(235))
-            field.pack(fill="x", pady=(px(5), 0))
-
-        history = card(1)
+        self.history = history = tk.Frame(w, bg=CARD, padx=px(18), pady=px(12))
         history.columnconfigure(0, weight=1)
         history.rowconfigure(2, weight=1)
         title = tk.Frame(history, bg=CARD)
         title.grid(row=0, column=0, sticky="ew")
-        label(title, "实机记录", 15, bold=True).pack(side="left")
+        label(title, "对局记录", 11, bold=True).pack(side="left")
         self.filter = tk.StringVar(value=ALL)
         self.filters = ttk.Combobox(title, state="readonly", textvariable=self.filter, width=19, font=(FONT, 9))
         self.filters.pack(side="right")
         self.filters.bind("<<ComboboxSelected>>", lambda _: self.render())
         self.accepted_only = tk.BooleanVar(value=False)
-        ttk.Checkbutton(title, text="仅看无人验收通过", variable=self.accepted_only,
+        ttk.Checkbutton(title, text="仅看通过", variable=self.accepted_only,
                         command=self.render).pack(side="right", padx=px(6))
-        metrics = tk.Frame(history, bg=CARD)
-        metrics.grid(row=1, column=0, sticky="ew", pady=(px(14), px(12)))
-        self.metrics = []
-        for column, title in enumerate(("已知名次", "平均名次", "前四率", "夺冠")):
-            metrics.columnconfigure(column, weight=1, uniform="metric")
-            tile = tk.Frame(metrics, bg="#edf5f3", padx=px(8), pady=px(4))
-            tile.grid(row=0, column=column, sticky="ew", padx=(0, px(4) if column < 3 else 0))
-            value = tk.StringVar(value="—")
-            label(tile, "", 16, bg="#edf5f3", fg=TEAL, textvariable=value, bold=True).pack(fill="x")
-            label(tile, title, 9, bg="#edf5f3", fg=SUB).pack(fill="x")
-            self.metrics.append(value)
-        pane, self.tree = table(history, (("date","开始时间",110), ("model","实机模型",160),
-                                          ("turn","末回合",62), ("place","结算",77),
-                                          ("accepted","无人验收",75)), px)
+        pane, self.tree = table(history, (("date","时间",95), ("model","模型",155),
+                                          ("turn","回合",48), ("place","名次",65),
+                                          ("accepted","验收",62)), px, height=7)
         pane.grid(row=2, column=0, sticky="nsew")
         self.tree.bind("<Double-1>", lambda e: self.show_rounds() if self.tree.identify_row(e.y) else None)
         self.tree.bind("<Return>", lambda _: self.show_rounds())
@@ -161,11 +142,44 @@ class ConsoleView:
         label(footer, "", 9, fg=SUB, textvariable=self.note).pack(side="left")
         button(footer, "回合明细", self.show_rounds).pack(side="right")
         button(footer, "刷新", self.refresh).pack(side="right", padx=px(5))
-        self.refresh()
+        self.resize()
+
+    def resize(self):
+        w, px = self.win, self.px
+        w.update_idletasks()
+        width = min(px(540), w.winfo_screenwidth() - px(24))
+        height = w.grid_slaves(row=0)[0].winfo_reqheight()
+        w.minsize(width, height)
+        extra = min(px(374), max(0, w.winfo_screenheight() - px(90) - height)) if self.expanded else 0
+        w.geometry(f"{width}x{height+extra}")
+        w.resizable(True, self.expanded)
+
+    def toggle_history(self):
+        self.expanded = not self.expanded
+        if self.expanded:
+            self.history.grid(row=1, column=0, sticky="nsew", pady=(self.px(2), 0))
+            self.refresh()
+        else:
+            self.history.grid_remove()
+        self.history_button.configure(text="收起记录" if self.expanded else "对局记录")
+        self.resize()
+
+    def set_issue(self, text=None):
+        self.issue = text
+        self.status_label.configure(fg="#a23420" if text else TEAL, cursor="hand2" if text else "")
+
+    def show_issue(self, _event):
+        if self.issue:
+            from tkinter import messagebox
+            messagebox.showerror("运行详情", self.issue, parent=self.win)
 
     def refresh(self):
-        if self.scanning:
+        if not self.expanded:
             return
+        if self.scanning:
+            self.history_dirty = True
+            return
+        self.history_dirty = False
         self.scanning = True
         def scan():
             try:
@@ -182,6 +196,8 @@ class ConsoleView:
             self.win.after(100, self.receive)
             return
         self.scanning = False
+        if self.history_dirty:
+            self.refresh()
         if isinstance(result, str):
             self.note.set("读取失败 · " + result)
             return
@@ -208,11 +224,7 @@ class ConsoleView:
             self.tree.insert("", "end", iid=key, values=(row.date, row.model, row.last_turn or "—", place, acceptance), tags=tags)
             self.shown[key] = row
         n = len(places)
-        data = (str(n), f"{sum(places)/n:.2f}" if n else "—",
-                f"{sum(x<=4 for x in places)/n:.0%}" if n else "—", str(places.count(1)))
-        for var, text in zip(self.metrics, data):
-            var.set(text)
-        self.note.set(f"{len(self.shown)} 条实机记录")
+        self.note.set(f"{n} 局已结算  ·  均名 {sum(places)/n:.2f}" if n else "暂无已知名次")
         key = next((k for k in keep if k in self.shown), next(iter(self.shown), None))
         if key:
             self.tree.selection_set(key)

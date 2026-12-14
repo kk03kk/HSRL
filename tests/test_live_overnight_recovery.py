@@ -105,9 +105,10 @@ def test_obscured_night_market_only_moves_pointer(live, monkeypatch, batch, offe
     assert gate.last_choice_probe['chronum_visible'] and moves == ['window']
 
 
+@pytest.mark.parametrize('continuous', [False, True])
 @pytest.mark.parametrize('safe,expected_games', [(True, 2), (False, 1)])
 def test_desktop_batch_preserves_failed_receipt_and_counts_only_safe_terminals(
-        live, monkeypatch, tmp_path, safe, expected_games):
+        live, monkeypatch, tmp_path, safe, expected_games, continuous):
     import json
     from types import SimpleNamespace
     from legacy_client.live import operator_control, practical, startup
@@ -117,12 +118,15 @@ def test_desktop_batch_preserves_failed_receipt_and_counts_only_safe_terminals(
     (out / 'command.json').write_text('{}')
     profile = tmp_path / 'profile.json'
     profile.write_text('{}')
-    control = SimpleNamespace(completed=0, poll=lambda: 'run', publish=lambda *a: None)
+    control = SimpleNamespace(completed=0, poll=lambda: 'stop' if continuous and control.completed>=2 else 'run',
+                              publish=lambda *a: None)
     monkeypatch.setattr(operator_control, 'OperatorControl', lambda path: control)
     monkeypatch.setattr(startup, 'wait_for_match', lambda *args, **kwargs: None)
     def finish(root, args):
         match = Path(args.out)
+        assert match.name in ('match-0001','match-0002')
         match.mkdir()
+        args.lobby_reader = object()
         (match / 'result.json').write_text('{"terminal":true,"terminal_proof":"WON"}')
         (match / 'exit.json').write_text('{"archive_complete":true}')
         return 0
@@ -131,7 +135,7 @@ def test_desktop_batch_preserves_failed_receipt_and_counts_only_safe_terminals(
         passed = match.name.endswith('0002')
         return dict(passed=passed, safe_terminal=safe, errors=[] if passed else ['audit failure'])
     monkeypatch.setattr(practical, 'check_match', check)
-    args = SimpleNamespace(out=str(out), games=2, no_queue=False, desktop_control=True, shadow=False,
+    args = SimpleNamespace(out=str(out), games=0 if continuous else 2, no_queue=False, desktop_control=True, shadow=False,
                            preloaded_policy=SimpleNamespace(action_profile='37.2-hsrl'),
                            preloaded_backend=None, profile=profile)
     assert practical._autoplay_locked(tmp_path, args) == (0 if safe else 2)
@@ -139,6 +143,55 @@ def test_desktop_batch_preserves_failed_receipt_and_counts_only_safe_terminals(
     rows = json.loads((out / 'matches.json').read_bytes())
     assert len(rows) == expected_games and rows[0]['exit_code'] == 2
     assert not json.loads((out / 'match-0001/acceptance.json').read_bytes())['passed']
+
+
+def test_repeated_magnet_requires_matching_existing_effect_and_host(live):
+    from legacy_client.live.legacy_protocol.power import Entity, PowerState, Kind
+
+    state = PowerState(3)
+    atk, hp = 'TAG_SCRIPT_DATA_NUM_1', 'TAG_SCRIPT_DATA_NUM_2'
+    state.entities[5] = Entity(5,'BG26_146',tags={'MAGNETIC':'1',atk:'9'})
+    effect = state.entities[7] = Entity(7,'BG26_146e2',tags=dict(
+        MAGNETIC='1', CARDTYPE='ENCHANTMENT', CONTROLLER='3', ZONE='PLAY', ATTACHED='9'))
+    root = dict(kind=Kind.PLAY, source=5, submission={'source':5},
+                zone_transitions=[(5,'PLAY','SETASIDE')],
+                entity_changes=[(5,atk,'','9'),(7,atk,'2','4'),(7,hp,'2','4')])
+    assert state._stacked_magnetic_attachment(root)==(7,9)
+    effect.tags['ATTACHED']='10'
+    assert state._stacked_magnetic_attachment(root) is None
+    effect.tags['ATTACHED']='9'
+    effect.card_id='BG26_146e3'
+    assert state._stacked_magnetic_attachment(root) is None
+
+
+def test_targeted_activation_swap_requires_one_verified_move(live, tmp_path):
+    from types import SimpleNamespace
+    from legacy_client.live.contracts import Binding, Decision
+    from legacy_client.live.controller import Controller, activation_context
+
+    policy = SimpleNamespace(direct_dispatch=True,action_profile='37.2-hsrl')
+    ctrl = Controller(policy,None,None,tmp_path,practical=True,clock=lambda:1.)
+    def board(*ids):
+        return [dict(entity_id=i) for i in ids]
+    old = dict(local_player_id=7,turn=12,board=board(8,9,10),gold=14,log_position=40)
+    before = dict(client=old,game_id='g',options=[dict(id=4,entity=10,error='NONE',targets=[])])
+    b = Binding(24,'activate',source=9,target=10,option_id=2,targets=(8,10))
+    dec = Decision('g',1,'s',24,b,'a','b')
+    assert activation_context(b,before)
+    ctrl.pending = (dec,before,0.)
+    ctrl.direct_released = .1
+    send = dict(owner=7,source=10,position=2,target=0,sub_option_id=-1,option_id=4,log_position=41)
+    new = dict(old,ready=True,phase='recruit',client_submission_position=41,board=board(8,10,9))
+    after = dict(client=new,game_id='g',recovery_submissions=[send],recovery_options_position=55)
+    assert ctrl.poll_pending(after)=='waiting_receipt'
+    new['resolutions']=[dict(kind='reorder',complete=True,scope='board',block_type='MOVE_MINION',
+                             source=10,submission=send,started_at_log_position=43,log_position=48,
+                             post_state=dict(board=new['board']))]
+    assert ctrl.reconcile_activation_swap(dec,before,dict(after,game_id='other'),0.) is None
+    assert ctrl.reconcile_activation_swap(dec,before,dict(after,recovery_submissions=[send,send]),0.) is None
+    assert ctrl.poll_pending(after)=='reconciled_activation_swap'
+    assert ctrl.pending is None and not ctrl.turn_counts
+    assert ctrl.reconcile_activation_swap(dec,before,after,0.) is None
 
 def test_verified_opening_copy_excludes_wrong_seat_late_and_partial_batches(live, monkeypatch, tmp_path):
     from legacy_client.live.logs import LogReader

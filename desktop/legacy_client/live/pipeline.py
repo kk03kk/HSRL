@@ -99,7 +99,7 @@ def bind_unknown_cards(view,policy,approximation):
 class LivePipeline:
     FIRST_RECRUIT_PRESS_GRACE = .85
     FIRST_RECRUIT_BUTTON_GRACE = 1.00
-    FIRST_ACTIVATION_GRACE = 1.25
+    FIRST_ACTIVATION_GRACE = 1.65
     BOARD_ACTIVATION_GRACE = .80
     AFTER_REFRESH_GRACE = {'refresh': .66, 'buy': .72}
     NEW_HAND_VISUAL_WINDOW = 1.25

@@ -25,7 +25,7 @@ def board_order(snapshot):
 
 
 def activation_context(binding,snapshot):
-    if binding.kind!='activate' or not binding.targets or binding.target is not None:
+    if binding.kind!='activate' or not binding.targets:
         return None
     return (snapshot['game_id'],snapshot['client'].get('turn'),binding.source,
             tuple(sorted(binding.targets)),board_order(snapshot))
@@ -145,7 +145,7 @@ class Controller:
         'suspend_for_server_choice','confirm_model_choice','model_target','model_branch',
         'model_prospective_target','cancelled_before_press','retried_unsent_input',
         'expired_unsent_input','expired_unresolved_move','expired_unverified_purchase','retired_externally_resolved_play',
-        'retired_externally_resolved_activation',
+        'retired_externally_resolved_activation','retired_activation_swap',
         'expired_closed_turn_input',
         'retired_externally_resolved_choice','reselect_unsubmitted_hero',
         'duplicate_gesture_suppressed','waiting_control_settle','activation_temporarily_unavailable','halted'))
@@ -564,7 +564,8 @@ class Controller:
 
     def wait_before_retry(self,binding,snapshot):
         key=self.direct_action_key(binding,snapshot)
-        self.action_retries[key]=self.clock()+ACTION_RETRY_INTERVAL
+        delay = max(.65, ACTION_RETRY_INTERVAL) if activation_context(binding,snapshot) else ACTION_RETRY_INTERVAL
+        self.action_retries[key]=self.clock()+delay
 
     @staticmethod
     def direct_no_submission(new,old,source):
@@ -641,6 +642,59 @@ class Controller:
         if submission['source']!=binding.source:
             return True
         return binding.kind!='magnetize' and binding.target is not None and submission['target']!=binding.target
+
+    def reconcile_activation_swap(self,decision,before,after,started):
+        """Retire a proved adjacent swap, never credit it as an activation."""
+        b=decision.binding
+        old,new=before['client'],after['client']
+        if (b.kind!='activate' or b.target is None or b.target not in b.targets or not self.direct_dispatch
+                or self.parents or self.recurrent_policy or not self.practical
+                or before['game_id']!=after['game_id'] or old.get('turn')!=new.get('turn')
+                or old.get('local_player_id') is None or old['local_player_id']!=new.get('local_player_id')):
+            return None
+        order=board_order(before)
+        if b.source not in order or b.target not in order:return None
+        a,t=order.index(b.source),order.index(b.target)
+        if abs(a-t)!=1:return None
+        cutoff=old.get('log_position') or 0
+        latest=new.get('client_submission_position') or 0
+        sends=[s for s in after.get('recovery_submissions',()) if s['owner']==old['local_player_id']
+               and cutoff<s['log_position']<=latest]
+        if len(sends)!=1:return None
+        send=sends[0]
+        if (send['log_position']!=latest or send.get('source') not in (b.source,b.target)
+                or send.get('target')!=0 or send.get('sub_option_id')!=-1
+                or send.get('position')!=(a if send['source']==b.target else t)+1
+                or not any(o.get('id')==send.get('option_id') and o.get('entity')==send['source']
+                           and o.get('error')=='NONE' and not o.get('targets') for o in before.get('options',()))):
+            return None
+        path=self.out/'activation-swaps'/(digest(before['game_id'])+'.json')
+        if path.exists():return None
+        expected=moved_order(order,b.target,a)
+        proof=next((r for r in new.get('resolutions',()) if r.get('complete') and r.get('kind')=='reorder'
+                    and r.get('scope')=='board' and r.get('block_type')=='MOVE_MINION'
+                    and r.get('source')==send['source'] and r.get('submission')==send
+                    and latest<r['started_at_log_position']<=r['log_position']
+                    and tuple(m['entity_id'] for m in (r.get('post_state') or {}).get('board',()))==expected),None)
+        if (not proof or board_order(after)!=expected or new.get('gold')!=old.get('gold')
+                or not new.get('ready') or new.get('phase')!='recruit' or new.get('warnings')
+                or new.get('options_pending') or new.get('client_task_list') is not None
+                or (after.get('recovery_options_position') or 0)<=proof['log_position']):
+            return 'waiting_receipt' if self.clock()-started<self.timeout else None
+        from .runtime import save
+        path.parent.mkdir(exist_ok=True)
+        save(path,dict(decision=asdict(decision),submission=send,receipt_position=proof['log_position'],
+                       before=order,after=expected,intended_action_applied=False))
+        self.event('retired_activation_swap',decision_id=self.current_decision_id,source=b.source,target=b.target,
+                   submission_position=latest,
+                   receipt_position=proof['log_position'],model_choice_applied=False,archive=str(path))
+        if self.trace and self.current_decision_id:
+            self.trace.execution(self.current_decision_id,snapshot=before,plan=[],status='failed',
+                                 outcome='activation_swapped',after=new)
+        self.candidate=None
+        self.activation_misses[activation_context(b,after)]=1
+        self.clear()
+        return 'reconciled_activation_swap'
 
     def reconcile_wrong_purchase(self,decision,before,after,started):
         """Resume once from a proved purchase of a different tavern entity."""
@@ -1266,6 +1320,7 @@ class Controller:
             check={**snapshot,'client':{**snapshot['client'],'options_pending':False,'client_task_list':None}}
         if self.wrong_direct_submission(d,before,snapshot):
             recovery=self.reconcile_wrong_purchase(d,before,snapshot,started)
+            if not recovery:recovery=self.reconcile_activation_swap(d,before,snapshot,started)
             if not recovery:recovery=self.reconcile_other_hand_play(d,before,snapshot,started)
             if recovery:return recovery
             self.halted='observed client submission differs from the model-selected entity'

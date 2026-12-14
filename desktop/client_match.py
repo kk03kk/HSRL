@@ -11,11 +11,27 @@ import traceback
 from live_session import RELEASE, REPLAY_TOOLS, ROOT
 
 
+def short_error(reason):
+    for text, message in (
+        ("observed client submission differs", "客户端执行了不同的操作"),
+        ("input outcome unknown", "未能确认上一手操作"),
+        ("return to Battlegrounds lobby", "未能确认返回大厅"),
+        ("lobby return", "返回大厅时中断"),
+        ("客户端构建", "客户端版本需要核对"),
+        ("与模型包", "客户端与模型包版本不一致"),
+        ("终局", "未能核实本局结算"),
+        ("回执", "本局操作记录需要核对"),
+    ):
+        if text in reason:
+            return message
+    return "运行中断"
+
+
 def status_text(status):
     state = status["state"]
     states = {"starting":"正在准备", "running":"模型运行中", "paused":"已暂停", "pausing":"正在等待回执后暂停",
               "stopping":"正在结束并归档", "stopped":"已停止", "finished":"已完成", "reconnecting":"正在等待游戏连接"}
-    waits = {"foreground":"等待炉石回到前台", "return_lobby":"正在返回大厅", "next_turn":"等待下一回合",
+    waits = {"foreground":"等待炉石回到前台", "lobby":"正在确认单人大厅", "return_lobby":"正在返回大厅", "next_turn":"等待下一回合",
              "historical_receipt":"正在核对上一笔操作", "player150_budget":"已达到本回合操作上限",
              "match_finished":"对局已结束", "matchmaking":"正在匹配", "receipt":"正在等待操作回执",
              "receipt_overdue":"上一笔操作回执延迟，正在继续核对",
@@ -29,6 +45,13 @@ def status_text(status):
              "choice_unsent_attempts_exhausted":"选牌多次未送出，可手动选择后继续"}
     if state == "waiting" and status.get("detail") == "action_retry":
         return "等待当前动作可执行后重试"
+    if state == "running":
+        actions = {"buy":"购买", "sell":"出售", "play":"出牌", "activate":"发动", "refresh":"刷新",
+                   "magnetize":"磁力", "upgrade":"升级酒馆", "freeze":"冻结", "hero_power":"英雄技能",
+                   "choose":"选择", "move":"调整站位", "target":"选择目标", "branch":"抉择"}
+        return actions.get(status.get("detail"), "对局中")
+    if state == "error":
+        return short_error(status.get("detail") or "")
     if state == "waiting":
         return waits.get(status.get("detail"), "正在核对客户端状态")
     return states.get(state, status.get("detail") or state)
@@ -83,10 +106,10 @@ def play(runner, game_dir, model, count, *, no_auto_focus=False):
                     save(commands, dict(command=current, sequence=sequence, at=time()))
                     prior, last_write = current, time()
                 status = read_state(folder / "control-status.json")
-                display = tuple(status.get(k) for k in ("state", "detail", "turn", "match")) if status else None
+                display = tuple(status.get(k) for k in ("state", "detail", "turn", "match", "completed")) if status else None
                 if status and display != last_status:
                     runner.publish({"status": status_text(status), "turn": status.get("turn"),
-                                    "match": status.get("match"), "model": model})
+                                    "match": status.get("match"), "completed": status.get("completed", 0), "model": model})
                     last_status = display
         except Exception as exc:
             errors.put(exc)

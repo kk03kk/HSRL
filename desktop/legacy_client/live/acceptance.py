@@ -185,8 +185,15 @@ def check_match(folder, result):
     errors = []
     coverage_errors = []
     decisions = {r["decision_id"]: r for r in records(folder / "decisions.jsonl")}
-    if any(d.get("binding_conflicts") for d in decisions.values()):
-        errors.append("部分模型动作槽对应多个不同服务器选项，已屏蔽并记录，动作接口未完整验收")
+    for d in decisions.values():
+        conflicts = d.get("binding_conflicts")
+        if conflicts:
+            # Ambiguous slots excluded before inference reduce coverage.
+            # An exposed or executed ambiguous slot still blocks continuation.
+            if any(int(slot) == d["action"] or int(slot) in d["legal"] for slot in conflicts):
+                errors.append("冲突动作仍在可选范围内或已执行")
+            else:
+                coverage_errors.append("部分模型动作槽对应多个不同服务器选项，已屏蔽并记录，动作接口未完整验收")
     target_choices = defaultdict(set)
     for child in decisions.values():
         parent_id = child.get("parent_decision_id")
@@ -214,8 +221,11 @@ def check_match(folder, result):
               and d["decision_id"] not in applied_ids and d.get("parent_decision_id") not in applied_ids]
     if missed:
         coverage_errors.append("回合结束前最后一个模型动作缺少回执：" + "、".join(map(str, missed)))
-    if any(r.get("model_choice_applied") is False or r["event"].startswith("retired_externally_resolved_")
-           for r in events):
+    swaps = [r for r in events if r["event"] == "retired_activation_swap"]
+    if swaps:
+        coverage_errors.append("发动时发生换位，已按客户端确认的实际站位重新决策")
+    if any((r.get("model_choice_applied") is False and r not in swaps)
+           or r["event"].startswith("retired_externally_resolved_") for r in events):
         errors.append("客户端处理的操作与待确认模型决定发生偏离")
     archive = json.loads((folder / "archive-status.json").read_bytes())
     if not (archive["complete"] and result.get("terminal_proof") and result.get("combat_seen")
@@ -276,6 +286,8 @@ def check_match(folder, result):
         errors.append("缺少招募阶段的模型决定")
     try:
         power = replay_power(folder, archive, receipts, market_requests)
+        if swaps and (len(swaps)!=1 or swaps[0].get("submission_position") not in power.get("unmatched_options",())):
+            errors.append("无法复核发动时的换位提交")
         errors.extend(f"Power.log 无法核对决定 {r['decision_id']} ({r['kind']})" for r in power.get('unverified',[]))
         skipped=sorted(int(t) for t in power.get("authorized_turns",{}) if int(t) not in last_by_turn)
         if skipped:

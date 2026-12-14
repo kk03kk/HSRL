@@ -59,7 +59,9 @@ class Runner:
                 self.practice(continuous, model, games=games)
             self.publish({"status": "已停止" if self.stop.is_set() else status or "已完成", "done": True})
         except Exception as error:
-            self.publish({"status": f"运行异常 · {type(error).__name__}: {error}", "done": True})
+            from client_match import short_error
+            self.publish({"status": short_error(str(error)) + "  ·  点击查看详情",
+                          "issue": f"{type(error).__name__}: {error}", "done": True})
 
     @staticmethod
     def evidence_path(mode):
@@ -420,7 +422,8 @@ class Desktop:
             return
         games = 0 if scope == "连续" else 1 if scope == "单局" else int(scope)
         self.status.set("正在启动")
-        self.detail.set("正在读取当前运行条件。")
+        self.view.set_issue()
+        self.detail.set("正在准备模型")
         self.runner.pause.clear()
         self.runner.stop.clear()
         self.last_history_match = None
@@ -477,10 +480,12 @@ class Desktop:
                     self.toggle()
                 if "status" in value:
                     self.status.set(value["status"])
-                names = {"model": "模型", "build": "客户端构建", "window_size": "客户端区域", "turn": "回合", "gold": "金币", "tier": "酒馆", "placement": "名次",
-                         "match": "对局", "decisions": "决策", "lines": "日志行", "observed_actions": "可对齐候选",
-                         "paired_frames": "配对截图"}
+                names = {"match": "第", "turn": "回合", "gold": "金币", "tier": "酒馆", "placement": "名次"}
                 fields = [f"{label} {value[key]}" for key, label in names.items() if value.get(key) is not None]
+                if value.get("match") is not None:
+                    fields[0] += " 局"
+                if self.mode.get() == LIVE and value.get("completed") is not None:
+                    fields.extend((f"已完成 {value['completed']} 局", "F7 暂停 / 恢复"))
                 connection = CONNECTION_LABELS.get(value.get("network"))
                 if connection is not None:
                     fields.append(connection)
@@ -490,6 +495,9 @@ class Desktop:
                     self.last_history_match = value["match"]
                     self.view.refresh()
                 if value.get("done"):
+                    self.view.set_issue(value.get("issue"))
+                    if not value.get("issue"):
+                        self.detail.set("可重新选择模型和局数")
                     self.view.refresh()
                     self.start_button["state"] = "normal"
                     self.pause_button.configure(state="disabled", text="暂停")

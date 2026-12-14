@@ -615,14 +615,14 @@ def _run(root,args,run_token):
                         elif outcome=='waiting_receipt_overdue_no_resend':
                             control.publish('waiting','receipt_overdue',pending=True,turn=data.get('turn'))
                         else:
-                            control.publish('running','match',turn=data.get('turn'))
+                            control.publish('running',pending_kind,turn=data.get('turn'))
                     if outcome=='waiting_receipt_overdue_no_resend' and fast:fast.record_overdue(data)
                     if outcome=='retry_unsent':
                         report(outcome,data);last_decision=None;time.sleep(.05);continue
                     if outcome=='duplicate_gesture_suppressed':
                         report(outcome,data);time.sleep(.25);continue
                     if outcome in ('applied','context_changed','expired_unsent_input','expired_unresolved_move','expired_closed_turn_spell',
-                                   'expired_closed_turn_input','reconciled_wrong_purchase',
+                                   'expired_closed_turn_input','reconciled_wrong_purchase','reconciled_activation_swap',
                                    'externally_reconciled','expired_unverified_purchase',
                                    'externally_resolved_hero','externally_resolved_choice','externally_resolved_play','externally_resolved_activation'):
                         if getattr(policy,'fresh_match_only',False) and outcome.startswith('externally_resolved'):
@@ -663,7 +663,11 @@ def _run(root,args,run_token):
                 if outcome in ('sent','applied','branch_sent','target_sent','confirm_sent','waiting_next_turn'):
                     last_blocker=None;internal_errors=0;last_internal=None;progress_at=time.monotonic()
                     if control and requested=='run':
-                        control.publish('running','match',turn=data.get('turn'))
+                        if outcome=='waiting_next_turn':
+                            control.publish('waiting','next_turn',turn=data.get('turn'))
+                        else:
+                            kind=controller.pending[0].binding.kind if controller.pending else 'match'
+                            control.publish('running',kind,turn=data.get('turn'))
                 if outcome=='retry_unsent':last_decision=None
                 if outcome=='waiting_for_action_retry' and control and requested=='run':
                     control.publish('waiting','action_retry',pending=bool(controller.pending),turn=data.get('turn'))
