@@ -396,6 +396,11 @@ def check_chain(spec, live):
                 continue
             row = read(first)
             entry["first"] = inspect_iteration(row, cfg, weights)
+            if "first_rollout_sha256" in job:
+                require(row["sampling"]["rollout_sha256"] == job["first_rollout_sha256"]
+                        and digest(work / "continuation.sha256") == job["continuation_manifest_sha256"]
+                        and digest(work / "start.sha256") == job["start_manifest_sha256"],
+                        name + " replay")
             if name == "segment1":
                 smoke = read(root / spec["smoke"] / "verified.json")
                 require(row["sampling"]["rollout_sha256"] == smoke["first"]["rollout"]
@@ -408,6 +413,9 @@ def check_chain(spec, live):
                 entry["recent"] = inspect_iteration(read(last), cfg, weights)
             else:
                 receipt = work / "verified.json"
+                if "verified_manifest_sha256" in job:
+                    require(digest(work / "verified.sha256") == job["verified_manifest_sha256"],
+                            name + " verified manifest")
                 require(any(line.split()[0] == digest(receipt) and line.endswith("/verified.json")
                             for line in (work/"verified.sha256").read_text().splitlines()), name + " receipt")
                 verified = read(receipt)
@@ -417,14 +425,25 @@ def check_chain(spec, live):
                         and verified["max_kl"] < .03, name + " endpoint")
                 entry.update(end=end["iteration"], gps=verified["gps"], decisions=verified["decisions"])
         elif not queue:
-            filename = "selected.json" if name == "pick" else "results.json"
+            filename = {"check": "outcomes.json", "pick": "selected.json", "eval": "results.json"}[job["key"]]
             if "receipts_sha256" in job:
                 require(digest(work / "receipts.sha256") == job["receipts_sha256"],
                         name + " receipts manifest")
             require(f"{digest(work/filename)}  {filename}" in
                     (work/"receipts.sha256").read_text().splitlines(), name + " receipt")
             result = read(work / filename)
-            if name == "pick":
+            if job["key"] == "check":
+                base = job["panel"]
+                require(job["afterok"] == [jobs[base]["job"]], name + " panel dependency")
+                paired = read(root / base / "results.json")
+                require(result["a"]["iteration"] == spec["parent_iteration"]
+                        and result["b"]["iteration"] == paired["candidate"], name + " models")
+                sides = [result[k]["groups"]["all"] for k in ("a", "b")]
+                require([s["early_wins"] for s in sides] == paired["all"]["early_win"]["totals"],
+                        name + " early wins")
+                entry.update(early_retained_wins=[s["early_retained_wins"] for s in sides],
+                             late_hammer_wins=[s["late_hammer_wins"] for s in sides])
+            elif name == "pick":
                 entry["selected"] = result["stage"]
             else:
                 if "target" in job:
@@ -559,6 +578,13 @@ def server():
             if audit and jobs.get(audit["job"], {}).get("state") == "COMPLETED":
                 location = base / audit["root"]
                 require(digest(location / "frozen.sha256") == audit["inputs_sha256"], "audit inputs")
+                if "receipts_sha256" in audit:
+                    require(digest(location / "receipts.sha256") == audit["receipts_sha256"]
+                            and f"{digest(location/'checked.json')}  checked.json" in
+                            (location / "receipts.sha256").read_text().splitlines(), "audit receipt")
+                    for field in ("iteration", "checkpoint_sha256", "policy_sha256"):
+                        if field in audit:
+                            require(audit[field] == end[field], "registered endpoint " + field)
                 checked = read(location / "checked.json")["end"]
                 require(all(checked[k] == health[k] for k in (
                     "iteration", "checkpoint_sha256", "policy_sha256", "games", "decisions",

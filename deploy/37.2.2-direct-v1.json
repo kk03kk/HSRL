@@ -47,16 +47,32 @@
         "bank_sha256": "47762f57eec1e7ed59276be3581ec08d2119fddda3e583204bf4e2336ca28620",
         "target": "artifacts/audits/37.2.2-direct-v1/night/sRelay14"
       },
+      "relayRoute": {
+        "job": 1328685,
+        "key": "check",
+        "afterok": [
+          1328129
+        ],
+        "panel": "qualRelay",
+        "frozen_sha256": "9ad3a6205eca71bcc149aa5b7f15366f307027942d7f71d81e1cd6b6129221a7"
+      },
       "smokeC": {
         "job": 1327829,
         "key": "smoke",
+        "verified_manifest_sha256": "327d06f267707be776949ac3d475522c726223427711ca5530ec03531e51307b",
         "afterok": [],
+        "first_rollout_sha256": "3e366bd51bc43a708cea7e6681ffd6a9920a276b34e14a35b1553be6afedfe68",
+        "continuation_manifest_sha256": "32aca35207d2366a4a3aaf48af50129e2fdcb831e8eddd591a49ec947a19d9d6",
+        "start_manifest_sha256": "3ff1de08bcc057f9dad2905a55a303b0463ce1e9dc368b6a6f31424e3fd592cb",
         "frozen_sha256": "bfaa7f19a2dcddef7b03105f31e5b9be36b59c57a4bc0c2968e9d6b563b83bbd",
         "parent": "artifacts/audits/37.2.2-direct-v1/night/sKit14"
       },
       "segment1": {
         "job": 1327836,
         "key": "train",
+        "first_rollout_sha256": "3e366bd51bc43a708cea7e6681ffd6a9920a276b34e14a35b1553be6afedfe68",
+        "continuation_manifest_sha256": "b1b2e45af00a4478e6a1dabcfeaa52a6d1ab025af941111f09ece73111c16301",
+        "start_manifest_sha256": "3ff1de08bcc057f9dad2905a55a303b0463ce1e9dc368b6a6f31424e3fd592cb",
         "afterok": [
           1327829
         ],
@@ -364,6 +380,10 @@
       "job": 1327391,
       "root": "night/relayAudit14",
       "afterok": 1327388,
+      "receipts_sha256": "291061e0a0d0b8b719ae5db1b485ef799d4ab958a2e212701ea76cb7ac2030c1",
+      "iteration": 46099,
+      "checkpoint_sha256": "d25cc2bcdf41e1bbe9b13fd9733f9e51093854676e4688537ea8594ad58d065e",
+      "policy_sha256": "c8ee983f1d8e41a57f51f4b8115d7cf0f176e636cecab097667c45200f0725ef",
       "inputs_sha256": "dfaa9dde97e30f77177c09aa5b994a1c2dc0eb435ab26429b1728707a2892175"
     },
     "panel_audit": {

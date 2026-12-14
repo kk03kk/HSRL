@@ -52,6 +52,47 @@ def test_chain_checks_completed_selection_receipt(tmp_path, monkeypatch):
         research_cycle.check_chain(spec, {})
 
 
+def test_chain_joins_route_counts_to_paired_panel(tmp_path, monkeypatch):
+    monkeypatch.setattr(research_cycle, "ROOT", tmp_path)
+    monkeypatch.setattr(research_cycle, "run", lambda *args: "51|COMPLETED|0:0|1\n52|COMPLETED|0:0|2")
+    root = tmp_path / "night"
+    target = tmp_path / "model"
+    target.mkdir()
+    (target / "endpoint.json").write_text('{"policy_sha256":"model"}')
+    panel_data = {
+        "target": str(target), "policy": "model", "bank": "neutral", "candidate": 12,
+        "all": {"n": 3000, "gain": {"delta": [0, -1, 1]}, "win": {"totals": [60, 65]},
+                "high_win": {"totals": [32, 38]}, "early_win": {"totals": [10, 14]}},
+    }
+    route_data = {
+        k: {"iteration": i, "groups": {"all": {
+            "early_wins": w, "early_retained_wins": w - 2, "late_hammer_wins": 20}}}
+        for k, i, w in [("a", 11, 10), ("b", 12, 14)]
+    }
+    jobs = {}
+    for name, job, key, filename, data in (
+        ("prior", 51, "eval", "results.json", panel_data),
+        ("detail", 52, "check", "outcomes.json", route_data),
+    ):
+        folder = root / name
+        (folder / ".jobs").mkdir(parents=True)
+        (folder / ".jobs" / (key + ".job")).write_text(str(job))
+        (folder / "frozen.sha256").write_text("inputs")
+        (folder / filename).write_text(json.dumps(data))
+        (folder / "receipts.sha256").write_text(f"{digest(folder / filename)}  {filename}\n")
+        jobs[name] = {"key": key, "job": job, "frozen_sha256": digest(folder / "frozen.sha256")}
+    jobs["prior"].update(bank_sha256="neutral", afterok=[])
+    jobs["detail"].update(panel="prior", afterok=[51])
+    spec = {"root": "night", "jobs": jobs, "parent_iteration": 11}
+    assert research_cycle.check_chain(spec, {})["detail"]["early_retained_wins"] == [8, 12]
+    detail = root / "detail" / "outcomes.json"
+    route_data["b"]["groups"]["all"]["early_wins"] += 1
+    detail.write_text(json.dumps(route_data))
+    (detail.parent / "receipts.sha256").write_text(f"{digest(detail)}  outcomes.json\n")
+    with pytest.raises(ValueError, match="early wins"):
+        research_cycle.check_chain(spec, {})
+
+
 def test_lesson_review_requires_original_shards_and_whole_origin_exclusion(tmp_path):
     src, dest = tmp_path / "raw", tmp_path / "review"
     src.mkdir()
