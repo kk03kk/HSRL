@@ -217,6 +217,7 @@
       "job": 1326129,
       "afterok": 1326125,
       "root": "night/liftAudit14",
+      "receipts_sha256": "f85a2aab42bc0606d09b139a920092f26733990a47c7c60c018e1b2b87718f15",
       "inputs_sha256": "66ca01499bfbd67cb20a0e08fb1f40669d07b31b422a0e947a7ccef611dfd1c6"
     },
     "panel_audit": {
@@ -261,6 +262,14 @@
         "paid"
       ],
       "reference_sha256": "d29160ac0f2f78455c15383997f4ca38a5fd50186ecdba316c4aec78107e7789"
+    },
+    "verified_endpoint": {
+      "iteration": 46064,
+      "games": 256256,
+      "decisions": 55819236,
+      "next_game_seed": "3722587467011792384",
+      "checkpoint_sha256": "63eca557527cb574cb591f3097f187b16f9f329ea0ea0f6d633ebdb89415e4af",
+      "policy_sha256": "bac7790efbd450d129912b4792e5d5dbb17224b14f13679b9b246d030aa7f8a5"
     }
   },
   "lift14_preparation": {
