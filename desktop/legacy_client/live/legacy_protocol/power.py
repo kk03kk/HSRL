@@ -619,6 +619,16 @@ class PowerState:
         gold = None
         if "RESOURCES" in ptags:
             gold = max(0, integer(ptags.get("RESOURCES"), 0) + integer(ptags.get("TEMP_RESOURCES"), 0) - integer(ptags.get("RESOURCES_USED"), 0))
+        elif (is_bg and pid is not None and phase == Phase.UNKNOWN and ptags.get("TURN") == "1"
+              and self.choice and self.choice.get("owner") == pid and self.choice.get("type") == "GENERAL"
+              and self.choice.get("min") == self.choice.get("max") == 1 and self.choice_rows
+              and (power := cards.get(self.choice.get("source_entity"))) is not None
+              and power.card_id == "BG22_HERO_201p" and power.controller == pid
+              and power.zone == "PLAY" and power.card_type == "HERO_POWER"
+              and not integer(ptags.get("TEMP_RESOURCES")) and not integer(ptags.get("RESOURCES_USED"))):
+            # Faelin skips turn one. His three discoveries precede the first
+            # RESOURCES tag. Do not grant an ordinary recruit phase or mutate tags.
+            gold = 0
         if gold is None:
             warnings.append("gold_unknown")
         actions = []

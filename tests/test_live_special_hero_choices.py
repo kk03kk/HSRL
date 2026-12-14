@@ -7,6 +7,42 @@ import numpy as np
 import pytest
 
 
+def test_faelin_opening_discoveries_precede_resources(monkeypatch):
+    monkeypatch.syspath_prepend(str(Path(__file__).resolve().parents[1] / "desktop"))
+    from legacy_client.live.legacy_protocol.power import Entity, PowerState
+    from legacy_client.live.lifecycle import server_single_request
+
+    state = PowerState(1)
+    state.mode = "GT_BATTLEGROUNDS"
+    state.players[1] = 2
+    player = state.entities[2] = Entity(2, tags=dict(TURN="1", PLAYER_TECH_LEVEL="1"))
+    power = state.entities[12] = Entity(12, "BG22_HERO_201p", tags=dict(
+        CONTROLLER="1", ZONE="PLAY", CARDTYPE="HERO_POWER"))
+    for request, tier in enumerate((6, 4, 2), 2):
+        state.choice = dict(id=request, owner=1, type="GENERAL", min=1, max=1, source_entity=12)
+        for slot in range(3):
+            eid = 100 * request + slot
+            state.entities[eid] = Entity(eid, f"card_{eid}", tags=dict(
+                CONTROLLER="1", ZONE="SETASIDE", CARDTYPE="MINION", TECH_LEVEL=str(tier)))
+            state.choice_rows[slot] = eid
+        data = state.observe().to_dict()
+        assert data["gold"] == 0 and server_single_request(data)[1] == request
+        assert "RESOURCES" not in player.tags
+    state.choice_display[4] = "hidden"
+    assert not server_single_request(state.observe().to_dict())
+    state.choice_display.clear()
+    power.tags["CONTROLLER"] = "3"
+    assert "gold_unknown" in state.observe().warnings
+    power.tags["CONTROLLER"] = "1"
+    state.choice["source_entity"] = 20
+    assert state.observe().gold is None
+    state.choice["source_entity"] = 12
+    player.tags["TURN"] = "2"
+    assert state.observe().gold is None
+    player.tags["RESOURCES"] = "4"
+    assert state.observe().gold == 4
+
+
 @pytest.mark.parametrize("hero,seed,slot,kind", [
     ("TB_BaconShop_HERO_72", 3721223, 0, 2),
     ("BG24_HERO_100", 3721212, 1, 7),
