@@ -147,7 +147,7 @@ def check_comps(summary):
     require(totals == [sum(ranks), sum(ranks[:2]), ranks[0]], "composition totals")
 
 
-def panel(folder, spec, policy, bank):
+def panel(folder, spec, policy, bank, evaluation_engine=None):
     rows = read(folder / "comparison.json")["all"]
     stats = read(folder / "stats.json")
     paired = folder / "paired.json"
@@ -161,6 +161,10 @@ def panel(folder, spec, policy, bank):
     result = {}
     classifier = None
     for side, key in (("a", "before"), ("b", "after")):
+        if evaluation_engine is not None:
+            arena = read(folder / side / (side + ".json"))["arena"]
+            require(arena["engine"] == evaluation_engine and arena["holdout_bank_sha256"] == bank,
+                    "evaluation arena")
         summary = read(folder / side / "final-comps/summary.json")
         check_comps(summary)
         if side == "a":
@@ -191,6 +195,31 @@ def trace_probe(base, spec, policy):
     actions = actual[spec["candidate"]]["actions"]
     require(len(actions) == len(baseline) == spec["decisions"], "trace action count")
     return dict(n=len(actions), changed=sum(a != b for a, b in zip(actions, baseline)))
+
+
+def lesson_report(report, spec, endpoint):
+    meta = report["meta"]
+    require(meta["policy"] == endpoint["policy_sha256"] and meta["candidate"] == endpoint["iteration"],
+            "lesson endpoint")
+    excluded = meta["excluded"]
+    require(len(set(excluded)) == len(excluded) and meta["origins"] + len(excluded) == spec["origins"]
+            and meta["salts"] == spec["salts"], "lesson sample")
+    n = meta["origins"] * meta["salts"]
+    require(n > 0, "empty lesson sample")
+    result = {}
+    for name in ("normal", "ready", "hand", "partial"):
+        group = report[name]
+        means = []
+        for side in ("parent", "candidate"):
+            ranks = group[side]["ranks"]
+            require(len(ranks) == 8 and all(type(v) is int and v >= 0 for v in ranks)
+                    and sum(ranks) == sum(group[side]["comp"].values()) == n, "lesson ranks")
+            means.append(sum(i * v for i, v in enumerate(ranks, 1)) / n)
+        gain = group["rank"]["gain"]
+        require(len(gain) == 3 and gain[1] <= gain[0] <= gain[2]
+                and abs(means[0] - means[1] - gain[0]) < 0.000006, "lesson rank gain")
+        result[name] = gain
+    return result
 
 
 def transfer_report(report, spec, endpoint):
@@ -265,6 +294,11 @@ def server():
     dependencies = {job: [train] for job in children}
     if transfer:
         dependencies[transfer["job"]] = [transfer["afterok"]]
+    lesson = cfg.get("lesson_evaluation")
+    if lesson:
+        require(audit and lesson["afterok"] == audit["job"], "lesson dependency")
+        children.append(lesson["job"])
+        dependencies[lesson["job"]] = [audit["job"]]
     report = cfg.get("panel_audit")
     if report:
         eval_ids = {j["job"] for j in cfg["evaluations"]}
@@ -361,6 +395,14 @@ def server():
                     "iteration", "checkpoint_sha256", "policy_sha256", "games", "decisions",
                     "next_game_seed", "max_final_kl", "stops")), "endpoint audit mismatch")
                 result["audited_decisions"] = checked["decisions"]
+            if lesson and jobs.get(lesson["job"], {}).get("state") == "COMPLETED":
+                location = base / lesson["root"]
+                require(digest(location / "frozen.sha256") == lesson["inputs_sha256"], "lesson inputs")
+                receipts = (location / "receipts.sha256").read_text().splitlines()
+                for name in ("summary.json", "review.log"):
+                    require(f"{digest(location / name)}  {name}" in receipts, "lesson receipt")
+                require("KIT_DEV_OK" in (location / "review.log").read_text().splitlines(), "lesson review")
+                result["lesson"] = lesson_report(read(location / "summary.json"), lesson, end)
             if transfer and jobs.get(transfer["job"], {}).get("state") == "COMPLETED":
                 location = base / transfer["root"]
                 require(digest(location / "frozen.sha256") == transfer["inputs_sha256"], "transfer inputs")
@@ -375,7 +417,8 @@ def server():
             for spec in cfg["evaluations"]:
                 if jobs.get(spec["job"], {}).get("state") == "COMPLETED":
                     result["panels"][spec["job"]] = panel(base / spec["root"], spec, end,
-                                                           release["arena"]["holdout_bank_sha256"])
+                                                           release["arena"]["holdout_bank_sha256"],
+                                                           cfg.get("evaluation_engine"))
             if report and jobs.get(report["job"], {}).get("state") == "COMPLETED":
                 location = base / report["root"]
                 require(digest(location / "frozen.sha256") == report["inputs_sha256"], "panel audit inputs")
@@ -383,7 +426,8 @@ def server():
                 for name in ("routes.json", "panels.md", "comps.md", "check.log"):
                     require(f"{digest(location / name)}  {name}" in receipts, "panel audit receipt")
                 require("ANALYSIS_PASS" in (location / "check.log").read_text().splitlines(), "panel analysis")
-                result["routes"] = route_report(read(location / "routes.json"), end, release["arena"]["engine"],
+                engine = cfg.get("evaluation_engine", release["arena"]["engine"])
+                result["routes"] = route_report(read(location / "routes.json"), end, engine,
                                                 report["panels"], result["panels"])
             if probe and jobs.get(probe["job"], {}).get("state") == "COMPLETED":
                 test = read(base / probe["receipt"])

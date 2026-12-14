@@ -5,8 +5,25 @@ import pytest
 
 from tools.nus.research_cycle import (
     anchor_weights, check_comps, check_mixed_starts, check_replacements, digest, inspect_iteration, panel, trace_probe,
-    check_actor_tiers, check_training_reward, route_report, transfer_report,
+    check_actor_tiers, check_training_reward, lesson_report, route_report, transfer_report,
 )
+
+
+def test_lesson_checks_origins_and_score_direction():
+    spec = dict(origins=3, salts=2)
+    end = dict(iteration=5, policy_sha256="policy")
+    report = dict(meta=dict(policy="policy", candidate=5, origins=2, excluded=[12], salts=2))
+    for name in ("normal", "ready", "hand", "partial"):
+        report[name] = dict(parent=dict(ranks=[0, 4] + [0] * 6, comp={"x": 4}),
+                            candidate=dict(ranks=[1, 3] + [0] * 6, comp={"x": 4}),
+                            rank=dict(gain=[0.25, -0.5, 0.75]))
+    assert lesson_report(report, spec, end)["normal"][0] == 0.25
+    report["partial"]["rank"]["gain"][0] = -0.25
+    with pytest.raises(ValueError, match="lesson rank gain"):
+        lesson_report(report, spec, end)
+    report["meta"]["excluded"] = [12, 12]
+    with pytest.raises(ValueError, match="lesson sample"):
+        lesson_report(report, spec, end)
 
 
 def test_route_report_checks_each_lobby_and_endpoint():
@@ -216,6 +233,12 @@ def test_panel_fails_closed_on_swapped_models(tmp_path):
     spec = dict(n=8, reference=2, reference_sha256="a")
     candidate = dict(iteration=2, policy_sha256="b")
     assert panel(tmp_path, spec, candidate, "holdout")["b"] == ranks
+    for side in "ab":
+        save(f"{side}/{side}.json", dict(arena=dict(engine="plain", holdout_bank_sha256="holdout")))
+    assert panel(tmp_path, spec, candidate, "holdout", "plain")["a"] == ranks
+    save("b/b.json", dict(arena=dict(engine="lesson", holdout_bank_sha256="holdout")))
+    with pytest.raises(ValueError, match="evaluation arena"):
+        panel(tmp_path, spec, candidate, "holdout", "plain")
     save("original.json", list(range(8)))
     configured = dict(spec, seeds=tmp_path.name + "/original.json", seeds_sha256=digest(tmp_path / "original.json"))
     assert panel(tmp_path, configured, candidate, "holdout")["replacements"] == 0
