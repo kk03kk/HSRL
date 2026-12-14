@@ -6,6 +6,24 @@ from pathlib import Path
 import pytest
 
 
+def test_mean_policy_requires_inference_only_lineage(monkeypatch):
+    root = Path(__file__).resolve().parents[1]
+    monkeypatch.syspath_prepend(str(root / "desktop"))
+    monkeypatch.syspath_prepend(str(root / "tools/live_replay"))
+    from release_deployment import mean_policy_state
+
+    spec = dict(mean_name="mean", sources_sha256="manifest", training_engine="train")
+    meta = dict(name="mean", sources="manifest", source="train", policy_only=True)
+    state = dict(model={"weight": 42}, meta=meta)
+    assert mean_policy_state(state, spec) is state["model"]
+    for change in (dict(source="other"), dict(sources="wrong"), dict(name="old"),
+                   dict(policy_only=False), dict(policy_only=1)):
+        with pytest.raises(ValueError):
+            mean_policy_state(dict(state, meta=dict(meta, **change)), spec)
+    with pytest.raises(ValueError):
+        mean_policy_state(dict(state, iteration=1), spec)
+
+
 @pytest.mark.parametrize("start_latest", [False, True])
 def test_lobby_after_spectating_requires_fresh_player_game(monkeypatch, tmp_path, start_latest):
     root = Path(__file__).resolve().parents[1]

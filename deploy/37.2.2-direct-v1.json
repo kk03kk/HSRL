@@ -1300,6 +1300,23 @@
     "automatic_promotion": false
   },
   "windows_research": {
+    "model": "Research-Mean14",
+    "client": "37.2.2.260263",
+    "engine": "67c734c928ddac2e",
+    "training_engine": "a72d51eb99d22980",
+    "policy_schema": "research-mean-only",
+    "policy_sha256": "3f0844cb2a2dcc78ec9c6ff71da811d44d868d247ad44f8f2b49c8dc394edca9",
+    "sources_sha256": "8b07a515a2040807a1020cda43bf967e92b414831a3808957cdce6d8a6c0eaf0",
+    "precision": "cpu-bf16",
+    "offline_practice": {
+      "seed": 372214,
+      "turns": 13,
+      "legal_decisions": 219
+    },
+    "live_execution_verified": false,
+    "previous": "Research-41969"
+  },
+  "windows_research_41969": {
     "model": "Research-41969",
     "client": "37.2.2.260263",
     "engine": "67c734c928ddac2e",

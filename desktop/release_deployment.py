@@ -11,6 +11,7 @@ from live_session import B24, CLIENT_BUILD, ROOT, SUPPORTED_BUILDS
 
 
 OFFICIAL = ROOT / "runs/deployment/37.2-official"
+MAIN_POLICIES = ("main-model-only", "research-mean-only")
 
 
 def digest(path):
@@ -20,6 +21,16 @@ def digest(path):
 
 def read(path):
     return json.loads(path.read_bytes())
+
+
+def mean_policy_state(state, spec):
+    """Parameter averages carry a source manifest instead of a training iteration."""
+    expected = dict(name=spec["mean_name"], sources=spec["sources_sha256"],
+                    source=spec["training_engine"], policy_only=True)
+    if (set(state) != {"model", "meta"} or state["meta"] != expected
+            or state["meta"].get("policy_only") is not True or spec.get("iteration") is not None):
+        raise ValueError("平均策略的来源清单或推理标记与登记不一致")
+    return state["model"]
 
 
 def verified_policy_module(root, filename, expected, module_name):
@@ -146,7 +157,9 @@ class ReleasePolicy(B24):
         model = EntityPolicy(**spec["model"]).eval()
         state = torch.load(checkpoint, map_location="cpu", weights_only=True)
         schema = spec.get("policy_schema")
-        if schema:
+        if schema == "research-mean-only":
+            state = mean_policy_state(state, spec)
+        elif schema:
             policy = state["policy"]
             if (policy["schema"] != schema or state["iteration"] != spec["iteration"]
                     or state["meta"]["source"] != spec["training_engine"]):
@@ -170,7 +183,7 @@ class ReleasePolicy(B24):
                 raise ValueError(f"{name} 圣盾顺序参数不符合推理合同")
             spell = next(c["cid"] + 1 for c in json.loads(engine.catalog_json()) if c["id"] == "BG33_817")
             self.shield_order = (module, weights, spell)
-        elif schema and schema != "main-model-only":
+        elif schema and schema not in MAIN_POLICIES:
             module = verified_policy_module(deployment.root, spec["economy_module"], spec["economy_module_sha256"],
                                             "hsrl_desktop_economy")
             model = module.UnifiedPolicy(model, module.load_head(model, policy)).eval()
@@ -180,7 +193,7 @@ class ReleasePolicy(B24):
         if precision not in (None, "cpu-bf16", "cpu-fp32"):
             raise ValueError(f"{name} 的推理精度登记无效")
         legacy_bf16 = precision is None and spec.get("training_engine") == "94e161e04efe2e96"
-        self.panel_bf16 = schema == "main-model-only" and (precision == "cpu-bf16" or legacy_bf16)
+        self.panel_bf16 = schema in MAIN_POLICIES and (precision == "cpu-bf16" or legacy_bf16)
         self.model = model
         self.engine = engine
         self.torch = torch

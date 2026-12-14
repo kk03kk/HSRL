@@ -8,7 +8,7 @@
 
 ### 本机推理与战绩
 
-实机测试由用户安排，训练端晋级不会更换本地模型。版本与历史问题见 [Research-41969](../docs/reports/37.2.2-live-41969.md) 和 [Research-40909](../docs/reports/37.2.2-live-40909.md)。
+当前默认 [Research-Mean14](../docs/reports/37.2.2-mean14.md#接入-windows)，下拉列表保留 Research-41969。更换本机包后先退出旧控制台再重开。实机测试由用户安排，训练端晋级不会更换本地模型。版本与历史问题见 [Research-41969](../docs/reports/37.2.2-live-41969.md) 和 [Research-40909](../docs/reports/37.2.2-live-40909.md)。
 
 此前默认模型 Research-27220 来自 V4.0 全种族首段。Windows 按同一份权重进行 CPU BF16 贪心推理，复用已验收的卡序、动作布局和静态模型特征。[27220 的全种族成绩和训练记录](../docs/reports/37.2.1-v40-26308-27220-ten.md)
 
