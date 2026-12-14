@@ -1,4 +1,4 @@
-"""Split Tier 5 wins into late upgrades, early upgrades and early non-Hammer boards."""
+"""Separate early and late upgrades, Hammer boards and actual Tier 6 retention."""
 
 import gzip
 import hashlib
@@ -34,6 +34,10 @@ def breakdown(rows, guides, catalog, expected):
         hammer = any(u["name_zh"] == "硬锤英雄" for u in units)
         high = any(u["tier"] in (5, 6) for u in units)
         retained = valid and high and not hammer and timing == "early"
+        six = any(frame["tier"] >= 6 for frame in row["rounds"])
+        # A Tier 6 minion can also be discovered without upgrading the tavern.
+        six_nonhammer = six and valid and not hammer
+        six_retained = six_nonhammer and any(u["tier"] == 6 for u in units)
         if win and retained:
             labels[board["comp"]] += 1
         for group in ("all", "mech" if row["lobby"] & 16 else "other"):
@@ -46,6 +50,14 @@ def breakdown(rows, guides, catalog, expected):
             c["early_retained"] += int(retained)
             c["early_retained_wins"] += int(retained and win)
             c["early_retained_tail"] += int(retained and row["rank"] >= 7)
+            c["six"] += int(six)
+            c["six_wins"] += int(six and win)
+            c["six_hammer_wins"] += int(six and valid and hammer and win)
+            c["six_invalid_wins"] += int(six and not valid and win)
+            c["six_no_hammer_wins"] += int(six_nonhammer and win)
+            c["six_retained"] += int(six_retained)
+            c["six_retained_wins"] += int(six_retained and win)
+            c["early_six_retained_wins"] += int(six_retained and win and timing == "early")
             c["invalid_wins"] += int(not valid and win)
     assert counts["all"]["early_wins"] == expected
     return {"groups": counts, "early_retained_winners": labels}
@@ -68,8 +80,11 @@ def report(folder, cards):
         assert set(rows) == set(ref)
         output[side] = breakdown(rows, guides, catalog, result["all"]["early_win"]["totals"][i])
         for group, c in output[side]["groups"].items():
+            assert c["six_wins"] == c["six_hammer_wins"] + c["six_no_hammer_wins"] + c["six_invalid_wins"]
             for k, val in (
                 ("t10", c["early"]),
+                ("six", c["six"]),
+                ("six_win", c["six_wins"]),
                 ("high_win", c["early_wins"] + c["late_wins"]),
                 ("win", c["early_wins"] + c["late_wins"] + c["low_wins"]),
                 ("tail", c["early_tail"] + c["late_tail"] + c["low_tail"]),
