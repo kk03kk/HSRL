@@ -247,14 +247,30 @@ def lesson_report(report, spec, endpoint):
     n = meta["origins"] * meta["salts"]
     require(n > 0, "empty lesson sample")
     result = {}
-    for name in ("normal", "ready", "hand", "partial"):
+    lift = spec.get("kind") == "lift14"
+    names = ["free", "paid"] if lift else ["normal", "ready", "hand", "partial"]
+    require(spec.get("conditions", names) == names, "lesson conditions")
+    if lift:
+        require(meta["parent"] == spec["reference_sha256"] and len(excluded) <= 8, "lift parent or exclusions")
+    for name in names:
         group = report[name]
+        if lift:
+            require(group["n"] == meta["origins"] and
+                    group["n"] == report[name + "_mech"]["n"] + report[name + "_other"]["n"],
+                    "lift lobby count")
         means = []
         for side in ("parent", "candidate"):
             ranks = group[side]["ranks"]
             require(len(ranks) == 8 and all(type(v) is int and v >= 0 for v in ranks)
                     and sum(ranks) == sum(group[side]["comp"].values()) == n, "lesson ranks")
             means.append(sum(i * v for i, v in enumerate(ranks, 1)) / n)
+            if lift:
+                parts = [report[name + suffix] for suffix in ("_mech", "_other")]
+                require(all(sum(part[side]["ranks"]) == part["n"] * meta["salts"] for part in parts)
+                        and ranks == [sum(v) for v in zip(*(p[side]["ranks"] for p in parts), strict=True)],
+                        "lift lobby ranks")
+        if lift and name == "paid":
+            require(group["up"]["means"] == [1, 1], "lift paid upgrade")
         gain = group["rank"]["gain"]
         require(len(gain) == 3 and gain[1] <= gain[0] <= gain[2]
                 and abs(means[0] - means[1] - gain[0]) < 0.000006, "lesson rank gain")
@@ -446,7 +462,11 @@ def server():
                 receipts = (location / "receipts.sha256").read_text().splitlines()
                 for name in ("summary.json", "review.log"):
                     require(f"{digest(location / name)}  {name}" in receipts, "lesson receipt")
-                require("KIT_DEV_OK" in (location / "review.log").read_text().splitlines(), "lesson review")
+                if cfg.get("curriculum", {}).get("version") == "lift14":
+                    require(lesson.get("kind") == "lift14" and lesson["reference_sha256"] ==
+                            release["policy"]["sha256"], "lift reference")
+                marker = "LIFT_DEV_OK" if lesson.get("kind") == "lift14" else "KIT_DEV_OK"
+                require(marker in (location / "review.log").read_text().splitlines(), "lesson review")
                 result["lesson"] = lesson_report(read(location / "summary.json"), lesson, end)
             if transfer and jobs.get(transfer["job"], {}).get("state") == "COMPLETED":
                 location = base / transfer["root"]

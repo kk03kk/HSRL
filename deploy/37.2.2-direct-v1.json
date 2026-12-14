@@ -7,7 +7,7 @@
   ],
   "rules": "37.2.2-hsrl",
   "training_submitted": true,
-  "active_cycle": "kit14",
+  "active_cycle": "lift14",
   "lift14": {
     "report": "docs/reports/37.2.2-lift14.md",
     "source_commit": "961de80948ad3fc68d8312c8ca01af23677add0a",
@@ -55,7 +55,81 @@
       "job": 1326007,
       "root": "night/liftVerify14",
       "afterok": 1326005,
-      "frozen_sha256": "dffa410626e20361d6021dfbf2db3ce356a4d59e4fc2147851a2e2e497bc92d5"
+      "frozen_sha256": "dffa410626e20361d6021dfbf2db3ce356a4d59e4fc2147851a2e2e497bc92d5",
+      "receipts_sha256": "ed7f2a4f6be8d871b97fc54272f67ed8c52a7f84015efc494e5fe41a88bc35f0"
+    },
+    "train": 1326125,
+    "first_rollout_sha256": "5f2c9a538291a7ccf010e864399093cede127348f6d230817cf9f78f0707d060",
+    "evaluations": [
+      {
+        "reference": 45063,
+        "reference_sha256": "d29160ac0f2f78455c15383997f4ca38a5fd50186ecdba316c4aec78107e7789",
+        "n": 3000,
+        "root": "night/evalLift14",
+        "seeds": "pair0/paired.json",
+        "seeds_sha256": "1411e41aff56002a8d3780421d98de6e0c46a933c5be843c61ab8300a29bbbe9",
+        "job": 1326126,
+        "afterok": 1326125
+      },
+      {
+        "reference": 45063,
+        "reference_sha256": "d29160ac0f2f78455c15383997f4ca38a5fd50186ecdba316c4aec78107e7789",
+        "n": 3000,
+        "root": "night/freshLift14",
+        "seeds": "liftEval14/seeds.json",
+        "seeds_sha256": "aa02f0f7b23e8dadb4d1863392b47de59c0142cb4c53272a5bb3b576dde8f727",
+        "job": 1326127,
+        "afterok": 1326125
+      }
+    ],
+    "endpoint_audit": {
+      "job": 1326129,
+      "afterok": 1326125,
+      "root": "night/liftAudit14",
+      "inputs_sha256": "66ca01499bfbd67cb20a0e08fb1f40669d07b31b422a0e947a7ccef611dfd1c6"
+    },
+    "panel_audit": {
+      "job": 1326130,
+      "afterok": [
+        1326126,
+        1326127,
+        1326129
+      ],
+      "root": "night/liftReport14",
+      "inputs_sha256": "f95137841438070b6e111bafe2ab4d77e3e3b10a7b9bfe4977abf145c59e3ac2",
+      "panels": {
+        "固定": 1326126,
+        "新种子": 1326127
+      }
+    },
+    "transfer": {
+      "job": 1326140,
+      "afterok": 1326129,
+      "root": "night/liftTransfer14",
+      "origins": 654,
+      "salts": 2,
+      "inputs_sha256": "75e1f7fe8213b2eddd88d3bdc4e1f39a7e960222bbc69324cad43fefdff029cd"
+    },
+    "lesson_pilot": {
+      "job": 1326142,
+      "root": "night/liftPilot14",
+      "frozen_sha256": "b49ee4f855f8bd48dae18b7f076f02cf5b1b8c6ad1f82326a187214bfd5fa2d3",
+      "receipts_sha256": "47a66b8ede8aea546b583619b6921de7643447f775674c45d0b260c50e8a96ee"
+    },
+    "lesson_evaluation": {
+      "kind": "lift14",
+      "job": 1326145,
+      "root": "night/liftDev14",
+      "afterok": 1326129,
+      "inputs_sha256": "b010949821c445a43c17f5c83535cc4a04a8b52ed6f0d2b183f84fa3a586a5ba",
+      "origins": 722,
+      "salts": 2,
+      "bank_split": "train",
+      "conditions": [
+        "free",
+        "paid"
+      ],
+      "reference_sha256": "d29160ac0f2f78455c15383997f4ca38a5fd50186ecdba316c4aec78107e7789"
     }
   },
   "lift14_preparation": {

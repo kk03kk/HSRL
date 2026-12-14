@@ -37,6 +37,27 @@ def test_lesson_review_requires_original_shards_and_whole_origin_exclusion(tmp_p
         check_lesson_review(tmp_path, spec, jobs, 1)
 
 
+def test_lift_lesson_checks_parent_splits_and_paid_start():
+    spec = dict(kind="lift14", conditions=["free", "paid"], origins=2, salts=2, reference_sha256="base")
+    end = dict(iteration=6, policy_sha256="policy")
+    report = dict(meta=dict(policy="policy", candidate=6, origins=2, excluded=[], salts=2, parent="base"))
+    for name in spec["conditions"]:
+        for suffix, n in (("", 2), ("_mech", 1), ("_other", 1)):
+            group = dict(n=n, up=dict(means=[1, 1]), rank=dict(gain=[0, 0, 0]))
+            for side in ("parent", "candidate"):
+                group[side] = dict(ranks=[n, n] + [0] * 6, comp={"x": 2 * n})
+            report[name + suffix] = group
+    assert lesson_report(report, spec, end)["paid"] == [0, 0, 0]
+    with pytest.raises(ValueError, match="lift parent"):
+        lesson_report(report, dict(spec, reference_sha256="other"), end)
+    report["paid"]["up"]["means"][1] = .5
+    with pytest.raises(ValueError, match="paid upgrade"):
+        lesson_report(report, spec, end)
+    report["free_mech"]["candidate"]["ranks"] = [0, 2] + [0] * 6
+    with pytest.raises(ValueError, match="lift lobby ranks"):
+        lesson_report(report, spec, end)
+
+
 def test_lesson_checks_origins_and_score_direction():
     spec = dict(origins=3, salts=2)
     end = dict(iteration=5, policy_sha256="policy")
