@@ -8,6 +8,28 @@
   "rules": "37.2.2-hsrl",
   "training_submitted": true,
   "active_cycle": "lift14",
+  "pace14": {
+    "report": "docs/reports/37.2.2-pace14.md",
+    "scope": "train_only_paired_intervention",
+    "source_commit": "7154df70f3c48e03eaab1459b814d1a1c7bc5c41",
+    "engine": "4ee82485ab9ace9c",
+    "policy_sha256": "d29160ac0f2f78455c15383997f4ca38a5fd50186ecdba316c4aec78107e7789",
+    "iteration": 45063,
+    "pilot": {
+      "job": 1326167,
+      "root": "night/pacePilot14",
+      "origins": 128,
+      "inputs_sha256": "1ff93d0e5c701fdc9a4a653f880306c8a77f96719be974f5e1337637fbd585e1",
+      "receipts_sha256": "051c11c7b8548f1aead8e4a4ef1459d5b96f1f664b79aa8effee16950b009861"
+    },
+    "comparison": {
+      "job": 1326174,
+      "root": "night/pace14",
+      "planned": 2016,
+      "branches": 3,
+      "inputs_sha256": "7082c8483a0fd1af13d35d920640036390cb4a95f7d8664844747470bc752fc3"
+    }
+  },
   "lift14": {
     "report": "docs/reports/37.2.2-lift14.md",
     "source_commit": "961de80948ad3fc68d8312c8ca01af23677add0a",
