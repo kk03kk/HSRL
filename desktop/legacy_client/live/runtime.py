@@ -493,6 +493,11 @@ def _run(root,args,run_token):
                     if unresolved:report('game completed; unresolved input archived without retry',data)
                     else:report('game completed',data)
                     game_completed=True
+                    # Only the lobby may resume this cursor. Gameplay creates a
+                    # fresh reader (and policy state) for every new match.
+                    if control and proof and not unresolved:
+                        args.lobby_reader=reader
+                        control.publish('waiting','archiving_match')
                     break
                 if historical_pending and not controller.pending:
                     historical_pending=False

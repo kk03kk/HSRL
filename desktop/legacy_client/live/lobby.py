@@ -49,7 +49,7 @@ def screen_hint(rows):
             any(normalized(r.get('text','')) in SCREEN_HINTS for r in trusted_rows(rows)))
 
 
-RESULT_BANNER=re.compile(r'第[一二三四五六七八]名')
+RESULT_BANNER=re.compile(r'第[一二三四五六七八1-8１-８]名')
 
 
 def result_banner(rows):
@@ -142,6 +142,7 @@ class LobbyFlow:
         self.sent_at=None;self.needs_restart=False;self.actions=0
         self.search_seen=False
         self.lobby_retries=0
+        self.result_clicks=0
         #: Client-side offline recoveries. Bounded and spaced: a reconnect that
         #: keeps failing means the network is gone, not that we should keep clicking.
         self.reconnects=0;self.max_reconnects=3
@@ -176,24 +177,18 @@ class LobbyFlow:
         texts=[normalized(r['text']) for r in rows]
         result_prompts={'点击继续','点击以继续','点击屏幕继续','点击任意位置继续','点击任意位置以继续'}
         prompts=[r for r in rows if normalized(r['text']) in result_prompts and .2<r['point'][0]<.8 and .5<r['point'][1]<.96]
-        if prompts:
+        banner=result_banner(rows)
+        if prompts or banner:
             if not completed_gameplay:raise Blocked('result prompt lacks authoritative completed-game context')
             if pending_gameplay:raise Blocked('unresolved gameplay input; result dismissal forbidden')
-            if self.state=='result_pending':
-                if now-self.sent_at>10:raise Blocked('result did not close; dismissal is not repeated')
-                return None
-            if len(prompts)!=1:raise Blocked('result prompt is ambiguous')
-            return self.stable('dismiss_result',prompts[0],token,now)
-        banner=result_banner(rows)
-        if not banner and self.proof and self.proof[0][0]=='dismiss_result':
+            if len(prompts)>1:raise Blocked('result prompt is ambiguous')
+            # The placement banner and subsequent reward pages can each
+            # require a click. Every click needs a fresh pair of stable frames.
+            if self.state=='result_pending' and now-self.sent_at<1.5:return None
+            if self.result_clicks>=5:raise Blocked('result dismissal limit reached')
+            return self.stable('dismiss_result',prompts[0] if prompts else banner,token,now)
+        if self.proof and self.proof[0][0]=='dismiss_result':
             self.proof=None
-        if banner:
-            if not completed_gameplay:raise Blocked('result banner lacks authoritative completed-game context')
-            if pending_gameplay:raise Blocked('unresolved gameplay input; result dismissal forbidden')
-            if self.state=='result_pending':
-                if now-self.sent_at>10:raise Blocked('result banner did not close; dismissal is not repeated')
-                return None
-            return self.stable('dismiss_result',banner,token,now)
         reconnect=reconnect_dialog(rows)
         if reconnect is not None:
             # Client-side offline recovery. Checked before the credential guard
@@ -277,7 +272,8 @@ class LobbyFlow:
             if self.needs_restart:self.restarts+=1
             self.needs_restart=False;self.state='awaiting_match'
         elif action.kind=='enter_lobby':self.state='waiting_lobby'
-        elif action.kind=='dismiss_result':self.state='result_pending'
+        elif action.kind=='dismiss_result':
+            self.state='result_pending';self.result_clicks+=1
         elif action.kind=='reconnect':
             self.reconnects+=1;self.state='reconnect_pending';self.needs_restart=True
         elif action.kind=='dismiss_quests':

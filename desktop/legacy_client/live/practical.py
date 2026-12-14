@@ -359,6 +359,7 @@ def _autoplay_locked(root,args):
     elif out.exists() and any(out.iterdir()):raise Blocked('autoplay requires a new output directory')
     control=getattr(args,'operator_control',None)
     out.mkdir(parents=True,exist_ok=True);results=[];i=0
+    lobby_reader=None;returned=False
     budget=FailureBudget(max_total=getattr(args,'max_failures',3),
                          max_same=getattr(args,'max_same_failure',2))
     import time
@@ -372,6 +373,8 @@ def _autoplay_locked(root,args):
             control.match=i+1
             control.publish('starting','preparing')
         i+=1;child=copy.copy(args);child.out=str(out/f'match-{i:04d}');child.games=1
+        child.lobby_reader=lobby_reader
+        lobby_reader=None;returned=False;return_error=None
         child.stop_file=str(out/'STOP');child.no_queue=args.no_queue if i==1 else False
         if i>1:child.no_auto_focus=True  # Startup activation, never a focus tug-of-war.
         policy_for_match=getattr(args,'policy_for_match',None)
@@ -394,7 +397,26 @@ def _autoplay_locked(root,args):
         result=load(p) if p.exists() else None
         audited_terminal=False
         if control and result and result.get('terminal') and getattr(child.preloaded_policy,'action_profile',None)=='37.2-hsrl':
-            check=check_match(p.parent,result)
+            lobby_reader=getattr(child,'lobby_reader',None)
+            if (code==0 and lobby_reader is not None and result.get('terminal_proof')
+                    and not result.get('unresolved_input_archived') and control.poll()!='stop'
+                    and not (out/'STOP').exists()):
+                # Replay only immutable archives off-thread. Input stays on
+                # the main thread and cannot start matchmaking during audit.
+                from concurrent.futures import ThreadPoolExecutor
+                from .startup import wait_for_match
+                with ThreadPoolExecutor(max_workers=1) as pool:
+                    audit=pool.submit(check_match,p.parent,result)
+                    try:
+                        wait_for_match(root,child,child.preloaded_backend,load(child.profile),
+                                       p.parent/'return-lobby',ocr=getattr(child,'lobby_ocr',None),return_lobby=True)
+                        returned=True
+                        if not audit.done():control.publish('waiting','auditing_match')
+                    except (Blocked,OperatorStop) as exc:
+                        return_error=exc
+                    check=audit.result()
+            else:
+                check=check_match(p.parent,result)
             save(p.parent/'acceptance.json',check)
             if not check['passed']:
                 # A completed, archived match counts toward the requested games.
@@ -419,7 +441,7 @@ def _autoplay_locked(root,args):
         save(out/'matches.json',results)
         if control:
             if (code!=0 or failure) and not audited_terminal:
-                if (result and result.get('terminal') and result.get('terminal_proof')
+                if (not returned and return_error is None and result and result.get('terminal') and result.get('terminal_proof')
                         and not result.get('unresolved_input_archived') and control.poll()!='stop'):
                     from .startup import wait_for_match
                     try:
@@ -431,6 +453,15 @@ def _autoplay_locked(root,args):
                 save(out/'batch-stop.json',dict(match=i,severity=incident['severity'],
                      reason=incident['reason'],why='desktop stopped on match failure',results=results))
                 return code or 2
+            if isinstance(return_error,OperatorStop):
+                save(out/'batch-stop.json',dict(match=i,severity='ok',why='operator stopped lobby return',results=results))
+                control.publish('stopped','')
+                return 0
+            if return_error is not None:
+                control.publish('error',f'completed game; lobby return: {return_error}')
+                save(out/'batch-stop.json',dict(match=i,severity='S3',reason=str(return_error),
+                     why='lobby return unverified',results=results))
+                return 2
             if control.poll()=='stop' or (out/'STOP').exists():break
             control.publish('waiting','match_finished')
             if audited_terminal:continue
@@ -440,7 +471,7 @@ def _autoplay_locked(root,args):
                 reason=incident.get('reason',''),why=why,budget=budget.snapshot(),results=results))
             return code or 2
         if (out/'STOP').exists():break
-    if control and count and control.completed>=count and control.poll()!='stop' and not (out/'STOP').exists():
+    if control and not returned and count and control.completed>=count and control.poll()!='stop' and not (out/'STOP').exists():
         from .startup import wait_for_match
         try:
             wait_for_match(root,child,child.preloaded_backend,load(child.profile),out/'return-lobby',
@@ -479,6 +510,7 @@ def _one_game(root,args):
         try:
             backend,profile=prepare_input(root,args,out)
             if not args.no_queue:wait_for_match(root,args,backend,profile,out)
+            args.lobby_reader=None
         except OperatorStop:
             raise
         except Exception as exc:

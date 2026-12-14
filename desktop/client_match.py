@@ -19,6 +19,8 @@ def status_text(status):
              "historical_receipt":"正在核对上一笔操作", "player150_budget":"已达到本回合操作上限",
              "match_finished":"对局已结束", "matchmaking":"正在匹配", "receipt":"正在等待操作回执",
              "receipt_overdue":"上一笔操作回执延迟，正在继续核对",
+             "archiving_match":"对局已结束，正在保存本局记录",
+             "auditing_match":"已返回大厅，正在核对本局记录",
              "choice_visibility":"正在确认发现选项的位置",
              "choice_delayed":"发现界面持续未就绪，正在重试。如需手动选牌，请先暂停",
              "this choice request already has a client submission":"已选牌，等待客户端结算",

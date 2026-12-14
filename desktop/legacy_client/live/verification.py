@@ -24,7 +24,15 @@ def settled_refresh(decision,old,new,receipt):
     gone={eid for eid,tag,prior,value in changes if tag=='ZONE' and prior=='PLAY' and value in ('REMOVEDFROMGAME','SETASIDE','GRAVEYARD')}
     bob={c.get('controller') for c in post.get('shop',[])}
     arrived={eid for eid,tag,prior,value in changes if tag=='CONTROLLER' and str(value) in {str(p) for p in bob}}
-    return removed<=gone and added<=arrived
+    if not removed<=gone:return False
+    # A shop token can replace itself inside this very refresh. FULL_ENTITY
+    # creates its child already owned by Bob, with no CONTROLLER change.
+    # Require the vanished parent on this root AND ordinary arrivals beside it.
+    if added<=arrived:return True
+    if not added & arrived or len(bob)!=1 or None in bob or old.get('local_player_id') in bob:return False
+    generated={c['entity_id'] for c in post['shop'] if c.get('zone')=='PLAY'
+               and str(c.get('tags',{}).get('CREATOR')) in {str(eid) for eid in gone-ids(old)}}
+    return added<=arrived|generated
 
 
 def settled_play(decision,old,new,receipt):
@@ -269,7 +277,22 @@ def settled_freeze(decision,old,new,receipt):
             and (old.get('log_position') or 0)<s.get('log_position',0)<receipt.get('started_at_log_position',0)<receipt['log_position']
             and s.get('source')==b.source and s.get('owner')==owner and b.option_id is not None
             and s.get('option_id')==b.option_id and s.get('sub_option_id')==-1 and s.get('target')==0
-            and freeze_control_changed(receipt,b.source))
+            and (freeze_control_changed(receipt,b.source) or first_freeze_toggle(b,old,new,receipt)))
+
+
+def first_freeze_toggle(binding,old,new,receipt):
+    """A newly created LockAll button may lack its initial zero counter."""
+    source=binding.source
+    if (receipt.get('block_type')!='PLAY' or receipt.get('source')!=source
+            or new.get('turn')!=old.get('turn') or new.get('phase')!='recruit'
+            or new.get('client_submission_position')!=receipt['submission']['log_position']
+            or not any(eid==source and tag=='TAG_SCRIPT_DATA_NUM_1' and prior in ('',None) and str(value)=='1'
+                       for eid,tag,prior,value in receipt.get('entity_changes',()))):
+        return False
+    def flags(state):
+        return {c['entity_id']:str(c.get('tags',{}).get('FROZEN','0')) for c in state.get('shop',())}
+    prior,current=flags(old),flags(new)
+    return prior.keys()==current.keys() and any({prior[e],current[e]}=={'0','1'} for e in prior)
 
 
 def _wrathguard_progress(binding,old,post):

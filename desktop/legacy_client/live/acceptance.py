@@ -50,6 +50,20 @@ def record_authorized_turn(state,line,offered):
         offered[int(turn)]=dict(proof,log_position=state.power_lines)
 
 
+def shop_button_receipt(matches, event, owner):
+    # A manual refresh can reuse the same button entity several times while
+    # the controller is still waiting. One intent covers at most one send.
+    if not matches:
+        return []
+    root = min(matches, key=lambda item: item.log_position)
+    sent = root.submission or {}
+    if (sent.get("source") == event["source"] and sent.get("owner") == owner
+            and sent.get("option_id") == event["option_id"] and sent.get("target") == 0
+            and sent.get("sub_option_id") == -1 and 0 < sent.get("log_position", 0) < root.log_position):
+        return [root]
+    return []
+
+
 def replay_power(folder, archive, receipts, market_requests):
     from .logs import LogReader
     manifests = list((folder / "session-archives").glob("*/manifest.json"))
@@ -106,6 +120,8 @@ def replay_power(folder, archive, receipts, market_requests):
                    and (observed[p].complete or observed[p].closed_by == "next_options")
                    and (magnetic_target_matches(observed[p],event,reader.state.local_player_id) if kind=="magnetize"
                         else event["target"] is None or observed[p].target==event["target"])]
+        if kind in ("refresh","freeze"):
+            matches = shop_button_receipt(matches, event, reader.state.local_player_id)
         if kind in ("buy","sell"):
             matches = [r for r in matches if r.submission
                        and r.submission.get("owner") == reader.state.local_player_id

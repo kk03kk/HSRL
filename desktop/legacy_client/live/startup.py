@@ -360,7 +360,8 @@ def wait_for_match(root,args,backend,profile,out,*,clock=time.monotonic,sleep=ti
     from .operator_control import OperatorStop
     from .logs import LogReader
     from .vision import OCR
-    reader=LogReader(args.game_dir,args.player_id);reader.start_latest=True
+    reader=getattr(args,'lobby_reader',None) or LogReader(args.game_dir,args.player_id)
+    reader.start_latest=True
     context=context or (lambda:lobby_context(reader,args.game_dir))
     flow=LobbyFlow(max_restarts=getattr(args,'queue_retries',3))
     timeout=getattr(args,'queue_timeout',240.)
@@ -419,7 +420,11 @@ def wait_for_match(root,args,backend,profile,out,*,clock=time.monotonic,sleep=ti
                 if power_status=='awaiting_first_game':
                     print('Lobby: no gameplay data yet (Power.log absent or empty); verifying lobby before matchmaking.',flush=True)
                 last_power_status=power_status
-            if current['rebuilding']:sleep(.05);continue
+            if current['rebuilding']:
+                if clock()-started>=next_progress:
+                    event('rebuilding_history',seconds=round(clock()-started,1))
+                    next_progress=clock()-started+5.
+                sleep(.05);continue
             if current['active']:
                 if return_lobby:raise Blocked('an active game appeared while returning to lobby')
                 elapsed=round(clock()-started,1)
@@ -528,8 +533,8 @@ def wait_for_match(root,args,backend,profile,out,*,clock=time.monotonic,sleep=ti
                 # after the click has been sent.
                 evidence=dict(rows=fresh_rows,reused_identical_frame_ocr=identical,action=dict(kind=action.kind,point=action.point),
                     window_token=window.token(),context=current,screenshot=name+'.jpg')
-                writer=getattr(args,'live_trace',None)
-                rollback={k:getattr(flow,k) for k in ('state','restarts','sent_at','needs_restart','reconnects','quest_dismissals','search_seen','lobby_retries')}
+                writer=None if return_lobby else getattr(args,'live_trace',None)
+                rollback={k:getattr(flow,k) for k in ('state','restarts','sent_at','needs_restart','reconnects','quest_dismissals','search_seen','lobby_retries','result_clicks')}
                 flow.commit(action,clock());event('dispatch_intent',action=action.kind,point=action.point)
                 previous_guard=getattr(backend,'pre_press',None)
                 previous_hand_probe=getattr(backend,'locate_hand_press',None)
