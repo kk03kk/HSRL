@@ -39,6 +39,7 @@
       },
       "qualRelay": {
         "job": 1328129,
+        "receipts_sha256": "c46e50dcfe4f778135a1c39a10e17f9671b2a3e853344142369da34d100f836f",
         "key": "eval",
         "afterok": [
           1327391
@@ -49,6 +50,7 @@
       },
       "relayRoute": {
         "job": 1328685,
+        "receipts_sha256": "4e54f98c7852c740402af996f4479dae73741fb795569f6efb97ed34e909377e",
         "key": "check",
         "afterok": [
           1328129
@@ -315,6 +317,8 @@
     "evaluation_engine": "a72d51eb99d22980",
     "native_sha256": "595956ae93bbf80476bab0ded1fc594c0771b208722fd8cf43ebbfd4486e8727",
     "report": "docs/reports/37.2.2-relay14.md",
+    "panel_report": "docs/reports/37.2.2-relay14-panels.md",
+    "decision": "Retain 45063. Keep 46099 as a comparison for tier progression. Base fresh paired rank gain +0.035 [-0.049, +0.119]. Do not expand the purchase curriculum.",
     "source_commit": "9afe7e4d6d576932133c332e64ecdbff658ef522",
     "root": "night/sRelay14",
     "continuation_manifest_sha256": "3b93361c12780d7fc453b9c59d9e3ca6c9b311e004dfe4d32e613534349dfec8",
@@ -388,6 +392,7 @@
     },
     "panel_audit": {
       "job": 1327392,
+      "receipts_sha256": "38b9fde4c31c46f127e442a1dbace855db02e0c2f9a8cdae8db297221e5bfa8e",
       "root": "night/relayReport14",
       "afterok": [
         1327389,
@@ -402,6 +407,7 @@
     },
     "transfer": {
       "job": 1327393,
+      "receipts_sha256": "c2b1061e3b4092b48b0b530b293bc4bb232f6180cda4543f0e189201ecd24f12",
       "root": "night/relayTransfer14",
       "afterok": 1327391,
       "inputs_sha256": "90dade452451b1de160c1f7388151846818592cbfae4d4d90a27d523d19dea2a",
@@ -420,6 +426,7 @@
     "lesson_evaluation": {
       "kind": "link14",
       "job": 1327394,
+      "receipts_sha256": "7d0c2d9f6294cf447cabb7372380eac6d3e38216e3b50fca17a595c5cbdf7004",
       "root": "night/relayDev14",
       "afterok": 1327391,
       "inputs_sha256": "14fecd1f73427ee6a6b03198b1ab7095e06cbadbe786ad200b5d489ded3d82a6",
