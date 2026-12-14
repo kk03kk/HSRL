@@ -12,6 +12,95 @@
     "monitor": true,
     "root": "artifacts/audits/37.2.2-direct-v2",
     "report": "docs/reports/37.2.2-direct-v2.md",
+    "history": {
+      "report": "docs/reports/37.2.2-direct-v2-history.md",
+      "reference": 45063,
+      "selection_seeds_sha256": "554c4d831b64d55c228d9c3c14aba7f3afa3068bd43efe8ca64aa3bd7f84d7fd",
+      "preparations": {
+        "hist15": 1329543,
+        "histEarly15": 1329562
+      },
+      "panels": {
+        "hist12005": {
+          "job": 1329575,
+          "frozen_sha256": "af48a59e1307d32cadb4dba517652003ecaab79a959f868a386853b08a543763"
+        },
+        "hist19045": {
+          "job": 1329576,
+          "frozen_sha256": "49a642f4580d2a951a805232d447f1bcea739c8bdaaa4c66bfc6f3406aa121f2"
+        },
+        "hist28107": {
+          "job": 1329577,
+          "frozen_sha256": "b6be56e40b4bf0bcba36f7f1d4216ca0dcd22176f6036f7efcfdee87cfdc6011"
+        },
+        "hist33516": {
+          "job": 1329578,
+          "frozen_sha256": "4b931b364e00c6be731598d1d010f26b6d5d319b32e0321383b61ddb4cbd7b28"
+        },
+        "hist34719": {
+          "job": 1329551,
+          "frozen_sha256": "53aca13b650cfcff2628d4762a9bd888924244d27706d444e082df87b4131cd0",
+          "receipts_sha256": "3218de89ac9378cd5426a57d1aa0a08d9ccc89c18a38ad7cf031f35dcfacd4e5"
+        },
+        "hist37015": {
+          "job": 1329552,
+          "frozen_sha256": "d327b3e309e1455551ed8de9a34b3c91e7e40be85c13d13efaf40959bfef8650",
+          "receipts_sha256": "17e9c37759602eb883435aeb79f823573b9f3d21a5587d859742a51aaf387600"
+        },
+        "hist40388": {
+          "job": 1329553,
+          "frozen_sha256": "b7a076e10a78d49bbb09a3fd3291aee2f156b09e95795741c35e3a93254bd621",
+          "receipts_sha256": "9c2a2ebc73403c6f2f5a17422bc2d673fdc7d459a8e0fe8754757827266a98a2"
+        },
+        "hist40909": {
+          "job": 1329554,
+          "frozen_sha256": "9657678c86c681728c54e9bb4e61fd03f46af4d61d85a64bf4059f15aa398694"
+        },
+        "hist41969": {
+          "job": 1329555,
+          "frozen_sha256": "4cbbb37fb2e2d4cc27afb13757bdd322f28d1721f00c7f42d4d8e689c739b700"
+        },
+        "hist46270": {
+          "job": 1329556,
+          "frozen_sha256": "5f4f7f1266603c7662eb6effa70bf9d8c43844873cceb927caead4512ad17374"
+        },
+        "histMean14": {
+          "job": 1329557,
+          "frozen_sha256": "151713d7aa08e8a85f25a0f664f83306f02cbdbc4e3eb43f1220d38f0308fb03"
+        }
+      },
+      "summaries": {
+        "boardFirst15": {
+          "job": 1329596,
+          "receipts_sha256": "3467e6c024788b8437ff5da2139d7f16dcbdafe6f6b5b12618178203e4224605"
+        },
+        "boardHistory15": {
+          "job": 1329584,
+          "afterok": [
+            1329575,
+            1329576,
+            1329577,
+            1329578,
+            1329551,
+            1329552,
+            1329553,
+            1329554,
+            1329555,
+            1329556,
+            1329557
+          ],
+          "frozen_sha256": "a17b86050b9e3a877ea6daa728b5915cf0018757911465a2c21bfeee8de4ec6a"
+        },
+        "boardStage15": {
+          "job": 1329586,
+          "afterok": [
+            1329584,
+            1327837
+          ],
+          "frozen_sha256": "af859946fb4368f17f9a6301ab555bb84dcd66fc92318ae4ab4546ed6bdff319"
+        }
+      }
+    },
     "source_commit": "5cd7bbc89252b39bef55bbd8c153efbc05a14a59",
     "patch_sha256": "3e3ea8592ab5dd4afa0e51a96f85c33703fd612f5034cc99893743a24b3c05b6",
     "engine": "6f6f0c7fbe9ea8aa",
