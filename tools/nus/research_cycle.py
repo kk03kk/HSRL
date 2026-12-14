@@ -218,6 +218,25 @@ def trace_probe(base, spec, policy):
     return dict(n=len(actions), changed=sum(a != b for a, b in zip(actions, baseline)))
 
 
+def check_lesson_review(base, spec, jobs, audit_id):
+    """A separate review may consume completed shards from a failed reducer."""
+    old = spec["recovered_from"]
+    require(old["afterok"] == audit_id and jobs.get(audit_id, {}).get("state") == "COMPLETED"
+            and jobs.get(old["job"], {}).get("state") == "FAILED", "lesson recovery jobs")
+    src, dest = base / old["root"], base / spec["root"]
+    require(digest(src / "frozen.sha256") == old["inputs_sha256"]
+            and digest(dest / "receipts.sha256") == spec["receipts_sha256"], "lesson recovery inputs")
+    receipts = (dest / "receipts.sha256").read_text().splitlines()
+    for i in range(8):
+        name = f"dev-{i}.json"
+        require((src / name).samefile(dest / name) and f"{digest(src / name)}  {name}" in receipts,
+                "lesson recovery shard")
+    require(f"{digest(dest / 'mismatch.json')}  mismatch.json" in receipts, "lesson mismatch receipt")
+    excluded = read(dest / "summary.json")["meta"]["excluded"]
+    require(len(excluded) <= 8 and {row[1] for row in read(dest / "mismatch.json")} <= set(excluded),
+            "lesson history exclusions")
+
+
 def lesson_report(report, spec, endpoint):
     meta = report["meta"]
     require(meta["policy"] == endpoint["policy_sha256"] and meta["candidate"] == endpoint["iteration"],
@@ -316,10 +335,12 @@ def server():
     if transfer:
         dependencies[transfer["job"]] = [transfer["afterok"]]
     lesson = cfg.get("lesson_evaluation")
+    recovered = (lesson or {}).get("recovered_from")
     if lesson:
-        require(audit and lesson["afterok"] == audit["job"], "lesson dependency")
+        require(audit and (recovered or lesson)["afterok"] == audit["job"], "lesson dependency")
         children.append(lesson["job"])
-        dependencies[lesson["job"]] = [audit["job"]]
+        if not recovered:
+            dependencies[lesson["job"]] = [audit["job"]]
     report = cfg.get("panel_audit")
     if report:
         eval_ids = {j["job"] for j in cfg["evaluations"]}
@@ -330,7 +351,8 @@ def server():
     held = cfg.get("held_by_user_request", [])
     ids = [train, *children, *held]
     require(len(ids) == len(set(ids)) and all(type(i) is int for i in ids), "job registry")
-    lines = run("sacct", "-XnP", "-j", ",".join(map(str, ids)),
+    query_ids = ids + ([recovered["job"]] if recovered else [])
+    lines = run("sacct", "-XnP", "-j", ",".join(map(str, query_ids)),
                 "-o", "JobIDRaw,State,ExitCode,ElapsedRaw").splitlines()
     jobs = {}
     for line in lines:
@@ -418,6 +440,8 @@ def server():
                 result["audited_decisions"] = checked["decisions"]
             if lesson and jobs.get(lesson["job"], {}).get("state") == "COMPLETED":
                 location = base / lesson["root"]
+                if recovered:
+                    check_lesson_review(base, lesson, jobs, audit["job"])
                 require(digest(location / "frozen.sha256") == lesson["inputs_sha256"], "lesson inputs")
                 receipts = (location / "receipts.sha256").read_text().splitlines()
                 for name in ("summary.json", "review.log"):

@@ -8,6 +8,56 @@
   "rules": "37.2.2-hsrl",
   "training_submitted": true,
   "active_cycle": "kit14",
+  "lift14": {
+    "report": "docs/reports/37.2.2-lift14.md",
+    "source_commit": "961de80948ad3fc68d8312c8ca01af23677add0a",
+    "root": "night/sLift14",
+    "parent_iteration": 45063,
+    "parent_checkpoint": "night/sKit14/training/latest.pt",
+    "parent_sha256": "d8ad4f6d8f3d969402cf5e3a665e2dc9c7599bdc7465d29a6fa7f90d01103537",
+    "next_game_seed": "3722587467011536128",
+    "temperature": 3,
+    "anchor_coefficient": 0.02,
+    "anchor_policy_sha256": "d29160ac0f2f78455c15383997f4ca38a5fd50186ecdba316c4aec78107e7789",
+    "bank": "Base",
+    "segment_seconds": 10800,
+    "automatic_promotion": false,
+    "engine": "4ee82485ab9ace9c",
+    "evaluation_engine": "a72d51eb99d22980",
+    "native_sha256": "595956ae93bbf80476bab0ded1fc594c0771b208722fd8cf43ebbfd4486e8727",
+    "inputs_manifest_sha256": "a9ae5a23420c46b25dc4faec3347574e0af041fe56bd1f387bcd634c25b418ff",
+    "curriculum": {
+      "version": "lift14",
+      "panel": "60c0c56b7aa3ccd1c2d2847c5b7bc7d385b812c32647453707e055fc0cb68e2c",
+      "bridge": "6cf8627963a197b9589b636bac4abd4220d0dd1ad3cf1f844baa7c7d2711e423"
+    },
+    "stage": {
+      "job": 1325991,
+      "root": "night/liftStage14b",
+      "frozen_sha256": "a97547d19f3f0a974b6b78426a8eb0eb93c232b189c1f89694612633e6560a26",
+      "receipts_sha256": "950e8a8d1ab23d23c4f22cb4f0b5b30fa20f4c19c7493cfdb27608749c4450ef"
+    },
+    "eval_preflight": {
+      "job": 1325988,
+      "root": "night/liftEval14",
+      "frozen_sha256": "123ce0c654aa99216b6e855f47dbba4f81e3a34f707d19b63c49f83f656be1fb",
+      "receipts_sha256": "4d9d52eefd34f0328649e57a4e9229d1e80bedb9018b1e09ddf00e56e6d19370",
+      "seeds_sha256": "aa02f0f7b23e8dadb4d1863392b47de59c0142cb4c53272a5bb3b576dde8f727"
+    },
+    "smoke": {
+      "job": 1326005,
+      "root": "night/lift14-smoke",
+      "gate": "night/liftGate14",
+      "frozen_sha256": "9bb2adcf60c92bbf09e0ecd3b439d2479fa72d1b791ffce117ead0da0e176e90",
+      "inputs_sha256": "5fc6a113aba26b33eba2bce496a09fb5ead6d209f0fcc088c952d790150f1fd2"
+    },
+    "verify": {
+      "job": 1326007,
+      "root": "night/liftVerify14",
+      "afterok": 1326005,
+      "frozen_sha256": "dffa410626e20361d6021dfbf2db3ce356a4d59e4fc2147851a2e2e497bc92d5"
+    }
+  },
   "lift14_preparation": {
     "report": "docs/reports/37.2.2-lift14.md",
     "scope": "train_source_prefixes_only",
@@ -31,12 +81,16 @@
     "pool": {
       "job": 1325910,
       "root": "night/liftPool14b",
+      "receipts_sha256": "e530e1c3890f6caaa064e0e7f02d220a29868ee9c1f581cc75023cca0576950e",
+      "train_origins": 2287,
+      "dev_origins": 722,
       "planned": 4032,
       "inputs_sha256": "0009b883b1b2cb3f4619ca2fba99f8f61e1689bf237fe8cdfe733e3131446c9b"
     },
     "bridge": {
       "job": 1325911,
       "afterok": 1325910,
+      "receipts_sha256": "6b435284cc6e8bf8b1a31dcf3a1d1fe3638fd0da2ae46e78721acfc15a1e6c43",
       "root": "night/liftBridge14b",
       "source_commit": "6147676904ca940d557003158ba854b6431872af",
       "inputs_sha256": "bd7eafba4ce4d4188b724f5ec9e6d8ba1ba55138659a43657f5829ead4c92a01"
@@ -69,6 +123,8 @@
     },
     "comparison": {
       "job": 1325903,
+      "receipts_sha256": "54ebf63d9490a861d58170d5a6d057932e62401be81a80bb46a98575c971aba4",
+      "disagreements": 535,
       "verified_pilot": 1325734,
       "root": "night/gap14b",
       "inputs_sha256": "a4b44f9d4c4f92dcc2451d34634cb06728ea72be50979ad4ad4c9a3151746cc1",
@@ -213,10 +269,16 @@
       "receipts_sha256": "eedfdb67bab85b4108ca1f8c56f1f1281de0278309c2b2d4c175e0c28edefe09"
     },
     "lesson_evaluation": {
-      "job": 1324945,
-      "root": "night/kitDev14",
-      "afterok": 1324933,
-      "inputs_sha256": "32ce955b302f98d17baf28a38b7b36f011e64d218c4408f43610be6cca93e3ba",
+      "job": 1326002,
+      "root": "night/kitReview14b",
+      "inputs_sha256": "7eb170eead8b286afe0676ccbac9f47f831323c1e853593f5f06beee31a615d5",
+      "receipts_sha256": "e6f43eea7d31eb57493f41452225b9640c0737f952a3c704957d53d8ad4c31fa",
+      "recovered_from": {
+        "job": 1324945,
+        "root": "night/kitDev14",
+        "afterok": 1324933,
+        "inputs_sha256": "32ce955b302f98d17baf28a38b7b36f011e64d218c4408f43610be6cca93e3ba"
+      },
       "origins": 358,
       "salts": 2,
       "bank_split": "train",
@@ -226,6 +288,22 @@
         "hand",
         "partial"
       ]
+    },
+    "verified_endpoint": {
+      "iteration": 45063,
+      "games": 251136,
+      "decisions": 56932491,
+      "next_game_seed": "3722587467011536128",
+      "checkpoint_sha256": "d8ad4f6d8f3d969402cf5e3a665e2dc9c7599bdc7465d29a6fa7f90d01103537",
+      "policy_sha256": "d29160ac0f2f78455c15383997f4ca38a5fd50186ecdba316c4aec78107e7789"
+    },
+    "decision": {
+      "training_parent": true,
+      "fresh_rank_gain_95": [0.111, 0.022, 0.200],
+      "fresh_wins": [480, 528],
+      "fresh_ever_six": [267, 172],
+      "fresh_six_wins": [62, 57],
+      "expand_kit": false
     }
   },
   "three14": {

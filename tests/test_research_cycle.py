@@ -5,8 +5,36 @@ import pytest
 
 from tools.nus.research_cycle import (
     anchor_weights, check_comps, check_mixed_starts, check_replacements, digest, inspect_iteration, panel, trace_probe,
-    check_actor_tiers, check_training_reward, lesson_report, route_report, transfer_report,
+    check_actor_tiers, check_training_reward, check_lesson_review, lesson_report, route_report, transfer_report,
 )
+
+
+def test_lesson_review_requires_original_shards_and_whole_origin_exclusion(tmp_path):
+    src, dest = tmp_path / "raw", tmp_path / "review"
+    src.mkdir()
+    dest.mkdir()
+    (src / "frozen.sha256").write_text("original")
+    receipts = []
+    for i in range(8):
+        shard = src / f"dev-{i}.json"
+        shard.write_text(str(i))
+        (dest / shard.name).hardlink_to(shard)
+        receipts.append(f"{digest(shard)}  {shard.name}")
+    mismatch = dest / "mismatch.json"
+    mismatch.write_text('[["ready", 42, 1]]')
+    receipts.append(f"{digest(mismatch)}  mismatch.json")
+    (dest / "receipts.sha256").write_text("\n".join(receipts))
+    jobs = {1: dict(state="COMPLETED"), 2: dict(state="FAILED")}
+    spec = dict(root="review", receipts_sha256=digest(dest / "receipts.sha256"),
+                recovered_from=dict(root="raw", job=2, afterok=1, inputs_sha256=digest(src / "frozen.sha256")))
+    (dest / "summary.json").write_text('{"meta":{"excluded":[42]}}')
+    check_lesson_review(tmp_path, spec, jobs, 1)
+    (dest / "summary.json").write_text('{"meta":{"excluded":[]}}')
+    with pytest.raises(ValueError, match="history exclusions"):
+        check_lesson_review(tmp_path, spec, jobs, 1)
+    (src / "dev-3.json").write_text("changed")
+    with pytest.raises(ValueError, match="recovery shard"):
+        check_lesson_review(tmp_path, spec, jobs, 1)
 
 
 def test_lesson_checks_origins_and_score_direction():
