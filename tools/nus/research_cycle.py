@@ -69,7 +69,7 @@ def check_mixed_starts(s, curriculum=None):
     require(len(forks) == len({f[0] for f in forks}) == len({f[1] for f in forks})
             == sum(high["ranks"]), "mixed origin count")
     expected_no_mech = len(forks)
-    if (curriculum or {}).get("version") == "lift14":
+    if (curriculum or {}).get("version") in ("lift14", "link14"):
         mask = lift_lobby_mask()
         # A retry may change the future salt, never the logical lobby.
         lobbies = [mask(f[0], 10) for f in forks]
@@ -247,30 +247,42 @@ def lesson_report(report, spec, endpoint):
     n = meta["origins"] * meta["salts"]
     require(n > 0, "empty lesson sample")
     result = {}
-    lift = spec.get("kind") == "lift14"
-    names = ["free", "paid"] if lift else ["normal", "ready", "hand", "partial"]
+    kind = spec.get("kind")
+    paired = kind in ("lift14", "link14")
+    label = "link" if kind == "link14" else "lift"
+    names = ["free", "paid"] if paired else ["normal", "ready", "hand", "partial"]
     require(spec.get("conditions", names) == names, "lesson conditions")
-    if lift:
-        require(meta["parent"] == spec["reference_sha256"] and len(excluded) <= 8, "lift parent or exclusions")
+    if paired:
+        require(meta["parent"] == spec["reference_sha256"] and len(excluded) <= 8,
+                f"{label} parent or exclusions")
     for name in names:
         group = report[name]
-        if lift:
+        if paired:
             require(group["n"] == meta["origins"] and
                     group["n"] == report[name + "_mech"]["n"] + report[name + "_other"]["n"],
-                    "lift lobby count")
+                    f"{label} lobby count")
         means = []
         for side in ("parent", "candidate"):
             ranks = group[side]["ranks"]
             require(len(ranks) == 8 and all(type(v) is int and v >= 0 for v in ranks)
                     and sum(ranks) == sum(group[side]["comp"].values()) == n, "lesson ranks")
             means.append(sum(i * v for i, v in enumerate(ranks, 1)) / n)
-            if lift:
+            if paired:
                 parts = [report[name + suffix] for suffix in ("_mech", "_other")]
                 require(all(sum(part[side]["ranks"]) == part["n"] * meta["salts"] for part in parts)
                         and ranks == [sum(v) for v in zip(*(p[side]["ranks"] for p in parts), strict=True)],
-                        "lift lobby ranks")
-        if lift and name == "paid":
+                        f"{label} lobby ranks")
+        if kind == "lift14" and name == "paid":
             require(group["up"]["means"] == [1, 1], "lift paid upgrade")
+        if kind == "link14":
+            # The paid prefix ends after buying. Never count that as a policy decision.
+            for metric in ("bought", "field", "end", "next_end"):
+                values = group[metric]["means"]
+                require(len(values) == 2 and all(0 <= v <= 1 for v in values), "link rate")
+            require(all(e <= f for e, f in zip(group["end"]["means"], group["field"]["means"])),
+                    "link field presence")
+            if name == "paid":
+                require(group["bought"]["means"] == [1, 1], "link paid purchase")
         gain = group["rank"]["gain"]
         require(len(gain) == 3 and gain[1] <= gain[0] <= gain[2]
                 and abs(means[0] - means[1] - gain[0]) < 0.000006, "lesson rank gain")
@@ -462,10 +474,11 @@ def server():
                 receipts = (location / "receipts.sha256").read_text().splitlines()
                 for name in ("summary.json", "review.log"):
                     require(f"{digest(location / name)}  {name}" in receipts, "lesson receipt")
-                if cfg.get("curriculum", {}).get("version") == "lift14":
-                    require(lesson.get("kind") == "lift14" and lesson["reference_sha256"] ==
-                            release["policy"]["sha256"], "lift reference")
-                marker = "LIFT_DEV_OK" if lesson.get("kind") == "lift14" else "KIT_DEV_OK"
+                version = cfg.get("curriculum", {}).get("version")
+                if version in ("lift14", "link14"):
+                    require(lesson.get("kind") == version and lesson["reference_sha256"] ==
+                            release["policy"]["sha256"], "lesson reference")
+                marker = {"lift14": "LIFT_DEV_OK", "link14": "LINK_DEV_OK"}.get(lesson.get("kind"), "KIT_DEV_OK")
                 require(marker in (location / "review.log").read_text().splitlines(), "lesson review")
                 result["lesson"] = lesson_report(read(location / "summary.json"), lesson, end)
             if transfer and jobs.get(transfer["job"], {}).get("state") == "COMPLETED":

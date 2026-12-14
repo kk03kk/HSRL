@@ -37,24 +37,37 @@ def test_lesson_review_requires_original_shards_and_whole_origin_exclusion(tmp_p
         check_lesson_review(tmp_path, spec, jobs, 1)
 
 
-def test_lift_lesson_checks_parent_splits_and_paid_start():
-    spec = dict(kind="lift14", conditions=["free", "paid"], origins=2, salts=2, reference_sha256="base")
+@pytest.mark.parametrize("kind", ["lift14", "link14"])
+def test_paired_lesson_checks_parent_splits_and_paid_start(kind):
+    spec = dict(kind=kind, conditions=["free", "paid"], origins=2, salts=2, reference_sha256="base")
     end = dict(iteration=6, policy_sha256="policy")
     report = dict(meta=dict(policy="policy", candidate=6, origins=2, excluded=[], salts=2, parent="base"))
     for name in spec["conditions"]:
         for suffix, n in (("", 2), ("_mech", 1), ("_other", 1)):
-            group = dict(n=n, up=dict(means=[1, 1]), rank=dict(gain=[0, 0, 0]))
+            group = dict(n=n, rank=dict(gain=[0, 0, 0]))
+            if kind == "link14":
+                group.update(bought=dict(means=[1, 1] if name == "paid" else [0, .25]),
+                             field=dict(means=[.5, .75]), end=dict(means=[.25, .5]), next_end=dict(means=[0, .5]))
+            else:
+                group["up"] = dict(means=[1, 1])
             for side in ("parent", "candidate"):
                 group[side] = dict(ranks=[n, n] + [0] * 6, comp={"x": 2 * n})
             report[name + suffix] = group
     assert lesson_report(report, spec, end)["paid"] == [0, 0, 0]
-    with pytest.raises(ValueError, match="lift parent"):
+    with pytest.raises(ValueError, match="parent or exclusions"):
         lesson_report(report, dict(spec, reference_sha256="other"), end)
-    report["paid"]["up"]["means"][1] = .5
-    with pytest.raises(ValueError, match="paid upgrade"):
+    if kind == "link14":
+        report["free"]["end"]["means"][0] = 1
+        with pytest.raises(ValueError, match="link field presence"):
+            lesson_report(report, spec, end)
+        report["free"]["end"]["means"][0] = .25
+        report["paid"]["bought"]["means"][1] = .5
+    else:
+        report["paid"]["up"]["means"][1] = .5
+    with pytest.raises(ValueError, match="paid purchase" if kind == "link14" else "paid upgrade"):
         lesson_report(report, spec, end)
     report["free_mech"]["candidate"]["ranks"] = [0, 2] + [0] * 6
-    with pytest.raises(ValueError, match="lift lobby ranks"):
+    with pytest.raises(ValueError, match="lobby ranks"):
         lesson_report(report, spec, end)
 
 
@@ -150,13 +163,14 @@ def test_actor_tiers_use_current_tier_and_all_decisions():
             check_actor_tiers(dict(sample, actor_tiers={**t, **change}), curriculum)
 
 
-def test_lift_mixed_origins_rebuild_both_lobbies_and_reject_prior_course_drift():
+@pytest.mark.parametrize("version", ["lift14", "link14"])
+def test_mixed_origins_rebuild_both_lobbies_and_reject_prior_course_drift(version):
     high = dict(no_mech=1, ranks=[1, 1]+[0]*6, discarded_prefix=42, decisions=7)
     normal = dict(ranks=[0]*7+[1], discarded_prefix=0, decisions=15)
     forks = [[16, 2640, 16, 22, 3, 1], [18, 762, 26, 20, 4, 2]]
     seven = dict(starts=dict(high=high, normal=normal), forks=forks)
     sample = dict(fields=dict(seven=seven), decisions=22, terminal_events=3, seed_range=[16, 19])
-    course = dict(version="lift14")
+    course = dict(version=version)
     assert check_mixed_starts(sample, course) == dict(forks=2, decisions=7, discarded=42)
     with pytest.raises(ValueError, match="mixed origin"):
         check_mixed_starts(sample, dict(version="kit14"))

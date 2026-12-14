@@ -70,6 +70,9 @@
       "job": 1326360,
       "root": "night/linkPool14",
       "inputs_sha256": "c3c66e0b3af1b3c3fd8f8805e400e6b3a2346d5039316f128e8d9133b815d421",
+      "receipts_sha256": "726b1db818cbf939c2f0086233a1f6820db3143d15e43d9b42bb3a7e282ea334",
+      "train_origins": 3462,
+      "dev_origins": 1161,
       "planned": 12096,
       "temperature": 3
     },
@@ -83,9 +86,34 @@
       "job": 1326385,
       "root": "night/linkPay14",
       "inputs_sha256": "5adf035fb0b63122e0ad311182a19e1d57f6f0d0a5dc399556ded15ddc1edd41",
+      "receipts_sha256": "7aa9a36c05b3f9e819d6e9def26bc0ee694b59a96e4c2aa935c455247955ac61",
+      "origins": 2048,
+      "excluded": 0,
       "afterok": 1326360,
       "planned": 2048,
       "salts": 2
+    },
+    "retention_pilot": {
+      "job": 1326521,
+      "root": "night/linkKeepTest14bb",
+      "source_commit": "36fbcf5dba0dde6f52836a4b53beba235a8c6a54",
+      "inputs_sha256": "e9aa9c77cd99f7a1a0bae0cec7cc89314bdc1e186b173598fa85ca3a04f401e6",
+      "receipts_sha256": "d1a201b96ed518d1d3e7201a9377422cf40634dff2191f1e51de9b47cb2f8942"
+    },
+    "retention": {
+      "job": 1326522,
+      "root": "night/linkKeep14",
+      "source_commit": "36fbcf5dba0dde6f52836a4b53beba235a8c6a54",
+      "inputs_sha256": "9f9bb6c0aa111e40d631f8371b2a6468ae8b1a3733605d5b91cf05095ac506a7",
+      "planned_multiplier_origins": 1449,
+      "salts": 2
+    },
+    "bridge_check": {
+      "job": 1326518,
+      "root": "night/linkBridge14",
+      "source_commit": "36fbcf5dba0dde6f52836a4b53beba235a8c6a54",
+      "inputs_sha256": "640107d6460a13bd3e2bb5c6f20f9ae0cb43f848fbde744f1e6301e7e1b71887",
+      "bridge_sha256": "1748f1019470ab786944becff9442e961ce2da4b4204841cc392d9f898e8309c"
     }
   },
   "lift14": {
