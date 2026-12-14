@@ -105,6 +105,9 @@
       "root": "night/linkKeep14",
       "source_commit": "36fbcf5dba0dde6f52836a4b53beba235a8c6a54",
       "inputs_sha256": "9f9bb6c0aa111e40d631f8371b2a6468ae8b1a3733605d5b91cf05095ac506a7",
+      "receipts_sha256": "55a53ae99ccd43025234dcb4a4bd64c01cf0160615291529e512c9d18738bc29",
+      "multiplier_origins": 1449,
+      "excluded": 0,
       "planned_multiplier_origins": 1449,
       "salts": 2
     },
@@ -113,7 +116,25 @@
       "root": "night/linkBridge14",
       "source_commit": "36fbcf5dba0dde6f52836a4b53beba235a8c6a54",
       "inputs_sha256": "640107d6460a13bd3e2bb5c6f20f9ae0cb43f848fbde744f1e6301e7e1b71887",
+      "receipts_sha256": "5ce24c2662385126d4e5b6e8b4fd90980ac48d12174a8ad6ce7a2859802b877b",
+      "panel_sha256": "ccebcd93a6d2a549d000a2028eec9cd48de17519e9f9f420e8f2255d4d5bae04",
       "bridge_sha256": "1748f1019470ab786944becff9442e961ce2da4b4204841cc392d9f898e8309c"
+    },
+    "lesson_pilot": {
+      "job": 1326583,
+      "root": "night/relayPilot14",
+      "source_commit": "6cf0c8a930dad372a0e8e11f8e3dbf50e0b76953",
+      "inputs_sha256": "7bccc3f00d4478151fc06962eae3b3febfc72ed9bb72840468c7b52a46d82630",
+      "receipts_sha256": "879fbdbf63daa8696645acb72de82f63bd79766a3cace3de7305492400f6527e",
+      "origins": 32,
+      "salts": 2
+    },
+    "template_check": {
+      "job": 1326591,
+      "root": "night/relayPlan14b",
+      "source_commit": "6cf0c8a930dad372a0e8e11f8e3dbf50e0b76953",
+      "inputs_sha256": "a1a17e73afa77075d931aa9450117810869d371df024b7ab498805e2d2cd2624",
+      "receipts_sha256": "3a3dbf496c5e6942b0bd76f99f627cea0205b633803d7af914c3c5494be7a425"
     }
   },
   "lift14": {
