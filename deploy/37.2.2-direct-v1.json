@@ -8,6 +8,32 @@
   "rules": "37.2.2-hsrl",
   "training_submitted": true,
   "active_cycle": "kit14",
+  "gap14": {
+    "report": "docs/reports/37.2.2-gap14.md",
+    "scope": "train_only_fork_diagnostic",
+    "source_commit": "5432185850d5adfddddd2da314bfdd93fcc2a94c",
+    "engine": "a72d51eb99d22980",
+    "parent_iteration": 44082,
+    "proposal_iteration": 41969,
+    "bank": "Base",
+    "size": 10,
+    "opponents": 7,
+    "pilot": {
+      "job": 1325734,
+      "root": "night/gapPilot14",
+      "inputs_sha256": "da9afb36730db382b9dc381f556af3a1b22c20dd084441dfffc70021309b76c6",
+      "planned": 256
+    },
+    "comparison": {
+      "job": 1325745,
+      "afterok": 1325734,
+      "root": "night/gap14",
+      "inputs_sha256": "a4b44f9d4c4f92dcc2451d34634cb06728ea72be50979ad4ad4c9a3151746cc1",
+      "planned": 3024,
+      "futures": 4,
+      "selection_futures": 2
+    }
+  },
   "kit14": {
     "report": "docs/reports/37.2.2-kit14.md",
     "engine": "4ee82485ab9ace9c",
