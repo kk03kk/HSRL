@@ -8,6 +8,102 @@
   "rules": "37.2.2-hsrl",
   "training_submitted": true,
   "active_cycle": "crown14",
+  "kit14": {
+    "report": "docs/reports/37.2.2-kit14.md",
+    "engine": "4ee82485ab9ace9c",
+    "native_sha256": "595956ae93bbf80476bab0ded1fc594c0771b208722fd8cf43ebbfd4486e8727",
+    "evaluation_engine": "a72d51eb99d22980",
+    "root": "night/sKit14",
+    "parent_iteration": 44082,
+    "temperature": 3,
+    "anchor_coefficient": 0.02,
+    "anchor_policy_sha256": "a325a2eb5d1af17f5bf4969c5deb7e3204221341a611e8342a4f1d5469865790",
+    "parent_checkpoint": "night/s2/training/latest.pt",
+    "parent_sha256": "2748f7cdb6e80404c236839853ee0464a0d9cf28c9e3d4f89fab071db2491fd5",
+    "next_game_seed": "3722587467011284992",
+    "bank": "Base",
+    "segment_seconds": 10800,
+    "automatic_promotion": false,
+    "build": {
+      "job": 1324767,
+      "root": "night/kitBuild14",
+      "frozen_sha256": "9d0d511b7bfb4140fb489bd086dcd33911ee7b5fbf70ae5f3b4875c78ad47eee",
+      "receipts_sha256": "c035f32c0de5445373c2f4091a8de5410e1ca2a7a08cff2a538777444657015f"
+    },
+    "pool": {
+      "job": 1324789,
+      "root": "night/kitPool14b",
+      "frozen_sha256": "910042b4b0e324188bc969c5e6318d6ea17e68eb96606685ad3a81bf69d9cc27",
+      "receipts_sha256": "d83f2b1341cca6a5863598c1af5ae9858ac1e3ec4ed2a5ecf01933a33eea8c73",
+      "train_origins": 900,
+      "dev_origins": 358,
+      "variants_per_origin": 3
+    },
+    "bridge": {
+      "job": 1324804,
+      "root": "night/kitBridge14",
+      "frozen_sha256": "3e4a9fa63ab5de6e36e06f3332e01d68d753aa3caa193fe031585c5c5303fc63"
+    },
+    "eval_preflight": {
+      "job": 1324812,
+      "root": "night/kitEval14",
+      "frozen_sha256": "c89cd73e2b760921cc13fd57b5831e59559d54fe542110898f9065b1cbd70241",
+      "receipts_sha256": "62d4e1b84ff12751b0424fc0996825b4e4e350bc5e6e12088d1e6f83db0c457b",
+      "seeds_sha256": "833bf0f28417a645fa4edb9817884a64c3d3c66f1b73362b011979bcdc0b0f62"
+    },
+    "stage": {
+      "job": 1324822,
+      "root": "night/kitStage14",
+      "frozen_sha256": "fcfd0afbd030e979f090bdc15d7b79b7d2418a4f3d8521ecbec00b52465b1232",
+      "afterok": 1324804
+    },
+    "smoke": {
+      "job": 1324824,
+      "root": "night/kit14-smoke",
+      "frozen_sha256": "d1a1b5dec32c2dc35157f718719f645fd3324d11fa5b0675a4ac06b159887b3b",
+      "gate": "night/kitGate14",
+      "afterok": [
+        1324822,
+        1324812
+      ]
+    },
+    "verify": {
+      "job": 1324828,
+      "root": "night/kitVerify14",
+      "frozen_sha256": "c1521a4625369830c4bdf18ecf36702f7ec9608c0dd39ab11ec220077d3a38b7",
+      "afterok": 1324824
+    }
+  },
+  "three14": {
+    "report": "docs/reports/37.2.2-three14.md",
+    "engine": "a72d51eb99d22980",
+    "stage": {
+      "job": 1324751,
+      "root": "night/threeStage14",
+      "frozen_sha256": "0b4d153b01e4859c43642d2defdb74468e337e374c143e4e7553c18c94e48362",
+      "receipts_sha256": "a1f0f03fcf7d7be04d6751b29f314cd69e076b60a637e8a5be66d1d0b2a4870f"
+    },
+    "panel": {
+      "job": 1324753,
+      "root": "night/threePanel14",
+      "frozen_sha256": "03976469cbd690aaf5fc7a65cfca88ae6d2f6f90387485b35bd521025e8ef514",
+      "seeds_sha256": "7b013c1761af5f2fb129e6dbb606aa0c263458a873fcd37ebd3a189075f7a52d",
+      "n": 9000,
+      "primary": "ab",
+      "bank_split": "holdout"
+    },
+    "models": [
+      "41969",
+      "Mean14",
+      "45071"
+    ],
+    "policy_sha256": [
+      "4b38bc7e349c6b7b28c415b35c1e0a3a5e1cb33414c3b26e445c3e812236e905",
+      "3f0844cb2a2dcc78ec9c6ff71da811d44d868d247ad44f8f2b49c8dc394edca9",
+      "e8fb2bd512799771c458eddfebce1de373e1df62f1658b470d7e9f4153595fa9"
+    ],
+    "automatic_promotion": false
+  },
   "mean14": {
     "report": "docs/reports/37.2.2-mean14.md",
     "engine": "a72d51eb99d22980",
@@ -178,7 +274,8 @@
       "job": 1324080,
       "afterok": 1324077,
       "root": "night/crownAudit14",
-      "inputs_sha256": "4f8a8906e8c5e40ea849f31d63e85b2a3753e97e47a001d763c574914b082fcb"
+      "inputs_sha256": "4f8a8906e8c5e40ea849f31d63e85b2a3753e97e47a001d763c574914b082fcb",
+      "receipts_sha256": "44ea49f8e8b75b1a3b29942baeda5313605bd3b889ab278d461bb5f4dc74fc58"
     },
     "transfer": {
       "job": 1324081,
@@ -186,7 +283,8 @@
       "root": "night/crownTransfer14",
       "origins": 654,
       "salts": 2,
-      "inputs_sha256": "f37b953510df1a9cb59047935769984c765c1122a9db013d9480e65a1a9e0722"
+      "inputs_sha256": "f37b953510df1a9cb59047935769984c765c1122a9db013d9480e65a1a9e0722",
+      "receipts_sha256": "91ae932cf983232287e48fc055be80e47fd1cd7e113c164dc1749ac025fd9d8f"
     },
     "panel_audit": {
       "job": 1324082,
@@ -200,8 +298,18 @@
       "panels": {
         "固定": 1324078,
         "新种子": 1324079
-      }
-    }
+      },
+      "receipts_sha256": "2ce56d7cd9700df1249325bb3743754f6a4dfe57cab4c8c947db92ff7d4626bb"
+    },
+    "verified_endpoint": {
+      "iteration": 45071,
+      "checkpoint_sha256": "2d3f284d817bb6d25171c0acaea6e08169d5b8e68105df00a8be21b902a061c9",
+      "policy_sha256": "e8fb2bd512799771c458eddfebce1de373e1df62f1658b470d7e9f4153595fa9",
+      "next_game_seed": "3722587467011538176",
+      "games": 253184,
+      "decisions": 57588181
+    },
+    "decision": "no_promotion"
   },
   "focus14": {
     "engine": "a72d51eb99d22980",
