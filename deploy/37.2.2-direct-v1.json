@@ -27,11 +27,34 @@
     "evaluation": {
       "job": 1324213,
       "root": "night/meanPanel14",
+      "receipts_sha256": "ecc6ab0bc671717bda7115a1aebb1a2c111029dedaeee0e0b786604dafc46a50",
+      "pairs": 9000,
+      "replacements": 5,
+      "rank_gain_95": [0.09522, 0.04633, 0.14411],
+      "ranks": [1534, 1770, 1789, 1348, 1018, 718, 526, 297],
+      "decision": "retain_inference_candidate",
       "frozen_sha256": "6c0d8a8ec58a5813339b19561d73d739118c98b954d44d410e3c7b8ad4517b3e",
       "n": 9000,
       "bank_split": "holdout",
       "seeds": "night/meanStage14/seeds.json",
       "seeds_sha256": "19db177aa0bfcbff467318be6c602f597b9f78783cb619ee67e3f16179a90b1f"
+    },
+    "examples": {
+      "job": 1324346,
+      "root": "night/meanExamples14",
+      "frozen_sha256": "6696b4369d1bd343b7d694e1bd613f8773720b5a7cfd2dc3d46a25b201c4b067",
+      "receipts_sha256": "e358ce558308a54c022948239912512ca5ff49a33ccfd60a0878353a2b161bf9"
+    },
+    "transfer": {
+      "job": 1324344,
+      "root": "night/meanTransfer14",
+      "receipts_sha256": "f3575ed85045cac175c473b6c896002f81d6ff5ae821186bb5fad6ef6783098e",
+      "pairs": 1308,
+      "high_rank_gain_95": [-0.06318, -0.13947, 0.01312],
+      "high_win_delta_95": [-0.02347, -0.04431, -0.00262],
+      "frozen_sha256": "56da3cd4ccd8149256f809462618799eab4b43b8d97f1481f73dbcea600e6a91",
+      "origins": 654,
+      "salts": 2
     }
   },
   "crown14": {
