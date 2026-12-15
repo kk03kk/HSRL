@@ -451,7 +451,14 @@ def check_chain(spec, live):
             cfg = dict(parent_iteration=prev["iteration"], next_game_seed=resume["next_game_seed"],
                        anchor_coefficient=.02, anchor_policy_sha256=prev["policy_sha256"], temperature=3)
             cfg["entropy_coefficient"] = job.get("entropy_coefficient", .003)
-            weights = anchor_weights(cfg, release, read(work / "recipe.json"))
+            recipe = read(work / "recipe.json")
+            weights = anchor_weights(cfg, release, recipe)
+            objective = recipe.get("entropy_objective", "action")
+            require(objective == job.get("entropy_objective", "action"), name + " entropy objective")
+            if objective != "action":
+                require(objective == "play-group-v1" and
+                        digest(work / "ppo_microbatch_graph.py") == job.get("graph_sha256"),
+                        name + " grouped loss implementation")
             first = work / "training" / f"iteration-{prev['iteration']+1}.json"
             if not first.exists() and queue and int(elapsed) < 360:
                 continue
