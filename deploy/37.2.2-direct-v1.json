@@ -995,6 +995,21 @@
           "receipts_sha256": "5a3999911fa2e8efba2adc6cc95674ecc62ea7f91c624edfdd0bee176ba081a2"
         }
       }
+    },
+    "apple_timing_review": {
+      "report": "docs/reports/37.2.2-apple15.md",
+      "diagnostic_holdout_only": true,
+      "source_commit": "60e02bb982f5a574bf8cdd2f3f451ffe03dc0236",
+      "applePolicy15b": {
+        "job": 1338008,
+        "frozen_sha256": "091fa7a769b4dca73ef97f9291da4418b6e74cf5d6e5a056b6a029765bd78336",
+        "receipts_sha256": "919a19009676c4d56ce04e19e9bdec0d1593dedebe11ae3cbe347810a8840b19"
+      },
+      "appleTiming15b": {
+        "job": 1338066,
+        "frozen_sha256": "40ca11a5ec810900c5bdf24f9a813624248882823866f16946d87c30e6d2de43",
+        "receipts_sha256": "40d082581a343bea656eadf34c6e079b9c8c25a721bbee1f7ce3a671645b9d05"
+      }
     }
   },
   "relay14": {
