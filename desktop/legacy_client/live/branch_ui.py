@@ -52,20 +52,44 @@ def regions(image,count=2,*,include_disabled=False):
     return frames
 
 
-def translated_row(mask,hits):
-    """Locate one rigidly translated pair from four independent long green rails."""
+def row_rails(mask,y):
     height,width=mask.shape
-    y=hits[0][1]
     support=np.mean(mask[round((y-.10)*height):round((y+.15)*height)]>0,axis=0)
     columns=np.flatnonzero(support>.83)
     groups=np.split(columns,np.flatnonzero(np.diff(columns)>3)+1)
-    rails=[float(g.mean()/width) for g in groups if .003<=len(g)/width<=.035]
+    return [float(g.mean()/width) for g in groups if .003<=len(g)/width<=.035]
+
+
+def translated_row(mask,hits):
+    """Locate one rigidly translated pair from four independent long green rails."""
+    y=hits[0][1]
+    rails=row_rails(mask,y)
     if len(rails)!=4:return []
     a,b,c,d=rails
     if not (.06<a<b<c<d<.94 and .135<b-a<.21 and .135<d-c<.21
             and abs((b-a)-(d-c))<.025 and c-b>.045):return []
     offsets=[(a+b)/2-hits[0][0],(c+d)/2-hits[1][0]]
     if abs(offsets[0]-offsets[1])>.025 or max(map(abs,offsets))>.20:return []
+    return [(a,y-.10,b-a,.25),(c,y-.10,d-c,.25)]
+
+
+def compact_left_row(mask,y):
+    """A second layout has both cards on the left, with a smaller pitch."""
+    height,width=mask.shape
+    rails=row_rails(mask,y)
+    if len(rails)!=4:return []
+    a,b,c,d=rails
+    if not (.04<a<b<c<d<.49 and .025<c-b<.065 and abs((b-a)-(d-c))<.015):return []
+    # Measure width relative to viewport height. Both card tops must span
+    # the same scan lines, so the outlines of minions alone cannot qualify.
+    bars=[]
+    for x,end in ((a,b),(c,d)):
+        w=end-x
+        if not .235<w*width/height<.285:return []
+        strip=mask[round((y-.16)*height):round((y-.11)*height),
+                   round((x+.12*w)*width):round((end-.12*w)*width)]
+        bars.append(np.mean(strip>0,axis=1)>.68)
+    if np.count_nonzero(bars[0]&bars[1])<max(3,round(.006*height)):return []
     return [(a,y-.10,b-a,.25),(c,y-.10,d-c,.25)]
 
 
@@ -99,13 +123,24 @@ def inspect(image,profile,data,pending):
         if boxes:
             evidence='measured_four_rail_branch_row'
         else:
-            proof=paired_rails(mask,hits,width,height,scale)
-            if not proof['visible'] or not aligned(proof['boxes']):return dict(visible=False,boxes=[])
-            boxes=proof['boxes'];evidence='paired_straight_branch_rails_at_pinned_hits'
+            interaction=data.get('interaction') or {}
+            pinned=(interaction.get('mode')=='branch' and interaction.get('authority')=='pinned_server_subOptions'
+                    and interaction.get('source_entity')==b.source
+                    and [c['entity_id'] for c in data.get('choices',[])]==ids)
+            if pinned or (not data.get('choices') and not interaction):
+                boxes=compact_left_row(mask,hits[0][1])
+            if boxes:
+                evidence='compact_left_branch_row'
+            else:
+                proof=paired_rails(mask,hits,width,height,scale)
+                if not proof['visible'] or not aligned(proof['boxes']):return dict(visible=False,boxes=[])
+                boxes=proof['boxes'];evidence='paired_straight_branch_rails_at_pinned_hits'
     # Two unrelated outer edges of a three-card discovery can straddle
     # both provisional hits. Require the actual two-card pitch as well.
     pitch=boxes[1][0]+boxes[1][2]/2-boxes[0][0]-boxes[0][2]/2
-    if abs(pitch-(hits[1][0]-hits[0][0]))>.045:return dict(visible=False,boxes=[])
+    if evidence=='compact_left_branch_row':
+        if not .28<pitch*width/height<.38:return dict(visible=False,boxes=[])
+    elif abs(pitch-(hits[1][0]-hits[0][0]))>.045:return dict(visible=False,boxes=[])
     # The frame locates the two actual cards. Highlight colours depend on
     # the option art and current hover, including on legal targeted branches.
     # Availability comes from the same root's server SubOptions, rechecked by

@@ -208,6 +208,54 @@ def test_branch_rigid_translation_needs_exactly_four_rails():
     assert not translated_row(mask, hits)
 
 
+def test_compact_left_branch_needs_two_complete_matching_frames():
+    import numpy as np
+    from legacy_client.live.branch_ui import compact_left_row, translated_row
+    mask = np.zeros((625, 1000), dtype=np.uint8)
+    hits = [(.357, .4375), (.639, .4375)]
+    for x in (71, 232, 274, 435):
+        mask[190:380, x-5:x+6] = 255
+    mask[190:200, 71:232] = 255
+    assert not compact_left_row(mask, hits[0][1])
+    mask[190:200, 274:435] = 255
+    assert not translated_row(mask, hits)
+    boxes = compact_left_row(mask, hits[0][1])
+    assert [x+w/2 for x,y,w,h in boxes] == pytest.approx([.1515, .3545])
+    assert not compact_left_row(np.roll(mask, 255, axis=1), hits[0][1])
+    mask[190:380, 530:541] = 255
+    assert not compact_left_row(mask, hits[0][1])
+    mask[:, 530:541] = mask[:, 430:441] = 0
+    assert not compact_left_row(mask, hits[0][1])
+
+
+def test_compact_left_branch_recheck_preserves_actual_entities_and_hits():
+    pytest.importorskip("cv2")
+    from PIL import Image, ImageDraw
+    from legacy_client.live import branch_ui, practical
+    profile = json.loads((ROOT / "desktop/legacy_client/258741.json").read_bytes())
+    image = Image.new("RGB", (1000, 625))
+    draw = ImageDraw.Draw(image)
+    for x in [71, 274]:
+        draw.rectangle((x-5, 190, x+166, 380), outline="lime", width=11)
+    cards = [dict(entity_id=i, card_id="option") for i in (21, 22)]
+    source = dict(entity_id=20, card_id="BG32_237", card_type="MINION", controller=1)
+    data = dict(game_id="g", turn=11, hand=[source], board=[], shop=[], controls=[],
+                choices=[], branches=cards, phase="recruit")
+    binding = SimpleNamespace(source=20, branches=[(21, 0, "NONE", ()), (22, 1, "NONE", ())])
+    pending = (SimpleNamespace(binding=binding, game_id="g"), dict(client=data), 0)
+    proof = branch_ui.inspect(image, profile, data, pending)
+    assert proof["visible"] and proof["entities"] == [21, 22]
+    interaction = dict(mode="branch", source_entity=20, authority="pinned_server_subOptions")
+    pinned = dict(data, choices=cards, interaction=interaction)
+    assert branch_ui.inspect(image, profile, pinned, pending) == proof
+    points, _ = practical.PracticalGeometry(profile).locations(
+        dict(client=pinned, view=dict(pending=3), visual=dict(branch_ui=proof)))
+    assert [points[f"entity:{i}"][0] for i in (21, 22)] == pytest.approx([.1515, .3545])
+    for changed in (dict(pinned, choices=cards[::-1]), dict(pinned, turn=12),
+                    dict(pinned, interaction=dict(mode="choice"))):
+        assert not branch_ui.inspect(image, profile, changed, pending).get("visible")
+
+
 def test_trinket_recheck_rejects_changed_panel_and_confirm(monkeypatch):
     from legacy_client.live import frame_gate, choice_ui, practical
     from legacy_client.live.contracts import Blocked
