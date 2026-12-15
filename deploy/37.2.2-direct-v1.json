@@ -942,7 +942,11 @@
         "afterok": [],
         "key": "smoke",
         "parent": "artifacts/audits/37.2.2-direct-v2/segment7b",
-        "entropy_coefficient": 0.001
+        "entropy_coefficient": 0.001,
+        "first_rollout_sha256": "6aecc256d6b9fa8a6955b55dc71ec78f6d699bdd38ec99c93409bd1ecde2f753",
+        "start_manifest_sha256": "a91221ca9834f6df35c6618aae0325105e43982751828e6c3ca242243bd44701",
+        "continuation_manifest_sha256": "0ca897a1602416df59e185b9b73ba958554b838fe817ceae8028871fad307ffb",
+        "verified_manifest_sha256": "e00c4e082f821f277173fb68dc34384332d5245c198ad0d10b5a5a963fd6a6b2"
       },
       "n16a": {
         "job": 1339254,
@@ -953,7 +957,10 @@
         "key": "train",
         "parent": "artifacts/audits/37.2.2-direct-v2/segment7b",
         "entropy_coefficient": 0.001,
-        "verified_smoke": "smokeN16"
+        "verified_smoke": "smokeN16",
+        "first_rollout_sha256": "6aecc256d6b9fa8a6955b55dc71ec78f6d699bdd38ec99c93409bd1ecde2f753",
+        "start_manifest_sha256": "a91221ca9834f6df35c6618aae0325105e43982751828e6c3ca242243bd44701",
+        "continuation_manifest_sha256": "e77b708c57e1773b824f1d4ffb5ddfb6fcbe23f6bd57296f0ef86f3c10791141"
       },
       "n16b": {
         "job": 1339255,
