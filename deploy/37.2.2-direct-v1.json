@@ -418,7 +418,8 @@
         "afterok": [
           1333467
         ],
-        "parent": "artifacts/audits/37.2.2-direct-v2/segment5"
+        "parent": "artifacts/audits/37.2.2-direct-v2/segment5",
+        "verified_manifest_sha256": "47ab4410bd205293cbb310f47ddb18a1813b003d3f56af4171527cf68db6af29"
       },
       "watch5": {
         "job": 1333469,
@@ -456,7 +457,8 @@
         ],
         "bank_sha256": "47762f57eec1e7ed59276be3581ec08d2119fddda3e583204bf4e2336ca28620",
         "target": "artifacts/audits/37.2.2-direct-v2/segment6",
-        "reference": "artifacts/audits/37.2.2-direct-v2/segment4"
+        "reference": "artifacts/audits/37.2.2-direct-v2/segment4",
+        "receipts_sha256": "1e361cd1032ecb2787f76ae871291fd19dbb8ec96b7c8dd2981643af25dd68b4"
       },
       "base6": {
         "job": 1333472,
@@ -468,7 +470,8 @@
         ],
         "bank_sha256": "e918403fe843a31c9976347f999f8460cb7123469098ada25cbf853e10df0707",
         "target": "artifacts/audits/37.2.2-direct-v2/segment6",
-        "reference": "artifacts/audits/37.2.2-direct-v2/segment4"
+        "reference": "artifacts/audits/37.2.2-direct-v2/segment4",
+        "receipts_sha256": "379c9c921437720bad4c1cc8acd40624c1d35473f3eed4c98030dcc807f4fc83"
       },
       "fresh6": {
         "job": 1333473,
@@ -480,7 +483,8 @@
         ],
         "bank_sha256": "47762f57eec1e7ed59276be3581ec08d2119fddda3e583204bf4e2336ca28620",
         "target": "artifacts/audits/37.2.2-direct-v2/segment6",
-        "reference": "artifacts/audits/37.2.2-direct-v2/segment4"
+        "reference": "artifacts/audits/37.2.2-direct-v2/segment4",
+        "receipts_sha256": "808fbfc2b1766b1956a7dc69918d849e6092abacd9125f94e4c684ce63cf695a"
       },
       "old6": {
         "job": 1333474,
@@ -492,7 +496,17 @@
         ],
         "bank_sha256": "e918403fe843a31c9976347f999f8460cb7123469098ada25cbf853e10df0707",
         "target": "artifacts/audits/37.2.2-direct-v2/segment6",
-        "reference": "artifacts/audits/37.2.2-direct-v2/segment4"
+        "reference": "artifacts/audits/37.2.2-direct-v2/segment4",
+        "receipts_sha256": "7572651fae1208b3b273c5d5b9db30dd0246e5140b27bb71aeeba7b361cd58a3"
+      },
+      "smoke7": {
+        "job": 1335950,
+        "frozen_sha256": "c2653a5cd2904a6cf69fdab7791a7701c523c40f29a89c5ce6f46cef7d8edfdc",
+        "key": "smoke",
+        "afterok": [
+          1335949
+        ],
+        "parent": "artifacts/audits/37.2.2-direct-v2/segment6"
       }
     },
     "preparation": {
@@ -628,6 +642,45 @@
         "job": 1333457,
         "frozen_sha256": "ad70fdc18a198cb64b1ee5d0918603bc4058a3580189b939761d8b76610e22e8",
         "receipts_sha256": "bc9e29b8755383fb1d00256b4b0dae4dffcf588b6e1bd4679be62f7b7c396f92"
+      }
+    },
+    "stage6_review": {
+      "report": "docs/reports/37.2.2-direct-v2-s6.md",
+      "reference": 48692,
+      "candidate": 50499,
+      "policy_sha256": "b7f4be1f1c020e67e7895b70cdebc679aa2281340831acb5982225de9b6c3780",
+      "checkpoint_sha256": "ade6e869e697bbf0f2149cdc6bb7e708743b98dc6d90771c71b78bc4f03a4709",
+      "next_game_seed": 3722587467012927744,
+      "promotion": false,
+      "review6": {
+        "job": 1335953,
+        "frozen_sha256": "94e37bb987b0d918a93f0b7b9d45f30befbec58c5417c78d913803ca99efe6c6",
+        "receipts_sha256": "2ee28a49e7ee24db82c3fbf7bd38be36b72a251f4b53548dd11f2cc956791994"
+      },
+      "prep7": {
+        "job": 1335949,
+        "frozen_sha256": "6abed81588d008267b5f186885719c73eb95133a7b2da4d25461dcf09658e49f",
+        "receipts_sha256": "692518362ecb6e9f1a37acc2510c6ec227d26c4ec84e6d90bde816f08f812f84"
+      },
+      "priorBuyFull": {
+        "job": 1336012,
+        "frozen_sha256": "9476daef0756377704293b822b489ed7ae684534a81dbf9a898d1903c89cce56",
+        "receipts_sha256": "595f51ce740482f68cc7b71796305401bef5b6b69235715a5d34e3ddadb140fb"
+      },
+      "priorBuyFresh": {
+        "job": 1336013,
+        "frozen_sha256": "4e78358a777248565194af30bc67217ed6b444a176874b6a72a7727d4343e877",
+        "receipts_sha256": "6787ab7347fd32ca0e4292dcc3d7592ba8db0349d83bcd8a15f5ccde3cd8a739"
+      },
+      "naturalBuyFull": {
+        "job": 1336059,
+        "frozen_sha256": "c0ef6e4a29a8aa645f281a385a91ba0cb4052bfcddf74cd3c629076a594ddbcf",
+        "receipts_sha256": "94e6b637b7c9dc42b2ef0eba6fe382b303eab6c04dd983050dc6b2e45c4b780a"
+      },
+      "naturalBuyFresh": {
+        "job": 1336060,
+        "frozen_sha256": "659e86d45e651aa4f87ef761c57b1e262766d5641faee30723784896fa02cbd7",
+        "receipts_sha256": "ab52f25b4b4e00b52d0c61a709c38d660df8dd7d1e85b90df3d834dce64f6f82"
       }
     }
   },
