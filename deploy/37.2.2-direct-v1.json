@@ -13,10 +13,10 @@
     "root": "artifacts/audits/37.2.2-direct-v2",
     "report": "docs/reports/37.2.2-direct-v2.md",
     "champion": {
-      "review": "stage4_review",
-      "run": "segment4",
-      "neutral": "final",
-      "base": "controlB"
+      "review": "G16_review",
+      "run": "g16",
+      "neutral": "freshG16",
+      "base": "oldG16"
     },
     "stage1_review": {
       "report": "docs/reports/37.2.2-direct-v2-s1.md",
@@ -511,6 +511,42 @@
       "planG16": {
         "job": 1340422,
         "frozen_sha256": "eb72d0284836e53621edc8d38963c644d36b6592f0db05bb53132cc113ea044b",
+        "receipts_sha256": "523f59dafd9ba1873fc5a6fff0ca92c6232f6b0d6d0448ffba67f347f28e73d2"
+      }
+    },
+    "G16_review": {
+      "report": "docs/reports/37.2.2-G16.md",
+      "promotion": true,
+      "previous": {
+        "review": "stage4_review",
+        "run": "segment4",
+        "neutral": "final",
+        "base": "controlB"
+      },
+      "iteration": 52248,
+      "policy_sha256": "bc33c3022d8e4e4df504a00705e2892ed1262f6343f3fa7d132d2fb7ea2f7d1a",
+      "checkpoint_sha256": "b6186c670f2fb6d208568447a6143b34109100f17538aff0485cc571f4464ddf",
+      "next_game_seed": 3722587467013375488
+    },
+    "continuationP16": {
+      "parent": "g16",
+      "champion": "g16",
+      "previous": "segment4",
+      "entropy": 0.003,
+      "endpoint": "b6186c670f2fb6d208568447a6143b34109100f17538aff0485cc571f4464ddf",
+      "policy": "bc33c3022d8e4e4df504a00705e2892ed1262f6343f3fa7d132d2fb7ea2f7d1a",
+      "objective": "action",
+      "source_commit": "745b753f74774376e956c23dc14f1d7934e24dc5",
+      "graph_sha256": "e8285c02d76185d11bfe5f4281ae6b393eaa915c4a63e67768e7f38d01ea7f86",
+      "jobs_sha256": "190b650f54d8d86e94b54b45f8a85b2e3d5d387c4f942b66e55919777c960ba1",
+      "prepP16": {
+        "job": 1341340,
+        "frozen_sha256": "6659f893307e76c0e697815f61f1d8bb13737d52091a953f57d8908fbdc45b41",
+        "receipts_sha256": "6178485ca48c83caec03dc0b8006991f02baedf89eaef5d0010566ab43f050d5"
+      },
+      "planP16": {
+        "job": 1341346,
+        "frozen_sha256": "a51562fce1b385ed93dae3292290ac945a9034b14129b43c3576fd10b4bb6720",
         "receipts_sha256": "523f59dafd9ba1873fc5a6fff0ca92c6232f6b0d6d0448ffba67f347f28e73d2"
       }
     },
@@ -1153,7 +1189,8 @@
         "graph_sha256": "9debcbc8e0eda5627fb958045778d48e996b3279d648a652613be02d3fb876a4",
         "first_rollout_sha256": "6aecc256d6b9fa8a6955b55dc71ec78f6d699bdd38ec99c93409bd1ecde2f753",
         "start_manifest_sha256": "2b3752027e8bf5e04a3857561084adb383c1a98ded8238e35bf972328b0f3c74",
-        "continuation_manifest_sha256": "15d92e9751db6f1f6a6096cc69242f45b7871777fa41c6344496c11cd3cb1de9"
+        "continuation_manifest_sha256": "15d92e9751db6f1f6a6096cc69242f45b7871777fa41c6344496c11cd3cb1de9",
+        "verified_manifest_sha256": "2014b59b95c7332f4a99a431a978a12a323ad0d92b4565727be8cd849e4dd81c"
       },
       "deltaG16": {
         "job": 1340429,
@@ -1165,7 +1202,8 @@
         "reference": "artifacts/audits/37.2.2-direct-v2/segment7b",
         "target": "artifacts/audits/37.2.2-direct-v2/g16",
         "bank_sha256": "47762f57eec1e7ed59276be3581ec08d2119fddda3e583204bf4e2336ca28620",
-        "seeds_sha256": "2992a752b83b171b346a8441456aa1bfac82268691927a9977025e03d1bb3831"
+        "seeds_sha256": "2992a752b83b171b346a8441456aa1bfac82268691927a9977025e03d1bb3831",
+        "receipts_sha256": "8d00d707958fbf682dfc3e4be50b8629c43391766ebec4306b5d80fe5d9b1f05"
       },
       "deltaBaseG16": {
         "job": 1340430,
@@ -1177,7 +1215,8 @@
         "reference": "artifacts/audits/37.2.2-direct-v2/segment7b",
         "target": "artifacts/audits/37.2.2-direct-v2/g16",
         "bank_sha256": "e918403fe843a31c9976347f999f8460cb7123469098ada25cbf853e10df0707",
-        "seeds_sha256": "1cabe86e6030e14befb7eaab454bd78d4bb42affe143b87c6b1915952f3315ab"
+        "seeds_sha256": "1cabe86e6030e14befb7eaab454bd78d4bb42affe143b87c6b1915952f3315ab",
+        "receipts_sha256": "6cf14efedd0a01fa9f557a44c7b3cfd3feab0a2824e3b5d505362627d026a4c1"
       },
       "freshG16": {
         "job": 1340433,
@@ -1189,7 +1228,8 @@
         "reference": "artifacts/audits/37.2.2-direct-v2/segment4",
         "target": "artifacts/audits/37.2.2-direct-v2/g16",
         "bank_sha256": "47762f57eec1e7ed59276be3581ec08d2119fddda3e583204bf4e2336ca28620",
-        "seeds_sha256": "63e969015c309c67d5452d0af911ab7bfee7169c7985c086495ff54ab857f640"
+        "seeds_sha256": "63e969015c309c67d5452d0af911ab7bfee7169c7985c086495ff54ab857f640",
+        "receipts_sha256": "e3d9a3479f814589e414c5202653018cbc1b21cc088f60bfcab4c2b09efdfd50"
       },
       "oldG16": {
         "job": 1340434,
@@ -1201,7 +1241,8 @@
         "reference": "artifacts/audits/37.2.2-direct-v2/segment4",
         "target": "artifacts/audits/37.2.2-direct-v2/g16",
         "bank_sha256": "e918403fe843a31c9976347f999f8460cb7123469098ada25cbf853e10df0707",
-        "seeds_sha256": "275af8c1aa3f7f35899e4a3fbbb109931fbee019df5063efcd6b4b38bef3a1bd"
+        "seeds_sha256": "275af8c1aa3f7f35899e4a3fbbb109931fbee019df5063efcd6b4b38bef3a1bd",
+        "receipts_sha256": "4561057b71fa2ade60f79399b0a5012b7603a37f07ca44f56aa07e1581618bda"
       },
       "reviewG16": {
         "job": 1340435,
@@ -1218,6 +1259,100 @@
           "deltaBaseG16",
           "freshG16",
           "oldG16"
+        ],
+        "receipts_sha256": "7308bacba1fc8b7a0a2ed947aa0cb4e939fd4c67cbc9862766cb087de00a3558"
+      },
+      "smokeP16": {
+        "job": 1341347,
+        "frozen_sha256": "aff24ac3b29f1a322818f562146144f3c18a7e745bc7a8f05f2eaf414eee0bcd",
+        "afterok": [],
+        "key": "smoke",
+        "parent": "artifacts/audits/37.2.2-direct-v2/g16",
+        "entropy_coefficient": 0.003,
+        "entropy_objective": "action",
+        "graph_sha256": "e8285c02d76185d11bfe5f4281ae6b393eaa915c4a63e67768e7f38d01ea7f86"
+      },
+      "p16": {
+        "job": 1341348,
+        "frozen_sha256": "7919d9139515d2c84626a1275c9ed4d6fa54abc0a0fe82b24abdc01c5ecd9319",
+        "afterok": [
+          1341347
+        ],
+        "key": "train",
+        "parent": "artifacts/audits/37.2.2-direct-v2/g16",
+        "entropy_coefficient": 0.003,
+        "verified_smoke": "smokeP16",
+        "entropy_objective": "action",
+        "graph_sha256": "e8285c02d76185d11bfe5f4281ae6b393eaa915c4a63e67768e7f38d01ea7f86"
+      },
+      "deltaP16": {
+        "job": 1341349,
+        "frozen_sha256": "6ab86b42f2a94b19b6fa041dceba0b8ac7038cfc756861e58bdfe51f809ddbd1",
+        "afterok": [
+          1341348
+        ],
+        "key": "eval",
+        "reference": "artifacts/audits/37.2.2-direct-v2/g16",
+        "target": "artifacts/audits/37.2.2-direct-v2/p16",
+        "bank_sha256": "47762f57eec1e7ed59276be3581ec08d2119fddda3e583204bf4e2336ca28620",
+        "seeds_sha256": "00974afe45dcc39ce53211a36038d4e5024bb70c16329e5be6548dcc5489fa7d"
+      },
+      "deltaBaseP16": {
+        "job": 1341350,
+        "frozen_sha256": "58b4090ceb51443ed22ceb92de9ce5cf0a5fad74f24894be63004c63781ce843",
+        "afterok": [
+          1341348
+        ],
+        "key": "eval",
+        "reference": "artifacts/audits/37.2.2-direct-v2/g16",
+        "target": "artifacts/audits/37.2.2-direct-v2/p16",
+        "bank_sha256": "e918403fe843a31c9976347f999f8460cb7123469098ada25cbf853e10df0707",
+        "seeds_sha256": "2bc177948849f9f3cbdf09e017b13933e856321ec7053c5a0cd5bf04852b5e53"
+      },
+      "repG16": {
+        "job": 1341351,
+        "frozen_sha256": "233bc4c643c5e95b5e4b07006b079a825f6418a383e3c275c60eb34913d21f03",
+        "afterok": [],
+        "key": "eval",
+        "reference": "artifacts/audits/37.2.2-direct-v2/segment4",
+        "target": "artifacts/audits/37.2.2-direct-v2/g16",
+        "bank_sha256": "47762f57eec1e7ed59276be3581ec08d2119fddda3e583204bf4e2336ca28620",
+        "seeds_sha256": "3dad48073766310de065842943fdb6169dcd01c5613180cbec92f1a9702abc9e"
+      },
+      "repBaseG16": {
+        "job": 1341352,
+        "frozen_sha256": "ced8ebf1ba86388f8dfec3472322ad28b4725bd39104ead0a62eaceb6b636d8b",
+        "afterok": [],
+        "key": "eval",
+        "reference": "artifacts/audits/37.2.2-direct-v2/segment4",
+        "target": "artifacts/audits/37.2.2-direct-v2/g16",
+        "bank_sha256": "e918403fe843a31c9976347f999f8460cb7123469098ada25cbf853e10df0707",
+        "seeds_sha256": "5b457343ead3a8518fdb4cf61040ef07e13adca498106e52999889ce799964fa"
+      },
+      "reviewP16": {
+        "job": 1341353,
+        "frozen_sha256": "9e439d78744b663887c0f678a06eb65a734753b5315ea707257b53259edf3a38",
+        "afterok": [
+          1341349,
+          1341350
+        ],
+        "key": "review",
+        "requires": [
+          "deltaP16",
+          "deltaBaseP16"
+        ]
+      },
+      "reviewRepG16": {
+        "job": 1341354,
+        "frozen_sha256": "e989ee88aeea6ad1a55e1fe543b6ab410e44c37ae616c367beedd7df65878026",
+        "afterok": [
+          1341351,
+          1341352
+        ],
+        "key": "review",
+        "requires": [
+          "repG16",
+          "repBaseG16"
         ]
       }
     },

@@ -461,10 +461,10 @@ def check_chain(spec, live):
             weights = anchor_weights(cfg, release, recipe)
             objective = recipe.get("entropy_objective", "action")
             require(objective == job.get("entropy_objective", "action"), name + " entropy objective")
-            if objective != "action":
-                require(objective == "play-group-v1" and
+            if objective != "action" or "graph_sha256" in job:
+                require(objective in ("action", "play-group-v1") and
                         digest(work / "ppo_microbatch_graph.py") == job.get("graph_sha256"),
-                        name + " grouped loss implementation")
+                        name + " loss implementation")
             first = work / "training" / f"iteration-{prev['iteration']+1}.json"
             if not first.exists() and queue and int(elapsed) < 360:
                 continue
