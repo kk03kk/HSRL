@@ -503,6 +503,10 @@ class FrameGate:
                 if dense:
                     if ((binding.target in hand_ids and not (visual.get('expanded_hand') or {}).get('drag'))
                             or not (expanded or calibrated_fan(image,self.profile,len(hand)))):
+                        # A board tooltip left by the preceding drag can hide the
+                        # badge row indefinitely. Move only, then demand a new frame.
+                        if not pending and hasattr(self.backend,'leave_choice_hover'):
+                            self.backend.leave_choice_hover(window)
                         raise HandGripUnavailable('waiting for calibrated hand grip')
                     card=next(c for c in hand if c['entity_id']==binding.source)
                     visual['hand_source_proof']=dict(entity=binding.source,position=card['position'],

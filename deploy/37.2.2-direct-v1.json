@@ -2496,8 +2496,16 @@
     },
     "activation_review": {
       "report": "docs/reports/37.2.2-live-48692.md",
-      "status": "offline_passed_live_pending",
-      "regression_tests": 216
+      "status": "five_live_targets_confirmed",
+      "regression_tests": 216,
+      "targeted_activations": 5,
+      "matching_targets_without_reposition": 5
+    },
+    "hand_review": {
+      "status": "live_recheck_pending",
+      "regression_tests": 218,
+      "wrong_cards_before_fix": 2,
+      "end_turn_missing_receipts_before_fix": [10, 11, 12]
     },
     "live_execution_verified": false,
     "previous": "Research-Mean14"

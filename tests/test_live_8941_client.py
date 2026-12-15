@@ -78,6 +78,34 @@ def test_first_focus_precedes_model_io_and_ocr_is_reused(tmp_path, monkeypatch):
     assert events == ["focus", "ocr", "load", "ocr", "focus"]
 
 
+def test_recent_hand_growth_only_delays_older_hand_drags(monkeypatch,tmp_path):
+    from legacy_client.live.contracts import Binding, Blocked
+    from legacy_client.live.pipeline import LivePipeline
+    pipe=LivePipeline(None,None,None,{},SimpleNamespace(direct_dispatch=True),lambda:None,tmp_path)
+    data=dict(game_id='g',turn=10,phase='recruit',hand=[dict(entity_id=i) for i in (1,2,3)])
+    snap=dict(game_id='g',client=data,view=dict(pending=0))
+    pipe.observe_recruit(data,0.)
+    data['hand'].append(dict(entity_id=4))
+    pipe.observe_recruit(data,1.)
+    monkeypatch.setattr('legacy_client.live.pipeline.time.monotonic',lambda:1.45)
+    old=Binding(54,'play',source=2)
+    with pytest.raises(Blocked,match='existing hand'):
+        pipe.check_recruit_timing(snap,old)
+    pipe.check_recruit_timing(snap,Binding(70,'play',source=4))
+    pipe.check_recruit_timing(snap,Binding(1,'refresh'))
+    monkeypatch.setattr('legacy_client.live.pipeline.time.monotonic',lambda:1.76)
+    pipe.check_recruit_timing(snap,old)
+    data['hand'].extend([dict(entity_id=5),dict(entity_id=6)])
+    pipe.observe_recruit(data,2.)
+    outer=Binding(86,'play',source=6)
+    monkeypatch.setattr('legacy_client.live.pipeline.time.monotonic',lambda:2.92)
+    with pytest.raises(Blocked,match='outer hand'):
+        pipe.check_recruit_timing(snap,outer)
+    pipe.check_recruit_timing(snap,old)
+    monkeypatch.setattr('legacy_client.live.pipeline.time.monotonic',lambda:3.16)
+    pipe.check_recruit_timing(snap,outer)
+
+
 def test_targeted_board_activation_waits_for_slots_and_releases_before_moving(monkeypatch,tmp_path):
     from dataclasses import replace
     from legacy_client.live.adaptive import direct_target_choice

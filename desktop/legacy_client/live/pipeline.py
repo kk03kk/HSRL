@@ -101,6 +101,8 @@ class LivePipeline:
     FIRST_RECRUIT_BUTTON_GRACE = 1.00
     FIRST_ACTIVATION_GRACE = 1.65
     BOARD_ACTIVATION_GRACE = .80
+    HAND_SPREAD_GRACE = .75
+    OUTER_HAND_GRACE = 1.15
     AFTER_REFRESH_GRACE = {'refresh': .66, 'buy': .72}
     NEW_HAND_VISUAL_WINDOW = 1.25
 
@@ -473,6 +475,18 @@ class LivePipeline:
             if now-self.first_press_at<grace:
                 raise Blocked('waiting briefly for the first recruit action')
             self.first_press_due=False
+        # On a new deal the log already uses the wider fan. An older card
+        # can still be over its left neighbour until the animation settles.
+        if (binding.kind in ('play','magnetize') and 4<=len(client.get('hand',()))<7
+                and binding.source in self.hand_entities and self.new_hand_since):
+            age=now-max(self.new_hand_since.values())
+            if binding.source not in self.new_hand_since and age<self.HAND_SPREAD_GRACE:
+                raise Blocked('waiting briefly for existing hand cards to spread')
+            # A newly bought spell in the outside slot can hit the old last
+            # card even when the artwork presence probe already succeeds.
+            if (len(client['hand'])>=5 and binding.source==client['hand'][-1]['entity_id']
+                    and binding.source in self.new_hand_since and age<self.OUTER_HAND_GRACE):
+                raise Blocked('waiting briefly for the outer hand card to land')
         if (binding.kind=='activate' and self.board_changed_at is not None
                 and binding.source in self.board_layout and now-self.board_changed_at<self.BOARD_ACTIVATION_GRACE):
             raise Blocked('waiting briefly for the activated minion to settle on board')

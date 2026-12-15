@@ -33,6 +33,26 @@ def make_row(profile, count, *, removed=None, tiers=None):
     return frame,xs
 
 
+def test_obscured_fan_unhovers_but_requires_a_fresh_complete_row(profile):
+    from legacy_client.live.contracts import Binding, HandGripUnavailable
+    from legacy_client.live.frame_gate import FrameGate
+
+    frame,_=make_row(profile,8,removed=3)
+    win=SimpleNamespace(dpi=profile['dpi'],token=lambda:'mock')
+    parked=[]
+    gate=FrameGate(SimpleNamespace(capture=lambda:(frame,win),leave_choice_hover=parked.append),profile)
+    cards=[dict(entity_id=100+i,position=i+1,card_type='MINION') for i in range(8)]
+    client=dict(hand=cards,board=[],shop=[],choices=[],phase='recruit')
+    snap=dict(game_id='g',view=dict(pending=0),client=client,visual={},options=[],action_profile='37.2-hsrl')
+    b=Binding(46,'play',source=100)
+    with pytest.raises(HandGripUnavailable):
+        gate.direct_admit(snap,None,b)
+    assert parked==[win]
+    frame,_=make_row(profile,8)
+    assert gate.direct_admit(snap,None,b)['hand_source_proof']['entity']==100
+    assert parked==[win]
+
+
 @pytest.mark.parametrize('count', [11,12])
 def test_expanded_hand_binding_admission_and_drag(profile,count):
     from legacy_client.live.actions import bind_actions
