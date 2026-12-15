@@ -2456,6 +2456,29 @@
     "automatic_promotion": false
   },
   "windows_research": {
+    "model": "Research-48692",
+    "client": "37.2.2.260263",
+    "engine": "6f6f0c7fbe9ea8aa",
+    "training_engine": "6f6f0c7fbe9ea8aa",
+    "iteration": 48692,
+    "policy_schema": "main-model-only",
+    "policy_sha256": "7de8bb1997f50604d9d9e55d681f20a7c6f7e0d818e4a6a1198da82ed2b75ced",
+    "checkpoint_sha256": "422a4a3d2359a03144f5eb2272eb51f1bc42685c370c18c463c1990a0b7b4a8b",
+    "windows_wheel_sha256": "df6a5ea9e8effbee1a7191721edaff4d9d7938e757c3c3a2aac316f9df199969",
+    "precision": "cpu-bf16",
+    "offline_practice": {
+      "seed": 372214,
+      "turns": 15,
+      "legal_decisions": 238
+    },
+    "offline_replay": {
+      "games": 4,
+      "legal_decisions": 912
+    },
+    "live_execution_verified": false,
+    "previous": "Research-Mean14"
+  },
+  "windows_research_mean14": {
     "model": "Research-Mean14",
     "client": "37.2.2.260263",
     "engine": "67c734c928ddac2e",

@@ -42,9 +42,33 @@ def context_facts(reader,data,card_info,*,lobby_races=None,supplied=None):
         # Lobby deity identity is not ownership. Native pl.deity is conditional
         # on this player's state; never turn a global DBF into deity_present=1.
         provenance['lobby_deity_identity']=deity
-    sigils=[e for e in state.entities.values() if e.card_id=='BG_OldGod' and
-        number(e.tags,'CONTROLLER')==pid and e.tags.get('ZONE')=='SECRET' and
-        e.tags.get('BACON_DEITY_SIGIL')=='1']
+    # Power retains thousands of historical entities late in a game. Scan once
+    # per observation, never cache across tag changes or hero transformations.
+    sigils, secret_zone, heroes = [], [], {}
+    numeric_secret = False
+    own_hero = (data.get('hero') or {}).get('entity_id')
+    for entity in state.entities.values():
+        t = entity.tags
+        zone = t.get('ZONE')
+        controller = number(t, 'CONTROLLER')
+        if zone in ('SECRET', '7') and controller == pid:
+            if zone == '7':
+                numeric_secret = True
+            elif entity.card_id == 'BG_OldGod' and t.get('BACON_DEITY_SIGIL') == '1':
+                sigils.append(entity)
+            elif entity.card_id:
+                secret_zone.append(entity)
+        # Only leaderboard heroes have a public player id. Keep numeric
+        # CARDTYPE/ZONE decoding in Entity.card(), and exclude combat clones.
+        if 'PLAYER_ID' not in t:
+            continue
+        opid = number(t, 'PLAYER_ID')
+        if (opid is None or t.get('BACON_COMBAT_PHASE_HERO') == '1'
+                or ('PLAYER_LEADERBOARD_PLACE' not in t and entity.id != own_hero)):
+            continue
+        card = entity.card()
+        if card.card_type == 'HERO' and card.zone in ('PLAY', 'SETASIDE'):
+            heroes[opid] = card
     # Ownership is witnessed by this player's actual secret-zone sigil, not
     # merely by the lobby deity DBF. Both current stats must also be explicit.
     if str(data.get('build',state.build))=='255790' and len(sigils)==1 and deity and all(
@@ -64,12 +88,6 @@ def context_facts(reader,data,card_info,*,lobby_races=None,supplied=None):
         g['dark_gift_uses']=reader.power_uses.get(dark['entity_id'],0)
     # Public leaderboard heroes are not the combat clone's controller. They carry
     # stable PLAYER_ID and SETASIDE/PLAY visibility; never publish opponent hands.
-    heroes={}
-    for entity in state.entities.values():
-        t=entity.tags;card=entity.card();opid=number(t,'PLAYER_ID')
-        if card.card_type=='HERO' and opid is not None and t.get('BACON_COMBAT_PHASE_HERO')!='1' and card.zone in ('PLAY','SETASIDE'):
-            if 'PLAYER_LEADERBOARD_PLACE' in t or entity.id==(data.get('hero') or {}).get('entity_id'):
-                heroes[opid]=card
     others=sorted(p for p in heroes if p!=pid)
     if len(others)==7:
         # Native ordering is cyclic player order, not current leaderboard rank.
@@ -132,8 +150,6 @@ def context_facts(reader,data,card_info,*,lobby_races=None,supplied=None):
             view['trinkets']=[slots[i] for i in (0,1) if slots[i] is not None]
             g['trinket_count']=len(view['trinkets']);provenance['trinkets']='complete_history_placeholder_slots_and_CHANGE_ENTITY'
     if number(game,'BACON_QUESTS_ACTIVE')==0:view['quests']=[]
-    secret_zone = [e for e in state.entities.values() if number(e.tags,'CONTROLLER')==pid
-                   and e.tags.get('ZONE')=='SECRET' and e.card_id and e not in sigils]
     quests = [e for e in secret_zone if card_info.get(e.card_id, {}).get('kind') == 'quest']
     if len(quests) == 1:
         quest = quests[0]
@@ -145,7 +161,7 @@ def context_facts(reader,data,card_info,*,lobby_races=None,supplied=None):
             view['quests'] = [dict(card_id=quest.card_id, reward=reward.card_id, goal=goal, progress=progress)]
             provenance['quests'] = 'owned_active_quest_and_linked_reward'
     secret=[e.card_id for e in secret_zone if card_info.get(e.card_id, {}).get('kind') not in ('quest', 'quest_reward')]
-    if any(number(e.tags,'CONTROLLER')==pid and e.tags.get('ZONE')=='7' for e in state.entities.values()):
+    if numeric_secret:
         view.setdefault('unknown',[]).append('secrets.numeric_zone_mapping')
     view['secrets']=secret
     # 引擎 is_frozen() 是 shop.iter().any(|s| s.frozen)（state.rs:1207，obs.rs:172）。

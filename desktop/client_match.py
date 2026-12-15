@@ -3,7 +3,7 @@ from datetime import datetime
 from pathlib import Path
 from queue import SimpleQueue
 from threading import Event, Thread
-from time import time
+from time import monotonic, time
 from types import SimpleNamespace
 import sys
 import traceback
@@ -27,7 +27,7 @@ def short_error(reason):
     return "运行中断"
 
 
-def status_text(status):
+def status_text(status, *, elapsed=0):
     state = status["state"]
     states = {"starting":"正在准备", "running":"模型运行中", "paused":"已暂停", "pausing":"正在等待回执后暂停",
               "stopping":"正在结束并归档", "stopped":"已停止", "finished":"已完成", "reconnecting":"正在等待游戏连接"}
@@ -36,17 +36,20 @@ def status_text(status):
              "match_finished":"对局已结束", "matchmaking":"正在匹配", "receipt":"正在等待操作回执",
              "receipt_overdue":"上一笔操作回执延迟，正在继续核对",
              "client state warning:gold_unknown":"等待客户端提供金币信息",
+             "server snapshot or visual playback is pending":"等待客户端结算动画",
+             "server block is still open":"等待卡牌效果结算",
+             "not a decision phase":"等待进入招募",
+             "waiting briefly for the refreshed tavern":"等待刷新后的商店就绪",
              "client combat playback has not reached server recruit; input paused":"等待战斗动画结束",
              "archiving_match":"对局已结束，正在保存本局记录",
              "auditing_match":"已返回大厅，正在核对本局记录",
              "choice_visibility":"正在确认发现选项的位置",
-             "choice_delayed":"发现界面持续未就绪，正在重试。如需手动选牌，请先暂停",
+             "choice_delayed":"发现尚未就绪，正在重试",
+             "action_retry":"等待当前动作可执行后重试",
              "this choice request already has a client submission":"已选牌，等待客户端结算",
              "waiting for tavern playback to finish before buying":"等待商店随从归位",
              "action slots changed during client playback":"等待移动中的卡牌归位",
              "choice_unsent_attempts_exhausted":"选牌多次未送出，可手动选择后继续"}
-    if state == "waiting" and status.get("detail") == "action_retry":
-        return "等待当前动作可执行后重试"
     if state == "running":
         actions = {"buy":"购买", "sell":"出售", "play":"出牌", "activate":"发动", "refresh":"刷新",
                    "magnetize":"磁力", "upgrade":"升级酒馆", "freeze":"冻结", "hero_power":"英雄技能",
@@ -55,7 +58,10 @@ def status_text(status):
     if state == "error":
         return short_error(status.get("detail") or "")
     if state == "waiting":
-        return waits.get(status.get("detail"), "正在核对客户端状态")
+        text = waits.get(status.get("detail"), "正在核对客户端状态")
+        if elapsed >= 5:
+            return f"{text} · {int(elapsed)} 秒"
+        return text
     return states.get(state, status.get("detail") or state)
 
 
@@ -100,6 +106,8 @@ def play(runner, game_dir, model, count, *, no_auto_focus=False):
         sequence = 0
         last_write = time()
         last_status = None
+        since = next_read = monotonic()
+        previous_text = None
         try:
             while not ended.wait(.025):
                 current = command()
@@ -107,12 +115,23 @@ def play(runner, game_dir, model, count, *, no_auto_focus=False):
                     sequence += 1
                     save(commands, dict(command=current, sequence=sequence, at=time()))
                     prior, last_write = current, time()
+                # Poll commands quickly, but read status at Tk's refresh rate.
+                now = monotonic()
+                if now < next_read:
+                    continue
+                next_read = now + .1
                 status = read_state(folder / "control-status.json")
-                display = tuple(status.get(k) for k in ("state", "detail", "turn", "match", "completed")) if status else None
-                if status and display != last_status:
-                    runner.publish({"status": status_text(status), "turn": status.get("turn"),
+                if not status:
+                    continue
+                display = tuple(status.get(k) for k in ("state", "detail", "turn", "match", "completed"))
+                if display != last_status:
+                    since = now
+                text = status_text(status, elapsed=now - since)
+                if display != last_status or text != previous_text:
+                    runner.publish({"status": text, "turn": status.get("turn"),
                                     "match": status.get("match"), "completed": status.get("completed", 0), "model": model})
                     last_status = display
+                    previous_text = text
         except Exception as exc:
             errors.put(exc)
             (folder / "STOP").touch()
