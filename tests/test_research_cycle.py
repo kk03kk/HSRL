@@ -10,6 +10,45 @@ from tools.nus.research_cycle import (
 )
 
 
+def test_recommendation_follows_review_not_latest_iteration(tmp_path, monkeypatch):
+    monkeypatch.setattr(research_cycle, "ROOT", tmp_path)
+    run = tmp_path / "accepted"
+    (run / "training").mkdir(parents=True)
+    (tmp_path / "report.md").write_text("accepted")
+    identity = dict(iteration=4, policy_sha256="policy", checkpoint_sha256="resume")
+    spec = dict(root=".", holdout_sha256="neutral-bank",
+                champion=dict(run="accepted", review="review", neutral="a", base="b"),
+                review=dict(**identity, promotion=True, report="report.md"))
+    (run / "endpoint.json").write_text(json.dumps(identity))
+    manifest = []
+    for name, sha in (("final-policy.pt", "policy"), ("training/latest.pt", "resume")):
+        (run / name).write_text("present")
+        manifest.append(f"{sha}  {run / name}")
+    (run / "verified.sha256").write_text("\n".join(manifest))
+    chain = dict(accepted=dict(state="COMPLETED", end=4), latest=dict(state="COMPLETED", end=7))
+    for name, bank in (("a", "neutral-bank"), ("b", "base-bank")):
+        (tmp_path / name).mkdir()
+        (tmp_path / name / "results.json").write_text(json.dumps(
+            dict(target=str(run), bank=bank, policy="policy")))
+        chain[name] = dict(state="COMPLETED", candidate=4, gain=[.1, .02, .18], wins=[10, 12])
+    assert research_cycle.check_champion(spec, chain)["iteration"] == 4
+    spec["review"]["promotion"] = False
+    with pytest.raises(ValueError, match="champion review"):
+        research_cycle.check_champion(spec, chain)
+    spec["review"]["promotion"] = True
+    spec["champion"]["base"] = "a"
+    with pytest.raises(ValueError, match="panel identity"):
+        research_cycle.check_champion(spec, chain)
+    spec["champion"]["base"] = "b"
+    (run / "endpoint.json").write_text(json.dumps(dict(identity, policy_sha256="another")))
+    with pytest.raises(ValueError, match="champion identity"):
+        research_cycle.check_champion(spec, chain)
+    (run / "endpoint.json").write_text(json.dumps(identity))
+    (run / "training/latest.pt").unlink()
+    with pytest.raises(ValueError, match="champion artifact"):
+        research_cycle.check_champion(spec, chain)
+
+
 def test_chain_reference_rejects_stale_parent_and_changed_starts(tmp_path, monkeypatch):
     monkeypatch.setattr(research_cycle, "ROOT", tmp_path)
     for folder in ("parent", "guides/a", "scores"):

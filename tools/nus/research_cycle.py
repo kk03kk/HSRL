@@ -538,6 +538,42 @@ def check_chain_reference(work, job, result):
     check_replacements(read(seeds), read(paired), read(work / "scores/replacements.json"))
 
 
+def check_champion(spec, chain):
+    """Verify the explicit recommendation against checked jobs. Never rank by iteration."""
+    pick = spec["champion"]
+    root = ROOT / spec["root"]
+    run_name = pick["run"]
+    work = root / run_name
+    review = spec[pick["review"]]
+    require(review.get("promotion") is True and (ROOT / review["report"]).is_file(),
+            "champion review")
+    require(chain[run_name]["state"] == "COMPLETED", "champion unfinished")
+    end = read(work / "endpoint.json")
+    it = review.get("iteration", review.get("candidate"))
+    require(chain[run_name]["end"] == end["iteration"] == it
+            and all(end[k] == review[k] for k in ("policy_sha256", "checkpoint_sha256")),
+            "champion identity")
+    # Login nodes only inspect manifests and file presence. Rehash weights on compute before use.
+    verified = (work / "verified.sha256").read_text().splitlines()
+    for filename, sha in (("final-policy.pt", end["policy_sha256"]),
+                          ("training/latest.pt", end["checkpoint_sha256"])):
+        path = work / filename
+        require(path.is_file() and path.stat().st_size > 0 and f"{sha}  {path}" in verified,
+                "champion artifact " + filename)
+    panels = {}
+    for field in ("neutral", "base"):
+        name = pick[field]
+        row = chain[name]
+        require(row["state"] == "COMPLETED" and row["candidate"] == it, "champion panel state")
+        result = read(root / name / "results.json")
+        require(Path(result["target"]) == work and result["policy"] == end["policy_sha256"]
+                and (result["bank"] == spec["holdout_sha256"]) == (field == "neutral"),
+                "champion panel identity")
+        panels[field] = dict(panel=name, gain=row["gain"], wins=row["wins"])
+    return dict(iteration=it, run=run_name, policy_sha256=end["policy_sha256"],
+                report=review["report"], panels=panels)
+
+
 def server():
     reg = read(REGISTRY)
     cfg = reg[reg["active_cycle"]]
@@ -733,6 +769,7 @@ def server():
         if reg.get("direct_v2", {}).get("monitor"):
             chain = check_chain(reg["direct_v2"], live)
             result["direct_v2"] = chain
+            result["champion"] = check_champion(reg["direct_v2"], chain)
             states = {row["state"] for row in chain.values()}
             result["direct_v2_phase"] = ("review" if states == {"COMPLETED"}
                                          else "running" if "RUNNING" in states else "scheduled")

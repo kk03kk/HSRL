@@ -12,6 +12,12 @@
     "monitor": true,
     "root": "artifacts/audits/37.2.2-direct-v2",
     "report": "docs/reports/37.2.2-direct-v2.md",
+    "champion": {
+      "review": "stage4_review",
+      "run": "segment4",
+      "neutral": "final",
+      "base": "controlB"
+    },
     "stage1_review": {
       "report": "docs/reports/37.2.2-direct-v2-s1.md",
       "iteration": 45977,
@@ -783,6 +789,7 @@
     },
     "stage4_review": {
       "report": "docs/reports/37.2.2-direct-v2-s4.md",
+      "promotion": true,
       "iteration": 48692,
       "policy_sha256": "7de8bb1997f50604d9d9e55d681f20a7c6f7e0d818e4a6a1198da82ed2b75ced",
       "checkpoint_sha256": "422a4a3d2359a03144f5eb2272eb51f1bc42685c370c18c463c1990a0b7b4a8b",
