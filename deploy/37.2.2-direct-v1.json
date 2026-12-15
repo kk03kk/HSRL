@@ -338,7 +338,38 @@
       "frozen_sha256": "e69e208942a02aa6a10351e9fecb034e68a6782374a70a302b61d36464ba172e",
       "iteration": 51376,
       "planned_train_starts": 48384,
-      "role": "order candidates and controls only"
+      "role": "order candidates and controls only",
+      "receipts_sha256": "902068ac17e8be830565252ab7766eccae33842bd6523a555ce740871f49e1bf",
+      "verified_train_starts": 48384,
+      "stormwind_order": {
+        "opportunities": 49,
+        "legal": 48,
+        "improved": 45,
+        "simple_train": 28,
+        "simple_dev": 7
+      },
+      "report": "docs/reports/37.2.2-order16.md",
+      "rowN16": {
+        "job": 1339404,
+        "source_commit": "a5fd5e27c9798d3aab552810dac692d0f1b61711",
+        "frozen_sha256": "50f9db9d05579fbdee2447f23c0c3de28adb8583f78d80e1ea9a8ee636c00d95",
+        "receipts_sha256": "919d8b04cf6fcef0452e52255a4532d9ecd8419a7d322f15ab51b8217c630999",
+        "verdict": "failed train and dev gate"
+      },
+      "buyN16": {
+        "job": 1339414,
+        "source_commit": "a5fd5e27c9798d3aab552810dac692d0f1b61711",
+        "frozen_sha256": "d57b8956c2643499863a38d13fd0403464e7847bacb6facac68ba3e2627e73c0",
+        "receipts_sha256": "58bcc0398b61f7f51abeea18414f1cb2d5112f285f4fa83fffaac0130099bf58",
+        "verdict": "dev screen only, gain 1.0, no deployment"
+      },
+      "pairN16": {
+        "job": 1339436,
+        "source_commit": "a5fd5e27c9798d3aab552810dac692d0f1b61711",
+        "frozen_sha256": "b611bc486cb80e744711f3a22a6a1f998336c7c4b0a798ea7d34a7d34101cd0a",
+        "planned_holdout_pairs": 48384,
+        "role": "natural T1-T3 screen only"
+      }
     },
     "jobs": {
       "qualOld": {
