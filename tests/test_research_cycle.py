@@ -56,6 +56,34 @@ def test_chain_rejects_wrong_dependency_and_stale_ledger(tmp_path, monkeypatch):
         research_cycle.check_chain(spec, live)
 
 
+def test_archived_smoke_requires_completed_job_and_frozen_receipt(tmp_path):
+    train = tmp_path / "segment"
+    smoke = tmp_path / "pilot"
+    train.mkdir()
+    smoke.mkdir()
+    receipt = smoke / "verified.sha256"
+    receipt.write_text("verified")
+    sha = digest(receipt)
+    (train/"mode").write_text("first\n")
+    (train/"smoke").write_text(str(smoke))
+    (train/"frozen.sha256").write_text(f"{sha}  ../pilot/verified.sha256\n")
+    job = dict(key="train", verified_smoke="pilot", archived_smoke_sha256=sha, afterok=[], parent="base")
+    jobs = {"pilot": dict(job=10, key="smoke", verified_manifest_sha256=sha, parent="base")}
+    history = {"10": ["COMPLETED", "0:0", "243"]}
+    check = research_cycle.check_archived_smoke
+    check(train, job, jobs, history, {})
+    for history_bad, live in [({}, {}), ({"10": ["FAILED", "1:0"]}, {}), (history, {"10": {}})]:
+        with pytest.raises(ValueError, match="archived smoke status"):
+            check(train, job, jobs, history_bad, live)
+    with pytest.raises(ValueError, match="archived smoke status"):
+        check(train, dict(job, parent="other"), jobs, history, {})
+    with pytest.raises(ValueError, match="archived smoke binding"):
+        check(train, dict(job, archived_smoke_sha256="other"), jobs, history, {})
+    (train/"frozen.sha256").write_text("")
+    with pytest.raises(ValueError, match="archived smoke binding"):
+        check(train, job, jobs, history, {})
+
+
 def test_chain_checks_completed_selection_receipt(tmp_path, monkeypatch):
     monkeypatch.setattr(research_cycle, "ROOT", tmp_path)
     monkeypatch.setattr(research_cycle, "run", lambda *args: "51|COMPLETED|0:0|1")

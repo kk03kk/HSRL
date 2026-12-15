@@ -339,6 +339,24 @@ def route_report(data, endpoint, engine, panel_ids, panels):
     return result
 
 
+def check_archived_smoke(work, job, jobs, history, live):
+    """A purged Slurm ID cannot be an afterok target. Verify the pinned receipt instead."""
+    name = job["verified_smoke"]
+    smoke = jobs[name]
+    key = str(smoke["job"])
+    require(job["key"] == "train" and smoke["key"] == "smoke"
+            and not job["afterok"] and smoke["parent"] == job["parent"]
+            and key not in live and history.get(key, [])[:2] == ["COMPLETED", "0:0"],
+            "archived smoke status")
+    manifest = work.parent / name / "verified.sha256"
+    sha = digest(manifest)
+    require(sha == smoke.get("verified_manifest_sha256") == job["archived_smoke_sha256"]
+            and f"{sha}  ../{name}/verified.sha256" in (work/"frozen.sha256").read_text().splitlines()
+            and (work/"mode").read_text().strip() == "first"
+            and Path((work/"smoke").read_text().strip()) == manifest.parent,
+            "archived smoke binding")
+
+
 def check_chain(spec, live):
     """Read only the declared job graph and small receipts. Never bind or submit."""
     root = ROOT / spec["root"]
@@ -356,6 +374,8 @@ def check_chain(spec, live):
         state, code, elapsed = history.get(key, ("UNKNOWN", "", "0"))
         require(digest(work / "frozen.sha256") == job["frozen_sha256"], name + " frozen")
         require((work / ".jobs" / (job["key"] + ".job")).read_text().strip() == key, name + " ledger")
+        if "archived_smoke_sha256" in job:
+            check_archived_smoke(work, job, jobs, history, live)
         entry = report[name] = dict(job=job["job"], state=queue["state"] if queue else state)
         if queue:
             require(queue["reason"] not in ("JobHeldUser", "DependencyNeverSatisfied", "JobHeldAdmin"),
@@ -403,7 +423,8 @@ def check_chain(spec, live):
                         name + " replay")
             if name == "segment1" or "verified_smoke" in job:
                 smoke_name = spec["smoke"] if name == "segment1" else job["verified_smoke"]
-                require(jobs[smoke_name]["job"] in job["afterok"], name + " missing smoke dependency")
+                if "archived_smoke_sha256" not in job:
+                    require(jobs[smoke_name]["job"] in job["afterok"], name + " missing smoke dependency")
                 smoke = read(root / smoke_name / "verified.json")
                 require(row["sampling"]["rollout_sha256"] == smoke["first"]["rollout"]
                         and smoke["train"] == spec["train_sha256"]
