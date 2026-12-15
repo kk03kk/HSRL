@@ -18,6 +18,9 @@ if [[ -e "$file.intent" ]]; then
     echo "unresolved submission for $key, reconcile with Slurm before retry" >&2
     exit 75
 fi
+# Nested submissions inherit the launcher's SLURM_MEM_PER_* via --export=ALL.
+# The child allocation will set its own value. Keep SBATCH_* and CLI options.
+unset SLURM_MEM_PER_NODE SLURM_MEM_PER_CPU SLURM_MEM_PER_GPU
 printf '%s\n' "$signature" >"$file.sha256"
 date -u +%FT%TZ >"$file.intent"
 sbatch --parsable "$@" >"$file.response"

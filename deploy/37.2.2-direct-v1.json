@@ -178,6 +178,133 @@
     "segment_seconds": 10800,
     "automatic_promotion": false,
     "smoke": "smokeC",
+    "archived_launchE15": {
+      "job": 1337587,
+      "key": "launch",
+      "afterok": [
+        1337573
+      ],
+      "frozen_sha256": "9aa188b1acb88a48dbd3435540f2a418b8654dc224ae808995cffcc41908d260",
+      "planned": {
+        "segmentE15": {
+          "key": "train",
+          "requires": [
+            "smokeE15"
+          ],
+          "verified_smoke": "smokeE15",
+          "parent": "artifacts/audits/37.2.2-direct-v2/segment6",
+          "entropy_coefficient": 0.001,
+          "frozen_sha256": "8dceebc54bc262262648e8e982332a899a7ad430d28cd4e33995eb3089b4f20c",
+          "first_rollout_sha256": "36a24a2695c5bc8ec4675788105f67496589a0a6cd1bde3d46ff7308e53b8c2b",
+          "start_manifest_sha256": "d9b41fdf2209ae604b86b8fa8bc0569a39d2f65f2d14c2104b2ad49a20a0267c",
+          "continuation_manifest_sha256": "5e5fb7625539cf81acd6ba113c0cdf8dae99897fb3462346e8761fcea7099137"
+        },
+        "freshE15": {
+          "key": "eval",
+          "requires": [
+            "segmentE15"
+          ],
+          "target": "artifacts/audits/37.2.2-direct-v2/segmentE15",
+          "reference": "artifacts/audits/37.2.2-direct-v2/segment4",
+          "bank_sha256": "47762f57eec1e7ed59276be3581ec08d2119fddda3e583204bf4e2336ca28620",
+          "seeds_sha256": "da44283787e9150d086220b18fb2fa2068eb2b30fdd98b3fd10bb515ac2f1539",
+          "frozen_sha256": "2b1e0f878cd8b30cf9a3c835be14f0a5fff31261d463028c0387a05638bfd3ea"
+        },
+        "oldE15": {
+          "key": "eval",
+          "requires": [
+            "segmentE15"
+          ],
+          "target": "artifacts/audits/37.2.2-direct-v2/segmentE15",
+          "reference": "artifacts/audits/37.2.2-direct-v2/segment4",
+          "bank_sha256": "e918403fe843a31c9976347f999f8460cb7123469098ada25cbf853e10df0707",
+          "seeds_sha256": "8d83655ffaa1b6dad9574d3c701e860535ac9ad9e3db269838d16b386cb6ddc8",
+          "frozen_sha256": "60e6a37b7c8a4bffdc7ba6b0bb2eac6f516b77e9fb5402c9523ee25a0aeafd08"
+        },
+        "compareE15": {
+          "key": "eval",
+          "requires": [
+            "segmentE15"
+          ],
+          "target": "artifacts/audits/37.2.2-direct-v2/segmentE15",
+          "reference": "artifacts/audits/37.2.2-direct-v2/segment7b",
+          "bank_sha256": "47762f57eec1e7ed59276be3581ec08d2119fddda3e583204bf4e2336ca28620",
+          "seeds_sha256": "c8520b5d95b8c8c457ae6151708a22d38ddfda3d1e3310c8f00de748c628c87d",
+          "frozen_sha256": "6b1a9b7770b89dd09c96683928878ece17a9c69bb2b08e86296dbf40407bdfb5"
+        },
+        "compareBaseE15": {
+          "key": "eval",
+          "requires": [
+            "segmentE15"
+          ],
+          "target": "artifacts/audits/37.2.2-direct-v2/segmentE15",
+          "reference": "artifacts/audits/37.2.2-direct-v2/segment7b",
+          "bank_sha256": "e918403fe843a31c9976347f999f8460cb7123469098ada25cbf853e10df0707",
+          "seeds_sha256": "a12b78414c93ab32afa662ee0b69e6a2c0cb40233afa8135f1cdc826db3f9520",
+          "frozen_sha256": "843ae1fac60982415294e45b33ffdceed189a5cfe578fde9b5b6f48dc4a4b1fa"
+        },
+        "deltaE15": {
+          "key": "eval",
+          "requires": [
+            "segmentE15"
+          ],
+          "target": "artifacts/audits/37.2.2-direct-v2/segmentE15",
+          "reference": "artifacts/audits/37.2.2-direct-v2/segment6",
+          "bank_sha256": "47762f57eec1e7ed59276be3581ec08d2119fddda3e583204bf4e2336ca28620",
+          "seeds_sha256": "1fc26280548ca986b3bd0b681c1d64ef434262976cf1b0e8cde0aceab9852aec",
+          "frozen_sha256": "eee0f5469d90af2cf265832fbecf4c27927e49d044475946efed2d305c46048c"
+        },
+        "deltaBaseE15": {
+          "key": "eval",
+          "requires": [
+            "segmentE15"
+          ],
+          "target": "artifacts/audits/37.2.2-direct-v2/segmentE15",
+          "reference": "artifacts/audits/37.2.2-direct-v2/segment6",
+          "bank_sha256": "e918403fe843a31c9976347f999f8460cb7123469098ada25cbf853e10df0707",
+          "seeds_sha256": "94078697539276e45d990062c642731a11cd1d3b4ea93b3093f2f7d7d1c01f60",
+          "frozen_sha256": "ffa1f5123f72164b50ad1c6e9baa54c562ff4c548be0636e8ecf6fae5d30368b"
+        },
+        "reviewE15": {
+          "key": "review",
+          "requires": [
+            "freshE15",
+            "oldE15",
+            "compareE15",
+            "compareBaseE15",
+            "deltaE15",
+            "deltaBaseE15"
+          ],
+          "frozen_sha256": "65611ab59e0a32df0859a680faee6800a804f23ee51e22e052a158731727594f"
+        }
+      },
+      "jobs_sha256": "39c5c54c960cf1cacc92ad12bd5a55e49df358510ad847c4835d4f2bad5523d1",
+      "ids": {
+        "segmentE15": "1337647",
+        "freshE15": "1337648",
+        "oldE15": "1337649",
+        "compareE15": "1337650",
+        "compareBaseE15": "1337651",
+        "deltaE15": "1337652",
+        "deltaBaseE15": "1337653",
+        "reviewE15": "1337654"
+      },
+      "outcome": "Training verified. Six panels failed before first shard (conflicting Slurm memory), review cancelled. Recovered in E15r directories."
+    },
+    "opening16": {
+      "report": "docs/reports/37.2.2-opening16.md",
+      "source_commit": "6a6cf11d5872cb10f8f4a06de709b1a92c4e8b4b",
+      "t3E16": {
+        "job": 1339147,
+        "frozen_sha256": "d93bf84d24d09b0f3893ab94767c26a02729a7e224317519c737484146d625eb",
+        "receipts_sha256": "e0626021faa2925f540e2888d99dcf9630af5fea32565063126575bb56646957"
+      },
+      "memory16": {
+        "job": 1339162,
+        "frozen_sha256": "ea93d3ad91bd58d8568a3fe3370cf490e5f8c620950a8ec81117882e5c58f463",
+        "receipts_sha256": "4ccb918e7be91348ef8b3ba8c7d967d1df64fdcbce19a27a185647358bfbdd4a"
+      }
+    },
     "jobs": {
       "qualOld": {
         "job": 1328128,
@@ -597,107 +724,122 @@
         "continuation_manifest_sha256": "71b1c8f735b17e0bbdc10949e3c2c1f5b4eadb314f81c57ba73cc4d4f57377ad",
         "verified_manifest_sha256": "a2b7936d91275179bed427c8e95d8735972045c0ec4e37663252487808960c92"
       },
-      "launchE15": {
-        "job": 1337587,
-        "key": "launch",
+      "segmentE15": {
+        "key": "train",
+        "requires": [
+          "smokeE15"
+        ],
+        "verified_smoke": "smokeE15",
+        "parent": "artifacts/audits/37.2.2-direct-v2/segment6",
+        "entropy_coefficient": 0.001,
+        "frozen_sha256": "8dceebc54bc262262648e8e982332a899a7ad430d28cd4e33995eb3089b4f20c",
+        "first_rollout_sha256": "36a24a2695c5bc8ec4675788105f67496589a0a6cd1bde3d46ff7308e53b8c2b",
+        "start_manifest_sha256": "d9b41fdf2209ae604b86b8fa8bc0569a39d2f65f2d14c2104b2ad49a20a0267c",
+        "continuation_manifest_sha256": "5e5fb7625539cf81acd6ba113c0cdf8dae99897fb3462346e8761fcea7099137",
+        "job": 1337647,
         "afterok": [
           1337573
         ],
-        "frozen_sha256": "9aa188b1acb88a48dbd3435540f2a418b8654dc224ae808995cffcc41908d260",
-        "planned": {
-          "segmentE15": {
-            "key": "train",
-            "requires": [
-              "smokeE15"
-            ],
-            "verified_smoke": "smokeE15",
-            "parent": "artifacts/audits/37.2.2-direct-v2/segment6",
-            "entropy_coefficient": 0.001,
-            "frozen_sha256": "8dceebc54bc262262648e8e982332a899a7ad430d28cd4e33995eb3089b4f20c",
-            "first_rollout_sha256": "36a24a2695c5bc8ec4675788105f67496589a0a6cd1bde3d46ff7308e53b8c2b",
-            "start_manifest_sha256": "d9b41fdf2209ae604b86b8fa8bc0569a39d2f65f2d14c2104b2ad49a20a0267c",
-            "continuation_manifest_sha256": "5e5fb7625539cf81acd6ba113c0cdf8dae99897fb3462346e8761fcea7099137"
-          },
-          "freshE15": {
-            "key": "eval",
-            "requires": [
-              "segmentE15"
-            ],
-            "target": "artifacts/audits/37.2.2-direct-v2/segmentE15",
-            "reference": "artifacts/audits/37.2.2-direct-v2/segment4",
-            "bank_sha256": "47762f57eec1e7ed59276be3581ec08d2119fddda3e583204bf4e2336ca28620",
-            "seeds_sha256": "da44283787e9150d086220b18fb2fa2068eb2b30fdd98b3fd10bb515ac2f1539",
-            "frozen_sha256": "2b1e0f878cd8b30cf9a3c835be14f0a5fff31261d463028c0387a05638bfd3ea"
-          },
-          "oldE15": {
-            "key": "eval",
-            "requires": [
-              "segmentE15"
-            ],
-            "target": "artifacts/audits/37.2.2-direct-v2/segmentE15",
-            "reference": "artifacts/audits/37.2.2-direct-v2/segment4",
-            "bank_sha256": "e918403fe843a31c9976347f999f8460cb7123469098ada25cbf853e10df0707",
-            "seeds_sha256": "8d83655ffaa1b6dad9574d3c701e860535ac9ad9e3db269838d16b386cb6ddc8",
-            "frozen_sha256": "60e6a37b7c8a4bffdc7ba6b0bb2eac6f516b77e9fb5402c9523ee25a0aeafd08"
-          },
-          "compareE15": {
-            "key": "eval",
-            "requires": [
-              "segmentE15"
-            ],
-            "target": "artifacts/audits/37.2.2-direct-v2/segmentE15",
-            "reference": "artifacts/audits/37.2.2-direct-v2/segment7b",
-            "bank_sha256": "47762f57eec1e7ed59276be3581ec08d2119fddda3e583204bf4e2336ca28620",
-            "seeds_sha256": "c8520b5d95b8c8c457ae6151708a22d38ddfda3d1e3310c8f00de748c628c87d",
-            "frozen_sha256": "6b1a9b7770b89dd09c96683928878ece17a9c69bb2b08e86296dbf40407bdfb5"
-          },
-          "compareBaseE15": {
-            "key": "eval",
-            "requires": [
-              "segmentE15"
-            ],
-            "target": "artifacts/audits/37.2.2-direct-v2/segmentE15",
-            "reference": "artifacts/audits/37.2.2-direct-v2/segment7b",
-            "bank_sha256": "e918403fe843a31c9976347f999f8460cb7123469098ada25cbf853e10df0707",
-            "seeds_sha256": "a12b78414c93ab32afa662ee0b69e6a2c0cb40233afa8135f1cdc826db3f9520",
-            "frozen_sha256": "843ae1fac60982415294e45b33ffdceed189a5cfe578fde9b5b6f48dc4a4b1fa"
-          },
-          "deltaE15": {
-            "key": "eval",
-            "requires": [
-              "segmentE15"
-            ],
-            "target": "artifacts/audits/37.2.2-direct-v2/segmentE15",
-            "reference": "artifacts/audits/37.2.2-direct-v2/segment6",
-            "bank_sha256": "47762f57eec1e7ed59276be3581ec08d2119fddda3e583204bf4e2336ca28620",
-            "seeds_sha256": "1fc26280548ca986b3bd0b681c1d64ef434262976cf1b0e8cde0aceab9852aec",
-            "frozen_sha256": "eee0f5469d90af2cf265832fbecf4c27927e49d044475946efed2d305c46048c"
-          },
-          "deltaBaseE15": {
-            "key": "eval",
-            "requires": [
-              "segmentE15"
-            ],
-            "target": "artifacts/audits/37.2.2-direct-v2/segmentE15",
-            "reference": "artifacts/audits/37.2.2-direct-v2/segment6",
-            "bank_sha256": "e918403fe843a31c9976347f999f8460cb7123469098ada25cbf853e10df0707",
-            "seeds_sha256": "94078697539276e45d990062c642731a11cd1d3b4ea93b3093f2f7d7d1c01f60",
-            "frozen_sha256": "ffa1f5123f72164b50ad1c6e9baa54c562ff4c548be0636e8ecf6fae5d30368b"
-          },
-          "reviewE15": {
-            "key": "review",
-            "requires": [
-              "freshE15",
-              "oldE15",
-              "compareE15",
-              "compareBaseE15",
-              "deltaE15",
-              "deltaBaseE15"
-            ],
-            "frozen_sha256": "65611ab59e0a32df0859a680faee6800a804f23ee51e22e052a158731727594f"
-          }
-        },
-        "jobs_sha256": "39c5c54c960cf1cacc92ad12bd5a55e49df358510ad847c4835d4f2bad5523d1"
+        "verified_manifest_sha256": "88d578b04d8aae1dc24fa2c39636ab79da97a6d511b6a62b5e3c616f4577d470"
+      },
+      "freshE15r": {
+        "key": "eval",
+        "requires": [
+          "segmentE15"
+        ],
+        "target": "artifacts/audits/37.2.2-direct-v2/segmentE15",
+        "reference": "artifacts/audits/37.2.2-direct-v2/segment4",
+        "bank_sha256": "47762f57eec1e7ed59276be3581ec08d2119fddda3e583204bf4e2336ca28620",
+        "seeds_sha256": "da44283787e9150d086220b18fb2fa2068eb2b30fdd98b3fd10bb515ac2f1539",
+        "frozen_sha256": "31239f2428659a11d57cb122a6fd80929514bbc138fa2856080ab36ae7a5d529",
+        "job": 1339125,
+        "afterok": []
+      },
+      "oldE15r": {
+        "key": "eval",
+        "requires": [
+          "segmentE15"
+        ],
+        "target": "artifacts/audits/37.2.2-direct-v2/segmentE15",
+        "reference": "artifacts/audits/37.2.2-direct-v2/segment4",
+        "bank_sha256": "e918403fe843a31c9976347f999f8460cb7123469098ada25cbf853e10df0707",
+        "seeds_sha256": "8d83655ffaa1b6dad9574d3c701e860535ac9ad9e3db269838d16b386cb6ddc8",
+        "frozen_sha256": "b3afed5e6d11686c07453b979b3d6360e6e3f7395a382497336d3ec9dd6c7802",
+        "job": 1339126,
+        "afterok": []
+      },
+      "compareE15r": {
+        "key": "eval",
+        "requires": [
+          "segmentE15"
+        ],
+        "target": "artifacts/audits/37.2.2-direct-v2/segmentE15",
+        "reference": "artifacts/audits/37.2.2-direct-v2/segment7b",
+        "bank_sha256": "47762f57eec1e7ed59276be3581ec08d2119fddda3e583204bf4e2336ca28620",
+        "seeds_sha256": "c8520b5d95b8c8c457ae6151708a22d38ddfda3d1e3310c8f00de748c628c87d",
+        "frozen_sha256": "6b1c6231c2cfa956d004fb00ff6143a6480e7ae2f5330fc76b286d86152e4983",
+        "job": 1339127,
+        "afterok": []
+      },
+      "compareBaseE15r": {
+        "key": "eval",
+        "requires": [
+          "segmentE15"
+        ],
+        "target": "artifacts/audits/37.2.2-direct-v2/segmentE15",
+        "reference": "artifacts/audits/37.2.2-direct-v2/segment7b",
+        "bank_sha256": "e918403fe843a31c9976347f999f8460cb7123469098ada25cbf853e10df0707",
+        "seeds_sha256": "a12b78414c93ab32afa662ee0b69e6a2c0cb40233afa8135f1cdc826db3f9520",
+        "frozen_sha256": "645cfd0f6e455abcd078ad6dd1c9211264a82e648342d71f32ff5e2e2aa9d9fb",
+        "job": 1339128,
+        "afterok": []
+      },
+      "deltaE15r": {
+        "key": "eval",
+        "requires": [
+          "segmentE15"
+        ],
+        "target": "artifacts/audits/37.2.2-direct-v2/segmentE15",
+        "reference": "artifacts/audits/37.2.2-direct-v2/segment6",
+        "bank_sha256": "47762f57eec1e7ed59276be3581ec08d2119fddda3e583204bf4e2336ca28620",
+        "seeds_sha256": "1fc26280548ca986b3bd0b681c1d64ef434262976cf1b0e8cde0aceab9852aec",
+        "frozen_sha256": "8badeeb8ff776b82f3edd6f1557af850239c9e55266eb1d26da6683515a53978",
+        "job": 1339129,
+        "afterok": []
+      },
+      "deltaBaseE15r": {
+        "key": "eval",
+        "requires": [
+          "segmentE15"
+        ],
+        "target": "artifacts/audits/37.2.2-direct-v2/segmentE15",
+        "reference": "artifacts/audits/37.2.2-direct-v2/segment6",
+        "bank_sha256": "e918403fe843a31c9976347f999f8460cb7123469098ada25cbf853e10df0707",
+        "seeds_sha256": "94078697539276e45d990062c642731a11cd1d3b4ea93b3093f2f7d7d1c01f60",
+        "frozen_sha256": "2a670ca797162212ea4271e20a7991908178df6f5a42ebe264073542dcaf901f",
+        "job": 1339130,
+        "afterok": []
+      },
+      "reviewE15r": {
+        "key": "review",
+        "requires": [
+          "freshE15r",
+          "oldE15r",
+          "compareE15r",
+          "compareBaseE15r",
+          "deltaE15r",
+          "deltaBaseE15r"
+        ],
+        "frozen_sha256": "8722a2c81f4271725698edb62f86c72e7fb49be9b701ff96721edc1162e90d00",
+        "job": 1339131,
+        "afterok": [
+          1339125,
+          1339126,
+          1339127,
+          1339128,
+          1339129,
+          1339130
+        ]
       }
     },
     "preparation": {
