@@ -1133,7 +1133,11 @@
         "parent": "artifacts/audits/37.2.2-direct-v2/segment7b",
         "entropy_coefficient": 0.003,
         "entropy_objective": "play-group-v1",
-        "graph_sha256": "9debcbc8e0eda5627fb958045778d48e996b3279d648a652613be02d3fb876a4"
+        "graph_sha256": "9debcbc8e0eda5627fb958045778d48e996b3279d648a652613be02d3fb876a4",
+        "first_rollout_sha256": "6aecc256d6b9fa8a6955b55dc71ec78f6d699bdd38ec99c93409bd1ecde2f753",
+        "start_manifest_sha256": "2b3752027e8bf5e04a3857561084adb383c1a98ded8238e35bf972328b0f3c74",
+        "continuation_manifest_sha256": "791965047bd7b28be876e0f01e51081691a1e7ac492fafb2ff4383cac5202aea",
+        "verified_manifest_sha256": "a1b933c60fa379b8667a2b15ca39c7d71a913afef97b34fc1ee33eb3a336feff"
       },
       "g16": {
         "job": 1340428,
@@ -1146,7 +1150,10 @@
         "entropy_coefficient": 0.003,
         "verified_smoke": "smokeG16",
         "entropy_objective": "play-group-v1",
-        "graph_sha256": "9debcbc8e0eda5627fb958045778d48e996b3279d648a652613be02d3fb876a4"
+        "graph_sha256": "9debcbc8e0eda5627fb958045778d48e996b3279d648a652613be02d3fb876a4",
+        "first_rollout_sha256": "6aecc256d6b9fa8a6955b55dc71ec78f6d699bdd38ec99c93409bd1ecde2f753",
+        "start_manifest_sha256": "2b3752027e8bf5e04a3857561084adb383c1a98ded8238e35bf972328b0f3c74",
+        "continuation_manifest_sha256": "15d92e9751db6f1f6a6096cc69242f45b7871777fa41c6344496c11cd3cb1de9"
       },
       "deltaG16": {
         "job": 1340429,
