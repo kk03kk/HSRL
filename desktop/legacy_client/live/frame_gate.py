@@ -265,7 +265,7 @@ class FrameGate:
         if data.get('timewarp_menu'):
             return self.direct_market_frame(snapshot)
         if (pending and pending[0].binding.targets and pending[0].binding.target is None
-                and pending[0].binding.kind in ('play','activate') and not pending[0].binding.branches
+                and pending[0].binding.kind=='play' and not pending[0].binding.branches
                 and (not data.get('interaction') and not data.get('choices')
                      or (data.get('interaction') or {}).get('mode')=='target')):
             # The source gesture has already been sent. Use its bound target
@@ -274,8 +274,8 @@ class FrameGate:
             return dict(window_token=window.token(),phase=data['phase'],target_open=True,
                         observed_at=self.clock()),None
         if pending and pending[0].binding.targets and not data.get('interaction') and not data.get('choices'):
-            # A combined source/target gesture already attempted the click.
-            # Only a still-open arrow can justify a recovery attempt.
+            # Activation can also pick up a minion. Never infer a targeting
+            # cursor just because the server option contains targets.
             image,window,now=self.capture_direct(snapshot)
             visual=interpret_frame(image,window,self.profile,data,pending)
             arrow=visual.get('local_targeting_arrow')
@@ -460,11 +460,19 @@ class FrameGate:
         hand_ids={c['entity_id'] for c in hand}
         expanded=(len(hand) in (11,12) or (len(hand)==10 and target)) and (binding.source in hand_ids or binding.target in hand_ids)
         if target:
+            activation=pending and pending[0].binding.kind=='activate'
+            if activation:
+                if (not old.get('local_targeting_arrow') or not old.get('target_open')
+                        or self.clock()-old.get('observed_at',float('-inf'))>self.max_age):
+                    raise Blocked('waiting for a fresh activation arrow')
+                visual['activation_arrow_at']=old['observed_at']
             if expanded:
                 image,window,_=self.capture_direct(snapshot)
                 visual['expanded_hand']=self.expanded_hand_evidence(image,snapshot,binding)
             else:
                 window=self.direct_window()
+            if activation and old.get('window_token')!=window.token():
+                raise Blocked('activation window changed after arrow capture')
             points,_=self.geometry.locations(dict(snapshot,visual=visual))
             hit=points.get('entity:'+str(binding.target))
             if hit is None:
@@ -508,8 +516,7 @@ class FrameGate:
             window=self.direct_window()
             visual.update(window_token=window.token(),observed_at=self.clock())
         if kind=='activate' and binding.target is not None and binding.target in binding.targets:
-            points,_=self.geometry.locations(snapshot)
-            visual['activation_followup_hit']=points['entity:'+str(binding.target)]
+            visual['activation_source_only']=True
         return visual
 
     def observe(self,snapshot,pending=None,binding=None,*,revalidate=False):

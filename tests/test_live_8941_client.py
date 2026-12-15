@@ -107,7 +107,7 @@ def test_targeted_board_activation_waits_for_slots_and_releases_before_moving(mo
     geometry=PracticalGeometry(json.loads((Path(__file__).resolve().parents[1]/'desktop/legacy_client/258741.json').read_bytes()))
     monkeypatch.setattr(geometry,'locations',lambda _:({'entity:5':(.4,.5),'entity:6':(.6,.5)},{}))
     d=SimpleNamespace(binding=replace(b,target=5))
-    assert geometry.plan(d,snap)==[('click',[.6,.5]),('click',[.4,.5])]
+    assert geometry.plan(d,snap)==[('click',[.6,.5]),('move_pointer',[.30,.42])]
 
 
 def test_lobby_scene_can_invalidate_start_even_when_its_label_survives():

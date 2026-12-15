@@ -390,6 +390,82 @@ def test_targeted_hero_power_scores_legal_entities_then_dispatches(monkeypatch, 
     assert worker.pending[0] == original
 
 
+def test_activation_cannot_place_minion_without_live_arrow(monkeypatch,tmp_path):
+    pytest.importorskip('cv2')
+    from types import SimpleNamespace
+    from PIL import Image,ImageDraw
+    monkeypatch.syspath_prepend(str(Path(__file__).resolve().parents[1] / 'desktop'))
+    monkeypatch.syspath_prepend(str(Path(__file__).resolve().parents[1] / 'tools/live_replay'))
+    from legacy_client.live.contracts import Binding,Blocked,Decision
+    from legacy_client.live.controller import Controller
+    from legacy_client.live.frame_gate import FrameGate
+    from legacy_client.live.interactions import target_snapshot
+    from legacy_client.live.practical import PracticalGeometry
+    from legacy_client.live.actions import bind_actions
+
+    board=[dict(entity_id=i,card_id='BG37_Giant_306' if i==6 else 'BG26_174',position=i)
+           for i in range(1,8)]
+    data=dict(game_id='g',phase='recruit',turn=9,local_player_id=3,gold=10,hand=[],
+              choices=[],board=board,shop=[],log_position=300,client_submission_position=295,ready=True)
+    options=[dict(id=8,entity=6,error='NONE',targets=(3,4)),dict(id=9,entity=6,error='NONE',targets=())]
+    view=dict(pending=0,board=[dict(card_id=c['card_id']) for c in board],hand=[],shop=[])
+    before=dict(game_id='g',revision=1,client=data,view=view,options=options,approximation={},
+                action_profile='37.2-hsrl',visual={})
+    b=Binding(28,'activate',source=6,option_id=8,targets=(3,4),target=3)
+    root=Decision('g',1,'activate',28,b,'model','ckpt')
+    pending=root,before,0.
+    img=Image.new('RGB',(1000,625))
+    w=SimpleNamespace(dpi=96,rect=(0,0,1000,625),token=lambda:'window')
+    gate=FrameGate(SimpleNamespace(capture=lambda:(img,w),window=lambda:w),
+                   dict(dpi=96,client_size=[1000,625],layouts=[]),clock=lambda:5.)
+    geo=gate.geometry=PracticalGeometry.__new__(PracticalGeometry)
+    monkeypatch.setattr(geo,'locations',lambda _:({'entity:6':(.65,.55),'entity:3':(.41,.55)},{}))
+    assert gate.direct_admit(before,None,b)['activation_source_only']
+    assert geo.plan(root,before)==[('click',[.65,.55]),('move_pointer',[.30,.42])]
+    worker=Controller(SimpleNamespace(action_profile='37.2-hsrl',direct_dispatch=True),geo,None,
+                      tmp_path,clock=lambda:5.,practical=True)
+    worker.pending=pending
+    worker.direct_released=0.
+    guard=SimpleNamespace(tail_current=lambda:True,check_action=lambda snap,_:snap)
+    sent=[]
+    monkeypatch.setattr(worker,'_execute',lambda plan,*a,**kw:sent.append(plan[0]))
+    def attempt(s):
+        return worker.retry_direct_target(s,guard,pending,(False,False,False))
+    assert worker.needs_ui(data)
+    idle,_=gate.direct_candidate(before,pending)
+    assert not idle['target_open'] and not attempt({**before,'visual':idle})
+    draw=ImageDraw.Draw(img)
+    for x,y in ((610,334),(565,324),(520,314),(475,304),(430,294)):
+        draw.rectangle((x-16,y-12,x+16,y+12),fill=(255,13,12))
+    arrow,_=gate.direct_candidate(before,pending)
+    assert arrow['target_open']
+    stage={**target_snapshot(before,pending,arrow),'visual':arrow}
+    hit=bind_actions(stage)[0]
+    from legacy_client.live.pipeline import LivePipeline
+    admitted=gate.direct_admit(stage,pending,hit)
+    assert admitted['activation_target_hit']==(.41,.55)
+    pipeline=SimpleNamespace(gate=gate,tail_current=lambda:False)
+    with pytest.raises(Blocked,match='before target press'):
+        LivePipeline.pre_press(pipeline,dict(visual=admitted))
+    pipeline.tail_current=lambda:True
+    LivePipeline.pre_press(pipeline,dict(visual=admitted))
+    for bad in (idle,{**arrow,'observed_at':0}):
+        with pytest.raises(Blocked,match='fresh activation arrow'):
+            gate.direct_admit({**stage,'visual':bad},pending,hit)
+    with pytest.raises(Blocked,match='authorization changed'):
+        target_snapshot({**before,'options':options[1:]},pending,arrow)
+    for change in (dict(board=board[::-1]),dict(client_submission_position=301),
+                   dict(interaction={**stage['client']['interaction'],'option_id':9})):
+        assert not attempt({**stage,'client':{**stage['client'],**change}})
+    assert not sent and attempt(stage)
+    assert sent==[('click',[.41,.55])]
+    assert not attempt(stage)
+    worker.direct_target=(*worker.direct_target[:2],0.)
+    assert not attempt({**stage,'visual':idle})
+    assert not attempt({**stage,'options':options[1:]})
+    assert len(sent)==1
+
+
 def test_first_unsent_gesture_after_manual_reconnect(monkeypatch):
     monkeypatch.syspath_prepend(str(Path(__file__).resolve().parents[1] / 'desktop'))
     from legacy_client.live.controller import Controller

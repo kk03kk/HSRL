@@ -2455,6 +2455,14 @@
     },
     "automatic_promotion": false
   },
+  "early_turn_diagnosis_48692": {
+    "report": "docs/reports/37.2.2-early15.md",
+    "jobs": [1334077, 1334091, 1334129, 1334153, 1334158, 1334161],
+    "openings": 20160,
+    "pairs": 3127,
+    "order_recheck_subset": 80,
+    "scope": "holdout_diagnostic_only"
+  },
   "windows_research": {
     "model": "Research-48692",
     "client": "37.2.2.260263",
@@ -2474,6 +2482,11 @@
     "offline_replay": {
       "games": 4,
       "legal_decisions": 912
+    },
+    "activation_review": {
+      "report": "docs/reports/37.2.2-live-48692.md",
+      "status": "offline_passed_live_pending",
+      "regression_tests": 216
     },
     "live_execution_verified": false,
     "previous": "Research-Mean14"

@@ -373,12 +373,7 @@ class NativeBackend:
                     if verified_point is not None:
                         start = absolute(verified_point)
                         self.last_input_trace["hand_source"] = snapshot["visual"]["hand_source_proof"]
-                # Opening the activation cursor changes the power log. The
-                # second click belongs to the same model-selected gesture.
-                followup=snapshot['visual'].get('activation_followup_hit')
-                paired_target=(index==1 and down_sent and kind=='click' and plan[0][0]=='click'
-                               and followup is not None and tuple(event[1])==tuple(followup))
-                if not paired_target and getattr(self,'pre_press',None):self.pre_press(snapshot)
+                if getattr(self,'pre_press',None):self.pre_press(snapshot)
                 if self.stopped():raise Blocked('STOP/F8 requested before mouse down')
                 if any(self.u.GetAsyncKeyState(k)&0x8000 for k in (1,2,0x10,0x11,0x12)):
                     raise OperatorInputActive('human mouse button/modifier changed before press')
@@ -420,8 +415,10 @@ class NativeBackend:
                         self.sleep(timing.hold);self._event(0x0004,token=token);self.held=False
                 # Let Unity consume button-up while the pointer is still on
                 # the control. Moving away in the same frame loses clicks.
+                activation=index==0 and kind=='click' and snapshot['visual'].get('activation_source_only')
+                release=max(.16,timing.release) if activation else timing.release
                 if timing.overlap_release:
-                    self.pointer_ready_at=self.clock()+timing.release
+                    self.pointer_ready_at=self.clock()+release
                     if index+2==len(plan) and plan[-1][0]=='move_pointer':
                         point=park_point(plan[-1][1])
                         if point is not None:
@@ -429,11 +426,7 @@ class NativeBackend:
                             self.last_input_trace['deferred_pointer_return']=True
                         break
                 if not timing.overlap_release or index+1<len(plan):
-                    # Keep the pointer on the source until Unity consumes
-                    # button-up. Only the first half of a targeted activation
-                    # gets the longer pause, including on rapid timing.
-                    paired_source = index == 0 and kind == 'click' and followup is not None
-                    self.sleep(max(.16, timing.release) if paired_source else timing.release)
+                    self.sleep(release)
             self.last_input_trace['completed']=True
             if primitive is not None:
                 self.last_gesture=(primitive,self.gesture_context(snapshot),timing.name)

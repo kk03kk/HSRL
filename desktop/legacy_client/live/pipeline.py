@@ -611,6 +611,10 @@ class LivePipeline:
 
     def pre_press(self,old):
         if old['visual'].get('model_target_click'):
+            arrow_at=old['visual'].get('activation_arrow_at')
+            if arrow_at is not None and (self.gate.clock()-arrow_at>self.gate.max_age
+                                         or not self.tail_current()):
+                raise Blocked('activation evidence changed before target press')
             # Windows checks the foreground window, user input and stop key.
             # The client receipt determines whether the selected target took.
             return

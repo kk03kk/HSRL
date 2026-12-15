@@ -158,8 +158,10 @@ class PracticalGeometry(Geometry):
             target=points.get('entity:'+str(b.target))
             if b.target not in b.targets or not source or not target:
                 raise Blocked('activated minion or authorized target is missing from the current layout')
-            # Release on the minion before travelling to the target; holding across slots reorders the board.
-            return [('click',list(source)),('click',list(target))]
+            # A click can pick the minion up for repositioning even after
+            # button-up. Expose a long arrow away from the board. Only a
+            # separate, verified target stage may click the destination.
+            return [('click',list(source)),('move_pointer',[.84 if source[0]<.55 else .30,.42])]
         if b.kind in ('hero_power','activate','play') and b.targets and b.target is None:
             # Keep the targeting arrow in the frame, with the pointer clear
             # of the hand and the calibrated target slots.

@@ -46,10 +46,10 @@ def target_snapshot(snapshot,pending,visual,*,allow_public_hero=False):
     if snapshot['game_id']!=decision.game_id or data['turn']!=before['client']['turn']:
         raise Blocked('target context changed from the pinned source action')
     if data.get('log_position',0)<before['client'].get('log_position',0):raise Blocked('target source cursor regressed')
-    if b.kind=='hero_power' and not any(
+    if b.kind in ('hero_power','activate') and not any(
             row.get('id')==b.option_id and row.get('entity')==b.source and row.get('error')=='NONE'
             and set(row.get('targets',()))==set(b.targets) for row in snapshot['options']):
-        raise Blocked('hero power target authorization changed')
+        raise Blocked('source target authorization changed')
     sources={c['entity_id']:c for z in ('hand','board','controls') for c in before['client'].get(z,[])}
     source=sources.get(b.source)
     if source is None:raise Blocked('target source identity is missing')
