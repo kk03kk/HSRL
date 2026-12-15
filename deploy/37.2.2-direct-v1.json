@@ -585,7 +585,11 @@
         ],
         "parent": "artifacts/audits/37.2.2-direct-v2/segment6",
         "entropy_coefficient": 0.001,
-        "frozen_sha256": "84c4ca524ea254c97fbc7cf55378fc53a70c8ae77436137d56131c4edabee92a"
+        "frozen_sha256": "84c4ca524ea254c97fbc7cf55378fc53a70c8ae77436137d56131c4edabee92a",
+        "first_rollout_sha256": "36a24a2695c5bc8ec4675788105f67496589a0a6cd1bde3d46ff7308e53b8c2b",
+        "start_manifest_sha256": "d9b41fdf2209ae604b86b8fa8bc0569a39d2f65f2d14c2104b2ad49a20a0267c",
+        "continuation_manifest_sha256": "71b1c8f735b17e0bbdc10949e3c2c1f5b4eadb314f81c57ba73cc4d4f57377ad",
+        "verified_manifest_sha256": "a2b7936d91275179bed427c8e95d8735972045c0ec4e37663252487808960c92"
       },
       "launchE15": {
         "job": 1337587,
@@ -603,7 +607,10 @@
             "verified_smoke": "smokeE15",
             "parent": "artifacts/audits/37.2.2-direct-v2/segment6",
             "entropy_coefficient": 0.001,
-            "frozen_sha256": "8dceebc54bc262262648e8e982332a899a7ad430d28cd4e33995eb3089b4f20c"
+            "frozen_sha256": "8dceebc54bc262262648e8e982332a899a7ad430d28cd4e33995eb3089b4f20c",
+            "first_rollout_sha256": "36a24a2695c5bc8ec4675788105f67496589a0a6cd1bde3d46ff7308e53b8c2b",
+            "start_manifest_sha256": "d9b41fdf2209ae604b86b8fa8bc0569a39d2f65f2d14c2104b2ad49a20a0267c",
+            "continuation_manifest_sha256": "5e5fb7625539cf81acd6ba113c0cdf8dae99897fb3462346e8761fcea7099137"
           },
           "freshE15": {
             "key": "eval",
@@ -683,7 +690,8 @@
             ],
             "frozen_sha256": "65611ab59e0a32df0859a680faee6800a804f23ee51e22e052a158731727594f"
           }
-        }
+        },
+        "jobs_sha256": "39c5c54c960cf1cacc92ad12bd5a55e49df358510ad847c4835d4f2bad5523d1"
       }
     },
     "preparation": {
@@ -966,6 +974,26 @@
         "job": 1337582,
         "frozen_sha256": "8441dd76471861f8ef031273b0505d9ff302a7f3ab4104fcc245f12cd1939652",
         "receipts_sha256": "b84d52f61384d7faaadc321874131cbed805a9bc3db02da51c33d8bfec8e83e9"
+      },
+      "entry_study": {
+        "report": "docs/reports/37.2.2-entry15.md",
+        "cases": 841,
+        "training_only": true,
+        "entryE15": {
+          "job": 1337797,
+          "frozen_sha256": "cae9f844f56c6c65f8a9cb08323a9b58f7c3bb990be3df89ad4958ceaab13577",
+          "receipts_sha256": "2c6e77574664264e934ea26a31e5587ff30157d6c7224f777d2cbc06fd625194"
+        },
+        "spendE15b": {
+          "job": 1337819,
+          "frozen_sha256": "15c578706dfd9c562f74461bdc79b6624a775c360efe86045c7a326a73a74a16",
+          "receipts_sha256": "7a554292a6f4f815ba82c4b6a5b42a19bc61057231f81a85743fb5d612842647"
+        },
+        "spendE15c": {
+          "job": 1337830,
+          "frozen_sha256": "ed9062f584cdcf33d3f8e5c1a2b535125f904f7bfac6d5fae88aa4a13786e4ce",
+          "receipts_sha256": "5a3999911fa2e8efba2adc6cc95674ecc62ea7f91c624edfdd0bee176ba081a2"
+        }
       }
     }
   },

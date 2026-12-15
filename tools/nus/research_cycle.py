@@ -373,6 +373,8 @@ def resolve_launches(root, registered, live):
             continue
         path = root / name / "jobs.json"
         require(path.is_file(), name + " missing launch receipt")
+        if "jobs_sha256" in launch:
+            require(digest(path) == launch["jobs_sha256"], name + " launch receipt changed")
         ids, plan = read(path), launch["planned"]
         require(isinstance(ids, dict) and ids.keys() == plan.keys() and not jobs.keys() & plan.keys()
                 and all(isinstance(i, str) and i.isascii() and i.isdigit() and str(int(i)) == i

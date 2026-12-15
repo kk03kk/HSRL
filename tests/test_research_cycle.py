@@ -77,7 +77,12 @@ def test_smoke_gated_jobs_require_matching_dispatch_receipt(tmp_path, monkeypatc
     path.write_text('{"train": "42"}')
     live = {"42": dict(state="PENDING", reason="Priority")}
     assert research_cycle.check_chain(spec, live)["train"]["job"] == 42
+    spec["jobs"]["launch"]["jobs_sha256"] = digest(path)
+    assert research_cycle.check_chain(spec, live)["train"]["job"] == 42
     path.write_text('{"train": "43"}')
+    with pytest.raises(ValueError, match="launch receipt changed"):
+        research_cycle.check_chain(spec, live)
+    del spec["jobs"]["launch"]["jobs_sha256"]
     with pytest.raises(ValueError, match="ledger"):
         research_cycle.check_chain(spec, live)
 
