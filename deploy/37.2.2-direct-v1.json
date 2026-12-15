@@ -2455,6 +2455,17 @@
     },
     "automatic_promotion": false
   },
+  "order_diagnosis_48692": {
+    "report": "docs/reports/37.2.2-order15.md",
+    "policy_sha256": "7de8bb1997f50604d9d9e55d681f20a7c6f7e0d818e4a6a1198da82ed2b75ced",
+    "train_jobs": [1334255, 1334268, 1334279, 1334290],
+    "held_out_jobs": [1334281, 1334282, 1334284, 1334291],
+    "probe_job": 1334311,
+    "probe_sha256": "c20869818080e4cf08c942a80941bfeab64db690d041812192b100060ac736ef",
+    "replay_job": 1334337,
+    "replay_metrics_sha256": "3b0aaaf481bf65e8ec1ed67090d243a79fc5aa529964edceb5b0ad37372623a4",
+    "scope": "offline_preference_probe_only_not_promoted"
+  },
   "early_turn_diagnosis_48692": {
     "report": "docs/reports/37.2.2-early15.md",
     "jobs": [1334077, 1334091, 1334129, 1334153, 1334158, 1334161],
