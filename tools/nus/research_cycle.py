@@ -41,7 +41,15 @@ def anchor_weights(cfg, release, recipe):
         return None
     policy = release["policy"]
     coef = cfg["anchor_coefficient"]
-    weights = recipe["ppo_contract"]["recipe"]
+    # ppo_contract describes the checkpoint being loaded. The trainer applies
+    # natural_ppo only after that check, before collecting the first rollout.
+    weights = dict(recipe["ppo_contract"]["recipe"])
+    current = recipe.get("natural_ppo", weights)
+    entropy = current["entropy"]
+    require(math.isfinite(entropy) and entropy >= 0
+            and entropy == cfg.get("entropy_coefficient", weights["entropy"]),
+            "entropy coefficient contract")
+    weights.update(entropy=entropy, temperature=current["temperature"])
     require(math.isfinite(coef) and coef > 0 and policy["sha256"] == cfg["anchor_policy_sha256"]
             and weights["temperature"] == cfg["temperature"]
             and recipe["ppo_contract"]["root"]["bc_kl_scale"] == 0
@@ -410,6 +418,7 @@ def check_chain(spec, live):
                     name + " field")
             cfg = dict(parent_iteration=prev["iteration"], next_game_seed=resume["next_game_seed"],
                        anchor_coefficient=.02, anchor_policy_sha256=prev["policy_sha256"], temperature=3)
+            cfg["entropy_coefficient"] = job.get("entropy_coefficient", .003)
             weights = anchor_weights(cfg, release, read(work / "recipe.json"))
             first = work / "training" / f"iteration-{prev['iteration']+1}.json"
             if not first.exists() and queue and int(elapsed) < 360:

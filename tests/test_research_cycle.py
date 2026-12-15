@@ -426,6 +426,18 @@ def test_anchor_rejects_wrong_teacher_and_missing_loss():
     row = dict(iteration=10, sampling=dict(seed_range=[100, 356], terminal_events=256, decisions=1234,
                combat_cutoff_replacements=[], turn_limit_replacements=[]), optimization=opt)
     assert inspect_iteration(row, cfg, weights)["anchor_kl"] == .1
+    changed = dict(recipe, natural_ppo=dict(temperature=3, entropy=.001))
+    with pytest.raises(ValueError, match="entropy coefficient"):
+        anchor_weights(cfg, release, changed)
+    updated = dict(cfg, entropy_coefficient=.001)
+    active = anchor_weights(updated, release, changed)
+    assert active["entropy"] == .001 and recipe["ppo_contract"]["recipe"]["entropy"] == .003
+    with pytest.raises(ValueError, match="anchor loss"):
+        inspect_iteration(row, updated, active)
+    revised = dict(row, optimization=dict(opt, loss=.111))
+    assert inspect_iteration(revised, updated, active)["anchor_kl"] == .1
+    with pytest.raises(ValueError, match="contract"):
+        anchor_weights(updated, release, dict(changed, natural_ppo=dict(temperature=2, entropy=.001)))
     opt["loss"] -= .002
     with pytest.raises(ValueError, match="anchor loss"):
         inspect_iteration(row, cfg, weights)

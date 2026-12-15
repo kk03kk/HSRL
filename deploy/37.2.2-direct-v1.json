@@ -806,6 +806,36 @@
         "job": 1336814,
         "frozen_sha256": "62c9f1ef719ebea29cc93668a3a10c9e13d99dc9d1d0d8843b8a58a5ca1e28f3",
         "receipts_sha256": "cc353e196317e6cc0d1ae7e2161b57e563d5ae03d0dced47ac94d5e94c7abd7c"
+      },
+      "freezeChain": {
+        "job": 1337213,
+        "frozen_sha256": "0f72db10cbf28de0311c332b8c27a89627da23cf0496136c3e32247db400a73b",
+        "receipts_sha256": "2aacc2d8ee72d6cd0bc0d10d472cdbc90a41fb6f5f1c681fe4ac2fc33df69175"
+      }
+    },
+    "training_trend7b": {
+      "report": "docs/reports/37.2.2-trend7b.md",
+      "trend7b": {
+        "job": 1337225,
+        "frozen_sha256": "38d1dc7ce8bf78d7d1d10b7e2e73fb06bdfdae9c486d8de71d58547a734a7631",
+        "receipts_sha256": "0080d0251b4d1b282951616689520eb24857f0c54bdc4f2acd75f99cb6f9b850"
+      },
+      "entropy7b": {
+        "job": 1337228,
+        "frozen_sha256": "e5c1bc8f47c8930dd51ffc99c6f75a2ece7e6f7b749f9338bd9f027db94372d4",
+        "receipts_sha256": "f35127630dd8e5a4f3a81a5a7a377bcf60e687166524ff9e8b3a5134e9b32c54"
+      }
+    },
+    "stage7_review": {
+      "review7b": {
+        "job": 1337246,
+        "afterok": [
+          1336382,
+          1336383,
+          1336384,
+          1336385
+        ],
+        "frozen_sha256": "c6439653ea2b1ce3ea2f5876345bcbc04ffba0945aab1b6d62663564da3f7918"
       }
     }
   },
