@@ -19,6 +19,20 @@ def verify(folder, *files):
     subprocess.run(["sha256sum", "--quiet", "-c", *files], cwd=folder, check=True)
 
 
+def bind_parent_entropy(cfg, previous, endpoint):
+    """The load contract describes the saved optimizer run, not the next loss."""
+    import math
+
+    value = previous["natural_ppo"]["entropy"]
+    if not math.isfinite(value) or value < 0:
+        raise ValueError("Invalid parent entropy")
+    for section in ("recipe", "branch"):
+        if endpoint["config"][section]["entropy"] != value:
+            raise ValueError("Parent entropy disagrees with " + section)
+    for section in ("recipe", "branch"):
+        cfg["ppo_contract"][section]["entropy"] = value
+
+
 def bind_segment(parent, d, curve, smoke):
     package = v / "package"
     root = x / "tier"
@@ -83,6 +97,8 @@ def bind_segment(parent, d, curve, smoke):
         train_bank_sha256=a["train_bank_sha256"],
     )
     assert cfg["slurm_window_seconds"] == 10800 and cfg["reward_mode"] == "linear-rank"
+    if parent != n / "sKit14":
+        bind_parent_entropy(cfg, read(parent / "recipe.json"), read(parent / "endpoint.json"))
     if smoke:
         cfg["slurm_window_seconds"] = 900
     save(d / "recipe.json", cfg)

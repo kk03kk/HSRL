@@ -12,6 +12,34 @@ START = "            out = model_output(model, *x, args.precision)"
 END = "            if args.defer_metrics:"
 
 
+def play_group_entropy(prob):
+    """Count ordinary plays once per hand slot. Keep distinct magnetize targets."""
+    if prob.ndim != 2 or prob.shape[1] != 335:
+        raise ValueError("Unexpected 37.2 action layout")
+    play = prob[:, 46:174].reshape(-1, 16, 8).sum(-1)
+    groups = torch.cat((prob[:, :46], play, prob[:, 174:]), dim=-1)
+    return -(groups * groups.clamp_min(torch.finfo(groups.dtype).tiny).log()).sum(-1).mean()
+
+
+def prepare_loss_block(block, ctx):
+    if getattr(ctx, "kl_anchor", None):
+        pattern = "distribution(ref.logits, x[2])"
+        if block.count(pattern) != 1 or block.count("+ anchor * anchor_kl") != 1:
+            raise ValueError("Unrecognized parent KL loss")
+        block = block.replace(pattern, "distribution(ref.logits.float() / args.temperature, x[2])")
+        block = "anchor = _parent_coef\nreference = _parent_ref\n" + block
+    objective = getattr(ctx, "recipe", {}).get("entropy_objective", "action")
+    if objective == "play-group-v1":
+        pattern = "entropy = -(prob * logp).sum(-1).mean()"
+        if block.count(pattern) != 1:
+            raise ValueError("Unrecognized entropy loss")
+        ctx.trainer._play_group_entropy = play_group_entropy
+        block = block.replace(pattern, "entropy = _play_group_entropy(prob)")
+    elif objective != "action":
+        raise ValueError("Unknown entropy objective")
+    return block
+
+
 class MicrobatchGraph:
     def __init__(self, model, eager, args, x, y, rows):
         self.parameters = tuple(model.parameters())
@@ -73,6 +101,7 @@ def enable_microbatch_graph(ctx, *, indexed_inputs=False, weight_casts=None, str
     finish = body.index(END, begin)
     block = dedent(body[begin:finish])
     assert block.endswith("values = torch.stack((pg, vf, aux, entropy, anchor_kl, fraction, loss)).detach()\n")
+    block = prepare_loss_block(block, ctx)
     helper = "def _eager_micro(model, reference, x, y, args, anchor, rows):\n"
     exec(compile(helper + indent(block + "return n, values\n", "    "), str(path), "exec"), vars(trainer))
     eager = trainer._eager_micro
