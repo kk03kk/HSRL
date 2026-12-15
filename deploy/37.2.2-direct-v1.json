@@ -330,6 +330,23 @@
         "job": 1339250,
         "frozen_sha256": "c309e711598635afe2f4fb24017242534d1e777c967ed884cdbe4036a9a9ef8f",
         "receipts_sha256": "523f59dafd9ba1873fc5a6fff0ca92c6232f6b0d6d0448ffba67f347f28e73d2"
+      },
+      "trendN16": {
+        "job": 1339454,
+        "source_commit": "76e3fde872d030a8fd5a6af0335ff4b26b4dfe28",
+        "frozen_sha256": "aa182a863a83bfeb86b847b0a3249d448a7e05583dd6e713d8460b6d76cd4e50",
+        "receipts_sha256": "d8e2dba941d08660ee3ecc220a92abb47ee38a46db2f0216c2bff7649b02af0d",
+        "matched_iterations": 877,
+        "games_per_path": 224512
+      },
+      "windowN16x": {
+        "job": 1339480,
+        "source_commit": "76e3fde872d030a8fd5a6af0335ff4b26b4dfe28",
+        "frozen_sha256": "fa78331ccd454829b3fa1a1447c7eaae75eafadfdf22470aad4fcdf4c2c8a2c6",
+        "previous_cancelled": 1339469,
+        "receipts_sha256": "4879add04df532e6d60f879fce8dbbe1abc7c650858fec4f9c073a5b60b98402",
+        "matched_opportunities": 1934,
+        "decision": "no snapshot averaging"
       }
     },
     "orderN16": {
@@ -368,7 +385,12 @@
         "source_commit": "a5fd5e27c9798d3aab552810dac692d0f1b61711",
         "frozen_sha256": "b611bc486cb80e744711f3a22a6a1f998336c7c4b0a798ea7d34a7d34101cd0a",
         "planned_holdout_pairs": 48384,
-        "role": "natural T1-T3 screen only"
+        "role": "natural T1-T3 screen only",
+        "receipts_sha256": "b68b89d370f9fa1d8b83297efa3087b43961173f7c4689e90e04e5775b34ae96",
+        "completed": 48384,
+        "order_rescues": 16,
+        "changed_histories": 3341,
+        "verdict": "reject due to unrelated decisions"
       }
     },
     "jobs": {
