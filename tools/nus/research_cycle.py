@@ -401,8 +401,10 @@ def check_chain(spec, live):
                         and digest(work / "continuation.sha256") == job["continuation_manifest_sha256"]
                         and digest(work / "start.sha256") == job["start_manifest_sha256"],
                         name + " replay")
-            if name == "segment1":
-                smoke = read(root / spec["smoke"] / "verified.json")
+            if name == "segment1" or "verified_smoke" in job:
+                smoke_name = spec["smoke"] if name == "segment1" else job["verified_smoke"]
+                require(jobs[smoke_name]["job"] in job["afterok"], name + " missing smoke dependency")
+                smoke = read(root / smoke_name / "verified.json")
                 require(row["sampling"]["rollout_sha256"] == smoke["first"]["rollout"]
                         and smoke["train"] == spec["train_sha256"]
                         and smoke["parent"]["checkpoint_sha256"] == prev["checkpoint_sha256"],
@@ -451,9 +453,27 @@ def check_chain(spec, live):
                 require(result["all"]["n"] == 3000 and result["bank"] == job["bank_sha256"]
                         and result["policy"] == read(Path(result["target"])/"endpoint.json")["policy_sha256"],
                         name + " panel")
+                if "reference" in job:
+                    check_chain_reference(work, job, result)
                 entry.update(candidate=result["candidate"], gain=result["all"]["gain"]["delta"],
                              wins=result["all"]["win"]["totals"], high=result["all"]["high_win"]["totals"])
     return report
+
+
+def check_chain_reference(work, job, result):
+    """Confirm the nominated parent and the original starts, including paired retries."""
+    ref = read(ROOT / job["reference"] / "endpoint.json")
+    before = read(work / "guides/a/summary.json")
+    require(before["iteration"] == ref["iteration"]
+            and before["policy_sha256"] == ref["policy_sha256"]
+            and before["bank_sha256"] == result["bank"]
+            and before["ranks"] == result["ranks"]["a"], "chain reference")
+    seeds = work / "seeds.json"
+    paired = work / "scores/paired.json"
+    require(digest(seeds) == job["seeds_sha256"]
+            and digest(paired) == before["seed_manifest"] == result["seed_sha256"],
+            "chain seed manifest")
+    check_replacements(read(seeds), read(paired), read(work / "scores/replacements.json"))
 
 
 def server():

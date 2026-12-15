@@ -12,8 +12,8 @@ esac
 python3 -B panel.py setup
 export LANES="$SLURM_NTASKS"
 dir="$PWD/scores"
-srun --kill-on-bad-exit=1 --cpu-bind=cores bash "$EVAL_RT/run.sh" "$EVAL_RT" "$N/paired_run.py" "$dir"
-bash "$EVAL_RT/run.sh" "$EVAL_RT" "$N/paired_run.py" "$dir" finish
+srun --kill-on-bad-exit=1 --cpu-bind=cores bash "$EVAL_RT/run.sh" "$EVAL_RT" "$SLURM_SUBMIT_DIR/paired_run.py" "$dir"
+bash "$EVAL_RT/run.sh" "$EVAL_RT" "$SLURM_SUBMIT_DIR/paired_run.py" "$dir" finish
 python3 -B "$N/stats.py" "$dir"
 for k in a b;do
   python3 -B final_comp_report.py --panel "$dir/$k" --contract "$dir/$k/$k.json" --seeds "$dir/paired.json" --cards "$X/tier/crates/taverngym/data/cards-37.2.json" --guide-version 2026-12-13 --output "guides/$k"

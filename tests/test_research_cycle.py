@@ -10,6 +10,31 @@ from tools.nus.research_cycle import (
 )
 
 
+def test_chain_reference_rejects_stale_parent_and_changed_starts(tmp_path, monkeypatch):
+    monkeypatch.setattr(research_cycle, "ROOT", tmp_path)
+    for folder in ("parent", "guides/a", "scores"):
+        (tmp_path / folder).mkdir(parents=True)
+    ep = tmp_path / "parent/endpoint.json"
+    ref = dict(iteration=48692, policy_sha256="reference")
+    ep.write_text(json.dumps(ref))
+    original = tmp_path / "seeds.json"
+    paired = tmp_path / "scores/paired.json"
+    original.write_text("[1,2]")
+    paired.write_text("[9,2]")
+    (tmp_path / "scores/replacements.json").write_text('[["b",1,9]]')
+    job = dict(reference="parent", seeds_sha256=digest(original))
+    summary = dict(**ref, bank_sha256="bank", ranks=[2]+[0]*7, seed_manifest=digest(paired))
+    (tmp_path / "guides/a/summary.json").write_text(json.dumps(summary))
+    result = dict(bank="bank", ranks={"a": summary["ranks"]}, seed_sha256=digest(paired))
+    research_cycle.check_chain_reference(tmp_path, job, result)
+    paired.write_text("[1,2]")
+    with pytest.raises(ValueError, match="chain seed manifest"):
+        research_cycle.check_chain_reference(tmp_path, job, result)
+    ep.write_text(json.dumps(dict(ref, policy_sha256="old")))
+    with pytest.raises(ValueError, match="chain reference"):
+        research_cycle.check_chain_reference(tmp_path, job, result)
+
+
 def test_chain_rejects_wrong_dependency_and_stale_ledger(tmp_path, monkeypatch):
     monkeypatch.setattr(research_cycle, "ROOT", tmp_path)
     monkeypatch.setattr(research_cycle, "run", lambda *args: "42|PENDING|0:0|0")
