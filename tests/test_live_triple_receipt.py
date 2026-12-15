@@ -911,6 +911,40 @@ def test_desktop_direct_play_uses_no_capture_and_keeps_the_press_authorization(m
         pipeline.pre_press(admitted)
 
 
+def test_opening_deal_grace_only_after_a_moving_first_shop(monkeypatch, tmp_path):
+    monkeypatch.syspath_prepend(str(Path(__file__).resolve().parents[1] / 'desktop'))
+    from legacy_client.live import pipeline
+    from legacy_client.live.contracts import Binding, Blocked
+
+    clock=[10.]
+    monkeypatch.setattr(pipeline,'time',SimpleNamespace(monotonic=lambda:clock[0]))
+    pipe=pipeline.LivePipeline(None,None,None,{},SimpleNamespace(direct_dispatch=True),lambda:None,tmp_path)
+    buy=Binding(8,'buy',source=11,option_id=1)
+    card=dict(entity_id=11,position=1,card_id='MINION')
+    ready=dict(game_id='g',client=dict(turn=1,shop=[card],board=[],hand=[]))
+    moving=dict(ready,playback_task_list=5,playback_objects={'shop':{'ready':False}})
+    def block():
+        with pytest.raises(Blocked,match='tavern playback'):
+            pipe.check_direct_authorization(moving,moving,buy)
+
+    pipe.check_direct_authorization(ready,ready,buy)
+    block()
+    clock[0]+=1.
+    block()
+    for age in (.02,.30):
+        clock[0]=11.+age
+        with pytest.raises(Blocked,match='opening shop'):
+            pipe.check_direct_authorization(ready,ready,buy)
+    clock[0]=11.36
+    pipe.check_direct_authorization(ready,ready,buy)
+    block()
+    other=dict(ready,game_id='other')
+    pipe.check_direct_authorization(other,other,buy)
+    block()
+    pipe.last_pressed_layout=pipe.pressed_layout(ready)
+    pipe.check_direct_authorization(ready,ready,buy)
+
+
 def test_playback_allows_unaffected_shop_but_waits_for_a_different_shop(monkeypatch, tmp_path):
     monkeypatch.syspath_prepend(str(Path(__file__).resolve().parents[1] / 'desktop'))
     from legacy_client.live.contracts import Binding, Blocked

@@ -100,6 +100,7 @@ class LivePipeline:
     FIRST_RECRUIT_PRESS_GRACE = .85
     FIRST_RECRUIT_BUTTON_GRACE = 1.00
     FIRST_ACTIVATION_GRACE = 1.65
+    OPENING_SHOP_GRACE = .35
     BOARD_ACTIVATION_GRACE = .80
     HAND_SPREAD_GRACE = .75
     OUTER_HAND_GRACE = 1.15
@@ -115,6 +116,7 @@ class LivePipeline:
         self.direct_dispatch=getattr(policy,"direct_dispatch",False)
         self.last_pressed_layout=None
         self.unsettled_rows={}
+        self.opening_shop_wait=None
         self.recruit_key=None
         self.first_press_at=None
         self.first_press_due=False
@@ -604,8 +606,20 @@ class LivePipeline:
                             (proof.get('observed') and proof.get('expected') and proof['observed']!=proof['expected'])):
                         self.unsettled_rows[zone]=key
                 if self.unsettled_rows.get(zone)==key:
-                    if binding.kind=='buy':raise Blocked('waiting for tavern playback to finish before buying')
+                    if binding.kind=='buy':
+                        if zone=='shop' and data['turn']==1:
+                            self.opening_shop_wait=(key,time.monotonic())
+                        raise Blocked('waiting for tavern playback to finish before buying')
                     raise Blocked('waiting for moving '+zone+' slots to settle')
+        # The opening deal can still be moving just after playback clears.
+        # Measure from the last blocked frame, never from each retry.
+        if binding.kind=='buy' and data.get('turn')==1 and self.opening_shop_wait:
+            key,since=self.opening_shop_wait
+            prior=(self.last_pressed_layout or (None,))[0]
+            row=(new['game_id'],1,tuple(c['entity_id'] for c in data['shop']))
+            if key==row and prior!=row[:2] and time.monotonic()-since<self.OPENING_SHOP_GRACE:
+                raise Blocked('waiting briefly for the opening shop to settle')
+            self.opening_shop_wait=None
         submission=data.get('client_submission_position')
         if submission!=old['client'].get('client_submission_position'):
             raise Blocked('a client submission arrived before the next press')

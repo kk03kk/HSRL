@@ -6,6 +6,17 @@ from pathlib import Path
 import pytest
 
 
+def test_trace_golden_flag_matches_public_premium_tag(monkeypatch):
+    monkeypatch.syspath_prepend(str(Path(__file__).resolve().parents[1] / 'desktop'))
+    from legacy_client import trace_schema
+
+    for premium, expected in (("1", True), (1, True), ("0", False), (0, False), (None, False)):
+        raw = dict(card_id="BG37_019_G", attack=27, health=27, tags={"PREMIUM": premium})
+        assert trace_schema.card(raw)["golden"] is expected
+        assert trace_schema.board_signature({"board": [raw]}) == [f"BG37_019_G:27:27:{int(expected)}:"]
+        assert trace_schema.card(dict(raw, golden=False))["golden"] is False
+
+
 def test_mean_policy_requires_inference_only_lineage(monkeypatch):
     root = Path(__file__).resolve().parents[1]
     monkeypatch.syspath_prepend(str(root / "desktop"))

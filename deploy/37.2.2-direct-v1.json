@@ -2535,7 +2535,15 @@
       "end_turn_missing_receipts_before_fix": [10, 11, 12]
     },
     "live_execution_verified": true,
-    "live_execution_verified_revision": "62f4a3f",
+    "live_execution_verified_revision": "66bc0c7",
+    "opening_review": {
+      "status": "opening_shop_grace_pending_live_recheck",
+      "direct_first_buys_after_playback": 6,
+      "first_attempt_not_submitted": 5,
+      "recovered": 5,
+      "grace_seconds": 0.35,
+      "full_snapshot_rechecks": 251
+    },
     "previous": "Research-Mean14"
   },
   "windows_research_mean14": {

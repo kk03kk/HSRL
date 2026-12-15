@@ -201,7 +201,8 @@ def card(row: Optional[dict], *, position: Optional[int] = None) -> Optional[dic
         "health": row.get("health"),
         "tier": row.get("tier"),
         "cost": row.get("cost"),
-        "golden": bool(row.get("golden", tags.get("PREMIUM") == 1)),
+        # Power.log values are strings, native replay tags are integers.
+        "golden": bool(row.get("golden", tags.get("PREMIUM") in (1, "1"))),
         "tags": {k: tags[k] for k in CARD_TAG_KEYS if k in tags},
     }
 
