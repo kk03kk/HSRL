@@ -1112,6 +1112,7 @@
       },
       "reviewN16a": {
         "job": 1339992,
+        "ledger": "study",
         "frozen_sha256": "2da4007882046895facec3a19dc560df0efd5e05db7a927cc836eb0d7539aee9",
         "afterok": [
           1339256,

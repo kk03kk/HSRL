@@ -403,7 +403,10 @@ def check_chain(spec, live):
         queue = live.get(key)
         state, code, elapsed = history.get(key, ("UNKNOWN", "", "0"))
         require(digest(work / "frozen.sha256") == job["frozen_sha256"], name + " frozen")
-        require((work / ".jobs" / (job["key"] + ".job")).read_text().strip() == key, name + " ledger")
+        ledger = job.get("ledger", job["key"])
+        require(ledger == job["key"] or (job["key"], ledger) == ("review", "study"),
+                name + " submission role")
+        require((work / ".jobs" / (ledger + ".job")).read_text().strip() == key, name + " ledger")
         if "archived_smoke_sha256" in job:
             check_archived_smoke(work, job, jobs, history, live)
         entry = report[name] = dict(job=job["job"], state=queue["state"] if queue else state)
@@ -423,6 +426,9 @@ def check_chain(spec, live):
             continue
         if job["key"] == "review":
             if not queue:
+                if "receipts_sha256" in job:
+                    require(digest(work / "receipts.sha256") == job["receipts_sha256"],
+                            name + " review manifest")
                 files = {line.split()[1] for line in (work / "receipts.sha256").read_text().splitlines()}
                 require(files == {panel + side + ".gz" for panel in job["requires"] for side in "ab"},
                         name + " incomplete paired summaries")
