@@ -396,6 +396,7 @@
       },
       "segment5": {
         "job": 1333467,
+        "verified_manifest_sha256": "4c05251ba83166c9a0f874ea88d5098256acb36297a107dbd2440f514c7ac94f",
         "first_rollout_sha256": "befc750df000b04a330d7a113d87b86e6e8d5e93937d343770a152765e8d11ba",
         "continuation_manifest_sha256": "8f34fd49ae4955eac6431ac56dba9a3edba247135514285d45522d9723fed73b",
         "start_manifest_sha256": "cc2a9d06bd7e2f878eb6f3474aa4ad661617257b3ed5759cc284d4d6e8d9fa44",
@@ -409,6 +410,9 @@
       },
       "segment6": {
         "job": 1333468,
+        "first_rollout_sha256": "5a830c89708e8846f2ddd967ad7813ee9ab1cfa4a59743b38179475594a4f2b4",
+        "continuation_manifest_sha256": "2ac09dcbd59295ce14a18d1dd7d868c46c88ddce00f9ffa6b86e17c0e413611c",
+        "start_manifest_sha256": "4eb93c7113d41e57cbea0a98ad9f745559a3dd2f5ae3e15e5efd857aee401886",
         "frozen_sha256": "8991c223bf3728c61df8e6ece349ecf77987e314fc55107c22d73af5e34cd910",
         "key": "train",
         "afterok": [
@@ -418,6 +422,7 @@
       },
       "watch5": {
         "job": 1333469,
+        "receipts_sha256": "3c91c551e24a273d00c1443478a4ceac9401f6238ad5670466ae14a21aa83e5b",
         "frozen_sha256": "c3a7ed9ef27d20d93435ec1ed3c040361ed2dc62b2f46d8bb5d4d844bacdc440",
         "seeds_sha256": "8aec5072a6e3d4f32d2a6cbdcba526bccdc77da7de29c8451d5458614e1f1ea3",
         "key": "eval",
@@ -430,6 +435,7 @@
       },
       "base5": {
         "job": 1333470,
+        "receipts_sha256": "713819dc5104f064240ad37fd2776f8cb12d388101f9c2b1808b8fc941c789e9",
         "frozen_sha256": "6c73ae6f39899c83ec8d49522f6aa7c8525d7aa451ce5d1f0d381882e8b9649b",
         "seeds_sha256": "3bb96ebb51511893740df0614bae818f5fc8fb9f291c9193c8449e89400296bd",
         "key": "eval",
@@ -2459,6 +2465,11 @@
     "report": "docs/reports/37.2.2-order15.md",
     "policy_sha256": "7de8bb1997f50604d9d9e55d681f20a7c6f7e0d818e4a6a1198da82ed2b75ced",
     "train_jobs": [1334255, 1334268, 1334279, 1334290],
+    "shop_order_diagnostics": {
+      "trigger15": [1334640, "459d3db0e950fa96265a72b7b2bb3000c111b31232baed21ae033f0d94277fd7"],
+      "roll15": [1334649, "a15521fcac49277183656460676066881933bea3517115a8b288c192fb71fa14"],
+      "rollAudit15": [1334654, "b6d2e763065a99adc06477f22dd5216c132568a88cfeeaea527685995b45377c"]
+    },
     "held_out_jobs": [1334281, 1334282, 1334284, 1334291],
     "probe_job": 1334311,
     "probe_sha256": "c20869818080e4cf08c942a80941bfeab64db690d041812192b100060ac736ef",
