@@ -1003,6 +1003,46 @@
         }
       }
     },
+    "conjurer_preference_review": {
+      "report": "docs/reports/37.2.2-conjurer15.md",
+      "status": "isolated_diagnostic",
+      "source_commit": "2a3917a8faa4a407f81eeab12c72506a2d1f307d",
+      "base_iteration": 48692,
+      "base_sha256": "7de8bb1997f50604d9d9e55d681f20a7c6f7e0d818e4a6a1198da82ed2b75ced",
+      "head_sha256": "4244d4501a87c53fc4da028ba1c41732e43595e3e01d86af078f0a44914c0604",
+      "module_sha256": "ef269c46f151b273324e4c19c358c884cae0e3d679a9d5743d0514837b6c3c90",
+      "inference": "first-free T3, pair mass at T=3, greedy eval",
+      "conjTrain15": {
+        "job": 1338485,
+        "frozen_sha256": "eff1f0a42e33e36b45d3373c4db356b60ea6ccf8b85145abfa698b1f97fe09d4",
+        "receipts_sha256": "ac846dfe670db1b5297634048974d00aaffa193b9f4477ba573ed75b529950a6"
+      },
+      "conjProbe15": {
+        "job": 1338511,
+        "frozen_sha256": "ab90c783758cbe70ceaccd16202b04ac39ccf911d2a068d4384fb8612a92ab50",
+        "receipts_sha256": "d794c5cb93e23959126c0da97652a11358ff603586b97811b15eeccceb6603d9"
+      },
+      "conjOrder15b": {
+        "job": 1338576,
+        "frozen_sha256": "0babc588f5af06495646e0b3606645642390f34a58f3ce9324d8a5fd29b5d89c",
+        "receipts_sha256": "070826457e4d74ac7a086f5a47ac4dac0a9a0407bbbb64650253c1a7fd8b3bdb"
+      },
+      "conjTest15": {
+        "job": 1338486,
+        "frozen_sha256": "96deb91af637fc224a4e2b3c9fddcf2b46ce188122f4de16e6a8a41c66e1ca98",
+        "receipts_sha256": "ec718f4ce7a7f7a76b11dea3848bd6274eb4ddac06181f97a7971e2c40398342"
+      },
+      "conjPair15": {
+        "job": 1338542,
+        "frozen_sha256": "ddf0f918f78b0635e3aaa5f6a550e85acc875df59d604d8dbbb363cb43ba1c7d",
+        "receipts_sha256": "cffcdb74dd5d25da589b4b154ec61954e668f90b8112510fa71f73a7dee8a8f2"
+      },
+      "conjMore15c": {
+        "job": 1338597,
+        "frozen_sha256": "157578973cd2f5c09c074f9973fff64ce24041eea2320b162de23fcf215b113c",
+        "receipts_sha256": "f8eeeaa18abecbe496d35413fd92e982786155074173ebf5de06697debc42450"
+      }
+    },
     "apple_timing_review": {
       "report": "docs/reports/37.2.2-apple15.md",
       "diagnostic_holdout_only": true,
