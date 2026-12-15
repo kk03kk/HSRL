@@ -385,6 +385,10 @@
       },
       "smoke15": {
         "job": 1333439,
+        "first_rollout_sha256": "befc750df000b04a330d7a113d87b86e6e8d5e93937d343770a152765e8d11ba",
+        "continuation_manifest_sha256": "124ea19353bc47156187edd5879db8686eaeb318a10c8276d346beea5363ea5c",
+        "start_manifest_sha256": "cc2a9d06bd7e2f878eb6f3474aa4ad661617257b3ed5759cc284d4d6e8d9fa44",
+        "verified_manifest_sha256": "524bfcf5945e43ac20f4d79326217dd27978bb03c8d547e368fd309f4925a9cd",
         "frozen_sha256": "7defa9f6eff60c4ba1d95af14813651e1a3085b72a683250c5d8e1962813996b",
         "key": "smoke",
         "afterok": [],
@@ -392,6 +396,9 @@
       },
       "segment5": {
         "job": 1333467,
+        "first_rollout_sha256": "befc750df000b04a330d7a113d87b86e6e8d5e93937d343770a152765e8d11ba",
+        "continuation_manifest_sha256": "8f34fd49ae4955eac6431ac56dba9a3edba247135514285d45522d9723fed73b",
+        "start_manifest_sha256": "cc2a9d06bd7e2f878eb6f3474aa4ad661617257b3ed5759cc284d4d6e8d9fa44",
         "verified_smoke": "smoke15",
         "frozen_sha256": "719e214f5304097480989f3d268b78bfb4bf5d6c9bd3b76d9680095297357d21",
         "key": "train",
@@ -595,6 +602,11 @@
     },
     "extension15": {
       "reference": 48692,
+      "profile15": {
+        "job": 1333791,
+        "frozen_sha256": "df30a811e4f7d4eba9352a63d615ac38314035c0b19dee9243602a6666179e5d",
+        "receipts_sha256": "7102c941f051e0a2f7fe5bd4bc7fd7def06396867b0d78ed254666905ec504b3"
+      },
       "report": "docs/reports/37.2.2-direct-v2-s4.md",
       "prep15": {
         "job": 1333445,
