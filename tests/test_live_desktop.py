@@ -449,6 +449,29 @@ def test_activation_cannot_place_minion_without_live_arrow(monkeypatch,tmp_path)
         LivePipeline.pre_press(pipeline,dict(visual=admitted))
     pipeline.tail_current=lambda:True
     LivePipeline.pre_press(pipeline,dict(visual=admitted))
+    # Simulate a delay between admission and the actual target press.
+    stale={**admitted,'activation_arrow_at':4.}
+    def capture(*,park_pointer):
+        assert not park_pointer
+        return img,w
+    with monkeypatch.context() as mp:
+        mp.setattr(gate.backend,'capture',capture)
+        LivePipeline.pre_press(pipeline,dict(visual=stale))
+        with pytest.raises(Blocked,match='window changed'):
+            LivePipeline.pre_press(pipeline,dict(visual={**stale,'window_token':'other'}))
+        replies=iter([True,False])
+        mp.setattr(pipeline,'tail_current',lambda:next(replies))
+        with pytest.raises(Blocked,match='log changed during'):
+            LivePipeline.pre_press(pipeline,dict(visual=stale))
+        mp.setattr(pipeline,'tail_current',lambda:True)
+        ticks=iter([5.,5.,5.6])
+        mp.setattr(gate,'clock',lambda:next(ticks))
+        with pytest.raises(Blocked,match='recheck expired'):
+            LivePipeline.pre_press(pipeline,dict(visual=stale))
+        mp.setattr(gate,'clock',lambda:5.)
+        mp.setattr(gate.backend,'capture',lambda **kw:(Image.new('RGB',img.size),w))
+        with pytest.raises(Blocked,match='arrow missing'):
+            LivePipeline.pre_press(pipeline,dict(visual=stale))
     for bad in (idle,{**arrow,'observed_at':0}):
         with pytest.raises(Blocked,match='fresh activation arrow'):
             gate.direct_admit({**stage,'visual':bad},pending,hit)

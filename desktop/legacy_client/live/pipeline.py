@@ -626,9 +626,25 @@ class LivePipeline:
     def pre_press(self,old):
         if old['visual'].get('model_target_click'):
             arrow_at=old['visual'].get('activation_arrow_at')
-            if arrow_at is not None and (self.gate.clock()-arrow_at>self.gate.max_age
-                                         or not self.tail_current()):
-                raise Blocked('activation evidence changed before target press')
+            if arrow_at is not None:
+                if not self.tail_current():
+                    raise Blocked('activation log changed before target press')
+                # Persisting the pending target can outlive the admitted frame.
+                # Recheck only the arrow in the same window, never reuse stale
+                # evidence or move the pointer during the final check.
+                if self.gate.clock()-arrow_at>self.gate.max_age:
+                    from .target_ui import targeting_arrow
+                    started=self.gate.clock()
+                    image,window=self.gate.backend.capture(park_pointer=False)
+                    self.gate.captures+=1
+                    if (window.token()!=old['visual']['window_token']
+                            or list(image.size)!=self.gate.profile['client_size']
+                            or window.dpi!=self.gate.profile['dpi'] or not targeting_arrow(image)):
+                        raise Blocked('activation arrow missing or window changed before target press')
+                    if not self.tail_current():
+                        raise Blocked('activation log changed during arrow recheck before target press')
+                    if self.gate.clock()-started>self.gate.max_age:
+                        raise Blocked('activation arrow recheck expired before target press')
             # Windows checks the foreground window, user input and stop key.
             # The client receipt determines whether the selected target took.
             return

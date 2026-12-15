@@ -2513,18 +2513,24 @@
     },
     "activation_review": {
       "report": "docs/reports/37.2.2-live-48692.md",
-      "status": "five_live_targets_confirmed",
-      "regression_tests": 216,
-      "targeted_activations": 5,
-      "matching_targets_without_reposition": 5
+      "status": "targets_confirmed_before_arrow_recheck_latency_change",
+      "regression_tests": 219,
+      "targeted_activations": 14,
+      "matching_targets_without_reposition": 14
     },
     "hand_review": {
-      "status": "live_recheck_pending",
+      "status": "three_games_passed",
+      "delayed_hand_decisions_applied": 10,
+      "verified_raw_actions": 600,
+      "same_decision_retries_recovered": 17,
+      "automatic_lobby_returns": 3,
+      "automatic_next_games": 1,
       "regression_tests": 218,
       "wrong_cards_before_fix": 2,
       "end_turn_missing_receipts_before_fix": [10, 11, 12]
     },
-    "live_execution_verified": false,
+    "live_execution_verified": true,
+    "live_execution_verified_revision": "62f4a3f",
     "previous": "Research-Mean14"
   },
   "windows_research_mean14": {
