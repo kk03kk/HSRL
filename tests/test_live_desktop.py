@@ -401,6 +401,63 @@ def test_targeted_hero_power_scores_legal_entities_then_dispatches(monkeypatch, 
     assert worker.pending[0] == original
 
 
+def test_activation_rechecks_unchanged_log_tails_only(monkeypatch, tmp_path):
+    root = Path(__file__).resolve().parents[1]
+    monkeypatch.syspath_prepend(str(root / 'desktop'))
+    monkeypatch.syspath_prepend(str(root / 'tools/live_replay'))
+    from legacy_client.live import logs
+
+    session = tmp_path / 'Logs/Hearthstone_2026_12_15_12_12_14'
+    session.mkdir(parents=True)
+    reader = logs.LogReader(tmp_path)
+    reader.session = session
+    reader.start_latest = reader.caught_up = reader.history_complete = True
+    reader.connection = 'connected'
+    reader.last_complete_poll_at = 10.
+    for name in ('Power.log', 'GameNetLogger.log', 'LoadingScreen.log'):
+        path = session / name
+        path.write_bytes(b'line\n')
+        reader.tails[name] = logs.Tail(path)
+        assert reader.tails[name].poll()[2]
+    from types import SimpleNamespace
+    monkeypatch.setattr(logs, 'time', SimpleNamespace(monotonic=lambda:10.4))
+    assert not reader.live_tail_current()
+    assert reader.activation_tail_current()
+    assert reader.last_complete_poll_at == 10. and not reader.live_tail_current()
+    reader.last_complete_poll_at = 10.39
+    for tail in reader.tails.values():
+        tail.pending = b'partial'
+        assert not reader.activation_tail_current()
+        tail.pending = b''
+        with tail.path.open('ab') as stream:
+            stream.write(b'new\n')
+        assert not reader.activation_tail_current()
+        assert tail.offset == 5
+        assert tail.poll()[2]
+    reader.last_complete_poll_at = 10.
+    power = reader.tails['Power.log']
+    original = power.identity
+    power.identity = (-1, -1)
+    assert not reader.activation_tail_current()
+    power.identity = original
+    power.mtime_ns -= 1
+    assert not reader.activation_tail_current()
+    power.mtime_ns += 1
+    reader.caught_up = False
+    assert not reader.activation_tail_current()
+    reader.caught_up = True
+    reader.connection = 'restoring'
+    assert not reader.activation_tail_current()
+    reader.connection = 'connected'
+    assert reader.activation_tail_current()
+    clock = iter([10.4, 10.8])
+    monkeypatch.setattr(logs.time, 'monotonic', lambda:next(clock))
+    assert not reader.activation_tail_current()
+    monkeypatch.setattr(logs.time, 'monotonic', lambda:10.8)
+    (session.parent / 'Hearthstone_2026_12_15_15_12_14').mkdir()
+    assert not reader.activation_tail_current()
+
+
 def test_activation_cannot_place_minion_without_live_arrow(monkeypatch,tmp_path):
     pytest.importorskip('cv2')
     from types import SimpleNamespace
@@ -437,7 +494,8 @@ def test_activation_cannot_place_minion_without_live_arrow(monkeypatch,tmp_path)
                       tmp_path,clock=lambda:5.,practical=True)
     worker.pending=pending
     worker.direct_released=0.
-    guard=SimpleNamespace(tail_current=lambda:True,check_action=lambda snap,_:snap)
+    guard=SimpleNamespace(tail_current=lambda:False,activation_tail_current=lambda:True,
+                          check_action=lambda snap,_:snap)
     sent=[]
     monkeypatch.setattr(worker,'_execute',lambda plan,*a,**kw:sent.append(plan[0]))
     def attempt(s):
@@ -455,10 +513,10 @@ def test_activation_cannot_place_minion_without_live_arrow(monkeypatch,tmp_path)
     from legacy_client.live.pipeline import LivePipeline
     admitted=gate.direct_admit(stage,pending,hit)
     assert admitted['activation_target_hit']==(.41,.55)
-    pipeline=SimpleNamespace(gate=gate,tail_current=lambda:False)
+    pipeline=SimpleNamespace(gate=gate,activation_tail_current=lambda:False)
     with pytest.raises(Blocked,match='before target press'):
         LivePipeline.pre_press(pipeline,dict(visual=admitted))
-    pipeline.tail_current=lambda:True
+    pipeline.activation_tail_current=lambda:True
     LivePipeline.pre_press(pipeline,dict(visual=admitted))
     # Simulate a delay between admission and the actual target press.
     stale={**admitted,'activation_arrow_at':4.}
@@ -471,10 +529,10 @@ def test_activation_cannot_place_minion_without_live_arrow(monkeypatch,tmp_path)
         with pytest.raises(Blocked,match='window changed'):
             LivePipeline.pre_press(pipeline,dict(visual={**stale,'window_token':'other'}))
         replies=iter([True,False])
-        mp.setattr(pipeline,'tail_current',lambda:next(replies))
+        mp.setattr(pipeline,'activation_tail_current',lambda:next(replies))
         with pytest.raises(Blocked,match='log changed during'):
             LivePipeline.pre_press(pipeline,dict(visual=stale))
-        mp.setattr(pipeline,'tail_current',lambda:True)
+        mp.setattr(pipeline,'activation_tail_current',lambda:True)
         ticks=iter([5.,5.,5.6])
         mp.setattr(gate,'clock',lambda:next(ticks))
         with pytest.raises(Blocked,match='recheck expired'):

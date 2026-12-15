@@ -839,7 +839,9 @@ class Controller:
         b=root.binding
         data=snapshot['client']
         request=data.get('interaction') or {}
+        current=before_send.tail_current
         if b.kind=='activate':
+            current=getattr(before_send,'activation_tail_current',current)
             def layout(client):
                 return [(c['entity_id'],c.get('position')) for c in client.get('board',())]
             if layout(data)!=layout(before['client']) or request.get('option_id')!=b.option_id:
@@ -857,7 +859,7 @@ class Controller:
                        and set(row.get('targets',()))==set(b.targets) for row in snapshot['options']):
                 return False
         if not self.direct_target:
-            if not before_send.tail_current():return False
+            if not current():return False
             # Finish the open arrow at the originally scored entity.
             hit=next((a for a in bind_actions(snapshot) if a.kind=='target' and a.target==b.target),None)
             if hit is None:return False
@@ -872,7 +874,7 @@ class Controller:
             return True
         selected,prior,_=self.direct_target
         if (not self.target_retry_due()
-                or not before_send.tail_current()
+                or not current()
                 or not self.direct_no_submission(snapshot['client'],prior['client'],rollback[0].binding.source)
                 or execution_stamp(snapshot)!=execution_stamp(prior)
                 or selected.binding not in bind_actions(snapshot)):

@@ -65,6 +65,7 @@ class Tail:
         if self.first_line and rows:
             rows[0]=rows[0].removeprefix(b'\xef\xbb\xbf');self.first_line=False
         current=self.path.stat()
+        self.mtime_ns=current.st_mtime_ns
         same=(current.st_dev,current.st_ino)==identity and current.st_size==size
         return reset,[r.rstrip(b'\r').decode('utf-8',errors='strict') for r in rows],same and self.offset==size and not self.pending
 
@@ -365,6 +366,40 @@ class LogReader:
         try:stat=tail.path.stat()
         except OSError:return False
         return (stat.st_dev,stat.st_ino)==tail.identity and stat.st_size==tail.offset
+
+    def activation_tail_current(self):
+        """Recheck unchanged logs after a slow target frame without consuming new bytes."""
+        started=time.monotonic()
+        if (not self.start_latest or not self.caught_up or not self.history_complete
+                or self.connection!='connected' or self.last_complete_poll_at is None
+                or not self.session):
+            return False
+        # Never renew the reader's timestamp. This proof is for one target
+        # press only. A new session, a partial line or more data needs poll().
+        try:
+            latest=max((self.game_dir/'Logs').glob('Hearthstone_*'),key=lambda p:p.name,default=None)
+            if latest!=self.session:
+                return False
+            files=[]
+            if (latest/'LoadingScreen.log').exists():
+                files.append(latest/'LoadingScreen.log')
+            networks=sorted(latest.glob('GameNetLogger*.log'),key=lambda p:p.stat().st_mtime)
+            if networks:
+                files.append(networks[-1])
+            files.append(latest/'Power.log')
+            if {p.name for p in files}!=set(self.tails):
+                return False
+            for path in files:
+                tail=self.tails.get(path.name)
+                if not tail or tail.pending or tail.path!=path:
+                    return False
+                stat=path.stat()
+                if ((stat.st_dev,stat.st_ino)!=tail.identity or stat.st_size!=tail.offset
+                        or stat.st_mtime_ns!=getattr(tail,'mtime_ns',None)):
+                    return False
+            return time.monotonic()-started<=.25
+        except OSError:
+            return False
 
 
 _LATEST_CACHE={}

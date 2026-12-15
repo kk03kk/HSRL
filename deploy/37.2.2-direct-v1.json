@@ -2571,10 +2571,16 @@
     },
     "activation_review": {
       "report": "docs/reports/37.2.2-live-48692.md",
-      "status": "targets_confirmed_before_arrow_recheck_latency_change",
-      "regression_tests": 219,
-      "targeted_activations": 14,
-      "matching_targets_without_reposition": 14
+      "status": "log_tail_recheck_pending_live_validation",
+      "regression_tests": 222,
+      "targeted_activations": 25,
+      "matching_targets_without_reposition": 25,
+      "before_tail_recheck": {
+        "revision": "9f5d32f",
+        "targets": 11,
+        "median_decision_to_receipt_seconds": 8.16,
+        "max_decision_to_receipt_seconds": 41.55
+      }
     },
     "hand_review": {
       "status": "three_games_passed",
@@ -2588,9 +2594,10 @@
       "end_turn_missing_receipts_before_fix": [10, 11, 12]
     },
     "live_execution_verified": true,
-    "live_execution_verified_revision": "66bc0c7",
+    "live_execution_verified_revision": "9f5d32f",
     "opening_review": {
-      "status": "opening_shop_grace_pending_live_recheck",
+      "status": "two_first_attempts_confirmed_after_grace",
+      "first_attempts_confirmed_after_grace": 2,
       "direct_first_buys_after_playback": 6,
       "first_attempt_not_submitted": 5,
       "recovered": 5,

@@ -565,6 +565,9 @@ class LivePipeline:
     def tail_current(self):
         return self.reader.live_tail_current()
 
+    def activation_tail_current(self):
+        return self.reader.activation_tail_current()
+
     @staticmethod
     def pressed_layout(snapshot):
         data=snapshot['client']
@@ -641,7 +644,7 @@ class LivePipeline:
         if old['visual'].get('model_target_click'):
             arrow_at=old['visual'].get('activation_arrow_at')
             if arrow_at is not None:
-                if not self.tail_current():
+                if not self.activation_tail_current():
                     raise Blocked('activation log changed before target press')
                 # Persisting the pending target can outlive the admitted frame.
                 # Recheck only the arrow in the same window, never reuse stale
@@ -655,7 +658,7 @@ class LivePipeline:
                             or list(image.size)!=self.gate.profile['client_size']
                             or window.dpi!=self.gate.profile['dpi'] or not targeting_arrow(image)):
                         raise Blocked('activation arrow missing or window changed before target press')
-                    if not self.tail_current():
+                    if not self.activation_tail_current():
                         raise Blocked('activation log changed during arrow recheck before target press')
                     if self.gate.clock()-started>self.gate.max_age:
                         raise Blocked('activation arrow recheck expired before target press')
