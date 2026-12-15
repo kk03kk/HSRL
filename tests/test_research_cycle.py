@@ -56,6 +56,32 @@ def test_chain_rejects_wrong_dependency_and_stale_ledger(tmp_path, monkeypatch):
         research_cycle.check_chain(spec, live)
 
 
+def test_smoke_gated_jobs_require_matching_dispatch_receipt(tmp_path, monkeypatch):
+    monkeypatch.setattr(research_cycle, "ROOT", tmp_path)
+    monkeypatch.setattr(research_cycle, "run", lambda *args: "41|COMPLETED|0:0|2")
+    parent, child = tmp_path / "launch", tmp_path / "train"
+    for number, folder in enumerate((parent, child), 41):
+        (folder / ".jobs").mkdir(parents=True)
+        (folder / ".jobs" / (folder.name + ".job")).write_text(str(number))
+        (folder / "frozen.sha256").write_text(folder.name)
+    plan = {"train": dict(key="train", requires=["launch"], frozen_sha256=digest(child / "frozen.sha256"))}
+    spec = {"root": ".", "jobs": {"launch": dict(job=41, key="launch", afterok=[],
+            frozen_sha256=digest(parent / "frozen.sha256"), planned=plan)}}
+    assert list(research_cycle.check_chain(spec, {"41": dict(state="PENDING", reason="Dependency")})) == ["launch"]
+    with pytest.raises(ValueError, match="missing launch receipt"):
+        research_cycle.check_chain(spec, {})
+    path = parent / "jobs.json"
+    path.write_text('{"train": "42", "unknown": "43"}')
+    with pytest.raises(ValueError, match="launch IDs"):
+        research_cycle.check_chain(spec, {})
+    path.write_text('{"train": "42"}')
+    live = {"42": dict(state="PENDING", reason="Priority")}
+    assert research_cycle.check_chain(spec, live)["train"]["job"] == 42
+    path.write_text('{"train": "43"}')
+    with pytest.raises(ValueError, match="ledger"):
+        research_cycle.check_chain(spec, live)
+
+
 def test_archived_smoke_requires_completed_job_and_frozen_receipt(tmp_path):
     train = tmp_path / "segment"
     smoke = tmp_path / "pilot"

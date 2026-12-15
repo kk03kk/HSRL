@@ -365,10 +365,30 @@ def check_archived_smoke(work, job, jobs, history, live):
             "archived smoke binding")
 
 
+def resolve_launches(root, registered, live):
+    """Resolve IDs published after a smoke test. Only the registry defines the graph."""
+    jobs = dict(registered)
+    for name, launch in registered.items():
+        if launch["key"] != "launch" or str(launch["job"]) in live:
+            continue
+        path = root / name / "jobs.json"
+        require(path.is_file(), name + " missing launch receipt")
+        ids, plan = read(path), launch["planned"]
+        require(isinstance(ids, dict) and ids.keys() == plan.keys() and not jobs.keys() & plan.keys()
+                and all(isinstance(i, str) and i.isascii() and i.isdigit() and str(int(i)) == i
+                        and int(i) > 0 for i in ids.values()), name + " launch IDs")
+        resolved = {key: item["job"] for key, item in jobs.items()}
+        resolved.update({key: int(i) for key, i in ids.items()})
+        for child, template in plan.items():
+            jobs[child] = dict(template, job=resolved[child],
+                               afterok=[resolved[k] for k in template["requires"]])
+    return jobs
+
+
 def check_chain(spec, live):
     """Read only the declared job graph and small receipts. Never bind or submit."""
     root = ROOT / spec["root"]
-    jobs = spec["jobs"]
+    jobs = resolve_launches(root, spec["jobs"], live)
     ids = {str(job["job"]): name for name, job in jobs.items()}
     require(len(ids) == len(jobs), "duplicate chain job")
     lines = run("sacct", "-XnP", "-j", ",".join(ids),
@@ -394,6 +414,16 @@ def check_chain(spec, live):
         else:
             require(state == "COMPLETED" and code == "0:0", name + " " + state + " " + code)
         if entry["state"] in ("PENDING", "CONFIGURING", "COMPLETING"):
+            continue
+        if job["key"] == "launch":
+            if not queue:
+                entry["submitted"] = len(job["planned"])
+            continue
+        if job["key"] == "review":
+            if not queue:
+                files = {line.split()[1] for line in (work / "receipts.sha256").read_text().splitlines()}
+                require(files == {panel + side + ".gz" for panel in job["requires"] for side in "ab"},
+                        name + " incomplete paired summaries")
             continue
         if job["key"] in ("train", "smoke"):
             if not (work / "continuation.json").exists() and queue and int(elapsed) < 360:
