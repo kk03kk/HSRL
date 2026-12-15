@@ -755,6 +755,57 @@
         "job": 1336410,
         "frozen_sha256": "42c648011178b3f0587d0ad73f90153bffc91e4272f7c907c2ea49043d38c6d6",
         "receipts_sha256": "248d46588f32f1e5c8078e6734840f3a7c6699f755c1cddac4f25e34a16f37da"
+      },
+      "tightFull": {
+        "job": 1336731,
+        "frozen_sha256": "1c81f55a03829ea58a8a6b6bd9760e88ebc572dbe934ba8c70fa30ea8dbce816",
+        "receipts_sha256": "c42514a4c6fc6e2ad0b96c8dc29e39159f356d8fe919ec6a37c169b4fcd34229"
+      },
+      "tightFresh": {
+        "job": 1336732,
+        "frozen_sha256": "049a00a071209fbac6140a7436135eaea008cb734b70392c88288428fa141bf8",
+        "receipts_sha256": "c5ade515120f985dbcd12ff2157f1624784bdd546d7b6d70ed3ad2f58e476507"
+      },
+      "tightFit": {
+        "job": 1336748,
+        "frozen_sha256": "510a6648428e8522d324864746c462087d481c5b893b4b35e16fdc000df3dc19",
+        "receipts_sha256": "f31b37dd01ead24206c115fc9276883dbfa393c3225547d885bb1cd58ff8c36c",
+        "probe_sha256": "31c6f74e3114685088007a717f0da9336fa0ac61e8bafca275f3d46aad018d98",
+        "status": "diagnostic_only"
+      },
+      "tightArena": {
+        "job": 1336762,
+        "frozen_sha256": "14c3bb186514eeb3dad2a9bde82eb3c7351739d76578a8f43a19575d1706abe0",
+        "receipts_sha256": "ef14ce1a2ecaea9efe7f75e904b891ae994a0b35da2cd341ca630e9170e0fdb5",
+        "report": "docs/reports/37.2.2-tight15-panels.md",
+        "pairs": 2016
+      },
+      "freezeCost": {
+        "job": 1336765,
+        "frozen_sha256": "7cc984d3b0fe81c80d7a650b284ddaf4a01ec46a7fe838647eb804dd1ea6db4c",
+        "receipts_sha256": "58d900ab290c96a90b5fdd3f93a3f4a425f5fc9a2431b9ae96ac7483c441d660"
+      },
+      "profile7b": {
+        "job": 1336805,
+        "frozen_sha256": "342f1f82fe5a5bec01db7563b3e8fbd27e42ec4d9a11062c968db629d4849cce",
+        "receipts_sha256": "3240e1256073d895174b36a39bbe6eb4afe55f41b613fa251d0376d528980e53"
+      },
+      "freezeFit": {
+        "job": 1336838,
+        "frozen_sha256": "acfb7cee8e90b389f085fdc6ac650bab3c2746a05dad2489e4c0663577548181",
+        "receipts_sha256": "25782a59da4b2614fa798f8542f141a684b782abffaa2dc3fa8b3a6188c61896",
+        "probe_sha256": "880565a4668571b4e51b0b9700431589e1934055cf3b4151f38912b039a6e100",
+        "status": "failed_preservation_gate"
+      },
+      "tightReason": {
+        "job": 1336848,
+        "frozen_sha256": "d0e4b285e4650a8173424de0fdca043462219cdff3eac514bf9a3100eac1b1bb",
+        "receipts_sha256": "7457a6ce8d3323058a59cbd3d8d12828cef03f1216408e17c7631a6aea385844"
+      },
+      "freezeLate": {
+        "job": 1336814,
+        "frozen_sha256": "62c9f1ef719ebea29cc93668a3a10c9e13d99dc9d1d0d8843b8a58a5ca1e28f3",
+        "receipts_sha256": "cc353e196317e6cc0d1ae7e2161b57e563d5ae03d0dced47ac94d5e94c7abd7c"
       }
     }
   },
