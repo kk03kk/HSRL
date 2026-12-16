@@ -549,6 +549,14 @@
         "frozen_sha256": "7f7b41a0cd79391f12446ce591113206d94919542a59e43d7ffd90ea4a55e3dc",
         "receipts_sha256": "04d50857cc7bedacca4dfb551d6c6162d91926357455490e604713dc347d5c76",
         "report": "docs/reports/37.2.2-entryG16.md"
+      },
+      "handsG16": {
+        "job": 1341524,
+        "source_commit": "5215bac3cced9d9ddee047569af82be0e06598a3",
+        "frozen_sha256": "501f6075dc6f4d1ee671b5b390093fe8d544f7d6f53d11c3a617540c3ee548ca",
+        "receipts_sha256": "0c0226835763ad316abeec1e307951c959b59f59441874d201ec84f36192875c",
+        "report": "docs/reports/37.2.2-handsG16.md",
+        "decision": "Close both order screens. One plausible start each, no training labels."
       }
     },
     "continuationP16": {
