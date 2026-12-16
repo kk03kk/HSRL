@@ -754,7 +754,6 @@
     },
     "continuationR16": {
       "parent": "q16r",
-      "deadline": "2026-12-17T12:52:00+08:00",
       "reference": 53146,
       "source_commit": "cb6b1773dd5d42231ea8ef44080096ca680d30a2",
       "jobs_sha256": "9364774843316ae240f6001cec836cdb7606e41e6b1ce0e59f8ee5a7d7685ae4",
@@ -812,7 +811,9 @@
         "job": 1343689,
         "frozen_sha256": "b0d3bf4624e68765607e6d120492dc60d299b6165be031bccfb2b3148a42895a",
         "planned": 32256,
-        "purpose": "inference-only Apple and Conjurer held-out diagnostic"
+        "purpose": "inference-only Apple and Conjurer held-out diagnostic",
+        "receipts_sha256": "816442a84baef8ab5836f36685c8280341f05758e7d6881b95289c7bfe88ee27",
+        "decision": "reject combined intervention"
       },
       "payoffR16": {
         "job": 1343717,
@@ -825,6 +826,14 @@
         "frozen_sha256": "8c1a223ce5444737bb394067686b6ff1b96b2f4bfd360fb22217373fc3e2e159",
         "planned": 16128,
         "purpose": "independent excess armor play and purchase interventions"
+      },
+      "relayR16": {
+        "job": 1343810,
+        "frozen_sha256": "3f27865c6a4a84d05b84cdb7e67fdff46e7bfb5e4ab46b1f58aeb219f62e2a46",
+        "receipts_sha256": "dffa4282178996f90ae6cd74903fe22cb217c11de855b9fa40560dfc96dc393b",
+        "reserved_sha256": "826344070b146f6faa9c5beac1d5b5ad821335c4115c9c70c6fe1a1579afe369",
+        "protected_next_sha256": "78abf6a6ebec430fa7b129b923ce2f193850676d349eb2d81f214b9693ad5c4e",
+        "purpose": "CPU readiness only for two further adjacent continuations. No GPU submitted here."
       }
     },
     "jobs": {
