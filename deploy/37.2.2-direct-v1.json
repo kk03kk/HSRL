@@ -1168,7 +1168,15 @@
         "job": 1347999,
         "frozen_sha256": "dd1661e31cdd31214bb57ff9e909afe2f09e9e3e4199f51182f3431c8cc3fe01",
         "planned": 16128,
-        "purpose": "T16a natural Apple actions with projected solo spell bonus vs actual visible observations. Same diagnostic panel only, no fitting or changes to actions."
+        "purpose": "T16a natural Apple actions with projected solo spell bonus vs actual visible observations. Same diagnostic panel only, no fitting or changes to actions.",
+        "receipts_sha256": "cbd9db975a3e50aa3c6c95c56e1a3d6c6710cc7d4b82668c18ab5a6329337684",
+        "decision": "940 eligible out of 1196, all 940 exact inputs and top actions. Detected 58/89 immediate refreshes. Excluding cast alone falsely flagged 43 eligible states including 40 shop purchases. No action change. Individual spell bonus absent in eligible data."
+      },
+      "spare17": {
+        "job": 1348060,
+        "frozen_sha256": "3011e3fa2e35bd7891c429a10272c4afe9040583b0031132a118a9b235e8cc63",
+        "planned": 64512,
+        "purpose": "Fresh Bridge training starts with 53146. 1-3 gold and no legal minion buy, predict solo Apple then refresh. Refresh once before cast and immediately return control. Diagnostic only."
       }
     },
     "jobs": {
