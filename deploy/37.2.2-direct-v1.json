@@ -1186,7 +1186,21 @@
         "job": 1348171,
         "frozen_sha256": "3a45b9a14606c4f9ab77bd1640c62c2daf276fb46a8bebc7d178db8cd732b044",
         "planned": 8064,
-        "purpose": "Exploratory 2x2, reuse five17 Bridge prefixes. Compare post-five 53146 vs 55850 with and without direct Spore purchases. No holdout or training change."
+        "purpose": "Exploratory 2x2, reuse five17 Bridge prefixes. Compare post-five 53146 vs 55850 with and without direct Spore purchases. No holdout or training change.",
+        "receipts_sha256": "ae40c6b120dd74caa887781132d648e5573477651a062d394d1ccb9212ed9575",
+        "decision": "2987 matched, no cuts. Removing direct Spore buys reduces relative rank gain from +0.0800 to +0.0499. Interaction +0.0301 [0.0081,0.0521]. First-place interaction inconclusive. No general teacher, no ban."
+      },
+      "sporeLate17": {
+        "job": 1348488,
+        "frozen_sha256": "bd59b8d93b2a7075a19ce074bff1291ff3222bcd88e5d8457be868b26b53d22b",
+        "planned": 8064,
+        "purpose": "Repeat spore17 on same natural arrivals. Training only. T11+ Mix17 draw weights, identical T1-10. Estimate paired change of interaction vs Bridge, not M17 promotion."
+      },
+      "jTrain17": {
+        "job": 1348494,
+        "frozen_sha256": "5e752dbc21eed33c6034b15693caa464126976610999d830f2efdd08b1677d0b",
+        "planned": 64512,
+        "purpose": "New 53146 Bridge training seeds. Conjurer buy preference only. Audit actual activation, theft and T6 conversion by visible hero power availability and weakest highest-attack tie. No forced activation."
       }
     },
     "jobs": {
