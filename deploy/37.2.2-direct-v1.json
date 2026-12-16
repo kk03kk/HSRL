@@ -834,6 +834,12 @@
         "reserved_sha256": "826344070b146f6faa9c5beac1d5b5ad821335c4115c9c70c6fe1a1579afe369",
         "protected_next_sha256": "78abf6a6ebec430fa7b129b923ce2f193850676d349eb2d81f214b9693ad5c4e",
         "purpose": "CPU readiness only for two further adjacent continuations. No GPU submitted here."
+      },
+      "intentR16": {
+        "job": 1343875,
+        "frozen_sha256": "68a3b7e22b581c95d765ef3cd618ffb63aeb2189e64ccdea639e039d286870f4",
+        "planned": 32256,
+        "purpose": "Bridge training-side Apple timing with separate purchase intent control"
       }
     },
     "jobs": {
