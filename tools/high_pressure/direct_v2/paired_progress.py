@@ -1,0 +1,132 @@
+"""Extend a verified Direct V2 paired report with power, formation and conversion."""
+import argparse
+import gzip
+import hashlib
+import json
+from pathlib import Path
+
+import numpy as np
+
+
+def checked(folder, name):
+    receipt = (folder / "receipts.sha256").read_text().splitlines()
+    data = (folder / name).read_bytes()
+    if receipt.count(f"{hashlib.sha256(data).hexdigest()}  {name}") != 1:
+        raise ValueError(f"bad receipt for {name}")
+    return data
+
+
+def read_side(root, review, name, side):
+    folder = root / name
+    summary = json.loads(checked(folder, f"guides/{side}/summary.json"))
+    results = json.loads(checked(folder, "results.json"))
+    if summary["bank_sha256"] != results["bank"]:
+        raise ValueError("wrong bank")
+    boards = {}
+    for line in gzip.decompress(checked(folder, f"guides/{side}/boards.jsonl.gz")).splitlines():
+        row = json.loads(line)
+        seed = int(row["seed"])
+        if seed in boards:
+            raise ValueError("duplicate board")
+        boards[seed] = row
+    rows = {}
+    for line in gzip.decompress(checked(root / review, name + side + ".gz")).splitlines():
+        seed, rank, lobby, rounds = json.loads(line)
+        row = boards.pop(seed)
+        if rank != row["rank"] or not 1 <= rank <= 8 or not rounds:
+            raise ValueError("bad rank or missing history")
+        power = {t: a + h for t, _, a, h in rounds}
+        if len(power) != len(rounds):
+            raise ValueError("duplicate turn")
+        first = min((t for t, tier, *_ in rounds if tier >= 5), default=999)
+        valid = row["comp"] != "终局快照待核"
+        formed = valid and row["evidence"].get("grade", 0) >= 2
+        hammer = valid and any(m[0] == "硬锤英雄" for m in row["board"])
+        rows[seed] = (lobby, power, (rank, rank == 1, rank >= 7, first <= 10,
+                      first <= 10 and rank == 1, rounds[-1][1] <= 4,
+                      hammer, formed, formed and first < 999 and rank == 1,
+                      formed and not hammer, not valid))
+    if boards or not rows or np.bincount([x[2][0] for x in rows.values()], minlength=9)[1:].tolist() != results["ranks"][side]:
+        raise ValueError("incomplete ranks")
+    identity = tuple(summary[k] for k in (
+        "iteration", "policy_sha256", "bank_sha256", "classifier_sha256",
+        "guide_version", "cards_sha256",
+    ))
+    return identity, rows
+
+
+def power_change(x, y, draws):
+    """Difference of medians among pairs reaching a turn. Shared lobby resamples."""
+    common = np.isfinite(x) & np.isfinite(y)
+    if not common.any():
+        return "0|—|—|—"
+    def med(a):
+        return np.median(a[common])
+    def bootstrap(a):
+        order = np.flatnonzero(common)
+        order = order[np.argsort(a[order])]
+        counts = draws[:, order].cumsum(axis=1, dtype=np.int32)
+        n = counts[:, -1:]
+        lo = (counts >= (n + 1) // 2).argmax(axis=1)
+        hi = (counts >= n // 2 + 1).argmax(axis=1)
+        return np.where(n[:, 0] > 0, (a[order[lo]] + a[order[hi]]) / 2, np.nan)
+    delta = bootstrap(y) - bootstrap(x)
+    low, high = np.nanpercentile(delta, [2.5, 97.5])
+    return f"{common.sum()}|{med(x):.1f}|{med(y):.1f}|{med(y)-med(x):+.1f} [{low:.1f}, {high:.1f}]"
+
+
+def report(root, review, name, extra=None):
+    (left, a), (right, b) = [read_side(root, review, name, s) for s in "ab"]
+    if left[2:] != right[2:]:
+        raise ValueError("different rules")
+    old, new = left[0], right[0]
+    if extra:
+        for side, identity, rows in (("a", left, a), ("b", right, b)):
+            other, supplement = read_side(Path(extra[0]), *extra[1:], side)
+            if other != identity or rows.keys() & supplement.keys():
+                raise ValueError("different models, rules or overlapping seeds")
+            rows.update(supplement)
+        name += " + " + extra[2]
+    if a.keys() != b.keys() or any(a[k][0] != b[k][0] for k in a):
+        raise ValueError("unpaired games")
+    out = [f"## {name} · {old} → {new}", "",
+           "战力为招募结束总攻血，不含战斗触发。到达列给出各自局数和中位数。共同到达列只比较双方都走到该回合的局。",
+           "成型要求主分类攻略证据等级至少 2。硬锤看终盘持有。比率分母为全部配对局，快照待核不算成型。区间为按大厅配对重抽 1,000 次的逐项 95% 区间。", ""]
+    labels = ["均名", "冠军", "末二", "T10 前含当回合到五", "T10 前含当回合到五且夺冠",
+              "终局四本及以下", "硬锤", "攻略成型", "成型且到五夺冠", "无硬锤成型", "终局待核"]
+    for group, mech in [("全部", None), ("机械", True), ("无机械", False)]:
+        keys = sorted(k for k in a if mech is None or bool(a[k][0] & 16) == mech)
+        if not keys:
+            continue
+        halls, idx = np.unique([a[k][0] for k in keys], return_inverse=True)
+        n = len(halls)
+        weights = np.random.default_rng(161217).multinomial(n, np.full(n, 1/n), size=1000)
+        draws = weights[:, idx.ravel()].astype(np.int32)
+        out += [f"### {group} · {len(keys)} 对 · {n} 种大厅", "",
+                "|指标|原|新|新减原（均名用名次，其余用百分点）|", "|---|---|---|---|"]
+        x, y = [np.asarray([d[k][2] for k in keys], float) for d in (a, b)]
+        x[:, 1:] *= 100
+        y[:, 1:] *= 100
+        low, high = np.percentile((draws @ (y-x)) / draws.sum(axis=1, keepdims=True), [2.5, 97.5], axis=0)
+        for label, u, v, l, h in zip(labels, x.mean(0), y.mean(0), low, high, strict=True):
+            out.append(f"|{label}|{u:.3f}|{v:.3f}|{v-u:+.3f} [{l:.3f}, {h:.3f}]|")
+        out += ["", "|回合|原到达 / 中位|新到达 / 中位|共同到达|原中位|新中位|中位数变化|",
+                "|---|---|---|---|---|---|---|"]
+        for t in (8, 10, 12, 14):
+            pair = [np.array([d[k][1].get(t, np.nan) for k in keys], float) for d in (a, b)]
+            cells = [f"{np.isfinite(r).sum()} / {np.nanmedian(r):.1f}" if np.isfinite(r).any() else "0 / —" for r in pair]
+            out.append(f"|T{t}|{cells[0]}|{cells[1]}|{power_change(*pair, draws)}|")
+        out.append("")
+    return "\n".join(out)
+
+
+if __name__ == "__main__":
+    parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument("root", type=Path)
+    parser.add_argument("review")
+    parser.add_argument("names", nargs="+")
+    parser.add_argument("--pool", nargs=3, metavar=("ROOT", "REVIEW", "NAME"))
+    args = parser.parse_args()
+    if args.pool and len(args.names) != 1:
+        parser.error("pool one panel at a time")
+    print("\n".join(report(args.root, args.review, p, args.pool) for p in args.names))
