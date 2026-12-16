@@ -3366,7 +3366,25 @@
         "target": "m17",
         "frozen_sha256": "e46a98054b099988efe3a7c11b695be1eac6a0d36374fb262a8fb28c38192ee1",
         "planned": 64512,
-        "purpose": "Mix17 training sources only. Compare visible states after immediate refresh with and without casting Apple. No intervention."
+        "purpose": "Mix17 training sources only. Compare visible states after immediate refresh with and without casting Apple. No intervention.",
+        "receipts_sha256": "001a5b7376e9297b77a5b65744b2a2561e2d7eb449f8fcef9b02f5aebb5cf546",
+        "status": "4129 casts, 242 immediate refreshes. 17 visible matches, 218 spell-slot differences alone, 7 additional changes. No intervention."
+      },
+      "saveGold17": {
+        "job": 1350423,
+        "frozen_sha256": "7dd74d69cd9ae478f03987c5e8e72d3c17678d166f27077ab359a472c39c5e40",
+        "target": "m17",
+        "source": "savedFruit17",
+        "purpose": "Replay the full adjacent buy, cast and refresh versus direct refresh. Check one gold saved on same visible state. No intervention.",
+        "receipts_sha256": "3075246cbc7b0df8c219683b9b2d74614d160af6ad90d06f8b99eb4e6baf89d9",
+        "status": "26 adjacent purchases, 14 free and 12 paid. Three paid cases preserve other visible state and save one gold. No intervention."
+      },
+      "guardApple17": {
+        "job": 1350432,
+        "frozen_sha256": "a3782b4a764ec1dbc0c4b7eafed50e3f39e221caa8bacaad4ead7fdbffdc1de9",
+        "target": "m17",
+        "planned": 64512,
+        "purpose": "Training-only opening Apple deferral, two visible roll predictions before each skip. No forced purchases. Compare whole games and verify every projection by replay."
       }
     },
     "T16b_review": {
