@@ -3107,6 +3107,15 @@
         "report": "docs/reports/37.2.2-ladder17.md",
         "frozen_sha256": "ba5628bbc6eb5c9d21dfcc25970558026ecb46027852c3e8068568e5dd076ec1",
         "receipts_sha256": "e55e08fd501ba1ea84d5d73f497fbda21dcce696f45568a15572a3f93c61a630"
+      },
+      "earlyM17": {
+        "job": 1349291,
+        "afterok": [
+          1347969
+        ],
+        "frozen_sha256": "5423a24f0bc328bb6026825e8fe835c4f7d206bb2a48eddb7c830a5ebd230e1f",
+        "planned": 16128,
+        "purpose": "Repeat early16 neutral opening and fixed-input regressions for M17. No fitting or promotion."
       }
     },
     "T16b_review": {
