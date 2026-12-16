@@ -1,5 +1,6 @@
 """Public combat evidence. Opening copies and attack frames have different timing."""
 from dataclasses import asdict
+from .builds import LOG_BUILDS
 
 
 def opponent_alive(state,frame):
@@ -53,7 +54,7 @@ def combat_frame(state):
 
 def public_opening(state, created):
     """The 258741 copy transaction closes before either side's opening abilities."""
-    if str(state.build) not in ('258741', '260263') or not created:
+    if str(state.build) not in LOG_BUILDS or not created:
         return None
     frame = combat_frame(state)
     player = state.entities.get(state.players.get(state.local_player_id))

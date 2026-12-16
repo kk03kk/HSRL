@@ -6,6 +6,7 @@ import os
 from pathlib import Path
 import re
 import time
+from .builds import LOG_BUILDS
 from .contracts import Blocked
 from .legacy_protocol.power import PowerState
 
@@ -237,7 +238,7 @@ class LogReader:
         turn = player.tags.get('TURN') if player else None
         if line.rstrip().endswith('Entity=GameEntity tag=3452 value=1'):
             self._opening_copy = ((state.generation, turn), set()) if (
-                str(state.build) in ('258741', '260263') and turn and turn not in (self._encounter_recorded_turn, self._attacked_turn)) else None
+                str(state.build) in LOG_BUILDS and turn and turn not in (self._encounter_recorded_turn, self._attacked_turn)) else None
             return
         scope, created = self._opening_copy
         if scope != (state.generation, turn) or 'BLOCK_START' in line or 'BLOCK_END' in line:

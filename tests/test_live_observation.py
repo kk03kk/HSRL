@@ -1200,7 +1200,8 @@ def test_open_timewarp_purchase_requires_exact_paid_tile_and_remaining_offer(mon
     assert exit_transaction.observe("log", after_exit, current_timewarp=remaining)[0] == Result.UNRESOLVED
 
 
-def test_observed_timewarp_menu_reads_current_owned_balance_and_quotes(monkeypatch):
+@pytest.mark.parametrize("build", ["258741", "260263", "260747", "37.2.2.260747"])
+def test_observed_timewarp_menu_reads_current_owned_balance_and_quotes(monkeypatch, build):
     from dataclasses import replace
 
     monkeypatch.syspath_prepend(str(Path(__file__).resolve().parents[1] / 'tools/live_replay'))
@@ -1209,7 +1210,7 @@ def test_observed_timewarp_menu_reads_current_owned_balance_and_quotes(monkeypat
     from timewarp import observed_timewarp_depletion, observed_timewarp_menu
 
     state = PowerState(2)
-    state.build = '258741'
+    state.build = build
     state.players[2], state.game_entity, state.power_lines = 12, 1, 100
     state.entities = {
         1: Entity(1, tags={'BACON_ALT_TAVERN_IN_PROGRESS': '1', 'BACON_TIMES_VISITED_ALT_TAVERN': '2'}),
@@ -1220,7 +1221,7 @@ def test_observed_timewarp_menu_reads_current_owned_balance_and_quotes(monkeypat
     context = InteractionContext('choice', 15, 1, 1, source_entity=264, owner=2,
                                  choice_type='GENERAL', protocol='server_single')
     auth = Action(Kind.CHOOSE, source=71, choice_id=15)
-    current = Observation(game_id=f'power-{state.generation}', log_position=100, mode='GT_BATTLEGROUNDS', build='258741',
+    current = Observation(game_id=f'power-{state.generation}', log_position=100, mode='GT_BATTLEGROUNDS', build=build,
                           phase=Phase.CHOICE, local_player_id=2, turn=9, gold=1,
                           actions=(auth,), choices=(tile,), interaction=context)
     menu = observed_timewarp_menu(state, current)
@@ -1596,8 +1597,14 @@ def test_linked_shop_quotes_require_a_unique_friendly_control(monkeypatch):
     monkeypatch.syspath_prepend(str(Path(__file__).resolve().parents[1] / 'desktop'))
     from legacy_client.live.projection import linked_shop_quotes
     quote=dict(controller=5,zone='PLAY',card_id='TB_BaconShop_DragBuy',tags={'2442':'61'},cost=2)
-    data=dict(build='258741',local_player_id=5,shop=[{'entity_id':61}],controls=[quote])
-    assert linked_shop_quotes(data)=={61:2}
+    from legacy_client.live.builds import LOG_BUILDS
+    import json
+    profile = Path(__file__).resolve().parents[1] / 'desktop/legacy_client/258741.json'
+    assert tuple(json.loads(profile.read_bytes())['allowed_builds']) == LOG_BUILDS
+    data=dict(build='260747',local_player_id=5,shop=[{'entity_id':61}],controls=[quote])
+    for build in LOG_BUILDS:
+        assert linked_shop_quotes(dict(data, build=build)) == {61:2}
+    assert linked_shop_quotes(dict(data, build='260748')) == {}
     assert linked_shop_quotes({**data,'controls':[quote,dict(quote,cost=3)]})=={}
     assert linked_shop_quotes({**data,'controls':[dict(quote,controller=7)]})=={}
     assert linked_shop_quotes({**data,'shop':[{'entity_id':62}]})=={}

@@ -193,7 +193,8 @@ def test_targeted_activation_swap_requires_one_verified_move(live, tmp_path):
     assert ctrl.pending is None and not ctrl.turn_counts
     assert ctrl.reconcile_activation_swap(dec,before,after,0.) is None
 
-def test_verified_opening_copy_excludes_wrong_seat_late_and_partial_batches(live, monkeypatch, tmp_path):
+@pytest.mark.parametrize("build", ["258741", "260263", "260747"])
+def test_verified_opening_copy_excludes_wrong_seat_late_and_partial_batches(live, monkeypatch, tmp_path, build):
     from legacy_client.live.logs import LogReader
     from legacy_client.live.legacy_protocol.power import Entity
     from legacy_client.live.combat_archive import public_opening, project_opening
@@ -201,7 +202,7 @@ def test_verified_opening_copy_excludes_wrong_seat_late_and_partial_batches(live
     monkeypatch.syspath_prepend(str(root / "tools/live_replay"))
     reader = LogReader(tmp_path, player_id=1)
     state = reader.state
-    state.build = "258741"
+    state.build = build
     state.players = {1: 2, 3: 4}
     state.entities[2] = Entity(2, tags=dict(PLAYSTATE="PLAYING", TURN="6",
         BACON_CURRENT_COMBAT_PLAYER_ID="1", NEXT_OPPONENT_PLAYER_ID="3"))

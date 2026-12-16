@@ -12,6 +12,7 @@ import sys
 from time import monotonic, perf_counter_ns, sleep
 
 from live_capture import CaptureBinding
+from legacy_client.live.builds import SUPPORTED_BUILDS
 
 
 ROOT = Path(__file__).resolve().parents[1]
@@ -20,7 +21,6 @@ RELEASE = ROOT / "runs/live/37.2-release-258741"
 FROZEN_PYTHON = ROOT / "runs/37.2-launch-readiness-20261201/windows-frozen/python"
 GAME_DIR = Path(r"D:\Hearthstone")
 CLIENT_BUILD = "37.2.0.258741"  # Frozen B24 fallback only
-SUPPORTED_BUILDS = (CLIENT_BUILD, "37.2.2.260263")
 B24_SHA256 = "b17a5239ba12e0284337990be180a876acaf24f30e5a7122ab36376ad7ea4f7f"
 CLIENT_CATALOG_SHA256 = "f0c9552e9169854575afdaa8296d3bbfabcf843436f5ebbf9ea97f3884a1aecf"
 REPLAY_TOOLS = ROOT / "tools/live_replay"

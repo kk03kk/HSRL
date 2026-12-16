@@ -6,6 +6,7 @@ by constructing a random simulator Game or treating an old candidate model as in
 import copy
 import time
 from . import encoding as O
+from .builds import LOG_BUILDS
 from .contracts import is_hero_draft,Blocked
 
 RACE_IDS={'20':'BEAST','15':'DEMON','24':'DRAGON','18':'ELEMENTAL','17':'MECHANICAL',
@@ -71,7 +72,7 @@ def magnetic_sources(controls,owner):
 
 def linked_shop_quotes(data):
     """Build 258741 keeps each DragBuy quote attached to its shop entity while a choice suspends Options."""
-    if str(data.get('build')) not in ('258741','260263'):return {}
+    if str(data.get('build')) not in LOG_BUILDS:return {}
     shop={card['entity_id'] for card in data['shop']}
     quotes={}
     for control in data['controls']:

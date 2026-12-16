@@ -11,7 +11,8 @@
   "dpi": 144,
   "allowed_builds": [
     "258741",
-    "260263"
+    "260263",
+    "260747"
   ],
   "max_source_age": 15,
   "settle_seconds": 0.25,
