@@ -825,7 +825,9 @@
         "job": 1343738,
         "frozen_sha256": "8c1a223ce5444737bb394067686b6ff1b96b2f4bfd360fb22217373fc3e2e159",
         "planned": 16128,
-        "purpose": "independent excess armor play and purchase interventions"
+        "purpose": "independent excess armor play and purchase interventions",
+        "receipts_sha256": "850e9255b2ba78f2bfd925d72d811f2c0024ccbd732ae316ccbdaf74cce40c26",
+        "decision": "play deferral passed neutral screen, replicate on Base"
       },
       "relayR16": {
         "job": 1343810,
@@ -839,7 +841,30 @@
         "job": 1343875,
         "frozen_sha256": "68a3b7e22b581c95d765ef3cd618ffb63aeb2189e64ccdea639e039d286870f4",
         "planned": 32256,
-        "purpose": "Bridge training-side Apple timing with separate purchase intent control"
+        "purpose": "Bridge training-side Apple timing with separate purchase intent control",
+        "receipts_sha256": "3f1a3476081e6540cf8f2de7e9ff2a40413485d3d1a0aaeb15838949c5a643cc",
+        "decision": "neither refresh-first intervention passed"
+      },
+      "armorBase16": {
+        "job": 1344122,
+        "frozen_sha256": "2d04aa3b25412e2758877fb7e88bf05660d8dc1f46c11a75faff20aaa12d7034",
+        "planned": 16128,
+        "purpose": "legacy Base voluntary Armor Stash play deferral replication",
+        "helper_sha256": "60d713d3b217131b15665fd9bc70391391a49016e7982f993bdf726aff9f8339"
+      },
+      "buyNow16": {
+        "job": 1344140,
+        "frozen_sha256": "317f4e3b6e8baaaa0c8445f1fc602a3a6b5592c704a52d578b8d8c854bd561fc",
+        "planned": 78,
+        "purpose": "reuse intentR16 training alerts to compare current-shop purchase",
+        "receipts_sha256": "c91ee3ded722bd8a944410f9cc067b4e067c7b81eb1b844696f7ac3ad7ef68b2",
+        "decision": "test best affordable minion in new training games"
+      },
+      "redeem16": {
+        "job": 1344153,
+        "frozen_sha256": "3d3c54f99d7d3d991af539fe69b79e597058b98ce3ac0f75828bcd4ded3788f3",
+        "planned": 64512,
+        "purpose": "new training-side Apple post-cast actual refresh replacement screen"
       }
     },
     "jobs": {
