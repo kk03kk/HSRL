@@ -621,6 +621,13 @@
         "base": "repBaseP16",
         "paired": 3000,
         "initial": "docs/reports/37.2.2-P16.md"
+      },
+      "magP16": {
+        "job": 1342786,
+        "source_commit": "30cd8bc335fd7306043bba2dd0400b45eb8368e6",
+        "frozen_sha256": "9066716dedbacfa113461499b987751763431980a0d0995da4297ce2639693b4",
+        "planned_starts": 4032,
+        "purpose": "Training-side matched diagnosis. Swap first eligible magnetization for the already planned refresh, then let 53146 play freely. No labels."
       }
     },
     "continuationQ16": {
