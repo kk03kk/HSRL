@@ -1065,7 +1065,9 @@
         ],
         "frozen_sha256": "1f764afb0cb603044f7934d340e5222adcd14ab7ebbe3673c53bb2ad872aaa43",
         "planned": 64512,
-        "purpose": "Unchanged preHold16 rule and projection, R16b endpoint on new neutral seeds. Check paired transfer on its own natural actions, no fitting or promotion."
+        "purpose": "Unchanged preHold16 rule and projection, R16b endpoint on new neutral seeds. Check paired transfer on its own natural actions, no fitting or promotion.",
+        "receipts_sha256": "cf3efade05788a665ce0a12aeb522520304c6e6cbd353791094958d7ae6f4a85",
+        "decision": "7/64512 retained all seven purchases. Below 30-pair minimum. No transfer claim or deployment."
       },
       "auditOrigin16": {
         "job": 1346239,
@@ -1097,9 +1099,10 @@
       "checkpoint_sha256": "8bba0721289923cc910cac4f58f3a4d421b52e901dc55469e1658e5566e7ca5d",
       "next_game_seed": "3722587467014297600",
       "decisions": 58233251,
-      "status": "P16 retained pending independent confirmation. More firsts, fewer early tier-five wins and more neutral bottom-two results.",
+      "status": "Retain P16. Replication favors R16b on average, pooled Neutral rank gain +0.0533 [-0.0028, 0.1094], Base +0.0650 [0.0033, 0.1267]. Fewer early tier-five wins on both.",
       "reference": "p16",
-      "parent": "r16a"
+      "parent": "r16a",
+      "replication_report": "docs/reports/37.2.2-R16b-replication.md"
     },
     "continuationT16": {
       "parent": "p16",
@@ -2240,7 +2243,8 @@
         "reference": "artifacts/audits/37.2.2-direct-v2/p16",
         "target": "artifacts/audits/37.2.2-direct-v2/r16b",
         "bank_sha256": "47762f57eec1e7ed59276be3581ec08d2119fddda3e583204bf4e2336ca28620",
-        "seeds_sha256": "a2e0059b78acad62cda2f124f6db77bf6cbcab2435ed3f34665741ddc5ee1344"
+        "seeds_sha256": "a2e0059b78acad62cda2f124f6db77bf6cbcab2435ed3f34665741ddc5ee1344",
+        "receipts_sha256": "d545b6135482baa0261931541732e4940bf586f2f9dfedf7155517baf0eb6ee3"
       },
       "repBaseR16b": {
         "job": 1346600,
@@ -2250,7 +2254,8 @@
         "reference": "artifacts/audits/37.2.2-direct-v2/p16",
         "target": "artifacts/audits/37.2.2-direct-v2/r16b",
         "bank_sha256": "e918403fe843a31c9976347f999f8460cb7123469098ada25cbf853e10df0707",
-        "seeds_sha256": "bd360686fa2c66dac4dfdfdf2cabc54585983029cbb6493b5a94bb219d5e69fd"
+        "seeds_sha256": "bd360686fa2c66dac4dfdfdf2cabc54585983029cbb6493b5a94bb219d5e69fd",
+        "receipts_sha256": "97d7c936839bd14b0151a83f59fa9629455ac4ee2eddbc68d8eac79ac58c2d6b"
       },
       "reviewRepR16b": {
         "job": 1346601,
@@ -2263,7 +2268,8 @@
         "requires": [
           "repR16b",
           "repBaseR16b"
-        ]
+        ],
+        "receipts_sha256": "dfa7d851f92acf71b1a9f62ba6722ccf15e8acf3efb6410e029f84d366c82c5f"
       },
       "smokeT16a": {
         "job": 1345651,
