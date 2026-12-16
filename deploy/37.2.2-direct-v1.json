@@ -963,7 +963,9 @@
         "job": 1345223,
         "frozen_sha256": "27917a729cd1ca4ebd7caf77d47cc75894e5a859e6fa70f47999d8d8d06841fe",
         "planned": 32256,
-        "purpose": "53146 neutral check of Guff nine-card reorder excluding possible automatic triples. No fitting."
+        "purpose": "53146 neutral check of Guff nine-card reorder excluding possible automatic triples. No fitting.",
+        "receipts_sha256": "73f43971017f3236c9ecd877a0fc50d5f5a0c5f7626b5d6a8175ce3b8bf9fe6a",
+        "decision": "1556 Guff games, 0 cuts. 12/12 changed buys retained item and extra reward, spent it on turn. Rank gain -0.417 with wide interval. Local screen only, no promotion."
       },
       "planS16": {
         "job": 1345238,
@@ -978,6 +980,18 @@
         "receipts_sha256": "523f59dafd9ba1873fc5a6fff0ca92c6232f6b0d6d0448ffba67f347f28e73d2",
         "relay_plan_sha256": "3979d2b77b64912c7863a1d1e33ea198f731d2aafd3707c95b23a68dd8dc5f36",
         "purpose": "P16 restart with grouped then ordinary entropy and separate smoke tests. CPU chain validation only. Mutually exclusive plans."
+      },
+      "spaceBase16": {
+        "job": 1345417,
+        "frozen_sha256": "41f67755ad5cb24816869ab542a54ec77c55f728c9d477f98b321f66e68d6888",
+        "planned": 64512,
+        "purpose": "53146 legacy Base replication, unchanged first Guff reorder excluding automatic triples. Check reward use, opportunity cost and final ranks."
+      },
+      "early16": {
+        "job": 1345432,
+        "frozen_sha256": "7f9f831676a100f8f6ac532b7caeab0057754c9b2734917cbe62ac61e862b257",
+        "planned": 16128,
+        "purpose": "Diagnostic only. P16 and Q16r natural T3-T5 decisions plus fixed P16 visible T3 Conjurer and post-Apple states, no fitting."
       }
     },
     "jobs": {
