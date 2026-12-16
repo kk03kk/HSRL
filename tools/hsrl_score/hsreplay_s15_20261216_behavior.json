@@ -1,0 +1,337 @@
+{
+  "observed": "2026-12-16",
+  "source": "https://hsreplay.net/zh-hans/battlegrounds/comps/",
+  "season": 15,
+  "cards_sha256": "fc3f5bd5f6490d0ddeec35f4744e4d59b56ceabc973630b6b882047e2320ab9a",
+  "behavioral_review": [
+    {
+      "name": "元素 - 活化艾泽里特",
+      "link": "https://hsreplay.net/zh-hans/battlegrounds/comps/95/yuan-su-huo-hua-ai-ze-li-te",
+      "tier": "S",
+      "core": [
+        "BG35_881",
+        "BG35_883",
+        "BG_LOE_077",
+        "BG28_707"
+      ],
+      "how": "铜须放大战吼获取资源，艾泽里特把法术变成酒馆元素身材。魔网浮灵产奥术吸收，巴琳达放大，优先把面板搬到野火这种能打多目标的单位。",
+      "anchor": "活化艾泽里特",
+      "initial": "艾泽里特在场打至少 3 张酒馆法术，此后打出奥术吸收",
+      "advanced": "合计至少 6 法术、2 吸收，并用过魔网浮灵"
+    },
+    {
+      "name": "鱼人 - 手速",
+      "link": "https://hsreplay.net/zh-hans/battlegrounds/comps/110/yu-ren-shou-su",
+      "tier": "S",
+      "core": [
+        "BG37_022",
+        "BG_LOE_077",
+        "BG22_403",
+        "BG37_864",
+        "BG26_354"
+      ],
+      "how": "园丁配铜须以随从换法术和经济，画家过渡。再用小瞎眼反复触发豪壮的新兵，整理手牌只留下值得养和召出的鱼，靠合唱鱼人兑现。",
+      "anchor": "鳄鱼人园丁",
+      "initial": "园丁与铜须同场期间至少打出 3 张随从",
+      "advanced": "达 6 张，且小瞎眼贴新兵结束回合、手里有鱼"
+    },
+    {
+      "name": "恶魔 - 自伤",
+      "link": "https://hsreplay.net/zh-hans/battlegrounds/comps/13/e-mo-zi-shang",
+      "tier": "A",
+      "core": [
+        "BG32_873",
+        "BG26_523",
+        "BG37_006",
+        "BG32_892"
+      ],
+      "how": "先找灰烬等回溯保证不掉血，提克迪奥斯将多次伤害转成恶魔群体增长。睡魔供法，审判官或玛克扎尔制造伤害，机师或达卡莱加速回合末成长。",
+      "anchor": "提克迪奥斯",
+      "initial": "提克、灰烬、审判官同场打酒馆法术",
+      "advanced": "至少两回合合计 5 张，至少一次施放后多只恶魔同步加攻且英雄血甲未降"
+    },
+    {
+      "name": "亡灵 - 手速亡灵",
+      "link": "https://hsreplay.net/zh-hans/battlegrounds/comps/3/wang-ling-shou-su-wang-ling",
+      "tier": "A",
+      "core": [
+        "BG25_010",
+        "BG34_692",
+        "BG33_825",
+        "BG33_823"
+      ],
+      "how": "罗杰斯和私掠者循环花钱、领令、回钱，用纺织工把法术变成亡灵攻击。循环稳住后腾出经济位，补多只金断手和复生增加攻击次数。",
+      "anchor": "被遗忘者纺织工",
+      "initial": "罗杰斯、私掠者、纺织工同场打悬赏令",
+      "advanced": "至少 5 张，且纺织工和断手同场过回合"
+    },
+    {
+      "name": "元素 - 亡语",
+      "link": "https://hsreplay.net/zh-hans/battlegrounds/comps/114/yuan-su-wang-yu",
+      "tier": "A",
+      "core": [
+        "BG25_354",
+        "BG37_016",
+        "BG37_014",
+        "BGS_121",
+        "BGS_078"
+      ],
+      "how": "灯神先供元素，用鹦鹉和瑞文放大亡语，裂地元素把过牌变成身材。热火舞者或雷霆骑士提供复生，再追核心金色。",
+      "anchor": "裂地元素",
+      "initial": "裂地与灯神及瑞文或鹦鹉一起结束回合",
+      "advanced": "组合维持至少两个回合，本局打出至少 6 张元素"
+    },
+    {
+      "name": "野猪人 - 关键词",
+      "link": "https://hsreplay.net/zh-hans/battlegrounds/comps/106/ye-zhu-ren-guan-jian-ci",
+      "tier": "A",
+      "core": [
+        "BG33_885",
+        "BG35_431",
+        "BG37_312",
+        "BG37_034",
+        "BG37_038"
+      ],
+      "how": "先养宝石，虚触大地祭司把新增关键词换成全场宝石。给萨满补嘲讽、盾和其他关键词，靠回合末继续铺宝石。",
+      "anchor": "虚触大地祭司",
+      "initial": "祭司在场，神殿守卫发动或给友方随从用关键词法术",
+      "advanced": "至少两次，并打过养宝石牌，萨满参与结算"
+    },
+    {
+      "name": "畸变怪 - 软泥怪",
+      "link": "https://hsreplay.net/zh-hans/battlegrounds/comps/109/ji-bian-guai-ruan-ni-guai",
+      "tier": "A",
+      "core": [
+        "BG37_052",
+        "BG37_512",
+        "BG37_051",
+        "BG25_354",
+        "BG37_514"
+      ],
+      "how": "噩兆产泥，瑞文或复生加量，发动蹒跚的暗影魔弃掉成长软泥。既要留手牌空间又要给孢林感染者等有效载体留位。",
+      "anchor": "噩兆软泥怪",
+      "initial": "噩兆上过场，发动暗影魔后手中成长软泥怪数量减少",
+      "advanced": "至少两回合出现这种减员，且留有孢林或拷问者"
+    },
+    {
+      "name": "恶魔 - 法术/商店增益",
+      "link": "https://hsreplay.net/zh-hans/battlegrounds/comps/76/e-mo-fa-zhu-shang-dian-zeng-yi",
+      "tier": "A",
+      "core": [
+        "BG37_006",
+        "BG35_883",
+        "BG36_762",
+        "BG31_871"
+      ],
+      "how": "睡魔或悬赏令提供法术，巴琳达配合定向施法给恶魔干扰者或审判官与灰烬养商店，再用狂蝠恐惧卫士吞食兑现。自伤可作过渡。",
+      "anchor": "狂蝠恐惧卫士",
+      "initial": "有养店组件和狂蝠，施法后商店随从减少且友方恶魔加攻",
+      "advanced": "至少两回合合计 4 次，另有睡魔或悬赏令双核供法的条件"
+    },
+    {
+      "name": "亡灵 - 溢出",
+      "link": "https://hsreplay.net/zh-hans/battlegrounds/comps/6/wang-ling-yi-chu",
+      "tier": "A",
+      "core": [
+        "BG30_129",
+        "BG25_354",
+        "BG37_871",
+        "BG34_694",
+        "BGS_078"
+      ],
+      "how": "管理员把亡语集中给食尸鬼等，鹦鹉与瑞文多次触发，制造满场召唤失败，由古墓捣蛋鬼或雷鸣憎恶兑现。站位、空格和复制次数都重要。",
+      "anchor": "惊悚管理员",
+      "initial": "管理员发动过，捣蛋鬼或食尸鬼搭瑞文或鹦鹉过回合",
+      "advanced": "至少两次发动，捣蛋鬼与放大件满场过回合"
+    },
+    {
+      "name": "茶壶",
+      "link": "https://hsreplay.net/zh-hans/battlegrounds/comps/98/cha-hu",
+      "tier": "A",
+      "core": [
+        "BG_LOE_077",
+        "BG35_883",
+        "BG36_640"
+      ],
+      "how": "备好不同种族承接增益，指向性法术对准守门融合怪，巴琳达或邪火咒龙放大。铜须帮助续法，别把融合怪当单纯大白板。",
+      "anchor": "守门融合怪",
+      "initial": "施法后立即选中己方守门融合怪",
+      "advanced": "至少两回合共 4 次，至少一次有巴琳达或邪火"
+    },
+    {
+      "name": "龙 - 巨龙风暴",
+      "link": "https://hsreplay.net/zh-hans/battlegrounds/comps/108/long-ju-long-feng-bao",
+      "tier": "B",
+      "core": [
+        "BG31_301",
+        "BG37_012",
+        "BG26_ICC_901",
+        "BG32_821",
+        "BG37_011"
+      ],
+      "how": "截击飞龙提供龙，用机师和达卡莱增加产量，邪火咒龙提高法强，给鳞甲龙君发动提供素材，反复施放巨龙风暴。",
+      "anchor": "鳞甲龙君",
+      "initial": "发动龙君并在同回合打龙再发动",
+      "advanced": "至少两回合重复，截击飞龙参与过回合末"
+    },
+    {
+      "name": "野兽 - 戈德林",
+      "link": "https://hsreplay.net/zh-hans/battlegrounds/comps/12/ye-shou-ge-de-lin",
+      "tier": "B",
+      "core": [
+        "BGS_018",
+        "BG25_354",
+        "BGS_078",
+        "BG26_802",
+        "BG35_604"
+      ],
+      "how": "鹦鹉与瑞文提前多次触发狼，后续靠鼠群等补位吃光环，香蕉猛猿抬高衍生物上限。需要按攻击顺序检查。",
+      "anchor": "巨狼戈德林",
+      "initial": "狼配瑞文或鹦鹉过回合",
+      "advanced": "至少两回合有鼠群等后续召唤，鹦鹉在场则排在狼之前"
+    },
+    {
+      "name": "元素 - 关键词",
+      "link": "https://hsreplay.net/zh-hans/battlegrounds/comps/112/yuan-su-guan-jian-ci",
+      "tier": "B",
+      "core": [
+        "BG37_888",
+        "BG37_312"
+      ],
+      "how": "决斗者在场时用嘲讽法术、神殿守卫等反复添加关键词做群体成长，后期把格子换成螳螂、火车王等针对牌。",
+      "anchor": "沙漠决斗者",
+      "initial": "决斗者在场，给元素加关键词后多个友军同步加攻",
+      "advanced": "至少两回合共 3 次，均观察到即时全队增益的迹象"
+    },
+    {
+      "name": "野兽 - 月兽",
+      "link": "https://hsreplay.net/zh-hans/battlegrounds/comps/115/ye-shou-yue-shou",
+      "tier": "B",
+      "core": [
+        "BG26_802",
+        "BG35_604",
+        "BG37_328",
+        "BG37_326",
+        "BG35_883"
+      ],
+      "how": "飞猴提供香蕉，指向性法术给枭兽并配合巴琳达做群体成长，再让鼠群等召唤物和猛猿把属性转成战力。",
+      "anchor": "年迈的枭兽",
+      "initial": "施法后立即选中己方枭兽",
+      "advanced": "至少两回合共 4 次且有飞猴或巴琳达参与"
+    },
+    {
+      "name": "龙 - 虚空幼龙",
+      "link": "https://hsreplay.net/zh-hans/battlegrounds/comps/107/long-xu-kong-you-long",
+      "tier": "B",
+      "core": [
+        "BG26_ICC_901",
+        "BG24_003",
+        "BG31_301"
+      ],
+      "how": "尽早放下幼龙并留住能成长的龙，补达卡莱增加回合末触发，机师主动点幼龙，取决于留场回合和有效龙数。",
+      "anchor": "虚空幼龙",
+      "initial": "幼龙配达卡莱过回合或机师点幼龙",
+      "advanced": "至少两回合有多条龙并有加倍或主动触发"
+    },
+    {
+      "name": "野猪人 - 回合结束时",
+      "link": "https://hsreplay.net/zh-hans/battlegrounds/comps/26/ye-zhu-ren-ye-zhu-ren-hui-he-jie-shu-shi",
+      "tier": "B",
+      "core": [
+        "BG35_431",
+        "BG37_312",
+        "BG23_017",
+        "BG22_403",
+        "BG26_ICC_901"
+      ],
+      "how": "小瞎眼贴鲜血勇士反复养宝石，萨满靠关键词铺石，达卡莱放大两路。机师补触发，必须同时看宝石大小与数量。",
+      "anchor": "大地之歌萨满祭司",
+      "initial": "萨满与达卡莱同场过回合，且此前打过鲜血勇士",
+      "advanced": "至少两回合，并有小瞎眼贴勇士或机师点萨满"
+    },
+    {
+      "name": "鱼人 - 斯奎基学者",
+      "link": "https://hsreplay.net/zh-hans/battlegrounds/comps/113/yu-ren-si-kui-ji-xue-zhe",
+      "tier": "B",
+      "core": [
+        "BG35_883",
+        "BG37_862",
+        "BG37_023",
+        "BG26_ICC_901"
+      ],
+      "how": "深水酋长提供要留在手里的深水族群，滑滑反复养大，血鳍智者回合末施放，巴琳达和达卡莱放大。检查法术是否一直留在手里。",
+      "anchor": "血鳍智者",
+      "initial": "发动滑滑，智者与滑滑同场且手牌最左酒馆法术是深水族群",
+      "advanced": "至少两回合同时满足"
+    },
+    {
+      "name": "海盗 - 手速悬赏令",
+      "link": "https://hsreplay.net/zh-hans/battlegrounds/comps/89/hai-dao-shou-su-xuan-shang-ling",
+      "tier": "B",
+      "core": [
+        "BG33_823",
+        "BG33_826",
+        "BG_LOE_077",
+        "BG33_825"
+      ],
+      "how": "铜须帮助启动，罗杰斯加私掠者把花钱换成多倍悬赏令再换回经济。老迈的船长吃施法，亦要区分自由斗士吃低费购买和其他成长。",
+      "anchor": "空军上将罗杰斯",
+      "initial": "罗杰斯与私掠者同场打出至少 3 张悬赏令",
+      "advanced": "至少两回合合计 8 张，船长吃到 3 次施法或斗士在场时至少 3 次净耗不超两金的购买，另有一次财富令回金"
+    },
+    {
+      "name": "龙 - 手速火铸唤魔师",
+      "link": "https://hsreplay.net/zh-hans/battlegrounds/comps/73/long-shou-su-huo-zhu-huan-mo-shi",
+      "tier": "B",
+      "core": [
+        "BG29_813",
+        "BG32_822",
+        "BG33_823",
+        "BG33_825"
+      ],
+      "how": "经济来自罗杰斯和私掠者，法术养唤魔师，让诗心龙紧贴唤魔师保留战斗收益，琥珀卫士提供盾，低费买卖维持循环。",
+      "anchor": "火铸唤魔师",
+      "initial": "罗杰斯与私掠者同场时，唤魔师吃到悬赏令",
+      "advanced": "至少 5 张，且与诗心龙相邻过回合"
+    },
+    {
+      "name": "全种族光牙流",
+      "link": "https://hsreplay.net/zh-hans/battlegrounds/comps/111/quan-chong-zu-guang-ya-liu",
+      "tier": "B",
+      "core": [
+        "BG26_ICC_901",
+        "BG31_301",
+        "BG37_318"
+      ],
+      "how": "给多面乐师配不同种族的优质载体，达卡莱增加结算，买机师反复点乐师。要看有效覆盖，单个融合怪不够。",
+      "anchor": "多面乐师",
+      "initial": "乐师与达卡莱过回合或机师点乐师",
+      "advanced": "至少两回合同时具备放大条件和至少三种非全种族载体"
+    },
+    {
+      "name": "机械 - 圣盾",
+      "link": "https://hsreplay.net/zh-hans/battlegrounds/comps/21/ji-jie-sheng-dun",
+      "tier": "B",
+      "core": [
+        "BG37_173",
+        "BG35_883",
+        "BG37_182",
+        "BGS_071",
+        "BG37_178"
+      ],
+      "how": "用明光生成机和多盾提高法术攻击增益，指向电涌圣洁庇护机反复产生圣洁庇护。巴琳达放大，偏折机器人与防御机械体承接。硬锤可用来过渡。",
+      "anchor": "电涌圣洁庇护机",
+      "initial": "施法后立即选择庇护机，明光生成机同时在场",
+      "advanced": "至少两回合共 3 次且至少一次还有偏折或防御机械体"
+    }
+  ],
+  "supplement": {
+    "name": "硬锤磁力",
+    "tier": "补充",
+    "how": "硬锤在场时贴磁力，提高每次失盾的群体增益。偏折和防御机械体等反复提供盾，战斗中放大收益。",
+    "core": [],
+    "anchor": "硬锤英雄",
+    "initial": "硬锤在场时实际磁力吸附",
+    "advanced": "至少两回合合计 3 次，且硬锤与偏折或防御机械体同场过回合"
+  }
+}
