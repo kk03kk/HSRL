@@ -13,10 +13,10 @@
     "root": "artifacts/audits/37.2.2-direct-v2",
     "report": "docs/reports/37.2.2-direct-v2.md",
     "champion": {
-      "review": "G16_review",
-      "run": "g16",
-      "neutral": "freshG16",
-      "base": "oldG16"
+      "review": "P16_review",
+      "run": "p16",
+      "neutral": "deltaP16",
+      "base": "deltaBaseP16"
     },
     "stage1_review": {
       "report": "docs/reports/37.2.2-direct-v2-s1.md",
@@ -602,8 +602,8 @@
       }
     },
     "P16_review": {
-      "report": "docs/reports/37.2.2-P16.md",
-      "promotion": false,
+      "report": "docs/reports/37.2.2-P16-replication.md",
+      "promotion": true,
       "previous": {
         "review": "G16_review",
         "run": "g16",
@@ -615,7 +615,13 @@
       "checkpoint_sha256": "017d60831d2ea2717a46464e4a08f84937d148f3ecf9184875178d7c6b558f58",
       "next_game_seed": 3722587467013605376,
       "decisions": 57998983,
-      "status": "First batch positive on neutral mean rank. Replicate before promotion."
+      "status": "Promote on paired neutral rank and top-four gains. Base close to flat. High-tier win gains mixed.",
+      "replication": {
+        "neutral": "repP16",
+        "base": "repBaseP16",
+        "paired": 3000,
+        "initial": "docs/reports/37.2.2-P16.md"
+      }
     },
     "continuationQ16": {
       "parent": "p16",
@@ -1517,7 +1523,8 @@
         "reference": "artifacts/audits/37.2.2-direct-v2/g16",
         "target": "artifacts/audits/37.2.2-direct-v2/p16",
         "bank_sha256": "47762f57eec1e7ed59276be3581ec08d2119fddda3e583204bf4e2336ca28620",
-        "seeds_sha256": "eb33804b6d05ffd684400fd6424a55a0ba071a298182f64b7f1fde07af8d0a9d"
+        "seeds_sha256": "eb33804b6d05ffd684400fd6424a55a0ba071a298182f64b7f1fde07af8d0a9d",
+        "receipts_sha256": "1fc1d2baa95f469e4099da42163ba0d15764bf5e5321e8d58e5f082aa3a6d7c1"
       },
       "repBaseP16": {
         "job": 1342354,
@@ -1527,7 +1534,8 @@
         "reference": "artifacts/audits/37.2.2-direct-v2/g16",
         "target": "artifacts/audits/37.2.2-direct-v2/p16",
         "bank_sha256": "e918403fe843a31c9976347f999f8460cb7123469098ada25cbf853e10df0707",
-        "seeds_sha256": "629aa2067987d44f8f5cb080918b04bed89e17d7023db2ce0865e2608bc216fb"
+        "seeds_sha256": "629aa2067987d44f8f5cb080918b04bed89e17d7023db2ce0865e2608bc216fb",
+        "receipts_sha256": "a2e630bf9ea442fd386866fcf9d473bcbb72835f7e147f907b3e65bdc3ce5338"
       },
       "reviewQ16": {
         "job": 1342355,
@@ -1553,7 +1561,8 @@
         "requires": [
           "repP16",
           "repBaseP16"
-        ]
+        ],
+        "receipts_sha256": "cd870e435b9d35b8d66d82e59d2dda6b76de9a0a7cbc176775d92dcafcb4bfba"
       }
     },
     "preparation": {
