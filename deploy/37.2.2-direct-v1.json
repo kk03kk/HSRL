@@ -1045,7 +1045,9 @@
         "job": 1346028,
         "frozen_sha256": "8eede7ebd21455f553de4f41e4a38c6cf092ce47b94fc2cfea558a482613933b",
         "planned": 64512,
-        "purpose": "Independent neutral holdout P16. Unmodified preBuy16 rule and projection on new seeds. Check retained purchases, same-turn gain, T6 stats and paired outcomes. No deployment."
+        "purpose": "Independent neutral holdout P16. Unmodified preBuy16 rule and projection on new seeds. Check retained purchases, same-turn gain, T6 stats and paired outcomes. No deployment.",
+        "receipts_sha256": "ff3106526c4371bf958390cb1e89a5c997b3cfdf575dad682a49408d44548e09",
+        "decision": "Independent P16 neutral: 121/64512 triggers, zero cuts, 121 exact and 121 retained purchases. Turn stats +1.777 [0.098,3.456], rank gain +0.397 [0.043,0.750] among triggers. Narrow inference aid passes replication, no deployment."
       },
       "bonus16": {
         "job": 1346051,
@@ -1053,6 +1055,15 @@
         "receipts_sha256": "94cabc5cde405be80fdb1e2124a926a20a049339849478851b4c3635b0657cc2",
         "planned": 110,
         "decision": "Training replay only. Accounting for the visible hand spell_bonus explains both mismatches (108 to 110 exact). No new pairs, no change to preHold16."
+      },
+      "preR16b": {
+        "job": 1346199,
+        "afterok": [
+          1343286
+        ],
+        "frozen_sha256": "1f764afb0cb603044f7934d340e5222adcd14ab7ebbe3673c53bb2ad872aaa43",
+        "planned": 64512,
+        "purpose": "Unchanged preHold16 rule and projection, R16b endpoint on new neutral seeds. Check paired transfer on its own natural actions, no fitting or promotion."
       }
     },
     "R16a_review": {
