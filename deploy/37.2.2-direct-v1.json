@@ -2785,7 +2785,8 @@
         "reference": "artifacts/audits/37.2.2-direct-v2/p16",
         "target": "artifacts/audits/37.2.2-direct-v2/m17",
         "seeds_sha256": "600dba60ca7246d919719bf580c43e8193236ffbcc9dceef018027b586e431b1",
-        "bank_sha256": "47762f57eec1e7ed59276be3581ec08d2119fddda3e583204bf4e2336ca28620"
+        "bank_sha256": "47762f57eec1e7ed59276be3581ec08d2119fddda3e583204bf4e2336ca28620",
+        "receipts_sha256": "de9ae091cf985b2338fc4620e6d0a6446308c6cc5edec027753cfa4fe8ecb4bd"
       },
       "finalBaseM17a": {
         "job": 1350301,
@@ -2795,7 +2796,8 @@
         "reference": "artifacts/audits/37.2.2-direct-v2/p16",
         "target": "artifacts/audits/37.2.2-direct-v2/m17",
         "seeds_sha256": "79e0b1d906fe0448dffb923e53339fcfee843dfd692cdd1cb8c5878e29c57c6c",
-        "bank_sha256": "e918403fe843a31c9976347f999f8460cb7123469098ada25cbf853e10df0707"
+        "bank_sha256": "e918403fe843a31c9976347f999f8460cb7123469098ada25cbf853e10df0707",
+        "receipts_sha256": "62090a0d2dac7d9696f11d44c2a094907cd8d787f69c449bb009cea826a572d1"
       },
       "finalM17c": {
         "job": 1350302,
@@ -2807,7 +2809,8 @@
         "reference": "artifacts/audits/37.2.2-direct-v2/p16",
         "target": "artifacts/audits/37.2.2-direct-v2/m17",
         "seeds_sha256": "3b9a4536045d88074cbde6c41a405718f7205b31bb4c1c916fc8197501911efc",
-        "bank_sha256": "47762f57eec1e7ed59276be3581ec08d2119fddda3e583204bf4e2336ca28620"
+        "bank_sha256": "47762f57eec1e7ed59276be3581ec08d2119fddda3e583204bf4e2336ca28620",
+        "receipts_sha256": "f75c729830f58d84f890e83bd77f0f16129daf001b2dd32f731037e38c522b9c"
       },
       "finalBaseM17c": {
         "job": 1350303,
@@ -2819,7 +2822,8 @@
         "reference": "artifacts/audits/37.2.2-direct-v2/p16",
         "target": "artifacts/audits/37.2.2-direct-v2/m17",
         "seeds_sha256": "e534897fa89725bc0d0058701f0a9d163fffa62970c96634d1d24077cfe057dc",
-        "bank_sha256": "e918403fe843a31c9976347f999f8460cb7123469098ada25cbf853e10df0707"
+        "bank_sha256": "e918403fe843a31c9976347f999f8460cb7123469098ada25cbf853e10df0707",
+        "receipts_sha256": "2a70ddb82ae0e11b380ef8e5b0863a9cdfe73d2c49653c0c28209766229d7ea5"
       },
       "reviewFinalM17": {
         "job": 1350304,
@@ -2836,6 +2840,58 @@
           "finalBaseM17a",
           "finalM17c",
           "finalBaseM17c"
+        ],
+        "receipts_sha256": "be4e2c97d87e651b8ac896404a5f87af4665c1abbffef8e3a111eb9a8adfd6c0"
+      },
+      "m17c": {
+        "job": 1350398,
+        "frozen_sha256": "48e641b2ee638b890613243cac59fbb3ab66a71f2c8ae9e6aea9e0737c022aa6",
+        "afterok": [
+          1350278
+        ],
+        "key": "train",
+        "parent": "artifacts/audits/37.2.2-direct-v2/m17b",
+        "entropy_coefficient": 0.003,
+        "entropy_objective": "action",
+        "training_variant": "mix17",
+        "previous_train_sha256": "eb22e07ea5467b56e22efbf6a957bb1f2e35111be6e9a3c8695dfafe71d1bcbf",
+        "graph_sha256": "e8285c02d76185d11bfe5f4281ae6b393eaa915c4a63e67768e7f38d01ea7f86"
+      },
+      "deltaM17c": {
+        "job": 1350399,
+        "frozen_sha256": "17a86694b6bfb61547c25d233af41f18b466a10b23a001e9ddee09390dde6671",
+        "afterok": [
+          1350398
+        ],
+        "key": "eval",
+        "reference": "artifacts/audits/37.2.2-direct-v2/m17",
+        "target": "artifacts/audits/37.2.2-direct-v2/m17c",
+        "seeds_sha256": "1ca1bc6f9b671c3c5d32489dcba2143388e86955c3b29aebf803a51980f6cd95",
+        "bank_sha256": "47762f57eec1e7ed59276be3581ec08d2119fddda3e583204bf4e2336ca28620"
+      },
+      "deltaBaseM17c": {
+        "job": 1350400,
+        "frozen_sha256": "f841f3f53c7c8df889e739ad2e6b58b438c07a1aa2898dacfc702f958cb3be35",
+        "afterok": [
+          1350398
+        ],
+        "key": "eval",
+        "reference": "artifacts/audits/37.2.2-direct-v2/m17",
+        "target": "artifacts/audits/37.2.2-direct-v2/m17c",
+        "seeds_sha256": "528b83f22ba59b5343c86befce7ae382c9444ee007fbfa39361a0cecac5ea374",
+        "bank_sha256": "e918403fe843a31c9976347f999f8460cb7123469098ada25cbf853e10df0707"
+      },
+      "reviewM17c": {
+        "job": 1350401,
+        "frozen_sha256": "5e96721f83eb406af0a3cb58b74ef5a3d0d2a689b727a0f31ab50e7af9db1337",
+        "afterok": [
+          1350399,
+          1350400
+        ],
+        "key": "review",
+        "requires": [
+          "deltaM17c",
+          "deltaBaseM17c"
         ]
       }
     },
@@ -3335,9 +3391,10 @@
       "checkpoint_sha256": "c8945fcca354449cd4fe197f75edc95965a6cb5a5ce697db4c749e3dbde6c03e",
       "next_game_seed": "3722587467013814784",
       "decisions": 55469084,
-      "status": "Selected 53964 as sole blind17 candidate vs 53146. M17b training parent. Await locked confirmation.",
+      "status": "Locked 12000-pair confirmation complete. Retain 53146. Continue 53964 as research parent only.",
       "reference": "p16",
-      "parent": "p16"
+      "parent": "p16",
+      "confirmation": "docs/reports/37.2.2-M17-confirmation.md"
     },
     "continuationM17b": {
       "parent": "m17",
@@ -3362,12 +3419,15 @@
         "finalBaseM17a",
         "finalM17c",
         "finalBaseM17c"
-      ]
+      ],
+      "status": "Complete. Retain 53146. Earlier tier five and wins replicated together, no clear aggregate rank gain.",
+      "promotion": false,
+      "report": "docs/reports/37.2.2-M17-confirmation.md"
     },
     "M17c_setup": {
       "parent": "m17b",
       "reference": "m17",
-      "status": "CPU preflight only, no GPU request yet. Plan uses later mode on same smoke-verified chain after full M17b receipts. Direct evaluation vs 53964.",
+      "status": "Submitted later mode after 1350278, same verified recipe. Two fixed evaluations vs 53964.",
       "prepM17c": {
         "job": 1350334,
         "frozen_sha256": "0349614815da04a50d724de913bee17b2a639955461439e189b4b485f840308e",
@@ -3377,7 +3437,10 @@
         "job": 1350339,
         "frozen_sha256": "3d0c91dc64d7e44512e1ae045d5332363cbdb4896d5e3df3aeb14d193a98e257",
         "receipts_sha256": "39126fe27d246eca611bc8cd8762592765150f9f8cf9b81f37fc51d94107b02d"
-      }
+      },
+      "jobs_sha256": "dc16aa3ea8c4b89e650e8d31cc0a4a02cbb6ce3d1bf4221570c134eab33ee285",
+      "relay_frozen_sha256": "b92b50a878e2fc7b4aa28c597278b013d264b709531cab1be19793c9e301b619",
+      "report": "docs/reports/37.2.2-M17-confirmation.md"
     }
   },
   "relay14": {
