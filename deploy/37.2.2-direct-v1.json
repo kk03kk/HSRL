@@ -557,6 +557,22 @@
         "receipts_sha256": "0c0226835763ad316abeec1e307951c959b59f59441874d201ec84f36192875c",
         "report": "docs/reports/37.2.2-handsG16.md",
         "decision": "Close both order screens. One plausible start each, no training labels."
+      },
+      "rollG16": {
+        "job": 1342115,
+        "source_commit": "c15ce71e5831e7f5612a77eafe11e1acfc21e420",
+        "frozen_sha256": "0b5e438dd7e2d21a24fec27f72139147e48231189909b09ce30484ac4a27bfd3",
+        "receipts_sha256": "bda1691b176304ea73751bb3344bf9457681e306d8bd31c83b928d9797e4d788",
+        "report": "docs/reports/37.2.2-rollG16.md",
+        "groups": 1562,
+        "arms": 4,
+        "decision": "No blanket upgrade. Replicate the post-refresh handoff on new non-Mech starts."
+      },
+      "leadG16": {
+        "job": 1342167,
+        "source_commit": "c15ce71e5831e7f5612a77eafe11e1acfc21e420",
+        "frozen_sha256": "27041b5c1424a6c0b67beb2f0751958764172f2d3950198e400ab8c4003430a9",
+        "purpose": "Training-side replication only. Switch after the same refresh for one turn or through placement."
       }
     },
     "continuationP16": {
