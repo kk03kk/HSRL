@@ -3116,6 +3116,45 @@
         "frozen_sha256": "5423a24f0bc328bb6026825e8fe835c4f7d206bb2a48eddb7c830a5ebd230e1f",
         "planned": 16128,
         "purpose": "Repeat early16 neutral opening and fixed-input regressions for M17. No fitting or promotion."
+      },
+      "orderP17": {
+        "job": 1349847,
+        "afterok": [],
+        "target": "p16",
+        "frozen_sha256": "82f7a55878f461d2eecd918d5f0051d182347681b7f77427473ccca29b366b35",
+        "fixed": 65,
+        "planned": 64512,
+        "purpose": "T3 Stormwind timing regression and diagnostic only. No fitting or promotion."
+      },
+      "orderM17": {
+        "job": 1349851,
+        "afterok": [
+          1347969,
+          1349847
+        ],
+        "target": "m17",
+        "frozen_sha256": "904341647a0535c90dee782e3e7272495eebea999e4e094ca62c35951dbb56d4",
+        "fixed": 65,
+        "planned": 64512,
+        "purpose": "T3 Stormwind timing regression and diagnostic only. No fitting or promotion."
+      },
+      "conditional_setup": {
+        "report": "docs/reports/37.2.2-M17.md",
+        "prepM17b": {
+          "job": 1349829,
+          "afterok": [
+            1347969
+          ],
+          "frozen_sha256": "0c4392fe4d00915d522dd752e40b3db21bbcdd7b0265214fa68cb246160bdf0d"
+        },
+        "planM17b": {
+          "job": 1349830,
+          "afterok": [
+            1349829
+          ],
+          "frozen_sha256": "213fda74e695945a3a81ceb75c6341dbb11a6582b4699d07d39dc9adde9220f6"
+        },
+        "purpose": "CPU preflight for a possible M17 continuation. No automatic submission. Assess 1347972 before deciding."
       }
     },
     "T16b_review": {

@@ -6,6 +6,29 @@ import pytest
 from tools.high_pressure.direct_v2 import paired_progress as metrics
 
 
+@pytest.mark.parametrize("end,first,rank,formed,hammer,expected", [
+    (9, None, 8, False, False, (0, 0, 0, 0, 0, 0, 0)),
+    (12, None, 1, True, True, (1, 0, 0, 1, 0, 0, 0)),
+    (13, 13, 1, True, False, (1, 0, 0, 0, 1, 0, 0)),
+    (13, 12, 1, True, False, (1, 1, 0, 0, 1, 0, 0)),
+    (12, 10, 1, True, False, (1, 1, 1, 0, 0, 1, 1)),
+    (12, 10, 1, True, True, (1, 1, 1, 0, 0, 1, 0)),
+    (13, 11, 1, False, False, (1, 1, 0, 0, 0, 1, 0)),
+    (11, 9, 2, True, False, (0, 1, 0, 0, 0, 0, 0)),
+])
+def test_champion_paths(end, first, rank, formed, hammer, expected):
+    turns = [(t, 5 if first and t >= first else 4, 1, 1) for t in range(1, end + 1)]
+    got = metrics.path_flags(rank, turns, formed, hammer)
+    assert len(got) == len(metrics.PATH_LABELS)
+    assert got == expected
+    assert sum(got[3:6]) == (rank == 1)
+
+
+def test_champion_paths_reject_missing_turns():
+    with pytest.raises(ValueError, match="nonconsecutive"):
+        metrics.path_flags(1, [(1, 1, 2, 3), (3, 2, 4, 5)], True, False)
+
+
 def test_cumulative_ranks_decompose_gain_and_keep_pairs():
     a, b = [8, 3, 1, 2], [6, 1, 3, 1]
     net, change, lo, hi = metrics.cumulative_ranks(a, b, [1, 2, 2, 3])
