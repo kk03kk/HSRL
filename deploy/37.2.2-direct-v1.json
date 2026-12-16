@@ -538,7 +538,17 @@
         "job": 1341428,
         "frozen_sha256": "c77cfcea16dd25b2e8022800ea17c77c8d5d769bc4f0fc1c7d81684f1681007b",
         "source_commit": "96ed38b84f22b7ed7864eeea6096110440f6d0ae",
-        "purpose": "T3-5 diagnostic only, original holdout starts, greedy 48692 and 52248"
+        "purpose": "T3-5 diagnostic only, original holdout starts, greedy 48692 and 52248",
+        "receipts_sha256": "a758d6ed8a7026a9a5e39e48f37a6f422bf12199606253203c9875959bd8de06",
+        "report": "docs/reports/37.2.2-openingG16.md"
+      },
+      "entryG16": {
+        "purpose": "First tier 5 handoff from 50499 to 48692 and 52248, training-side diagnostic",
+        "job": 1341501,
+        "source_commit": "d07c744b5eaad86ae3a457d8a9fee1f97506f919",
+        "frozen_sha256": "7f7b41a0cd79391f12446ce591113206d94919542a59e43d7ffd90ea4a55e3dc",
+        "receipts_sha256": "04d50857cc7bedacca4dfb551d6c6162d91926357455490e604713dc347d5c76",
+        "report": "docs/reports/37.2.2-entryG16.md"
       }
     },
     "continuationP16": {
