@@ -991,7 +991,33 @@
         "job": 1345432,
         "frozen_sha256": "7f9f831676a100f8f6ac532b7caeab0057754c9b2734917cbe62ac61e862b257",
         "planned": 16128,
-        "purpose": "Diagnostic only. P16 and Q16r natural T3-T5 decisions plus fixed P16 visible T3 Conjurer and post-Apple states, no fitting."
+        "purpose": "Diagnostic only. P16 and Q16r natural T3-T5 decisions plus fixed P16 visible T3 Conjurer and post-Apple states, no fitting.",
+        "receipts_sha256": "197aa7b35ceea0bff024c47fb8361a5a34bba05c66d021d4dc5561ec7f30e6b6",
+        "decision": "All 2371 P16 decisions reproduced. Neither policy bought Conjurer first in the target group. P16 107/776 rolls, Q16r 117/798. On P16 post-Apple inputs rolls 65 to 66. Diagnostic only."
+      },
+      "earlyR16a": {
+        "job": 1345555,
+        "afterok": [
+          1343282
+        ],
+        "frozen_sha256": "35c414a50f0e14157ac6fd2a8c9fbb5744ca76693b8f4e6e91c546e76033f463",
+        "planned": 16128,
+        "purpose": "Recheck T3-5 natural play and fixed P16 observations on the same early16 diagnostic panel, no fitting or promotion."
+      },
+      "earlyR16b": {
+        "job": 1345556,
+        "afterok": [
+          1343286
+        ],
+        "frozen_sha256": "8275d92d0030c7ee4cc104bc77776f07022ca280be3699e7792464c5e3f1e253",
+        "planned": 16128,
+        "purpose": "Recheck T3-5 natural play and fixed P16 observations on the same early16 diagnostic panel, no fitting or promotion."
+      },
+      "jOnly16": {
+        "job": 1345560,
+        "frozen_sha256": "c3114c2e7104c9cdfdf4751deec6c241056012604c064186c59a8279c711ad47",
+        "planned": 64512,
+        "purpose": "Independent P16 neutral test of only the first T3 Conjurer preference vs roll, excluding Apple. Follow changed pairs to terminal."
       }
     },
     "jobs": {
