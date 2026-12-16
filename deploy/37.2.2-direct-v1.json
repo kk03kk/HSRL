@@ -2706,6 +2706,70 @@
           "trackDeltaM17",
           "trackDeltaBaseM17"
         ]
+      },
+      "smokeM17b": {
+        "job": 1350277,
+        "frozen_sha256": "cb594035583b8b0505d40377e7a53ed3e6eb91fc2ac9568e7af68182e6d752f5",
+        "afterok": [],
+        "key": "smoke",
+        "parent": "artifacts/audits/37.2.2-direct-v2/m17",
+        "entropy_coefficient": 0.003,
+        "entropy_objective": "action",
+        "training_variant": "mix17",
+        "previous_train_sha256": "eb22e07ea5467b56e22efbf6a957bb1f2e35111be6e9a3c8695dfafe71d1bcbf",
+        "graph_sha256": "e8285c02d76185d11bfe5f4281ae6b393eaa915c4a63e67768e7f38d01ea7f86"
+      },
+      "m17b": {
+        "job": 1350278,
+        "frozen_sha256": "5f3bbdc436683022fe9d34696a55aca5e0f3242cc257ec53564526e06d27af0e",
+        "afterok": [
+          1350277
+        ],
+        "key": "train",
+        "parent": "artifacts/audits/37.2.2-direct-v2/m17",
+        "entropy_coefficient": 0.003,
+        "entropy_objective": "action",
+        "training_variant": "mix17",
+        "previous_train_sha256": "eb22e07ea5467b56e22efbf6a957bb1f2e35111be6e9a3c8695dfafe71d1bcbf",
+        "graph_sha256": "e8285c02d76185d11bfe5f4281ae6b393eaa915c4a63e67768e7f38d01ea7f86",
+        "verified_smoke": "smokeM17b"
+      },
+      "deltaM17b": {
+        "job": 1350279,
+        "frozen_sha256": "97da9b369ac6e581f8ac54a4ce8f4210ade509263c133353e17e87a65383c63a",
+        "afterok": [
+          1350278
+        ],
+        "key": "eval",
+        "reference": "artifacts/audits/37.2.2-direct-v2/m17",
+        "target": "artifacts/audits/37.2.2-direct-v2/m17b",
+        "seeds_sha256": "a41d186afed4da531efa5b6f55583e147a65cfd375b1f6679c39c529a0d06101",
+        "bank_sha256": "47762f57eec1e7ed59276be3581ec08d2119fddda3e583204bf4e2336ca28620"
+      },
+      "deltaBaseM17b": {
+        "job": 1350280,
+        "frozen_sha256": "e5f26f47084efeb225a54f80fea95146f6861c3ee82aa13973ee0c23b6ffa974",
+        "afterok": [
+          1350278
+        ],
+        "key": "eval",
+        "reference": "artifacts/audits/37.2.2-direct-v2/m17",
+        "target": "artifacts/audits/37.2.2-direct-v2/m17b",
+        "seeds_sha256": "06a91a74825567a2fd1d1aaf2bc7d5fa099a8b5bd620dc7b5af6656d89012d09",
+        "bank_sha256": "e918403fe843a31c9976347f999f8460cb7123469098ada25cbf853e10df0707"
+      },
+      "reviewM17b": {
+        "job": 1350281,
+        "frozen_sha256": "91cc0970fa2c76dacfb4d60d994101d33c33e3d3a5d87c0ccae68e711223bb97",
+        "afterok": [
+          1350279,
+          1350280
+        ],
+        "key": "review",
+        "requires": [
+          "deltaM17b",
+          "deltaBaseM17b"
+        ]
       }
     },
     "preparation": {
@@ -3196,6 +3260,12 @@
       "status": "Verified endpoint. No promotion pending paired assessment.",
       "reference": "p16",
       "parent": "p16"
+    },
+    "continuationM17b": {
+      "parent": "m17",
+      "reference": "m17",
+      "report": "docs/reports/37.2.2-M17.md",
+      "jobs_sha256": "9ec8c3187ae95d1c2c4323a13eea36336749e18dfab65c317f4881ef49dc3514"
     }
   },
   "relay14": {
