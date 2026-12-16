@@ -763,6 +763,19 @@
         "frozen_sha256": "e0cfc51739d4d570af7e7aa022b341788ebd0fa67d105104cc8afba196167dcf",
         "receipts_sha256": "523f59dafd9ba1873fc5a6fff0ca92c6232f6b0d6d0448ffba67f347f28e73d2"
       },
+      "lookR16": {
+        "job": 1343480,
+        "frozen_sha256": "a64fccf8e025b8f4579c1ef89777f1842580163b376a51e19e8910dee76be565",
+        "receipts_sha256": "3caf755c003a03d661a3aae49c9787c7685a941596fe87fabfbc0f9ac477ac0d",
+        "projection_sha256": "6fd89830b7c556bb295337cdc66e6f9d12f774b317429f9bb7edab9e14c1366c",
+        "purpose": "prospective apple projection, training only"
+      },
+      "appleR16": {
+        "job": 1343488,
+        "frozen_sha256": "9ab2c445ebf079356c6576eca2a186f3952d3a87ba40a474c79147f08214424e",
+        "purpose": "independent natural apple lookahead diagnosis, no promotion",
+        "planned": 16128
+      },
       "learnJ16": {
         "job": 1343352,
         "frozen_sha256": "75c750c15bfa559b4474cabe7d836528aa31ac1144428e676f9d679dcf12217e",
