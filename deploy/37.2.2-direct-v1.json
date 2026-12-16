@@ -1194,13 +1194,24 @@
         "job": 1348488,
         "frozen_sha256": "bd59b8d93b2a7075a19ce074bff1291ff3222bcd88e5d8457be868b26b53d22b",
         "planned": 8064,
-        "purpose": "Repeat spore17 on same natural arrivals. Training only. T11+ Mix17 draw weights, identical T1-10. Estimate paired change of interaction vs Bridge, not M17 promotion."
+        "purpose": "Repeat spore17 on same natural arrivals. Training only. T11+ Mix17 draw weights, identical T1-10. Estimate paired change of interaction vs Bridge, not M17 promotion.",
+        "receipts_sha256": "2805b88ab36fdcb86a8be44b4add745de112a59514175bca5237e7ceb430e197",
+        "late_bank_sha256": "f0b57d64565414daa00c3a476843055bef284518ce739483862301659069c108",
+        "decision": "2987 pairs, zero cuts. Native relative rank gain +0.0325 [-0.0245,0.0894]. Spore interaction change -0.0100 [-0.0403,+0.0202] vs Bridge. Pressure sensitivity not established. No transfer or change to M17."
       },
       "jTrain17": {
         "job": 1348494,
         "frozen_sha256": "5e752dbc21eed33c6034b15693caa464126976610999d830f2efdd08b1677d0b",
         "planned": 64512,
-        "purpose": "New 53146 Bridge training seeds. Conjurer buy preference only. Audit actual activation, theft and T6 conversion by visible hero power availability and weakest highest-attack tie. No forced activation."
+        "purpose": "New 53146 Bridge training seeds. Conjurer buy preference only. Audit actual activation, theft and T6 conversion by visible hero power availability and weakest highest-attack tie. No forced activation.",
+        "receipts_sha256": "65c69d032db92b61f11049b66d88ca2bbf538b476a27c593f2e4670a60ece504",
+        "decision": "376/64512 changed; T3 activated 319. With power unavailable and guaranteed target stat sum >=6, activated 151/151. T4 life +1.424, T6 board -0.477, rank gain -0.146 and 12 fewer firsts. Reject narrow teacher. No change to actions."
+      },
+      "storm17": {
+        "job": 1348658,
+        "frozen_sha256": "2631a1d71f8bb270f25fc4698c614a39443db97f21401bc207f7ebcdd37bf013",
+        "planned": 64512,
+        "purpose": "Fresh Bridge 53146, T3 Stormwind Strength. Predict linked spell discard and next purchase, then original placement using visible observations only. Check all misses, non-stat differences, original play order, end board, ranks and finals."
       }
     },
     "jobs": {
