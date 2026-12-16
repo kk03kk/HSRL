@@ -864,7 +864,23 @@
         "job": 1344153,
         "frozen_sha256": "3d3c54f99d7d3d991af539fe69b79e597058b98ce3ac0f75828bcd4ded3788f3",
         "planned": 64512,
-        "purpose": "new training-side Apple post-cast actual refresh replacement screen"
+        "purpose": "new training-side Apple post-cast actual refresh replacement screen",
+        "receipts_sha256": "f9baad1bd31d44ef521301fa334e6f2d9e5b1ebc395a405c9ca279c297cbe850",
+        "decision": "139 pairs, no immediate rerolls but failed T6 stat screen"
+      },
+      "reserve16": {
+        "job": 1344364,
+        "frozen_sha256": "3cd30887afdad744bb521d27a4137dc3b09bcb0dd94756ce9f631a2b28fac98a",
+        "planned": 139,
+        "purpose": "reuse redeem16 alerts to test deferring Apple until purchase",
+        "receipts_sha256": "00a649c6a7f3f1d43dc23ff9d07479de4c9ee87a375cbc482cb6243849b8c38a",
+        "decision": "both deferrals failed placement, first and bottom two screen"
+      },
+      "guff16": {
+        "job": 1344394,
+        "frozen_sha256": "176a9eace5d7053316b7c335e08f8255ca20b65ce1ea9b94876fe60ae9163498",
+        "planned": 16128,
+        "purpose": "training side natural Guff reward hand-space audit through T6 acquisition"
       }
     },
     "jobs": {
