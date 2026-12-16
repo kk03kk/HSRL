@@ -921,11 +921,39 @@
         "job": 1344628,
         "frozen_sha256": "9e47dbeb00fb63db6d439772c5c90a387ab6c107cd66b5a18c18e529d8e8fe1d",
         "planned": 8064,
-        "purpose": "54043 Bridge non-mech free-choice T7-10 upgrade disagreements with 53146. Cross chosen first action and continuation."
+        "purpose": "54043 Bridge non-mech free-choice T7-10 upgrade disagreements with 53146. Cross chosen first action and continuation.",
+        "receipts_sha256": "869cdd4616e18aeab741ff7088ea97b6b7add8b1d437c1a3ae28a54e573467d0",
+        "report": "docs/reports/37.2.2-gap16-panels.md",
+        "decision": "1073 matched, +29 firsts and -19 top four on immediate upgrade, rank gain +0.0065 inconclusive. No action labels. Test the observed difference by action class separately."
       },
       "track16": {
         "frozen_sha256": "80c74d96405008c504024a4553fb48eb2c6b5f9986bd1497df069566cd9a3df8",
         "purpose": "Compare R16a and R16b directly with 53146 on the corresponding adjacent selection starts. Reuse checked candidate chunks, excluding replaced starts. Not separate replications."
+      },
+      "split16": {
+        "job": 1344917,
+        "frozen_sha256": "ebd96d7763728e3311b49419f48a8a9efdcf77ef508223e5ffb76dcad695365d",
+        "planned": 16128,
+        "purpose": "Neutral non-mech test on first disagreement. Prespecified primary group excludes buying or refreshing, both arms continue with 54043."
+      },
+      "guard16": {
+        "job": 1344921,
+        "frozen_sha256": "04405ff49d4791236b14eed2c768aa73dbfb013389793b2edfd1959ac74908cb",
+        "status": "selection assumed all non-Guff episodes would show a T7 observation, replaced with individual terminal verification"
+      },
+      "guard16b": {
+        "job": 1344941,
+        "frozen_sha256": "4f1e7289b986e675781abaa9468c2a9f86477af71ed13e623324fae19bb77c81",
+        "planned": 16128,
+        "purpose": "53146 training-side Guff visible counter and first non-generating hand spell before a nine-card crossing purchase"
+      },
+      "prepT16": {
+        "job": 1344940,
+        "frozen_sha256": "e70e010e8fee2eb330f81a97ff0de1faf469b90bcf4cbb4e51d8fd1b307c8303",
+        "receipts_sha256": "6d3c873a17ab7229147c52031b5860b22027245c91c3c41d8f80f67ffdd67f19",
+        "reserved_sha256": "b49817622445e2865fc5ef5eb29d29341ad238c1a7d00dccf6d55992a37563a2",
+        "protected_next_sha256": "1d1ea9e38c8a6eb439db05276017198aef7c48fb673013cfbd6fd07f3ba5820b",
+        "purpose": "CPU readiness only. If the line stalls, restart at P16 with G16 grouped then P16 ordinary entropy. No GPU job submitted."
       }
     },
     "jobs": {
