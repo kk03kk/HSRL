@@ -10,6 +10,25 @@ from tools.nus.research_cycle import (
 )
 
 
+def test_training_bank_pins_variant_without_rebinding_other_jobs():
+    variant = dict(train_sha256="new", pool_root="pool", manifest_sha256="manifest")
+    spec = dict(train_sha256="old", holdout_sha256="exam", training_variants={"mix": variant})
+    job = dict(training_variant="mix", previous_train_sha256="old")
+    arena = dict(pool_root="pool", pool_manifest_sha256="manifest")
+    recipe = dict(train_bank_sha256="new", previous_train_bank_sha256="old")
+    check = research_cycle.training_bank
+    assert check(spec, {}, {}, {}) == "old"
+    assert check(spec, job, dict(arena=arena), recipe) == "new"
+    for key in recipe:
+        with pytest.raises(ValueError, match="variant binding"):
+            check(spec, job, dict(arena=arena), dict(recipe, **{key: "other"}))
+    for key in arena:
+        with pytest.raises(ValueError, match="variant binding"):
+            check(spec, job, dict(arena=dict(arena, **{key: "other"})), recipe)
+    with pytest.raises(ValueError, match="variant binding"):
+        check(dict(spec, holdout_sha256="new"), job, dict(arena=arena), recipe)
+
+
 def test_recommendation_follows_review_not_latest_iteration(tmp_path, monkeypatch):
     monkeypatch.setattr(research_cycle, "ROOT", tmp_path)
     run = tmp_path / "accepted"

@@ -387,6 +387,21 @@ def resolve_launches(root, registered, live):
     return jobs
 
 
+def training_bank(spec, job, release, recipe):
+    """Pin each optional training variant without changing the default or the exam."""
+    if "training_variant" not in job:
+        return spec["train_sha256"]
+    variant = spec["training_variants"][job["training_variant"]]
+    expected = variant["train_sha256"]
+    require(expected != spec["holdout_sha256"]
+            and release["arena"]["pool_root"] == variant["pool_root"]
+            and release["arena"]["pool_manifest_sha256"] == variant["manifest_sha256"]
+            and recipe["train_bank_sha256"] == expected
+            and recipe["previous_train_bank_sha256"] == job["previous_train_sha256"],
+            "training variant binding")
+    return expected
+
+
 def check_chain(spec, live):
     """Read only the declared job graph and small receipts. Never bind or submit."""
     root = ROOT / spec["root"]
@@ -448,16 +463,17 @@ def check_chain(spec, live):
                 require(prev["checkpoint_sha256"] == spec["parent_sha256"]
                         and prev["iteration"] == spec["parent_iteration"]
                         and int(prev["next_game_seed"]) == int(spec["next_game_seed"]), name + " origin")
+            recipe = read(work / "recipe.json")
+            expected_bank = training_bank(spec, job, release, recipe)
             require(release["arena"]["engine"] == spec["engine"]
                     and release["arena"]["native_sha256"] == spec["native_sha256"]
                     and release["arena"]["wheel_sha256"] == spec["wheel_sha256"]
-                    and release["arena"]["train_bank_sha256"] == spec["train_sha256"]
+                    and release["arena"]["train_bank_sha256"] == expected_bank
                     and release["arena"]["holdout_bank_sha256"] == spec["holdout_sha256"],
                     name + " field")
             cfg = dict(parent_iteration=prev["iteration"], next_game_seed=resume["next_game_seed"],
                        anchor_coefficient=.02, anchor_policy_sha256=prev["policy_sha256"], temperature=3)
             cfg["entropy_coefficient"] = job.get("entropy_coefficient", .003)
-            recipe = read(work / "recipe.json")
             weights = anchor_weights(cfg, release, recipe)
             objective = recipe.get("entropy_objective", "action")
             require(objective == job.get("entropy_objective", "action"), name + " entropy objective")
@@ -469,6 +485,10 @@ def check_chain(spec, live):
             if not first.exists() and queue and int(elapsed) < 360:
                 continue
             row = read(first)
+            if "training_variant" in job:
+                require(row["sampling"]["train_bank_sha256"] == expected_bank
+                        and prev["config"]["branch"]["arena_plan"]["seven"]["bank_sha256"]
+                        == job["previous_train_sha256"], name + " sampled variant")
             entry["first"] = inspect_iteration(row, cfg, weights)
             if "first_rollout_sha256" in job:
                 require(row["sampling"]["rollout_sha256"] == job["first_rollout_sha256"]
@@ -481,7 +501,7 @@ def check_chain(spec, live):
                     require(jobs[smoke_name]["job"] in job["afterok"], name + " missing smoke dependency")
                 smoke = read(root / smoke_name / "verified.json")
                 require(row["sampling"]["rollout_sha256"] == smoke["first"]["rollout"]
-                        and smoke["train"] == spec["train_sha256"]
+                        and smoke["train"] == expected_bank
                         and smoke["parent"]["checkpoint_sha256"] == prev["checkpoint_sha256"],
                         "first rollout")
             if queue:

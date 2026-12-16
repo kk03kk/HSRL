@@ -1121,7 +1121,9 @@
         "afterok": [],
         "frozen_sha256": "db62af48c9c8fd9ded8c13cf518ef05fd1d8c7e4a15c4599f6f3ad24402a1b8e",
         "planned": 16128,
-        "purpose": "Same early16 diagnostic seeds and fixed P16 decisions. Record highest legal alternative to Apple before playing, no intervention, fitting or promotion."
+        "purpose": "Same early16 diagnostic seeds and fixed P16 decisions. Record highest legal alternative to Apple before playing, no intervention, fitting or promotion.",
+        "receipts_sha256": "c7123332a06eca5961e4c22c222986b9054b375270dde811962cffd5745410b6",
+        "decision": "54037 Conjurer 0/749 first buys. Apple roll 89/1196. Removing Apple as a choice predicted 77 true and 55 false rolls. Do not use as a trigger."
       },
       "earlyT16b": {
         "job": 1347690,
@@ -1136,13 +1138,29 @@
         "job": 1347703,
         "frozen_sha256": "dc9238a922ca7bc2e1f5fdad400949a8d475ed1b7b427efedefa670a37d19b07",
         "planned": 8064,
-        "purpose": "Bridge training diagnostics. P16 natural five by T10 in non-Mech starts, replay matched prefix and compare 55850 and 54037 continuations with 53146."
+        "purpose": "Bridge training diagnostics. P16 natural five by T10 in non-Mech starts, replay matched prefix and compare 55850 and 54037 continuations with 53146.",
+        "receipts_sha256": "d38b9148eeedad6275f65733c3602c06eb6e0e4cdfaaaac9568d76eec6348087",
+        "decision": "2987 paired natural handoffs, 55850 rank gain +0.080 [0.012,0.148], wins +47, bottom two +5. Risk gate missed. Holdout diagnostic only."
       },
       "encounter17": {
         "job": 1347718,
         "frozen_sha256": "b0fafce7d1bce2518a562be4896364d9cd52b816c0cc9d546b1f36794a4fce07",
         "planned": 2016,
-        "purpose": "P16 actual encounters on Bridge vs same turn lobby-compatible weighted draws. Diagnostic only, no live logs."
+        "purpose": "P16 actual encounters on Bridge vs same turn lobby-compatible weighted draws. Diagnostic only, no live logs.",
+        "receipts_sha256": "a688df19f967bcbf84d6083c0be88024b78b02ae778c9c246277e26d83c80ac1",
+        "decision": "T3-8 49.14%, T9-11 51.05%, T12-14 52.34% vs direct weighted Bridge draws. Unmatched combats excluded."
+      },
+      "mix17": {
+        "job": 1347890,
+        "frozen_sha256": "9bbe4878bc5c158be0cfeac3a4dddd93f4c915f31bbdb16cd8452450483d5b39",
+        "planned": 2016,
+        "purpose": "Training-only role reweighting pilot. Compare actual opponents to original compatible weighted draws. No holdout changes."
+      },
+      "fiveHold17": {
+        "job": 1347915,
+        "frozen_sha256": "2c27ba222bac2f56bcaaa1235a3d5ad3cc86a57d7d2dd1e305edc22a57edb826",
+        "planned": 8064,
+        "purpose": "Repeat primary natural five handoff contrast on independent neutral seeds, diagnostic only."
       }
     },
     "jobs": {
