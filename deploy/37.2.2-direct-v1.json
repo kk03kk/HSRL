@@ -934,7 +934,9 @@
         "job": 1344917,
         "frozen_sha256": "ebd96d7763728e3311b49419f48a8a9efdcf77ef508223e5ffb76dcad695365d",
         "planned": 16128,
-        "purpose": "Neutral non-mech test on first disagreement. Prespecified primary group excludes buying or refreshing, both arms continue with 54043."
+        "purpose": "Neutral non-mech test on first disagreement. Prespecified primary group excludes buying or refreshing, both arms continue with 54043.",
+        "receipts_sha256": "8dbfbfa8f5f0e1f6044efc96c218582a445da9856adbcce45d0cd996b04f1fb6",
+        "decision": "2191 pairs, no cuts. Primary 1152 improved firsts 220 to 248 but bottom two rose 27 to 38 and rank gain was -0.021. Do not teach immediate leveling by action class."
       },
       "guard16": {
         "job": 1344921,
@@ -945,7 +947,9 @@
         "job": 1344941,
         "frozen_sha256": "4f1e7289b986e675781abaa9468c2a9f86477af71ed13e623324fae19bb77c81",
         "planned": 16128,
-        "purpose": "53146 training-side Guff visible counter and first non-generating hand spell before a nine-card crossing purchase"
+        "purpose": "53146 training-side Guff visible counter and first non-generating hand spell before a nine-card crossing purchase",
+        "receipts_sha256": "1d2039c02094f8904401e6d2f9ad50f88c1ab378e5f14a6de381131508f0d516",
+        "decision": "812 natural Guff games. 9 changes restored 9 buys and rewards, but only 8 strict pairs plus one automatic triple. Below 10, not passed."
       },
       "prepT16": {
         "job": 1344940,
@@ -954,6 +958,26 @@
         "reserved_sha256": "b49817622445e2865fc5ef5eb29d29341ad238c1a7d00dccf6d55992a37563a2",
         "protected_next_sha256": "1d1ea9e38c8a6eb439db05276017198aef7c48fb673013cfbd6fd07f3ba5820b",
         "purpose": "CPU readiness only. If the line stalls, restart at P16 with G16 grouped then P16 ordinary entropy. No GPU job submitted."
+      },
+      "slots16": {
+        "job": 1345223,
+        "frozen_sha256": "27917a729cd1ca4ebd7caf77d47cc75894e5a859e6fa70f47999d8d8d06841fe",
+        "planned": 32256,
+        "purpose": "53146 neutral check of Guff nine-card reorder excluding possible automatic triples. No fitting."
+      },
+      "planS16": {
+        "job": 1345238,
+        "frozen_sha256": "cb293f3545973135914e208cc885df8484f7073d9ce5fe6d9d2be5843bbf5162",
+        "receipts_sha256": "523f59dafd9ba1873fc5a6fff0ca92c6232f6b0d6d0448ffba67f347f28e73d2",
+        "relay_plan_sha256": "4b8f2dc45b3db21a3e438a93a1cb7d703420b1812da57586ee1783285888504e",
+        "purpose": "Two ordinary entropy continuations from R16b. CPU chain validation only. Mutually exclusive plans."
+      },
+      "planT16": {
+        "job": 1345228,
+        "frozen_sha256": "eb289f4c8403d3988338336ea7c69d9e4d107e3637555744dba4c92557316802",
+        "receipts_sha256": "523f59dafd9ba1873fc5a6fff0ca92c6232f6b0d6d0448ffba67f347f28e73d2",
+        "relay_plan_sha256": "3979d2b77b64912c7863a1d1e33ea198f731d2aafd3707c95b23a68dd8dc5f36",
+        "purpose": "P16 restart with grouped then ordinary entropy and separate smoke tests. CPU chain validation only. Mutually exclusive plans."
       }
     },
     "jobs": {
