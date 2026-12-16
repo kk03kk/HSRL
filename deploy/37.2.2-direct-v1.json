@@ -763,6 +763,11 @@
         "frozen_sha256": "e0cfc51739d4d570af7e7aa022b341788ebd0fa67d105104cc8afba196167dcf",
         "receipts_sha256": "523f59dafd9ba1873fc5a6fff0ca92c6232f6b0d6d0448ffba67f347f28e73d2"
       },
+      "learnJ16": {
+        "job": 1343352,
+        "frozen_sha256": "75c750c15bfa559b4474cabe7d836528aa31ac1144428e676f9d679dcf12217e",
+        "purpose": "53146 ordinary Conjurer embedding student, train-side only"
+      },
       "forkR16": {
         "job": 1343308,
         "frozen_sha256": "6b4f54af5e4a9aeceff8547ab0afd61511fe49baeded98b3e3141b7aa029892b",
