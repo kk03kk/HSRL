@@ -1037,7 +1037,22 @@
         "job": 1345815,
         "frozen_sha256": "9c2d7dbe184b9e34f1ed84bec2c66c4b8ba169066297d2cb9a833e792bafb891",
         "planned": 64512,
-        "purpose": "Bridge training-side P16, project a cast when a minion buy is already preferred and it remains top ranked after projection. One early Apple cast, no forced buy. Check purchase, battle stats and paired placements."
+        "purpose": "Bridge training-side P16, project a cast when a minion buy is already preferred and it remains top ranked after projection. One early Apple cast, no forced buy. Check purchase, battle stats and paired placements.",
+        "receipts_sha256": "5bd850c8ddb537b9d20c448b23e171e4503898e7dad22d5c031829e477d19c13",
+        "decision": "110/110 purchases retained and improved, 108 exact projections. Turn stats +3.91 [2.56,5.26]. Mean rank gain +0.291 [-0.094,0.675]. Passed training-side screen only."
+      },
+      "preHold16": {
+        "job": 1346028,
+        "frozen_sha256": "8eede7ebd21455f553de4f41e4a38c6cf092ce47b94fc2cfea558a482613933b",
+        "planned": 64512,
+        "purpose": "Independent neutral holdout P16. Unmodified preBuy16 rule and projection on new seeds. Check retained purchases, same-turn gain, T6 stats and paired outcomes. No deployment."
+      },
+      "bonus16": {
+        "job": 1346051,
+        "frozen_sha256": "fc9fe5607fbffb3054db1e31ce3d9157ffda88338b430531396ca5b3a56af645",
+        "receipts_sha256": "94cabc5cde405be80fdb1e2124a926a20a049339849478851b4c3635b0657cc2",
+        "planned": 110,
+        "decision": "Training replay only. Accounting for the visible hand spell_bonus explains both mismatches (108 to 110 exact). No new pairs, no change to preHold16."
       }
     },
     "R16a_review": {
