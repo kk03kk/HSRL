@@ -3304,6 +3304,13 @@
           "receipts_sha256": "48120369783fbbaaaa4f567d5d7bf9f89263b6c5526bfcf21b95818dae9a52e8"
         },
         "purpose": "CPU preflight for a possible M17 continuation. No automatic submission. Assess 1347972 before deciding."
+      },
+      "savedFruit17": {
+        "job": 1350314,
+        "target": "m17",
+        "frozen_sha256": "e46a98054b099988efe3a7c11b695be1eac6a0d36374fb262a8fb28c38192ee1",
+        "planned": 64512,
+        "purpose": "Mix17 training sources only. Compare visible states after immediate refresh with and without casting Apple. No intervention."
       }
     },
     "T16b_review": {
