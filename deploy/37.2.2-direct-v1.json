@@ -2643,7 +2643,8 @@
         "reference": "artifacts/audits/37.2.2-direct-v2/p16",
         "target": "artifacts/audits/37.2.2-direct-v2/m17",
         "seeds_sha256": "28a425583f631d6c7d2c6112af090ab0902664bcf3b6eef89150690b640462d0",
-        "bank_sha256": "47762f57eec1e7ed59276be3581ec08d2119fddda3e583204bf4e2336ca28620"
+        "bank_sha256": "47762f57eec1e7ed59276be3581ec08d2119fddda3e583204bf4e2336ca28620",
+        "receipts_sha256": "5cb15a54ec7f3e4bc4a3ec9eade7ce53ab12911c2e1f950e250ed3eacf52634d"
       },
       "deltaBaseM17": {
         "job": 1347971,
@@ -2655,7 +2656,8 @@
         "reference": "artifacts/audits/37.2.2-direct-v2/p16",
         "target": "artifacts/audits/37.2.2-direct-v2/m17",
         "seeds_sha256": "75fc4ebaf4914d81add2925e358f91ad11f1652e82f3a57afd50a6c049419f1f",
-        "bank_sha256": "e918403fe843a31c9976347f999f8460cb7123469098ada25cbf853e10df0707"
+        "bank_sha256": "e918403fe843a31c9976347f999f8460cb7123469098ada25cbf853e10df0707",
+        "receipts_sha256": "4c41f695634ec4f2069d5a9b9ceb4e5fda664e4bbdc6edcd712e1882ba5c9fb4"
       },
       "reviewM17": {
         "job": 1347972,
@@ -2668,7 +2670,8 @@
         "requires": [
           "deltaM17",
           "deltaBaseM17"
-        ]
+        ],
+        "receipts_sha256": "0b64f6d1a38c601c15ae113df2bda91e7cd0d2468b06edf1ea4c9d7463a09d01"
       },
       "trackDeltaM17": {
         "job": 1347974,
@@ -2680,7 +2683,8 @@
         "reference": "artifacts/audits/37.2.2-direct-v2/q16r",
         "target": "artifacts/audits/37.2.2-direct-v2/m17",
         "bank_sha256": "47762f57eec1e7ed59276be3581ec08d2119fddda3e583204bf4e2336ca28620",
-        "seeds_sha256": "28a425583f631d6c7d2c6112af090ab0902664bcf3b6eef89150690b640462d0"
+        "seeds_sha256": "28a425583f631d6c7d2c6112af090ab0902664bcf3b6eef89150690b640462d0",
+        "receipts_sha256": "106720983e76103c9fa3323992a3ce07ea492647d8d2bcb9fc7c35c999b3b2b4"
       },
       "trackDeltaBaseM17": {
         "job": 1347975,
@@ -2692,7 +2696,8 @@
         "reference": "artifacts/audits/37.2.2-direct-v2/q16r",
         "target": "artifacts/audits/37.2.2-direct-v2/m17",
         "bank_sha256": "e918403fe843a31c9976347f999f8460cb7123469098ada25cbf853e10df0707",
-        "seeds_sha256": "75fc4ebaf4914d81add2925e358f91ad11f1652e82f3a57afd50a6c049419f1f"
+        "seeds_sha256": "75fc4ebaf4914d81add2925e358f91ad11f1652e82f3a57afd50a6c049419f1f",
+        "receipts_sha256": "5c253c0ae6881f38cde0f3b35b19c2457c679ce03b68381a92fba3778904b1b4"
       },
       "trackReviewM17": {
         "job": 1347977,
@@ -2705,7 +2710,8 @@
         "requires": [
           "trackDeltaM17",
           "trackDeltaBaseM17"
-        ]
+        ],
+        "receipts_sha256": "f83bb4550623ff93239f56d73f0db4dd8a7d14cecd6d511be05d6da364f6909b"
       },
       "smokeM17b": {
         "job": 1350277,
@@ -2769,6 +2775,67 @@
         "requires": [
           "deltaM17b",
           "deltaBaseM17b"
+        ]
+      },
+      "finalM17a": {
+        "job": 1350300,
+        "frozen_sha256": "67d21bd1336873325b1e0b1f396292cf68b7775589ed502ffe73b5824e13df54",
+        "afterok": [],
+        "key": "eval",
+        "reference": "artifacts/audits/37.2.2-direct-v2/p16",
+        "target": "artifacts/audits/37.2.2-direct-v2/m17",
+        "seeds_sha256": "600dba60ca7246d919719bf580c43e8193236ffbcc9dceef018027b586e431b1",
+        "bank_sha256": "47762f57eec1e7ed59276be3581ec08d2119fddda3e583204bf4e2336ca28620"
+      },
+      "finalBaseM17a": {
+        "job": 1350301,
+        "frozen_sha256": "9695b44d3e015395220c790fc4c989f7532c68d415682e9273c2491629f37de9",
+        "afterok": [],
+        "key": "eval",
+        "reference": "artifacts/audits/37.2.2-direct-v2/p16",
+        "target": "artifacts/audits/37.2.2-direct-v2/m17",
+        "seeds_sha256": "79e0b1d906fe0448dffb923e53339fcfee843dfd692cdd1cb8c5878e29c57c6c",
+        "bank_sha256": "e918403fe843a31c9976347f999f8460cb7123469098ada25cbf853e10df0707"
+      },
+      "finalM17c": {
+        "job": 1350302,
+        "frozen_sha256": "6d86749d476d034cbb77f31dbc5e9454d493b192f1923d9624dcf79d43c2a96a",
+        "afterok": [
+          1350300
+        ],
+        "key": "eval",
+        "reference": "artifacts/audits/37.2.2-direct-v2/p16",
+        "target": "artifacts/audits/37.2.2-direct-v2/m17",
+        "seeds_sha256": "3b9a4536045d88074cbde6c41a405718f7205b31bb4c1c916fc8197501911efc",
+        "bank_sha256": "47762f57eec1e7ed59276be3581ec08d2119fddda3e583204bf4e2336ca28620"
+      },
+      "finalBaseM17c": {
+        "job": 1350303,
+        "frozen_sha256": "b0d05d3f9a16e5f4698ecdf76130c0bdff2c2a417557881cd1ec1d01cacf8b4a",
+        "afterok": [
+          1350301
+        ],
+        "key": "eval",
+        "reference": "artifacts/audits/37.2.2-direct-v2/p16",
+        "target": "artifacts/audits/37.2.2-direct-v2/m17",
+        "seeds_sha256": "e534897fa89725bc0d0058701f0a9d163fffa62970c96634d1d24077cfe057dc",
+        "bank_sha256": "e918403fe843a31c9976347f999f8460cb7123469098ada25cbf853e10df0707"
+      },
+      "reviewFinalM17": {
+        "job": 1350304,
+        "frozen_sha256": "1d828eab2b9c40d8f5feafb8d098fff76337e5e6d013a3ef29e51964d9585d72",
+        "afterok": [
+          1350300,
+          1350301,
+          1350302,
+          1350303
+        ],
+        "key": "review",
+        "requires": [
+          "finalM17a",
+          "finalBaseM17a",
+          "finalM17c",
+          "finalBaseM17c"
         ]
       }
     },
@@ -3187,7 +3254,9 @@
         ],
         "frozen_sha256": "5423a24f0bc328bb6026825e8fe835c4f7d206bb2a48eddb7c830a5ebd230e1f",
         "planned": 16128,
-        "purpose": "Repeat early16 neutral opening and fixed-input regressions for M17. No fitting or promotion."
+        "purpose": "Repeat early16 neutral opening and fixed-input regressions for M17. No fitting or promotion.",
+        "receipts_sha256": "ca76b097f9d4bd5fd5337079a35a00b8d888a1f145f495eaf34ea7dc050ebe55",
+        "status": "Diagnostic complete. No natural buys in 778 eligible starts."
       },
       "orderP17": {
         "job": 1349847,
@@ -3210,7 +3279,9 @@
         "frozen_sha256": "904341647a0535c90dee782e3e7272495eebea999e4e094ca62c35951dbb56d4",
         "fixed": 65,
         "planned": 64512,
-        "purpose": "T3 Stormwind timing regression and diagnostic only. No fitting or promotion."
+        "purpose": "T3 Stormwind timing regression and diagnostic only. No fitting or promotion.",
+        "receipts_sha256": "22e92b98c5b7d4b5c62e77ff560767b6108f45c611c8584e4ab7d73fa831c548",
+        "status": "71 verified losses in 64512 openings. No fitting."
       },
       "conditional_setup": {
         "report": "docs/reports/37.2.2-M17.md",
@@ -3249,7 +3320,7 @@
       "parent": "t16a"
     },
     "M17_review": {
-      "report": "docs/reports/37.2.2-M17.md",
+      "report": "docs/reports/37.2.2-M17-results.md",
       "promotion": false,
       "previous": 53146,
       "iteration": 53964,
@@ -3257,7 +3328,7 @@
       "checkpoint_sha256": "c8945fcca354449cd4fe197f75edc95965a6cb5a5ce697db4c749e3dbde6c03e",
       "next_game_seed": "3722587467013814784",
       "decisions": 55469084,
-      "status": "Verified endpoint. No promotion pending paired assessment.",
+      "status": "Selected 53964 as sole blind17 candidate vs 53146. M17b training parent. Await locked confirmation.",
       "reference": "p16",
       "parent": "p16"
     },
@@ -3266,6 +3337,24 @@
       "reference": "m17",
       "report": "docs/reports/37.2.2-M17.md",
       "jobs_sha256": "9ec8c3187ae95d1c2c4323a13eea36336749e18dfab65c317f4881ef49dc3514"
+    },
+    "confirmationM17": {
+      "reference": "p16",
+      "target": "m17",
+      "reservation": "blind17",
+      "locked": "2026-12-17T07:15:07+08:00",
+      "plan_sha256": "9bb9e2b8bd781e4a33cf60d1cdc5306cc85c9aadf4502f7752a690d35cd4542c",
+      "preflight_failed": 1350298,
+      "preflight": 1350299,
+      "frozen_sha256": "0348ba3ad406268f8e522fc5f1fb55bc7d0245ccc35585edb9b5d1624085f329",
+      "receipts_sha256": "b9fdc9930bae533878de36f7ee89a155d398162156e62585e3af96f3dd396368",
+      "jobs_sha256": "43ea5a14be38762472017892e5d8b85dde3fdbc67b1f901859c9bcfd1dd534be",
+      "panels": [
+        "finalM17a",
+        "finalBaseM17a",
+        "finalM17c",
+        "finalBaseM17c"
+      ]
     }
   },
   "relay14": {
