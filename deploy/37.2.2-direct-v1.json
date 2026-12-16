@@ -1132,7 +1132,9 @@
         ],
         "frozen_sha256": "406196766b72234b82b01854aed9fb9d05ec6b983248e560b66d03a451652bae",
         "planned": 16128,
-        "purpose": "Same early16 diagnostic seeds and fixed P16 decisions. Record highest legal alternative to Apple before playing, no intervention, fitting or promotion."
+        "purpose": "Same early16 diagnostic seeds and fixed P16 decisions. Record highest legal alternative to Apple before playing, no intervention, fitting or promotion.",
+        "receipts_sha256": "49d7431fb39acff20c89b3354d9b3b182360b7fa7050aa7622106672c06eb32f",
+        "decision": "54940 natural 16128 starts: Conjurer 0/778 first buys, 130 immediate rolls. Apple then refresh 83/1086. On identical P16 inputs first rolls 107 to 129 and Apple rolls 65 to 77. Neither fixed."
       },
       "five17": {
         "job": 1347703,
@@ -2471,7 +2473,8 @@
         "verified_smoke": "smokeT16b",
         "start_manifest_sha256": "883e052bbeff945d56e02cee0b963fd2c981c4547c98513190c8064c5f0be1fd",
         "first_rollout_sha256": "0f76daef5c15a6b9ee550ac20971ab88268aec2d315d206047aa5b1ac109e9f4",
-        "continuation_manifest_sha256": "0e1584e2b9405e755e98e86172d7d914cd695af4fde2fe17d5008e2b61d23a64"
+        "continuation_manifest_sha256": "0e1584e2b9405e755e98e86172d7d914cd695af4fde2fe17d5008e2b61d23a64",
+        "verified_manifest_sha256": "7f3b435f8623fca287613d7840811d82d9bd774af7d8bcced7b66e15ec84b1f5"
       },
       "deltaT16b": {
         "job": 1345658,
@@ -2483,7 +2486,8 @@
         "reference": "artifacts/audits/37.2.2-direct-v2/p16",
         "target": "artifacts/audits/37.2.2-direct-v2/t16b",
         "seeds_sha256": "5c0d10bce475bb8ce977cc84a9435f3fadd1d9b29b0fc305f7835db96bf0389e",
-        "bank_sha256": "47762f57eec1e7ed59276be3581ec08d2119fddda3e583204bf4e2336ca28620"
+        "bank_sha256": "47762f57eec1e7ed59276be3581ec08d2119fddda3e583204bf4e2336ca28620",
+        "receipts_sha256": "51652b2ebed7517af3029c9b7beeaf7b6384e03686e140cc05d06275b709c080"
       },
       "deltaBaseT16b": {
         "job": 1345659,
@@ -2495,7 +2499,8 @@
         "reference": "artifacts/audits/37.2.2-direct-v2/p16",
         "target": "artifacts/audits/37.2.2-direct-v2/t16b",
         "seeds_sha256": "9fd8547ad7479f7745b40b86f58b7ad41bce91ee26f274945995a213dc971af1",
-        "bank_sha256": "e918403fe843a31c9976347f999f8460cb7123469098ada25cbf853e10df0707"
+        "bank_sha256": "e918403fe843a31c9976347f999f8460cb7123469098ada25cbf853e10df0707",
+        "receipts_sha256": "7d98e2cd05d0c072f50fd1d0f5f1a97be6599bdfb0882b9f60dc0d9397af66c3"
       },
       "reviewT16b": {
         "job": 1345660,
@@ -2508,7 +2513,8 @@
         "requires": [
           "deltaT16b",
           "deltaBaseT16b"
-        ]
+        ],
+        "receipts_sha256": "6d36b87f9c2078bf6e223ab8fb505949f1edb4ebaa47576da9975c3f35b74b9b"
       },
       "trackDeltaT16a": {
         "job": 1345821,
@@ -2560,7 +2566,8 @@
         "reference": "artifacts/audits/37.2.2-direct-v2/r16a",
         "target": "artifacts/audits/37.2.2-direct-v2/t16b",
         "bank_sha256": "47762f57eec1e7ed59276be3581ec08d2119fddda3e583204bf4e2336ca28620",
-        "seeds_sha256": "5c0d10bce475bb8ce977cc84a9435f3fadd1d9b29b0fc305f7835db96bf0389e"
+        "seeds_sha256": "5c0d10bce475bb8ce977cc84a9435f3fadd1d9b29b0fc305f7835db96bf0389e",
+        "receipts_sha256": "3b36d5d777e09adb7e501b412c05074d48c5c25ee5678b667d4854c534509a51"
       },
       "trackDeltaBaseT16b": {
         "job": 1345825,
@@ -2572,7 +2579,8 @@
         "reference": "artifacts/audits/37.2.2-direct-v2/r16a",
         "target": "artifacts/audits/37.2.2-direct-v2/t16b",
         "bank_sha256": "e918403fe843a31c9976347f999f8460cb7123469098ada25cbf853e10df0707",
-        "seeds_sha256": "9fd8547ad7479f7745b40b86f58b7ad41bce91ee26f274945995a213dc971af1"
+        "seeds_sha256": "9fd8547ad7479f7745b40b86f58b7ad41bce91ee26f274945995a213dc971af1",
+        "receipts_sha256": "81741267a79146ca72faf9ae3808ffa37be1548bece3998efc3f6dc89cb28faa"
       },
       "trackReviewT16b": {
         "job": 1345826,
@@ -2585,7 +2593,8 @@
         "requires": [
           "trackDeltaT16b",
           "trackDeltaBaseT16b"
-        ]
+        ],
+        "receipts_sha256": "9b4c5c5cca7d135f46f5bd4b424eed9bc97f9cb2f659edff9f65d11168e661ff"
       },
       "smokeM17": {
         "job": 1347968,
@@ -3091,6 +3100,19 @@
         "frozen_sha256": "3bddae7683aed5e74fad9d3f71ed7f460f782c311265bf2f174c83021d29bab8",
         "receipts_sha256": "b7dcc4a6b038ed25af924fa3d492a956f45b0640071e6781054b05ebe52b4316"
       }
+    },
+    "T16b_review": {
+      "report": "docs/reports/37.2.2-T16b.md",
+      "promotion": false,
+      "previous": 53146,
+      "iteration": 54940,
+      "policy_sha256": "98f07c8dbb04ecb2f8ae798265ba1158068944d12d1b56e765c7c496431de65b",
+      "checkpoint_sha256": "e5c63de345a9c7bc132e31b4e70a7dc7d91d8ee5969542f34dc9cef7c465e3a5",
+      "next_game_seed": "3722587467014064640",
+      "decisions": 58476964,
+      "status": "Retain P16. 54940 wins 70 more neutral games and cuts 46 bottom-two Base finishes. Both mean rank gain intervals cross zero. Fewer early fives and sixes on both fields.",
+      "reference": "p16",
+      "parent": "t16a"
     }
   },
   "relay14": {
