@@ -627,7 +627,11 @@
         "source_commit": "30cd8bc335fd7306043bba2dd0400b45eb8368e6",
         "frozen_sha256": "9066716dedbacfa113461499b987751763431980a0d0995da4297ce2639693b4",
         "planned_starts": 4032,
-        "purpose": "Training-side matched diagnosis. Swap first eligible magnetization for the already planned refresh, then let 53146 play freely. No labels."
+        "purpose": "Training-side matched diagnosis. Swap first eligible magnetization for the already planned refresh, then let 53146 play freely. No labels.",
+        "receipts_sha256": "752dd0e2c636511b95a05c30a090bf8b871d8e268ed9fb0f5134bd8b06b96adc",
+        "groups": 676,
+        "report": "docs/reports/37.2.2-magP16.md",
+        "decision": "Stop. Paired rank gain interval includes zero and only 8 of 676 shops matched after refreshing."
       }
     },
     "continuationQ16": {
@@ -739,7 +743,14 @@
       "endpoint": "017d60831d2ea2717a46464e4a08f84937d148f3ecf9184875178d7c6b558f58",
       "policy": "01dd86807d8cafc77e7eecfe590bb0c45ee307800e419e74a3de44376a91fbee",
       "objective": "action",
-      "graph_sha256": "e8285c02d76185d11bfe5f4281ae6b393eaa915c4a63e67768e7f38d01ea7f86"
+      "graph_sha256": "e8285c02d76185d11bfe5f4281ae6b393eaa915c4a63e67768e7f38d01ea7f86",
+      "relayP16": {
+        "job": 1342949,
+        "source_commit": "b84dbd20c8b49a4dc115e2a236156e85d3e9b434",
+        "frozen_sha256": "540361565a206fb0e8c2a43a6f2f97036625441f89cf267a866c9d89cda0c2d0",
+        "receipts_sha256": "e6db4d9063acd6e6e35d9c68e78789544e73fd94a01835631bc034ca73d1b1bc",
+        "purpose": "CPU rehearsal only with 53146. Reserve 12000 new starts and validate two adjacent train/eval plans. No new GPU jobs."
+      }
     },
     "jobs": {
       "qualOld": {
