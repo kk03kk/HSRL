@@ -3099,6 +3099,14 @@
         "jobs_sha256": "8f560b3e06082145ca18f7bd0c55c3264d20b86fd5d450af7bb8fa1a0deae75d",
         "frozen_sha256": "3bddae7683aed5e74fad9d3f71ed7f460f782c311265bf2f174c83021d29bab8",
         "receipts_sha256": "b7dcc4a6b038ed25af924fa3d492a956f45b0640071e6781054b05ebe52b4316"
+      },
+      "smoke_verified_sha256": "2139e73bccf16dbe82ef2d8927ebee74ea8c841054e64c781b1326efe442b541",
+      "continuation_sha256": "566d4b9a995ec4f7f1f2b731ae01749cd106d55b26b80688dcf2df31441c14b9",
+      "pressure_diagnostic": {
+        "job": 1349076,
+        "report": "docs/reports/37.2.2-ladder17.md",
+        "frozen_sha256": "ba5628bbc6eb5c9d21dfcc25970558026ecb46027852c3e8068568e5dd076ec1",
+        "receipts_sha256": "e55e08fd501ba1ea84d5d73f497fbda21dcce696f45568a15572a3f93c61a630"
       }
     },
     "T16b_review": {
