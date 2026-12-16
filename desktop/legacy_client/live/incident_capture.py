@@ -41,12 +41,20 @@ class IncidentCapture:
                 or (not controller.pending and reason=='client combat playback has not reached server recruit; input paused')):
             self.block_state = self.block_since = None
             return None
-        state = (data.get('game_id'), data.get('turn'), data.get('phase'))
+        # A future choice may already be logged during combat. Keep the
+        # evidence, but start a separate stall timer once it can be shown.
+        interaction = data.get('interaction') or {}
+        waiting = (data.get('phase') == 'choice' and not controller.pending
+                   and interaction.get('display_state') == 'waiting'
+                   and reason == 'server snapshot or visual playback is pending')
+        state = (data.get('game_id'), data.get('turn'), data.get('phase'),
+                 interaction.get('request_id'), waiting)
         now = self.clock()
         if state != self.block_state:
             self.block_state, self.block_since = state, now
         if now - self.block_since >= 12.0:
-            return self.record('stalled', reason, data, controller, dedupe_reason=False)
+            return self.record('choice_playback_wait' if waiting else 'stalled',
+                               reason, data, controller, dedupe_reason=False)
         return None
 
     def record(self, kind, reason, data=None, controller=None, *, error=None, dedupe_reason=True):
@@ -54,7 +62,8 @@ class IncidentCapture:
         decision = controller.pending[0] if controller and controller.pending else None
         request=(data.get('interaction') or {}).get('request_id')
         key = (kind, reason if dedupe_reason else None, data.get('game_id'), data.get('turn'),
-               request if dedupe_reason else None, decision.action if decision else None, decision.stamp if decision else None)
+               request if dedupe_reason or data.get('phase') == 'choice' else None,
+               decision.action if decision else None, decision.stamp if decision else None)
         if key in self.recorded:
             return None
         self.recorded.add(key)

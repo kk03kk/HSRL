@@ -104,6 +104,7 @@ class LivePipeline:
     BOARD_ACTIVATION_GRACE = .80
     HAND_SPREAD_GRACE = .75
     OUTER_HAND_GRACE = 1.15
+    TRIPLE_HAND_GRACE = 1.15
     AFTER_REFRESH_GRACE = {'refresh': .66, 'buy': .72}
     NEW_HAND_VISUAL_WINDOW = 1.25
 
@@ -477,6 +478,19 @@ class LivePipeline:
             if now-self.first_press_at<grace:
                 raise Blocked('waiting briefly for the first recruit action')
             self.first_press_due=False
+        # A merge can remove a left slot and deal the golden card and a
+        # reward together. Even the NEW, penultimate slot may still show
+        # its neighbour. A textured grip alone cannot tell them apart.
+        hand=client.get('hand',())
+        if (binding.kind in ('play','magnetize') and 2<=len(hand)<7
+                and binding.source in self.hand_entities and self.new_hand_since):
+            # Reward and minion can arrive in separate log updates.
+            merging=any(card['entity_id'] in self.new_hand_since and (
+                (card.get('tags') or {}).get('PREMIUM') in ('1',1)
+                or (card.get('card_id') or '').startswith('TB_BaconShop_Triples_')
+                or (card.get('card_id') or '').endswith('_G')) for card in hand)
+            if merging and now-max(self.new_hand_since.values())<self.TRIPLE_HAND_GRACE:
+                raise Blocked('waiting briefly for the golden hand layout to settle')
         # On a new deal the log already uses the wider fan. An older card
         # can still be over its left neighbour until the animation settles.
         if (binding.kind in ('play','magnetize') and 4<=len(client.get('hand',()))<7
