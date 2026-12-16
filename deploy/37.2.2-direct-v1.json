@@ -526,7 +526,20 @@
       "iteration": 52248,
       "policy_sha256": "bc33c3022d8e4e4df504a00705e2892ed1262f6343f3fa7d132d2fb7ea2f7d1a",
       "checkpoint_sha256": "b6186c670f2fb6d208568447a6143b34109100f17538aff0485cc571f4464ddf",
-      "next_game_seed": 3722587467013375488
+      "next_game_seed": 3722587467013375488,
+      "replication": {
+        "report": "docs/reports/37.2.2-G16-replication.md",
+        "neutral": "repG16",
+        "base": "repBaseG16",
+        "paired": 3000,
+        "decision": "Retain 52248. Rank direction and earlier tier 5 repeated. Win rate gain uncertain."
+      },
+      "openG16": {
+        "job": 1341428,
+        "frozen_sha256": "c77cfcea16dd25b2e8022800ea17c77c8d5d769bc4f0fc1c7d81684f1681007b",
+        "source_commit": "96ed38b84f22b7ed7864eeea6096110440f6d0ae",
+        "purpose": "T3-5 diagnostic only, original holdout starts, greedy 48692 and 52248"
+      }
     },
     "continuationP16": {
       "parent": "g16",
@@ -1270,7 +1283,11 @@
         "parent": "artifacts/audits/37.2.2-direct-v2/g16",
         "entropy_coefficient": 0.003,
         "entropy_objective": "action",
-        "graph_sha256": "e8285c02d76185d11bfe5f4281ae6b393eaa915c4a63e67768e7f38d01ea7f86"
+        "graph_sha256": "e8285c02d76185d11bfe5f4281ae6b393eaa915c4a63e67768e7f38d01ea7f86",
+        "first_rollout_sha256": "8632d73db0151301aca3bcfee40f8171bb2d45dc2d94f140bd4096f431d21145",
+        "start_manifest_sha256": "3ea6905edd9716661a65aff1b0f431f281b48df84c3400bf9031da666b454877",
+        "continuation_manifest_sha256": "ea904ce43fba04cf4344bb4d30cf0bdf379f9b56b51afe58dd510a67482c0eaa",
+        "verified_manifest_sha256": "227a660e1a564d5292a4e2053a0056a03ca506f842c1df11910ae5a378a01dc4"
       },
       "p16": {
         "job": 1341348,
@@ -1283,7 +1300,10 @@
         "entropy_coefficient": 0.003,
         "verified_smoke": "smokeP16",
         "entropy_objective": "action",
-        "graph_sha256": "e8285c02d76185d11bfe5f4281ae6b393eaa915c4a63e67768e7f38d01ea7f86"
+        "graph_sha256": "e8285c02d76185d11bfe5f4281ae6b393eaa915c4a63e67768e7f38d01ea7f86",
+        "first_rollout_sha256": "8632d73db0151301aca3bcfee40f8171bb2d45dc2d94f140bd4096f431d21145",
+        "start_manifest_sha256": "3ea6905edd9716661a65aff1b0f431f281b48df84c3400bf9031da666b454877",
+        "continuation_manifest_sha256": "8a8b3344839626920aaeb1571f55ca660c4a0c8e0efc87be40c5051c9ef8cc31"
       },
       "deltaP16": {
         "job": 1341349,
@@ -1317,7 +1337,8 @@
         "reference": "artifacts/audits/37.2.2-direct-v2/segment4",
         "target": "artifacts/audits/37.2.2-direct-v2/g16",
         "bank_sha256": "47762f57eec1e7ed59276be3581ec08d2119fddda3e583204bf4e2336ca28620",
-        "seeds_sha256": "3dad48073766310de065842943fdb6169dcd01c5613180cbec92f1a9702abc9e"
+        "seeds_sha256": "3dad48073766310de065842943fdb6169dcd01c5613180cbec92f1a9702abc9e",
+        "receipts_sha256": "d28aabfa16b910b4cab8397d1b65bdc0b99230f333250b9ecdb83e60ee4abdbe"
       },
       "repBaseG16": {
         "job": 1341352,
@@ -1327,7 +1348,8 @@
         "reference": "artifacts/audits/37.2.2-direct-v2/segment4",
         "target": "artifacts/audits/37.2.2-direct-v2/g16",
         "bank_sha256": "e918403fe843a31c9976347f999f8460cb7123469098ada25cbf853e10df0707",
-        "seeds_sha256": "5b457343ead3a8518fdb4cf61040ef07e13adca498106e52999889ce799964fa"
+        "seeds_sha256": "5b457343ead3a8518fdb4cf61040ef07e13adca498106e52999889ce799964fa",
+        "receipts_sha256": "6eeb0d2be445ea373fd0b8b833af67764a27e8aca7ac5a39c8d9518aef6c6fd1"
       },
       "reviewP16": {
         "job": 1341353,
@@ -1353,7 +1375,8 @@
         "requires": [
           "repG16",
           "repBaseG16"
-        ]
+        ],
+        "receipts_sha256": "bf212c2d99de8dba2d06eb41c3809aaa91c2d073ca7bff529070d4d344d2a4e4"
       }
     },
     "preparation": {
