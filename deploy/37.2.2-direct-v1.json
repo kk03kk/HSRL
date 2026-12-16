@@ -2608,7 +2608,11 @@
         "entropy_objective": "action",
         "training_variant": "mix17",
         "previous_train_sha256": "4e01c1505cf661087160ebc3938dd0e390fc944972d2cebc5e163b99d280310f",
-        "graph_sha256": "e8285c02d76185d11bfe5f4281ae6b393eaa915c4a63e67768e7f38d01ea7f86"
+        "graph_sha256": "e8285c02d76185d11bfe5f4281ae6b393eaa915c4a63e67768e7f38d01ea7f86",
+        "start_manifest_sha256": "cb1bd72a49a6ed9e481bb8b07e58d38d2083cec09124af226883b40add4e0b21",
+        "first_rollout_sha256": "1547d3a495eccc076509efce178dd2e3605c7fcdbc25d7e0ca2fe74b5c889b05",
+        "continuation_manifest_sha256": "9195e76d93016fa5a471584cd83fa4f038a194170d3444f065fcb440704d9861",
+        "verified_manifest_sha256": "2139e73bccf16dbe82ef2d8927ebee74ea8c841054e64c781b1326efe442b541"
       },
       "m17": {
         "job": 1347969,
@@ -2623,7 +2627,11 @@
         "training_variant": "mix17",
         "previous_train_sha256": "4e01c1505cf661087160ebc3938dd0e390fc944972d2cebc5e163b99d280310f",
         "graph_sha256": "e8285c02d76185d11bfe5f4281ae6b393eaa915c4a63e67768e7f38d01ea7f86",
-        "verified_smoke": "smokeM17"
+        "verified_smoke": "smokeM17",
+        "start_manifest_sha256": "cb1bd72a49a6ed9e481bb8b07e58d38d2083cec09124af226883b40add4e0b21",
+        "first_rollout_sha256": "1547d3a495eccc076509efce178dd2e3605c7fcdbc25d7e0ca2fe74b5c889b05",
+        "continuation_manifest_sha256": "566d4b9a995ec4f7f1f2b731ae01749cd106d55b26b80688dcf2df31441c14b9",
+        "verified_manifest_sha256": "1999342b489e6a58d8715c506bad4bd56a9f1671eb2d3799bc310bb7331d38f4"
       },
       "deltaM17": {
         "job": 1347970,
@@ -3124,7 +3132,9 @@
         "frozen_sha256": "82f7a55878f461d2eecd918d5f0051d182347681b7f77427473ccca29b366b35",
         "fixed": 65,
         "planned": 64512,
-        "purpose": "T3 Stormwind timing regression and diagnostic only. No fitting or promotion."
+        "purpose": "T3 Stormwind timing regression and diagnostic only. No fitting or promotion.",
+        "receipts_sha256": "4de25ca4e97462008867e472a34f79dc6a257a83a7f374bea576355b1db6cbcc",
+        "diagnostic": "65 of 65 fixed states cast before buying. 227 eligible starts, 113 immediate Stormwind casts, 68 complete comparable cast-first paths and zero buy-first. No training labels from holdout."
       },
       "orderM17": {
         "job": 1349851,
@@ -3145,14 +3155,18 @@
           "afterok": [
             1347969
           ],
-          "frozen_sha256": "0c4392fe4d00915d522dd752e40b3db21bbcdd7b0265214fa68cb246160bdf0d"
+          "frozen_sha256": "0c4392fe4d00915d522dd752e40b3db21bbcdd7b0265214fa68cb246160bdf0d",
+          "receipts_sha256": "c9d80d98144e8c0e70af45e94983eafa0696aefe9c63c394ca9fb4786b29eadc",
+          "reserved_sha256": "5a37aaeee6ae4e5546da24435a140b1a172e2e0ac8edcace390e3da7bfa63b25",
+          "protected_next_sha256": "49b45f77bc6e8fff742155a242c00bf44c382a0001a016f7b3a07b11a1a57407"
         },
         "planM17b": {
           "job": 1349830,
           "afterok": [
             1349829
           ],
-          "frozen_sha256": "213fda74e695945a3a81ceb75c6341dbb11a6582b4699d07d39dc9adde9220f6"
+          "frozen_sha256": "213fda74e695945a3a81ceb75c6341dbb11a6582b4699d07d39dc9adde9220f6",
+          "receipts_sha256": "48120369783fbbaaaa4f567d5d7bf9f89263b6c5526bfcf21b95818dae9a52e8"
         },
         "purpose": "CPU preflight for a possible M17 continuation. No automatic submission. Assess 1347972 before deciding."
       }
@@ -3169,6 +3183,19 @@
       "status": "Retain P16. 54940 wins 70 more neutral games and cuts 46 bottom-two Base finishes. Both mean rank gain intervals cross zero. Fewer early fives and sixes on both fields.",
       "reference": "p16",
       "parent": "t16a"
+    },
+    "M17_review": {
+      "report": "docs/reports/37.2.2-M17.md",
+      "promotion": false,
+      "previous": 53146,
+      "iteration": 53964,
+      "policy_sha256": "9747f9e46bf27b1599f3e40805d76dfd9de29e7a8d58b51555a3ad16f6ab3dfb",
+      "checkpoint_sha256": "c8945fcca354449cd4fe197f75edc95965a6cb5a5ce697db4c749e3dbde6c03e",
+      "next_game_seed": "3722587467013814784",
+      "decisions": 55469084,
+      "status": "Verified endpoint. No promotion pending paired assessment.",
+      "reference": "p16",
+      "parent": "p16"
     }
   },
   "relay14": {
