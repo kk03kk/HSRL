@@ -1115,6 +1115,34 @@
         "receipts_sha256": "d79a9bd2e4c5a429e4185c1dd89c9a740758fe8cc6b49049a8c0b3a6de20c499",
         "jobs_sha256": "bb64024262286f84fb83b32ca09b314b82cceeaff51646b042d5cbcb7b598bba",
         "purpose": "Compare T16a with Q16r and T16b with R16a at matched scheduled training time from P16. Reuse candidate scores on identical seeds. Diagnostic only."
+      },
+      "earlyT16a": {
+        "job": 1347689,
+        "afterok": [],
+        "frozen_sha256": "db62af48c9c8fd9ded8c13cf518ef05fd1d8c7e4a15c4599f6f3ad24402a1b8e",
+        "planned": 16128,
+        "purpose": "Same early16 diagnostic seeds and fixed P16 decisions. Record highest legal alternative to Apple before playing, no intervention, fitting or promotion."
+      },
+      "earlyT16b": {
+        "job": 1347690,
+        "afterok": [
+          1345657
+        ],
+        "frozen_sha256": "406196766b72234b82b01854aed9fb9d05ec6b983248e560b66d03a451652bae",
+        "planned": 16128,
+        "purpose": "Same early16 diagnostic seeds and fixed P16 decisions. Record highest legal alternative to Apple before playing, no intervention, fitting or promotion."
+      },
+      "five17": {
+        "job": 1347703,
+        "frozen_sha256": "dc9238a922ca7bc2e1f5fdad400949a8d475ed1b7b427efedefa670a37d19b07",
+        "planned": 8064,
+        "purpose": "Bridge training diagnostics. P16 natural five by T10 in non-Mech starts, replay matched prefix and compare 55850 and 54037 continuations with 53146."
+      },
+      "encounter17": {
+        "job": 1347718,
+        "frozen_sha256": "b0fafce7d1bce2518a562be4896364d9cd52b816c0cc9d546b1f36794a4fce07",
+        "planned": 2016,
+        "purpose": "P16 actual encounters on Bridge vs same turn lobby-compatible weighted draws. Diagnostic only, no live logs."
       }
     },
     "jobs": {
@@ -2301,7 +2329,8 @@
         "verified_smoke": "smokeT16a",
         "first_rollout_sha256": "268c5c9ac84a4f1f5f849389fcd77f69e1311f7b485be6c561294a724dea43aa",
         "start_manifest_sha256": "ab9f5d05f00df1b4e47df1e2c914cd8fd36453ecee2a98a19adf3042f1d71702",
-        "continuation_manifest_sha256": "09ef37d4baeacb7c561a0f348f638540932bfa3677d94e51acb1cdee7bf79e15"
+        "continuation_manifest_sha256": "09ef37d4baeacb7c561a0f348f638540932bfa3677d94e51acb1cdee7bf79e15",
+        "verified_manifest_sha256": "43c871a0d6722e2d9df89bf71d03fef03a9901fc0fcb02b448a827b897e316b2"
       },
       "deltaT16a": {
         "job": 1345653,
@@ -2313,7 +2342,8 @@
         "reference": "artifacts/audits/37.2.2-direct-v2/p16",
         "target": "artifacts/audits/37.2.2-direct-v2/t16a",
         "seeds_sha256": "fb97d82b0079ad4bdd1f42103850e06cfa2dfd2727c457084f6137f0bb06a955",
-        "bank_sha256": "47762f57eec1e7ed59276be3581ec08d2119fddda3e583204bf4e2336ca28620"
+        "bank_sha256": "47762f57eec1e7ed59276be3581ec08d2119fddda3e583204bf4e2336ca28620",
+        "receipts_sha256": "d98e81122725cb80a7b136b37011858ca36c2c128d97240b94959d1c718d064a"
       },
       "deltaBaseT16a": {
         "job": 1345654,
@@ -2325,7 +2355,8 @@
         "reference": "artifacts/audits/37.2.2-direct-v2/p16",
         "target": "artifacts/audits/37.2.2-direct-v2/t16a",
         "seeds_sha256": "b52aa9ff4e07ed7d573187cab94ec5270ad203aedc74a2a4542f4c8921ff6021",
-        "bank_sha256": "e918403fe843a31c9976347f999f8460cb7123469098ada25cbf853e10df0707"
+        "bank_sha256": "e918403fe843a31c9976347f999f8460cb7123469098ada25cbf853e10df0707",
+        "receipts_sha256": "404875fc6a12e634bb5750dd73f5da4fe5589e80128cfbd4c90120feb5a6017f"
       },
       "reviewT16a": {
         "job": 1345655,
@@ -2338,7 +2369,8 @@
         "requires": [
           "deltaT16a",
           "deltaBaseT16a"
-        ]
+        ],
+        "receipts_sha256": "11d381364cbb57cb039b710c03dcaad8bf4e0886e4179fd80572d32058fe86a7"
       },
       "smokeT16b": {
         "job": 1345656,
@@ -2350,7 +2382,11 @@
         "parent": "artifacts/audits/37.2.2-direct-v2/t16a",
         "entropy_coefficient": 0.003,
         "entropy_objective": "action",
-        "graph_sha256": "e8285c02d76185d11bfe5f4281ae6b393eaa915c4a63e67768e7f38d01ea7f86"
+        "graph_sha256": "e8285c02d76185d11bfe5f4281ae6b393eaa915c4a63e67768e7f38d01ea7f86",
+        "start_manifest_sha256": "883e052bbeff945d56e02cee0b963fd2c981c4547c98513190c8064c5f0be1fd",
+        "first_rollout_sha256": "0f76daef5c15a6b9ee550ac20971ab88268aec2d315d206047aa5b1ac109e9f4",
+        "continuation_manifest_sha256": "055125128ea6e4749e4f515651f260479615cb3b83fc1a6cf735dcb0d13b94d1",
+        "verified_manifest_sha256": "b3045049483fb0ecc335f5b09ea52806be2f1135205b664aaa54914216970adf"
       },
       "t16b": {
         "job": 1345657,
@@ -2363,7 +2399,10 @@
         "entropy_coefficient": 0.003,
         "entropy_objective": "action",
         "graph_sha256": "e8285c02d76185d11bfe5f4281ae6b393eaa915c4a63e67768e7f38d01ea7f86",
-        "verified_smoke": "smokeT16b"
+        "verified_smoke": "smokeT16b",
+        "start_manifest_sha256": "883e052bbeff945d56e02cee0b963fd2c981c4547c98513190c8064c5f0be1fd",
+        "first_rollout_sha256": "0f76daef5c15a6b9ee550ac20971ab88268aec2d315d206047aa5b1ac109e9f4",
+        "continuation_manifest_sha256": "0e1584e2b9405e755e98e86172d7d914cd695af4fde2fe17d5008e2b61d23a64"
       },
       "deltaT16b": {
         "job": 1345658,
@@ -2412,7 +2451,8 @@
         "reference": "artifacts/audits/37.2.2-direct-v2/q16r",
         "target": "artifacts/audits/37.2.2-direct-v2/t16a",
         "bank_sha256": "47762f57eec1e7ed59276be3581ec08d2119fddda3e583204bf4e2336ca28620",
-        "seeds_sha256": "fb97d82b0079ad4bdd1f42103850e06cfa2dfd2727c457084f6137f0bb06a955"
+        "seeds_sha256": "fb97d82b0079ad4bdd1f42103850e06cfa2dfd2727c457084f6137f0bb06a955",
+        "receipts_sha256": "5fd4cb6dff9a85b3c2d547fa6b21aa792bb839ab276e32683494af9e9e60ea21"
       },
       "trackDeltaBaseT16a": {
         "job": 1345822,
@@ -2424,7 +2464,8 @@
         "reference": "artifacts/audits/37.2.2-direct-v2/q16r",
         "target": "artifacts/audits/37.2.2-direct-v2/t16a",
         "bank_sha256": "e918403fe843a31c9976347f999f8460cb7123469098ada25cbf853e10df0707",
-        "seeds_sha256": "b52aa9ff4e07ed7d573187cab94ec5270ad203aedc74a2a4542f4c8921ff6021"
+        "seeds_sha256": "b52aa9ff4e07ed7d573187cab94ec5270ad203aedc74a2a4542f4c8921ff6021",
+        "receipts_sha256": "0b13a5540f1efd5c8bbb985f58f669847b66caf2facfd0403f3ef07ae06c3e68"
       },
       "trackReviewT16a": {
         "job": 1345823,
@@ -2437,7 +2478,8 @@
         "requires": [
           "trackDeltaT16a",
           "trackDeltaBaseT16a"
-        ]
+        ],
+        "receipts_sha256": "a3199b60bc4803ef2f2f08300d187cf54eb5cec3db629cc5537d331fa79cc6df"
       },
       "trackDeltaT16b": {
         "job": 1345824,
@@ -2834,6 +2876,19 @@
         "frozen_sha256": "40ca11a5ec810900c5bdf24f9a813624248882823866f16946d87c30e6d2de43",
         "receipts_sha256": "40d082581a343bea656eadf34c6e079b9c8c25a721bbee1f7ce3a671645b9d05"
       }
+    },
+    "T16a_review": {
+      "report": "docs/reports/37.2.2-T16a.md",
+      "promotion": false,
+      "previous": 53146,
+      "iteration": 54037,
+      "policy_sha256": "232f314f45232bccaad3fbcfc748b9da20192cfa7080b2eb8dd72d36d57b1e2b",
+      "checkpoint_sha256": "e7dc6cf46cfbedd4d9604867d6f1a222a9868918b89ef5270b4934077601f4c6",
+      "next_game_seed": "3722587467013833472",
+      "decisions": 58074920,
+      "status": "Retain P16. Grouped entropy preserves more early upgrades vs Q16r at equal time but no overall gain vs P16.",
+      "reference": "p16",
+      "parent": "p16"
     }
   },
   "relay14": {
