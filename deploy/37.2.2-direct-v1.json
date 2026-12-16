@@ -4255,6 +4255,27 @@
     "scope": "holdout_diagnostic_only"
   },
   "windows_research": {
+    "model": "Research-53146",
+    "client": "37.2.2.260747",
+    "engine": "6f6f0c7fbe9ea8aa",
+    "training_engine": "6f6f0c7fbe9ea8aa",
+    "iteration": 53146,
+    "policy_schema": "main-model-only",
+    "policy_sha256": "01dd86807d8cafc77e7eecfe590bb0c45ee307800e419e74a3de44376a91fbee",
+    "checkpoint_sha256": "017d60831d2ea2717a46464e4a08f84937d148f3ecf9184875178d7c6b558f58",
+    "windows_wheel_sha256": "df6a5ea9e8effbee1a7191721edaff4d9d7938e757c3c3a2aac316f9df199969",
+    "catalog_sha256": "0aa7d29ef2ef58bf9a393b0b47b7b33fc0210c0906a709d59310431493117446",
+    "precision": "cpu-bf16",
+    "offline_practice": {
+      "seed": 372214,
+      "turns": 14,
+      "legal_decisions": 231
+    },
+    "live_execution_verified": false,
+    "report": "docs/reports/37.2.2-live-53146.md",
+    "previous": "Research-52248"
+  },
+  "windows_research_52248": {
     "model": "Research-52248",
     "client": "37.2.2.260747",
     "engine": "6f6f0c7fbe9ea8aa",
