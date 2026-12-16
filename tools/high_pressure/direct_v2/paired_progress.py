@@ -4,6 +4,7 @@ import gzip
 import hashlib
 import json
 from pathlib import Path
+from statistics import NormalDist
 
 import numpy as np
 
@@ -16,12 +17,23 @@ def checked(folder, name):
     return data
 
 
+def check_panel(summary, results, side):
+    if summary["panel"] != side or summary["seed_manifest"] != results["seed_sha256"]:
+        raise ValueError("mismatched side or seed manifest")
+    if summary["bank_sha256"] != results["bank"]:
+        raise ValueError("wrong bank")
+    if summary["ranks"] != results["ranks"][side]:
+        raise ValueError("mismatched ranks")
+    if side == "b" and (summary["iteration"], summary["policy_sha256"]) != (
+            results["candidate"], results["policy"]):
+        raise ValueError("wrong candidate policy")
+
+
 def read_side(root, review, name, side):
     folder = root / name
     summary = json.loads(checked(folder, f"guides/{side}/summary.json"))
     results = json.loads(checked(folder, "results.json"))
-    if summary["bank_sha256"] != results["bank"]:
-        raise ValueError("wrong bank")
+    check_panel(summary, results, side)
     boards = {}
     for line in gzip.decompress(checked(folder, f"guides/{side}/boards.jsonl.gz")).splitlines():
         row = json.loads(line)
@@ -50,9 +62,32 @@ def read_side(root, review, name, side):
         raise ValueError("incomplete ranks")
     identity = tuple(summary[k] for k in (
         "iteration", "policy_sha256", "bank_sha256", "classifier_sha256",
-        "guide_version", "cards_sha256",
+        "guide_version", "cards_sha256", "source_sha256",
     ))
     return identity, rows
+
+
+def cumulative_ranks(before, after, lobbies):
+    """Paired changes in P(rank <= k). One family of seven per panel."""
+    a, b, halls = map(np.asarray, (before, after, lobbies))
+    if a.ndim != 1 or a.shape != b.shape or a.shape != halls.shape or not a.size:
+        raise ValueError("unpaired ranks or lobbies")
+    if not all(np.isin(x, np.arange(1, 9)).all() for x in (a, b)):
+        raise ValueError("invalid rank")
+    thresholds = np.arange(1, 8)
+    delta = (b[:, None] <= thresholds).astype(int) - (a[:, None] <= thresholds)
+    # Each place gained crosses one threshold, including transitions into first.
+    if not np.array_equal(delta.sum(axis=1), a.astype(int) - b.astype(int)):
+        raise ValueError("inconsistent rank deltas")
+    groups, index = np.unique(halls, return_inverse=True)
+    if len(groups) < 2:
+        raise ValueError("insufficient lobby clusters")
+    sums = np.zeros((len(groups), 7))
+    mean = delta.mean(axis=0)
+    np.add.at(sums, index.ravel(), delta - mean)
+    se = np.linalg.norm(sums, axis=0) / len(a) * np.sqrt(len(groups) / (len(groups) - 1))
+    half = NormalDist().inv_cdf(1 - .05 / (2 * len(thresholds))) * se
+    return delta.sum(axis=0), mean, mean - half, mean + half
 
 
 def power_change(x, y, draws):
@@ -91,9 +126,20 @@ def report(root, review, name, extra=None):
         raise ValueError("unpaired games")
     out = [f"## {name} · {old} → {new}", "",
            "战力为招募结束总攻血，不含战斗触发。到达列给出各自局数和中位数。共同到达列只比较双方都走到该回合的局。",
-           "成型要求主分类攻略证据等级至少 2。硬锤看终盘持有。比率分母为全部配对局，快照待核不算成型。区间为按大厅配对重抽 1,000 次的逐项 95% 区间。", ""]
+           "攻略组合命中要求主分类证据等级至少 2，不能证明已掌握运营。硬锤看终盘持有。比率分母为全部配对局，快照待核不算组合命中。各大厅分组表按大厅配对重抽 1,000 次给出逐项 95% 区间。", ""]
+    counts, diff, low, high = cumulative_ranks(
+        [r[2][0] for r in a.values()], [b[k][2][0] for k in a], [r[0] for r in a.values()])
+    out += ["### 名次改善来自哪里", "",
+            "每提高一名跨过一条界线。七列净增局数相加再除以配对局数，等于均名改善。"
+            "正值表示新模型更常进入相应名次。按大厅聚类，七项一起做 Bonferroni 校正，给出近似 95% 同时区间。"
+            "只覆盖本场本次比较，不校正跨模型筛选，不单独决定晋级。", "",
+            "|进入前几名|冠军|前二|前三|前四|前五|前六|前七|",
+            "|---|---:|---:|---:|---:|---:|---:|---:|",
+            "|净增局数|" + "|".join(f"{n:+d}" for n in counts) + "|",
+            "|变化（百分点）|" + "|".join(f"{100*d:+.2f}" for d in diff) + "|",
+            "|区间（百分点）|" + "|".join(f"[{100*l:.2f}, {100*h:.2f}]" for l,h in zip(low, high, strict=True)) + "|", ""]
     labels = ["均名", "冠军", "末二", "T10 前含当回合到五", "T10 前含当回合到五且夺冠",
-              "终局四本及以下", "硬锤", "攻略成型", "成型且到五夺冠", "无硬锤成型", "终局待核"]
+              "终局四本及以下", "硬锤", "攻略组合命中", "组合命中且到五夺冠", "无硬锤组合命中", "终局待核"]
     for group, mech in [("全部", None), ("机械", True), ("无机械", False)]:
         keys = sorted(k for k in a if mech is None or bool(a[k][0] & 16) == mech)
         if not keys:

@@ -1064,6 +1064,13 @@
         "frozen_sha256": "1f764afb0cb603044f7934d340e5222adcd14ab7ebbe3673c53bb2ad872aaa43",
         "planned": 64512,
         "purpose": "Unchanged preHold16 rule and projection, R16b endpoint on new neutral seeds. Check paired transfer on its own natural actions, no fitting or promotion."
+      },
+      "auditOrigin16": {
+        "job": 1346239,
+        "frozen_sha256": "a396de9f0244c6204b47300340eca3cec1ad87640c457cbc6099b4154caf9b87",
+        "receipts_sha256": "490095e1c3e2ba3a61e7dea483e71ac5be704bdf954cfc2f0e4ea7bccc78896a",
+        "decision": "V1/V2 origins cross-checked. No train/holdout overlap. All 651 legacy holdout sources are among the 741 V2 holdout sources. Separate stability checks, no pooling across arenas.",
+        "report": "docs/reports/37.2.2-independent-audit-1216.md"
       }
     },
     "R16a_review": {

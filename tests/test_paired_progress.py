@@ -6,6 +6,41 @@ import pytest
 from tools.high_pressure.direct_v2 import paired_progress as metrics
 
 
+def test_cumulative_ranks_decompose_gain_and_keep_pairs():
+    a, b = [8, 3, 1, 2], [6, 1, 3, 1]
+    net, change, lo, hi = metrics.cumulative_ranks(a, b, [1, 2, 2, 3])
+    np.testing.assert_array_equal(net, [1, 0, 0, 0, 0, 1, 1])
+    assert change.sum() == np.mean(a) - np.mean(b)
+    assert np.all(lo <= change) and np.all(change <= hi)
+    # Changes in the second lobby cancel within the cluster.
+    assert lo[1] == hi[1] == 0
+    # Centered cluster sums for wins are -0.25, -0.50, +0.75.
+    expected_se = np.sqrt((.25**2 + .5**2 + .75**2) * 3/2) / 4
+    np.testing.assert_allclose(hi[0] - change[0], expected_se * 2.6901, atol=.0001)
+    reverse = metrics.cumulative_ranks(b, a, [1, 2, 2, 3])
+    np.testing.assert_allclose(reverse[3], -lo)
+
+
+@pytest.mark.parametrize("a,b,halls", [
+    ([], [], []), ([1, 2], [1], [3, 4]), ([1, 2], [2, 3], [3, 3]),
+    ([1, 9], [2, 3], [3, 4]), ([1, 2], [0, 3], [3, 4]),
+])
+def test_invalid_rank_inputs(a, b, halls):
+    with pytest.raises(ValueError):
+        metrics.cumulative_ranks(a, b, halls)
+
+
+def test_paired_panel_identity():
+    ranks = [2] * 8
+    result = dict(bank="bank", seed_sha256="seed", ranks={"b": ranks}, candidate=12, policy="p")
+    summary = dict(panel="b", bank_sha256="bank", seed_manifest="seed", ranks=ranks,
+                   iteration=12, policy_sha256="p")
+    metrics.check_panel(summary, result, "b")
+    for key in summary:
+        with pytest.raises(ValueError):
+            metrics.check_panel({**summary, key: None}, result, "b")
+
+
 def test_common_only_and_lobby_weights():
     # Common pairs 0,1 share one lobby. Pair 2 is in another lobby.
     draws = np.array([[2, 2, 0, 2], [1, 1, 1, 1], [0, 0, 2, 0]])
