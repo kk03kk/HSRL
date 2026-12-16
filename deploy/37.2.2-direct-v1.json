@@ -1154,13 +1154,21 @@
         "job": 1347890,
         "frozen_sha256": "9bbe4878bc5c158be0cfeac3a4dddd93f4c915f31bbdb16cd8452450483d5b39",
         "planned": 2016,
-        "purpose": "Training-only role reweighting pilot. Compare actual opponents to original compatible weighted draws. No holdout changes."
+        "purpose": "Training-only role reweighting pilot. Compare actual opponents to original compatible weighted draws. No holdout changes.",
+        "receipts_sha256": "a1f06db16dcd9983ba15e43a8c0f4143bf91b8a20e540d8024e6aa2cab7745c8",
+        "decision": "2016 starts. Same original Bridge reference, T3-8 44.26%, T9-11 41.42%, T12-14 40.62%. No swapped-seat cutoffs. Run one M17 transfer stage only."
       },
       "fiveHold17": {
         "job": 1347915,
         "frozen_sha256": "2c27ba222bac2f56bcaaa1235a3d5ad3cc86a57d7d2dd1e305edc22a57edb826",
         "planned": 8064,
         "purpose": "Repeat primary natural five handoff contrast on independent neutral seeds, diagnostic only."
+      },
+      "forecast17": {
+        "job": 1347999,
+        "frozen_sha256": "dd1661e31cdd31214bb57ff9e909afe2f09e9e3e4199f51182f3431c8cc3fe01",
+        "planned": 16128,
+        "purpose": "T16a natural Apple actions with projected solo spell bonus vs actual visible observations. Same diagnostic panel only, no fitting or changes to actions."
       }
     },
     "jobs": {
@@ -2535,6 +2543,109 @@
           "trackDeltaT16b",
           "trackDeltaBaseT16b"
         ]
+      },
+      "smokeM17": {
+        "job": 1347968,
+        "frozen_sha256": "da91f487c5df625139917c1cf5399a8fb7197b6429c0f6edde06d681dd8bbe46",
+        "afterok": [
+          1345657
+        ],
+        "key": "smoke",
+        "parent": "artifacts/audits/37.2.2-direct-v2/p16",
+        "entropy_coefficient": 0.003,
+        "entropy_objective": "action",
+        "training_variant": "mix17",
+        "previous_train_sha256": "4e01c1505cf661087160ebc3938dd0e390fc944972d2cebc5e163b99d280310f",
+        "graph_sha256": "e8285c02d76185d11bfe5f4281ae6b393eaa915c4a63e67768e7f38d01ea7f86"
+      },
+      "m17": {
+        "job": 1347969,
+        "frozen_sha256": "6d11423ca16aabdd30153597a97d38815e4f6bf511101d95fc437bd31e4dbcb7",
+        "afterok": [
+          1347968
+        ],
+        "key": "train",
+        "parent": "artifacts/audits/37.2.2-direct-v2/p16",
+        "entropy_coefficient": 0.003,
+        "entropy_objective": "action",
+        "training_variant": "mix17",
+        "previous_train_sha256": "4e01c1505cf661087160ebc3938dd0e390fc944972d2cebc5e163b99d280310f",
+        "graph_sha256": "e8285c02d76185d11bfe5f4281ae6b393eaa915c4a63e67768e7f38d01ea7f86",
+        "verified_smoke": "smokeM17"
+      },
+      "deltaM17": {
+        "job": 1347970,
+        "frozen_sha256": "3afb2330d004f9201b51b32e46bdbc4b4ce1ddba0c262f90412d2c78ec131a4e",
+        "afterok": [
+          1347969
+        ],
+        "key": "eval",
+        "reference": "artifacts/audits/37.2.2-direct-v2/p16",
+        "target": "artifacts/audits/37.2.2-direct-v2/m17",
+        "seeds_sha256": "28a425583f631d6c7d2c6112af090ab0902664bcf3b6eef89150690b640462d0",
+        "bank_sha256": "47762f57eec1e7ed59276be3581ec08d2119fddda3e583204bf4e2336ca28620"
+      },
+      "deltaBaseM17": {
+        "job": 1347971,
+        "frozen_sha256": "edf7a025d3943c09f9d5f45372272cd538ec414461d2deaf5a0272b1fa334349",
+        "afterok": [
+          1347969
+        ],
+        "key": "eval",
+        "reference": "artifacts/audits/37.2.2-direct-v2/p16",
+        "target": "artifacts/audits/37.2.2-direct-v2/m17",
+        "seeds_sha256": "75fc4ebaf4914d81add2925e358f91ad11f1652e82f3a57afd50a6c049419f1f",
+        "bank_sha256": "e918403fe843a31c9976347f999f8460cb7123469098ada25cbf853e10df0707"
+      },
+      "reviewM17": {
+        "job": 1347972,
+        "frozen_sha256": "48b0114cd147cbcddfaf0c4139190d732eb6605a591bd248acab4ddf2d3e5ba7",
+        "afterok": [
+          1347970,
+          1347971
+        ],
+        "key": "review",
+        "requires": [
+          "deltaM17",
+          "deltaBaseM17"
+        ]
+      },
+      "trackDeltaM17": {
+        "job": 1347974,
+        "frozen_sha256": "84151d7ce8b81f78b6ed40bf527d320a9364d02114d7c9c95bee22f38b8cd91d",
+        "afterok": [
+          1347970
+        ],
+        "key": "eval",
+        "reference": "artifacts/audits/37.2.2-direct-v2/q16r",
+        "target": "artifacts/audits/37.2.2-direct-v2/m17",
+        "bank_sha256": "47762f57eec1e7ed59276be3581ec08d2119fddda3e583204bf4e2336ca28620",
+        "seeds_sha256": "28a425583f631d6c7d2c6112af090ab0902664bcf3b6eef89150690b640462d0"
+      },
+      "trackDeltaBaseM17": {
+        "job": 1347975,
+        "frozen_sha256": "8651394228703739d18ba01a1eed3194a6af4a71b177e439079fc3a7f74e91a6",
+        "afterok": [
+          1347971
+        ],
+        "key": "eval",
+        "reference": "artifacts/audits/37.2.2-direct-v2/q16r",
+        "target": "artifacts/audits/37.2.2-direct-v2/m17",
+        "bank_sha256": "e918403fe843a31c9976347f999f8460cb7123469098ada25cbf853e10df0707",
+        "seeds_sha256": "75fc4ebaf4914d81add2925e358f91ad11f1652e82f3a57afd50a6c049419f1f"
+      },
+      "trackReviewM17": {
+        "job": 1347977,
+        "frozen_sha256": "3585e94b7188c138dfaf09a32c035bb730c798c3ae07e5b584b76e43affea65f",
+        "afterok": [
+          1347974,
+          1347975
+        ],
+        "key": "review",
+        "requires": [
+          "trackDeltaM17",
+          "trackDeltaBaseM17"
+        ]
       }
     },
     "preparation": {
@@ -2907,6 +3018,36 @@
       "status": "Retain P16. Grouped entropy preserves more early upgrades vs Q16r at equal time but no overall gain vs P16.",
       "reference": "p16",
       "parent": "p16"
+    },
+    "training_variants": {
+      "mix17": {
+        "train_sha256": "eb22e07ea5467b56e22efbf6a957bb1f2e35111be6e9a3c8695dfafe71d1bcbf",
+        "pool_root": "artifacts/audits/37.2.2-direct-v2/mix17/mix",
+        "manifest_sha256": "bed098ff9362a4c014ba0d07d2de9d2231c8fa98bc84f6d1f5fec30ca12dd4f1"
+      }
+    },
+    "continuationM17": {
+      "parent": "p16",
+      "reference": "p16",
+      "report": "docs/reports/37.2.2-M17.md",
+      "jobs_sha256": "a89e062a39efa606ae5e3d73f48e9444cd384f528fae41ce60b5b3e68e6a9234",
+      "prepM17": {
+        "job": 1347950,
+        "frozen_sha256": "756d1592ebe983b7cf88d5c3cfe7af6d9b005b4d35ba1e20510619dc2f628e2d",
+        "receipts_sha256": "ce35c4ee0be411815ad67138cc7c12adfc3b1115bb8dde774d2e202be1678ae9",
+        "reserved_sha256": "91e9f2cffed267db9fc950c453e4bfae6bdb94a1ce5584e4f7dacb1b6f016e88",
+        "protected_next_sha256": "7ddac6e20dfb809fef37ddcdaf163886d9e3d463e1144e3922342771e39642ef"
+      },
+      "planM17": {
+        "job": 1347964,
+        "frozen_sha256": "87d2f50a99de5e7267299615534d9fdbdd00f3d089bcc175ecfd8d5c268474ab",
+        "receipts_sha256": "60fe5fba4f8fe16536ad6234bf0f41922925312604a267826cf0bcbcbaef13e4"
+      },
+      "trackM17": {
+        "jobs_sha256": "8f560b3e06082145ca18f7bd0c55c3264d20b86fd5d450af7bb8fa1a0deae75d",
+        "frozen_sha256": "3bddae7683aed5e74fad9d3f71ed7f460f782c311265bf2f174c83021d29bab8",
+        "receipts_sha256": "b7dcc4a6b038ed25af924fa3d492a956f45b0640071e6781054b05ebe52b4316"
+      }
     }
   },
   "relay14": {
