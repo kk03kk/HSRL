@@ -93,6 +93,32 @@ def compare(cfg, names):
             if any(k not in f or f[k] != fields[names[0]].get(k) for f in fields.values())}
 
 
+def successor_paths(gpu, jobs):
+    """List queued GPU work leading from each running trainer to the next trainer."""
+    registered = {str(v["job"]): (name, v) for name, v in jobs.items()}
+    blocked = {"JobHeldUser", "JobHeldAdmin", "DependencyNeverSatisfied"}
+    pending = {n: dep for n, _, state, dep, reason, _ in gpu
+               if n in registered and state == "PENDING" and reason.strip("()") not in blocked}
+    paths = {}
+    for job, _, state, *_ in gpu:
+        if state != "RUNNING" or job not in registered or registered[job][1]["key"] != "train":
+            continue
+        paths[job] = []
+        for n, dep in pending.items():
+            if f"afterok:{job}(" not in dep:
+                continue
+            name, spec = registered[n]
+            if spec["key"] == "train":
+                paths[job].append([n])
+            elif spec["key"] == "smoke":
+                for target, dependency in pending.items():
+                    child = registered[target][1]
+                    if (child["key"] == "train" and child.get("verified_smoke") == name
+                            and f"afterok:{n}(" in dependency):
+                        paths[job].append([n, target])
+    return paths
+
+
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--end", help="Local ISO time. Defaults to now.")
@@ -114,13 +140,10 @@ def main():
     gpu = [line.split("|") for line in queue if line.split("|")[-1].startswith("gpu")
            and line.split("|")[1].startswith("D2")]
     report["live_gpu"] = gpu
-    train = {str(v["job"]) for v in cfg["jobs"].values() if v["key"] == "train"}
-    report["successor_check"] = {
-        job: [n for n, _, s, dep, reason, _ in gpu if n in train and s == "PENDING"
-              and reason.strip("()") not in ("JobHeldUser", "JobHeldAdmin", "DependencyNeverSatisfied")
-              and f"afterok:{job}(" in dep]
-        for job, _, state, *_ in gpu if job in train and state == "RUNNING"
-    }
+    paths = successor_paths(gpu, cfg["jobs"])
+    report["successor_paths"] = paths
+    report["successor_check"] = {job: [path[-1] for path in targets]
+                                 for job, targets in paths.items()}
     if args.compare:
         report["compared"] = args.compare
         report["recipe_changes"] = compare(cfg, args.compare)

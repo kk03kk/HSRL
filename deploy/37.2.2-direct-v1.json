@@ -985,7 +985,9 @@
         "job": 1345417,
         "frozen_sha256": "41f67755ad5cb24816869ab542a54ec77c55f728c9d477f98b321f66e68d6888",
         "planned": 64512,
-        "purpose": "53146 legacy Base replication, unchanged first Guff reorder excluding automatic triples. Check reward use, opportunity cost and final ranks."
+        "purpose": "53146 legacy Base replication, unchanged first Guff reorder excluding automatic triples. Check reward use, opportunity cost and final ranks.",
+        "receipts_sha256": "d9a82d5484e5050cca682914ab6af86bccabdd526c11f2a6ecedab4a9540d432",
+        "decision": "3049 Guff games, no cuts. 37/38 same-slot recoveries. One Eye of the Earth Mother shifted while casting, bought naturally; all 38 gained and used the reward. Not a formal pass."
       },
       "early16": {
         "job": 1345432,
@@ -1002,7 +1004,9 @@
         ],
         "frozen_sha256": "35c414a50f0e14157ac6fd2a8c9fbb5744ca76693b8f4e6e91c546e76033f463",
         "planned": 16128,
-        "purpose": "Recheck T3-5 natural play and fixed P16 observations on the same early16 diagnostic panel, no fitting or promotion."
+        "purpose": "Recheck T3-5 natural play and fixed P16 observations on the same early16 diagnostic panel, no fitting or promotion.",
+        "receipts_sha256": "8f1098708834008cc0a8ae4b07cd1918f39e58d520ead64a380026f283db5899",
+        "decision": "54948: first Conjurer buys 0/762, rolls 110/762. Immediate Apple rolls 96/1275. On fixed P16 states 113/776 and 67/984 rolls. Not resolved."
       },
       "earlyR16b": {
         "job": 1345556,
@@ -1017,8 +1021,36 @@
         "job": 1345560,
         "frozen_sha256": "c3114c2e7104c9cdfdf4751deec6c241056012604c064186c59a8279c711ad47",
         "planned": 64512,
-        "purpose": "Independent P16 neutral test of only the first T3 Conjurer preference vs roll, excluding Apple. Follow changed pairs to terminal."
+        "purpose": "Independent P16 neutral test of only the first T3 Conjurer preference vs roll, excluding Apple. Follow changed pairs to terminal.",
+        "receipts_sha256": "73df9dfab9dca94b7948240cd7a70b833bad3c47e700b231f98cf358262081b1",
+        "decision": "362/375 changed, 306 activated. T4 life +1.075, mean rank gain +0.110 [-0.138, +0.359]. No cuts. Missed rank gate. Keep as an isolated reference, not deployed."
+      },
+      "fruitOrder16": {
+        "job": 1345629,
+        "frozen_sha256": "7be20333db0b92a1249a16117b32d15e3f6e8ab88a54a69997fa943dd423c1b3",
+        "planned": 64512,
+        "purpose": "P16 Bridge training-side only. Identify Apple available before previous purchase, replay permutations and check effects on observable state, no deployment."
       }
+    },
+    "R16a_review": {
+      "report": "docs/reports/37.2.2-R16a.md",
+      "promotion": false,
+      "previous": 53146,
+      "iteration": 54948,
+      "policy_sha256": "1e760a720c1e28a024a44c0e0475732cfb392f5bf40254c4f3703440c3554c0a",
+      "checkpoint_sha256": "2fe64adfeb557119f605d99a7381781cf9fba5a7d5dc60690b5c259f0a900a29",
+      "next_game_seed": 3722587467014066688,
+      "decisions": 58429344,
+      "status": "No overall improvement established against P16. Later tier-five wins increased, but early leveling declined on both fields. Keep P16 and branch T16 from it.",
+      "reference": "p16",
+      "parent": "q16r"
+    },
+    "continuationT16": {
+      "parent": "p16",
+      "reference": "p16",
+      "plan": "planT16",
+      "jobs_sha256": "4027abc20f98878910058171580899ff3ec27e6073048cbfb24830ac2374962c",
+      "report": "docs/reports/37.2.2-R16.md"
     },
     "jobs": {
       "qualOld": {
@@ -1959,7 +1991,8 @@
         "graph_sha256": "e8285c02d76185d11bfe5f4281ae6b393eaa915c4a63e67768e7f38d01ea7f86",
         "first_rollout_sha256": "ee24eab145f9c2804ccc1c8e44aad8e7f60c4124faf891a2ebf0f504b7b86bf4",
         "start_manifest_sha256": "34be10935b8989a3893f2aaddfecd51cbf4d21089293d13ee5b832914f70ab91",
-        "continuation_manifest_sha256": "c725ec7a29f83dfedf48ec311f0c9616e00a93b943f0eaa6ae277457ef79abce"
+        "continuation_manifest_sha256": "c725ec7a29f83dfedf48ec311f0c9616e00a93b943f0eaa6ae277457ef79abce",
+        "verified_manifest_sha256": "8aca2770bb6c9f3d347d4c9d028f6e68b9f3514ff1d8fc149fde502e28c899e2"
       },
       "deltaR16a": {
         "job": 1343283,
@@ -1971,7 +2004,8 @@
         "reference": "artifacts/audits/37.2.2-direct-v2/q16r",
         "target": "artifacts/audits/37.2.2-direct-v2/r16a",
         "seeds_sha256": "e6ae07b91dd97ae5867359cce217c50bfd17e59ba01a7d69b5e1c602f032d403",
-        "bank_sha256": "47762f57eec1e7ed59276be3581ec08d2119fddda3e583204bf4e2336ca28620"
+        "bank_sha256": "47762f57eec1e7ed59276be3581ec08d2119fddda3e583204bf4e2336ca28620",
+        "receipts_sha256": "eb9fd50b4758827b25bc24aa696f6114a96775e490d4fb13493ea3df7cd37694"
       },
       "deltaBaseR16a": {
         "job": 1343284,
@@ -1983,7 +2017,8 @@
         "reference": "artifacts/audits/37.2.2-direct-v2/q16r",
         "target": "artifacts/audits/37.2.2-direct-v2/r16a",
         "seeds_sha256": "898e905f6a356c1c4932286df23e9226ca8133258e652b9ec142239aef1825bf",
-        "bank_sha256": "e918403fe843a31c9976347f999f8460cb7123469098ada25cbf853e10df0707"
+        "bank_sha256": "e918403fe843a31c9976347f999f8460cb7123469098ada25cbf853e10df0707",
+        "receipts_sha256": "12d150336f38a09636d0b9baf06dcc62c5aebd8fb3701acefa2e15ea0f6d753f"
       },
       "reviewR16a": {
         "job": 1343285,
@@ -1996,7 +2031,8 @@
         "requires": [
           "deltaR16a",
           "deltaBaseR16a"
-        ]
+        ],
+        "receipts_sha256": "16911968ba248d1925a6bc9bc022618d83f7b9d0445ca99cfe7b924d41431004"
       },
       "r16b": {
         "job": 1343286,
@@ -2008,7 +2044,10 @@
         "parent": "artifacts/audits/37.2.2-direct-v2/r16a",
         "entropy_coefficient": 0.003,
         "entropy_objective": "action",
-        "graph_sha256": "e8285c02d76185d11bfe5f4281ae6b393eaa915c4a63e67768e7f38d01ea7f86"
+        "graph_sha256": "e8285c02d76185d11bfe5f4281ae6b393eaa915c4a63e67768e7f38d01ea7f86",
+        "first_rollout_sha256": "49a9cff9a9aa68412151d5f1856625a2ba52ba337b839a4003a679d6e41b8de8",
+        "start_manifest_sha256": "b1e9f0ef887573152f4d3b15164b9e81b044637050781a710e5bb01b46fd0f3b",
+        "continuation_manifest_sha256": "94112205223e4429de255735e9ca2e37acc7368240a441dc4726164bf0fcecda"
       },
       "deltaR16b": {
         "job": 1343287,
@@ -2057,7 +2096,8 @@
         "reference": "artifacts/audits/37.2.2-direct-v2/p16",
         "target": "artifacts/audits/37.2.2-direct-v2/r16a",
         "bank_sha256": "47762f57eec1e7ed59276be3581ec08d2119fddda3e583204bf4e2336ca28620",
-        "seeds_sha256": "e6ae07b91dd97ae5867359cce217c50bfd17e59ba01a7d69b5e1c602f032d403"
+        "seeds_sha256": "e6ae07b91dd97ae5867359cce217c50bfd17e59ba01a7d69b5e1c602f032d403",
+        "receipts_sha256": "a3e5b83527d4850cf9eac99b822f1621bc479986c4289de8538c55563e64ba80"
       },
       "trackDeltaBaseR16a": {
         "job": 1344606,
@@ -2069,7 +2109,8 @@
         "reference": "artifacts/audits/37.2.2-direct-v2/p16",
         "target": "artifacts/audits/37.2.2-direct-v2/r16a",
         "bank_sha256": "e918403fe843a31c9976347f999f8460cb7123469098ada25cbf853e10df0707",
-        "seeds_sha256": "898e905f6a356c1c4932286df23e9226ca8133258e652b9ec142239aef1825bf"
+        "seeds_sha256": "898e905f6a356c1c4932286df23e9226ca8133258e652b9ec142239aef1825bf",
+        "receipts_sha256": "22a550b629cb443d536f2623038d13e63d67a1eed8e6cbad1f3b96c23f5f8344"
       },
       "trackReviewR16a": {
         "job": 1344607,
@@ -2082,7 +2123,8 @@
         "requires": [
           "trackDeltaR16a",
           "trackDeltaBaseR16a"
-        ]
+        ],
+        "receipts_sha256": "3b4c271b5a422c2312c7fda9e8dff80e3359fbbae1c230522f98514a48839ff7"
       },
       "trackDeltaR16b": {
         "job": 1344608,
@@ -2119,6 +2161,130 @@
         "requires": [
           "trackDeltaR16b",
           "trackDeltaBaseR16b"
+        ]
+      },
+      "smokeT16a": {
+        "job": 1345651,
+        "frozen_sha256": "27b0a56cf80400cc332a5d3924893025b3dc430ca63bd835dd9aaaf370e68821",
+        "afterok": [
+          1343286
+        ],
+        "key": "smoke",
+        "parent": "artifacts/audits/37.2.2-direct-v2/p16",
+        "entropy_coefficient": 0.003,
+        "entropy_objective": "play-group-v1",
+        "graph_sha256": "9debcbc8e0eda5627fb958045778d48e996b3279d648a652613be02d3fb876a4"
+      },
+      "t16a": {
+        "job": 1345652,
+        "frozen_sha256": "2fc1e2e83d2ba1e0c3ac85a89b9d66971a31c6aad9a4d3d8e208f59747933d98",
+        "afterok": [
+          1345651
+        ],
+        "key": "train",
+        "parent": "artifacts/audits/37.2.2-direct-v2/p16",
+        "entropy_coefficient": 0.003,
+        "entropy_objective": "play-group-v1",
+        "graph_sha256": "9debcbc8e0eda5627fb958045778d48e996b3279d648a652613be02d3fb876a4",
+        "verified_smoke": "smokeT16a"
+      },
+      "deltaT16a": {
+        "job": 1345653,
+        "frozen_sha256": "a9edd81a75d70383a4a88c083e9cdb006f999b6e38ba6c63ab01c13d074f6b89",
+        "afterok": [
+          1345652
+        ],
+        "key": "eval",
+        "reference": "artifacts/audits/37.2.2-direct-v2/p16",
+        "target": "artifacts/audits/37.2.2-direct-v2/t16a",
+        "seeds_sha256": "fb97d82b0079ad4bdd1f42103850e06cfa2dfd2727c457084f6137f0bb06a955",
+        "bank_sha256": "47762f57eec1e7ed59276be3581ec08d2119fddda3e583204bf4e2336ca28620"
+      },
+      "deltaBaseT16a": {
+        "job": 1345654,
+        "frozen_sha256": "c7148914d5994b47e44b70e20e8ffe623b49bbbdbeff9e2a839974be1b7aad02",
+        "afterok": [
+          1345652
+        ],
+        "key": "eval",
+        "reference": "artifacts/audits/37.2.2-direct-v2/p16",
+        "target": "artifacts/audits/37.2.2-direct-v2/t16a",
+        "seeds_sha256": "b52aa9ff4e07ed7d573187cab94ec5270ad203aedc74a2a4542f4c8921ff6021",
+        "bank_sha256": "e918403fe843a31c9976347f999f8460cb7123469098ada25cbf853e10df0707"
+      },
+      "reviewT16a": {
+        "job": 1345655,
+        "frozen_sha256": "f93db6c155d289a380eb0d37e30ceb0b20aa16af167c91fb56d9dce166b11472",
+        "afterok": [
+          1345653,
+          1345654
+        ],
+        "key": "review",
+        "requires": [
+          "deltaT16a",
+          "deltaBaseT16a"
+        ]
+      },
+      "smokeT16b": {
+        "job": 1345656,
+        "frozen_sha256": "c36b7fab33c94f2fc1267b51ff5fe16ed1bafa641daeb8f54d4086aa9e719329",
+        "afterok": [
+          1345652
+        ],
+        "key": "smoke",
+        "parent": "artifacts/audits/37.2.2-direct-v2/t16a",
+        "entropy_coefficient": 0.003,
+        "entropy_objective": "action",
+        "graph_sha256": "e8285c02d76185d11bfe5f4281ae6b393eaa915c4a63e67768e7f38d01ea7f86"
+      },
+      "t16b": {
+        "job": 1345657,
+        "frozen_sha256": "18b2a061a967e3c51e747fb581180c55fa7d01f78c09aba5673a66f3bb26f3c9",
+        "afterok": [
+          1345656
+        ],
+        "key": "train",
+        "parent": "artifacts/audits/37.2.2-direct-v2/t16a",
+        "entropy_coefficient": 0.003,
+        "entropy_objective": "action",
+        "graph_sha256": "e8285c02d76185d11bfe5f4281ae6b393eaa915c4a63e67768e7f38d01ea7f86",
+        "verified_smoke": "smokeT16b"
+      },
+      "deltaT16b": {
+        "job": 1345658,
+        "frozen_sha256": "27b318b0a85cdb67432851a90ee6139c9566c2ad0016d0d3635fdf29a433ef3d",
+        "afterok": [
+          1345657
+        ],
+        "key": "eval",
+        "reference": "artifacts/audits/37.2.2-direct-v2/p16",
+        "target": "artifacts/audits/37.2.2-direct-v2/t16b",
+        "seeds_sha256": "5c0d10bce475bb8ce977cc84a9435f3fadd1d9b29b0fc305f7835db96bf0389e",
+        "bank_sha256": "47762f57eec1e7ed59276be3581ec08d2119fddda3e583204bf4e2336ca28620"
+      },
+      "deltaBaseT16b": {
+        "job": 1345659,
+        "frozen_sha256": "e5473888425d56fc2d26baf684db67f1f6e01b39eb2bc82dcdde8bf347923f3f",
+        "afterok": [
+          1345657
+        ],
+        "key": "eval",
+        "reference": "artifacts/audits/37.2.2-direct-v2/p16",
+        "target": "artifacts/audits/37.2.2-direct-v2/t16b",
+        "seeds_sha256": "9fd8547ad7479f7745b40b86f58b7ad41bce91ee26f274945995a213dc971af1",
+        "bank_sha256": "e918403fe843a31c9976347f999f8460cb7123469098ada25cbf853e10df0707"
+      },
+      "reviewT16b": {
+        "job": 1345660,
+        "frozen_sha256": "f5694dcb3d53230f544dcb23a526b23ce2618c5610acdce7ca9c634e83cd64a3",
+        "afterok": [
+          1345658,
+          1345659
+        ],
+        "key": "review",
+        "requires": [
+          "deltaT16b",
+          "deltaBaseT16b"
         ]
       }
     },

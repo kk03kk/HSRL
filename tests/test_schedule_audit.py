@@ -1,4 +1,4 @@
-from tools.nus.schedule_audit import recipe_fields, stamp, timeline
+from tools.nus.schedule_audit import recipe_fields, stamp, successor_paths, timeline
 
 
 def test_dependency_wait_is_not_added_to_active_training():
@@ -33,3 +33,23 @@ def test_parent_change_alone_does_not_change_recipe():
     assert recipe_fields(recipe, {"training": training}, {}) == baseline
     training["kl_anchor"]["coef"] = 0
     assert recipe_fields(recipe, {"training": training}, {}) != baseline
+
+
+def test_successor_through_smoke_requires_both_live_edges():
+    jobs = {"run": {"job": 1, "key": "train"}, "probe": {"job": 2, "key": "smoke"},
+            "other": {"job": 3, "key": "train", "verified_smoke": "probe"},
+            "direct": {"job": 4, "key": "train"}}
+    gpu = [
+        ["1", "D2run", "RUNNING", "(null)", "node", "gpu"],
+        ["2", "D2probe", "PENDING", "afterok:1(unfulfilled)", "(Dependency)", "gpu"],
+        ["3", "D2other", "PENDING", "afterok:2(unfulfilled)", "(Dependency)", "gpu"],
+        ["4", "D2direct", "PENDING", "afterok:1(unfulfilled)", "(Dependency)", "gpu"],
+    ]
+    assert successor_paths(gpu, jobs) == {"1": [["2", "3"], ["4"]]}
+    assert successor_paths(gpu[:2], jobs) == {"1": []}
+    for index in (1, 2):
+        gpu[index][4] = "(JobHeldUser)"
+        assert successor_paths(gpu, jobs) == {"1": [["4"]]}
+        gpu[index][4] = "(Dependency)"
+    gpu[2][3] = "afterok:21(unfulfilled)"
+    assert successor_paths(gpu, jobs) == {"1": [["4"]]}
