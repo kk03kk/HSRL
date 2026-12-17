@@ -6808,9 +6808,13 @@
           "execution": "v3-throughput",
           "frozen_sha256": "da6776519722cb5672d2808cd3b40af772502d563b71a044ba304610bd2e2735",
           "slurm_window_seconds": 5400,
-          "status": "submitted",
+          "status": "running_verified_start",
           "purpose": "Native high-tier retail offers and level transitions, train-only panel mixed into PPO with fading starts. No cards added or forced actions in loss.",
-          "verified_smoke": "smokeHigh17"
+          "verified_smoke": "smokeHigh17",
+          "start_sha256": "23c17f05bd44ec29fca7d1cd73e67b5a613e0118fe4c193f176422319890e2f5",
+          "first_kl_before": 1.3542986176950933e-14,
+          "first_kl_after": 0.0011003215179209,
+          "first_rollout": "c9a4758bf56a2e7d05ba3ef8e2521cad9cc492e0af06fdc892c413745d5e198b"
         }
       }
     },
