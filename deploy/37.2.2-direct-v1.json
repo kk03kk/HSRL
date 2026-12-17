@@ -3783,12 +3783,20 @@
           "frozen_sha256": "eecaf5de05409f7517f4faa46dd85c476a0ffd5326dd1cb57afd49666436cc89",
           "seeds_sha256": "eb6f22e99c77f06f4724a54c0f3be8829e6a33ab2ba6ce290bd9dcaf7520381c",
           "purpose": "New MIX17 training-only openings. For visible stat-dominating action orders, check every step on 3 new random continuations. Preserve positive and negative examples, both paths and sampled native controls. Split development by lobby. Collection only, no training or inference change."
+        },
+        "orderAudit17": {
+          "job": 1352018,
+          "afterok": [
+            1351996
+          ],
+          "frozen_sha256": "c35010b9e88907ac662f519a963c2c19cacd2cfe1562f36d51eeaef6a4527b74",
+          "purpose": "Check exact coverage and native action stability on both paths. Measure how often correcting the first step suffices. Cache teacher logits on normal states for retention, no fit or deployment."
         }
       }
     },
     "K17": {
       "report": "docs/reports/37.2.2-crossB17.md",
-      "status": "CPU checks passed. GPU smoke queued after M17c. No K17 main training submitted. Branch from 53964, same MIX17, optimizer, RNG and next seed as M17b. Check neutral diagnostic and smoke before launching.",
+      "status": "Single upgrade intervention passed non-mech neutral diagnostic on 54828. Smoke queued after M17c. Transfer to 53146 in progress. This diagnostic neither validates the KL loss nor promotes any model.",
       "parent": "m17",
       "upgrade_marginal_kl": {
         "coefficient": 0.18,
@@ -3822,7 +3830,16 @@
         "frozen_sha256": "e45686c16f94194fec40827109f00e17426d4bae44275458922b00a9077d3409",
         "seeds_sha256": "7c708bb50a7928938823735b221c3abde46cb83c133a2ccd867c7f28547fee87",
         "planned": 16128,
-        "purpose": "Fresh neutral non-mech diagnostic only. Change at most one 54828 choice when 53964 alone wants to upgrade on T7-10 at tier four. Not the KL loss or a deployable model."
+        "purpose": "Fresh neutral non-mech diagnostic only. Change at most one 54828 choice when 53964 alone wants to upgrade on T7-10 at tier four. Not the KL loss or a deployable model.",
+        "receipts_sha256": "82c21fafb633dcedee3015f1952d1852fdd76e884759d98eee77cb8889bba300",
+        "status": "Passed primary diagnostic. 16128 neutral non-mech pairs, no exclusions, 3280 interventions, +99 wins, mean rank improvement +0.016. Early tier five 4571 to 6408. No deployment."
+      },
+      "gateP17": {
+        "job": 1352036,
+        "frozen_sha256": "4098909d41c11fd3e135f96124db9fcc909ddbb370d9de485b17b59a48104eed",
+        "seeds_sha256": "9be54316b0ff0b24e2d0e07cc497db0d1eef1fc0c295c505647f256906150e7b",
+        "planned": 16128,
+        "purpose": "Fresh neutral non-mech test. Same single upgrade intervention using 53964 but native 53146. No fitting or promotion."
       }
     }
   },
