@@ -6862,7 +6862,22 @@
           "plan_sha256": "615b103405509ca15dc15d394e580e6bba731c1cea58c53f4345de79ebee8201",
           "seeds_sha256": "9c5b34ac1da3eaec216f54820c02902e99123bd3651da4f1311b134e780a0eb9",
           "source_starts": 2016,
-          "purpose": "Fresh no-aid MIX17 holdout screening. Full games, matched lobby and seat, 53146 vs 55266 vs learnHigh17. T10 tier five plus wins, T12 high-tier plays, guide formation, ranks and tail losses. Not promotion."
+          "purpose": "Fresh no-aid MIX17 holdout screening. Full games, matched lobby and seat, 53146 vs 55266 vs learnHigh17. T10 tier five plus wins, T12 high-tier plays, guide formation, ranks and tail losses. Not promotion.",
+          "status": "verified_diagnostic",
+          "endpoint": 55740,
+          "receipts_sha256": "e294c158b981c6d0dd0445ba85d7d5f7b75eb3c2c7df5ce96259ff0c56f6df4f",
+          "cutoffs": 0,
+          "pairs": 2016,
+          "summaries": {
+            "00": "5987ba9af3dc4144dc584563d96c3d14662e5f1e6e3a51758236c43066728aff",
+            "11": "56f5c3a586b9d7544a47fe2214d5051e6726668073f89a28f746e07ad97a1e08"
+          },
+          "summary_sha256": "79e93f88cbbc6f5baf1b73709b524dd429e833dd765ec76f22588450f693ccf9",
+          "panel_sha256": {
+            "00": "74ef3ff869c5a0b5585bb8ac2062d3e869c4e58132b62d651a44d61180ac1596",
+            "11": "f29f5d0c824293f324f518c8a5286d81846b55a2755956b8689613176a31b9c8",
+            "22": "0140f09c5b3bf021c171d5c77507eea83bfe1dfbd21fa1acb73ce2a2cf71a65b"
+          }
         },
         "takeHigh18": {
           "job": 1357898,
@@ -6877,7 +6892,29 @@
           "plan_sha256": "252049509067a1e4e8bfc7486abf2444176a0c761cee9a5fafb15a99d4a0094b",
           "seeds_sha256": "54783bf00cceb23b8f4727f0339826d2f57f939a108c2654cb2b97110fec14d1",
           "source_starts": 1008,
-          "purpose": "Paired source-matched no-gift transfers. 55266 vs learnHigh17, same five development entry sets as highEntry18b. No gradient and no promotion."
+          "purpose": "Paired source-matched no-gift transfers. 55266 vs learnHigh17, same five development entry sets as highEntry18b. No gradient and no promotion.",
+          "endpoint": 55740,
+          "status": "verified_diagnostic",
+          "receipts_sha256": "e0eccacda1306b47764c70a0f60e07ec7057d2362bdc14ba28c375aba25d755c",
+          "pairs_by_entry": {
+            "gate": 1007,
+            "open5": 1005,
+            "open6": 956,
+            "core": 996,
+            "link": 673
+          },
+          "cutoffs": 0,
+          "transition_by_guide_sha256": "0143306c5072d526add20f0440ed2477f51d2bfb512ee9924754f2b89857e2fc",
+          "transition_by_card_sha256": "76db7c0627f7bba4110a76bf5586d6ff22b3c8827837886e55097ed7e38c17f7",
+          "link_focus_sha256": "5161b16fb80913aba4f126346592c0c0aab953a19a1ff64329767aff77bb6865",
+          "summary_sha256": "25259c87a47ba2dff19087f4c9648e7f6eacdefd1969053cbdd8b40ca73b9f2e",
+          "panel_sha256": {
+            "gate": "5060a10f0841e4cd8c3e4822ab41349b17429efc1368fc8e03498115151dd692",
+            "open5": "274bd17e3f388e05c5d3536ed7a8091d0893f2df6b09bc4b243d504c35364284",
+            "open6": "175ade757148f83c4718343af28c1c54b176ddd0207afba5fcbb985134489e89",
+            "core": "961c505fe20fe824696d9675734b9edd544bd46b9e9ec69be323ed93f58997ed",
+            "link": "1e5c29d8ab6b57a4a6b0c5de72d4869b6b7cef5b5ab917af95d74c11315531eb"
+          }
         },
         "mechStep18": {
           "job": 1357920,
@@ -7306,12 +7343,22 @@
           "execution": "v3-throughput",
           "frozen_sha256": "8f7f82e6157a867409c275f1322e5f065d115edbd3c790c5d1a135038208d77e",
           "slurm_window_seconds": 1800,
-          "status": "running_verified_start",
+          "status": "verified",
           "purpose": "Post-purchase and next-recruit starts fade into normal high offers and free games. No gifts, retain and buy interventions precede learning. Original PPO and placement reward.",
           "start_sha256": "5aa790053583f16668d0c46dd9330c0d2ea6343d5f60491fe829a02cdb4eab54",
           "first_kl_before": 1.371819324802459e-14,
           "first_kl_after": 0.0012414977075430767,
-          "first_rollout": "3d493904503f2d881ba16283753588575ac6b1156f6b483b2489ecb70e77339e"
+          "first_rollout": "3d493904503f2d881ba16283753588575ac6b1156f6b483b2489ecb70e77339e",
+          "verified_sha256": "f54a1784ed34b8536da41356cdf47cf66e33c08294231be5eeddd52e32485953",
+          "end_iteration": 55803,
+          "end_checkpoint_sha256": "fdb030aa5ef125e4ec6549661f71c8963c8d7c95b2789667eb143585539ad8ee",
+          "end_next_game_seed": 3722587467014285568,
+          "policy_sha256": "47c327fe9996576d0cd5ea4db3d34a4389211602b04feefb4b15200927fa8d88",
+          "updates": 63,
+          "decisions": 3044573,
+          "max_kl": 0.0018529125456800129,
+          "cutoffs": 0,
+          "accounting_sha256": "2477cf9c5e570c774c3fed76b3aa73c8f6f73ea291aaed07c6fd8fa0e89d4b83"
         },
         "afterDev18": {
           "job": 1358391,
@@ -7350,7 +7397,97 @@
           "plan_sha256": "4c457b8910690fb9610700efe28e734a951e258b8ffe9ec84d4d40ce51f27967",
           "seeds_sha256": "54783bf00cceb23b8f4727f0339826d2f57f939a108c2654cb2b97110fec14d1",
           "source_starts": 558,
-          "purpose": "Paired development inheritance, 55266 versus 55740. Hand and next-recruit starts for twelve unpopular high components. No nudging after handoff. Check immediate sale, play, persistence, complement, visible sequence and results separately. No promotion."
+          "purpose": "Paired development inheritance, 55266 versus 55740. Hand and next-recruit starts for twelve unpopular high components. No nudging after handoff. Check immediate sale, play, persistence, complement, visible sequence and results separately. No promotion.",
+          "status": "verified_diagnostic",
+          "endpoint": 55740,
+          "receipts_sha256": "ff31fe0d787889a871ebf91450633072fa9ef251acfee15db8ffb35076ec9915",
+          "audit_sha256": "f9e053a6e72a36ecc631c703eca2f67d3ae9b8f0ec725269f3e9084a765b338a",
+          "paired_starts": 1055,
+          "cutoffs": 0,
+          "summary_sha256": "b856a6e650a6c7a8089fb88a2cc7c5dd303e0f32981238e4b136f8ba20adbac0"
+        },
+        "window18": {
+          "job": 1358465,
+          "key": "eval",
+          "afterok": [],
+          "verified_source": "unionFit18",
+          "comparison": "openFit18",
+          "parent": "learnClass17",
+          "iteration": 55266,
+          "frozen_sha256": "318a93cf6099c8e1f79e9680c2cc29f9961c948e605dd710c0c13a54bd9c04b0",
+          "study_sha256": "9c5c3508a46f9ea42cb63095b0c52c55778935c076a8270a541a1d215249a10b",
+          "plan_sha256": "aa6e1bd4dff011273a8ac32f06172f677abedc5a7cc1077a6d3552eafbdedf9c",
+          "seeds_sha256": "4d6fe02dd3b90ffb89ed5cd7573102d7549d02c6e32d0c49427ba39480e55e57",
+          "source_starts": 2016,
+          "purpose": "Fresh complete held-out paired games. Compare native 55266 and two teaching sets (23 vs 42) restricted to turns 3 to 5. Check T6 strength, T7 health, rank and tails, primary early rank gain. No deployment. Independent games, not promotion."
+        },
+        "learnFollow18": {
+          "job": 1358490,
+          "key": "train",
+          "mode": "first",
+          "afterok": [
+            1358377
+          ],
+          "parent": "learnHigh17",
+          "iteration": 55740,
+          "next_game_seed": 3722587467014269440,
+          "checkpoint_sha256": "f086da80336a6d8d8f3b627c1e5e7b5246a72abc5b153acb5f61ee74c7e6c664",
+          "training_start_panel": "followCheck18",
+          "engine": "a74a2ca54363e8ea",
+          "execution": "v3-throughput",
+          "frozen_sha256": "405c436b6c54c530ed9ad7a30071c0b9e3c7a55d010b7a7ee0f2df8705861f67",
+          "slurm_window_seconds": 5400,
+          "status": "submitted",
+          "purpose": "Post-purchase and next-recruit starts fade into normal high offers and free games. No gifts, retain and buy interventions precede learning. Original PPO and placement reward.",
+          "verified_smoke": "smokeFollow18"
+        },
+        "freeFollow18": {
+          "job": 1358495,
+          "key": "eval",
+          "parent": "learnFollow18",
+          "verified_source": "freeHigh18",
+          "reference_eval": "freeHigh18",
+          "afterok": [
+            1358490
+          ],
+          "frozen_sha256": "6d71dc726a6e60f70df58295b5d1c3c6aeb41f116ccec901b2c3c1ac649e3db0",
+          "study_sha256": "58e218df213420728d1e1544829ee60cee964de1b09da3ff896549aa669c3564",
+          "plan_sha256": "9b1480b807d10c798bfacd4215999566751ed938200a30cd41985caade97e9a9",
+          "seeds_sha256": "253fb1b29953a0af1c9fd0dfe3c9684d5c86609a6604ef378f827afa9905c1eb",
+          "source_starts": 2016,
+          "purpose": "Fresh no-aid MIX17 holdout screening. Full games, matched lobby and seat, 53146 vs 55740 vs learnFollow18. T10 tier five plus wins, T12 high-tier plays, guide formation, ranks and tail losses. Not promotion."
+        },
+        "postFollow18": {
+          "job": 1358497,
+          "key": "eval",
+          "parent": "learnFollow18",
+          "verified_source": "afterDev18",
+          "reference_eval": "postPair18",
+          "afterok": [
+            1358490
+          ],
+          "frozen_sha256": "8dc0536b3a8f6c078168472e73cc70873fd166efaf171008d40ede8fb1bfab0d",
+          "study_sha256": "dd00bc5cf25341fd2b2f8f943beaa122959c3155330ae555a247ec22be757989",
+          "plan_sha256": "356a287bbb4d8dd005190ece55ba31ea4161b7e9b58defda821cc8da59def167",
+          "seeds_sha256": "54783bf00cceb23b8f4727f0339826d2f57f939a108c2654cb2b97110fec14d1",
+          "source_starts": 558,
+          "purpose": "Same held-out opportunity panel after purchase and at next recruit. 55740 vs learnFollow18. Three turns of unaided play. Primary: two-turn retention and visible complementary plays, with paired tails. No promotion."
+        },
+        "takeFollow18": {
+          "job": 1358499,
+          "key": "eval",
+          "parent": "learnFollow18",
+          "verified_source": "takeHigh18",
+          "reference_eval": "takeHigh18",
+          "afterok": [
+            1358490
+          ],
+          "frozen_sha256": "8f8cd142ed38b67e7daf7314236460978c087f661eb76dba0ae2620f3116d74b",
+          "study_sha256": "dba8b78e02d42168120d9cb1c9fddad57134df1a75bf6824cbc534fbd39a1d8c",
+          "plan_sha256": "69ae9a56d46e9375745f9cf81669492a4983310e208b0327287dc72904966084",
+          "seeds_sha256": "54783bf00cceb23b8f4727f0339826d2f57f939a108c2654cb2b97110fec14d1",
+          "source_starts": 1008,
+          "purpose": "Paired source-matched no-gift transfers. 55740 vs learnFollow18, same five development entry sets as highEntry18b. No gradient and no promotion."
         }
       }
     },
