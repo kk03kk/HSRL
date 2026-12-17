@@ -6380,6 +6380,21 @@
           "receipts_sha256": "daacae5bb0f536903bad108066d2de8e247e41fa0f1ffdc1c92c15ecad5619cf",
           "panel_sha256": "e6ae016fb1ca0185868241e6f4a0e59e67b1173fa7cabd271b143daf718b5bb9",
           "report_sha256": "40b82b0b06cadc43ae729570d1ed5e348f8775273380a5ac8978d6d1e8dc2144"
+        },
+        "duetMid17": {
+          "job": 1357150,
+          "afterok": [],
+          "frozen_sha256": "f1d3f0b3e3e6a271980cb41642c03b43c766807a9f042058db14bc231f2d9580",
+          "study_sha256": "45c1a23672a43845bcdbb63ff43a2a4b64740d347260e6888cea6c4c8f9cd346",
+          "plan_sha256": "b405396cff368f98011b18f6d071b3c37f32c63bc7d248db80a88e75a164d20a",
+          "parent_job": 1356918,
+          "source_shards": [
+            0,
+            1,
+            6,
+            7
+          ],
+          "purpose": "Independently rerun the second future of four slow duet17 shards. Reproduce first 252 pairs per affected shard under the first future for a cross-host consistency check. Frozen inputs and identical episode groups. No extra starts. Compare overlapping trials before acceptance."
         }
       }
     },
