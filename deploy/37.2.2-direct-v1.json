@@ -3580,7 +3580,9 @@
         "target": "m17b",
         "planned": 16128,
         "frozen_sha256": "7146d93d18b5acd0ffec9736df01b7329d115a24ba0b2dcf4b1034dce87adb19",
-        "purpose": "Replicate Shoalfin order loss on 54828, check 68 prior inputs separately, and collect deterministic projection examples. Training side only. No policy change."
+        "purpose": "Replicate Shoalfin order loss on 54828, check 68 prior inputs separately, and collect deterministic projection examples. Training side only. No policy change.",
+        "receipts_sha256": "00d5e7d4ef57c73ca80c9d31adb9e9d7e7bd4a05e3972482cce1819465bc1d96",
+        "status": "Of 68 original losses 42 paths reproduced, 2 sold first. 76/16128 fresh starts with visible ordering loss. 71 kept both cast and target after sale. Not solved."
       },
       "crossB17": {
         "job": 1351267,
@@ -3683,6 +3685,33 @@
         "incDeltaM17b": "f1e74a599f377af5c9ab2244780c897c47e56e0a101a528af770707168898b56",
         "incDeltaBaseM17b": "9655bd6b86ab6b7ef689764cdaf8c4018da58009077875a18ab0a0ae959814cc",
         "incReviewM17b": "4865ff87db37380d37171ee6b07dad6e23a2f6245aff79afb5a7843ded06487a"
+      }
+    },
+    "opening17": {
+      "parent": "p16",
+      "report": "docs/reports/37.2.2-opening17.md",
+      "status": "Opening decision policy experiment only. No promotion, deployment or main policy edit.",
+      "jobs": {
+        "budget17": {
+          "job": 1351456,
+          "frozen_sha256": "33b5005fe8e806661f05ab3732af4c5d0c7bc6a6c4de98c78a4ce406c51d6ff7",
+          "planned": 8064
+        },
+        "budgetFit17": {
+          "job": 1351468,
+          "afterok": [
+            1351456
+          ],
+          "frozen_sha256": "fb9b6ffddd8b1fd04ed8eb0c359ceabd33a6b8364470b806b36fdc5be1c1bd91"
+        },
+        "budgetEval17": {
+          "job": 1351479,
+          "afterok": [
+            1351468
+          ],
+          "frozen_sha256": "ae25a5b35a1b2fc826108ced6bb90c0670dcf24862ae6e8825b7b9f0a0b7dd69",
+          "planned": 4032
+        }
       }
     }
   },
