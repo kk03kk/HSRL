@@ -6563,7 +6563,7 @@
           ],
           "key": "train",
           "mode": "smoke",
-          "status": "submitted",
+          "status": "verified",
           "parent": "learnClass17",
           "parent_frozen_sha256": "c6cf0cd26f367077620e2499288122c74d279aafb3a1ba78cde2d60f82b6faf3",
           "frozen_sha256": "20245e9eba0d3996427a9a74bb04a01464096e25e4d1af725e911032ec41fa73",
@@ -6572,7 +6572,23 @@
           "engine": "a74a2ca54363e8ea",
           "execution": "v3-throughput",
           "slurm_window_seconds": 1800,
-          "purpose": "Technical smoke only. Bind parent from verified completed endpoint with matching release, first rollout and seed progression. Test natural high-tier opportunity sampling without injected cards. No promotion."
+          "purpose": "Technical smoke only. Bind parent from verified completed endpoint with matching release, first rollout and seed progression. Test natural high-tier opportunity sampling without injected cards. No promotion.",
+          "iteration": 55266,
+          "next_game_seed": 3722587467014148096,
+          "checkpoint_sha256": "190c2bc3fd298466c102787d32308aa16726598983869c0e832b6b3b0282759d",
+          "start_sha256": "23c17f05bd44ec29fca7d1cd73e67b5a613e0118fe4c193f176422319890e2f5",
+          "first_kl_before": 1.3542986176950933e-14,
+          "first_kl_after": 0.0011003215179209,
+          "first_rollout": "c9a4758bf56a2e7d05ba3ef8e2521cad9cc492e0af06fdc892c413745d5e198b",
+          "verified_sha256": "445334cb22d1ea4f6fff47efee77a66f1e64410d68fd48eda90191e87c26a081",
+          "end_iteration": 55329,
+          "end_checkpoint_sha256": "9739bac1b84d8619caeb0c711e5b8e266f479f26d1c04eb5e6a0b91894117578",
+          "end_next_game_seed": 3722587467014164224,
+          "policy_sha256": "de40a850225de285d560b67bb5bc1be30d79f5d488b9d80eb02bbf77b8cd499f",
+          "updates": 63,
+          "decisions": 3068573,
+          "max_kl": 0.0018872232624604212,
+          "cutoffs": 0
         },
         "turnEval18": {
           "job": 1357423,
@@ -6674,7 +6690,17 @@
           "plan_sha256": "bcb93304e619cd370041123272823cea67fdf406cad0ea5d9052da52b29645a0",
           "seeds_sha256": "54783bf00cceb23b8f4727f0339826d2f57f939a108c2654cb2b97110fec14d1",
           "source_starts": 1008,
-          "purpose": "Fixed dev transitions 54784 vs 55266. One obs per game per group, prefer natural prefix, no gifts. Record actual buy, retained pairs, upgrades and wins. Same training pool, dev games only, no promotion."
+          "purpose": "Fixed dev transitions 54784 vs 55266. One obs per game per group, prefer natural prefix, no gifts. Record actual buy, retained pairs, upgrades and wins. Same training pool, dev games only, no promotion.",
+          "status": "verified_diagnostic",
+          "receipts_sha256": "4bad4038fc08b3d41a3467383c01cdf43e86a4a44fa95911a18c9abc68c82695",
+          "pairs_by_entry": {
+            "gate": 1007,
+            "open5": 1005,
+            "open6": 956,
+            "core": 996,
+            "link": 673
+          },
+          "cutoffs": 0
         },
         "openMine18": {
           "job": 1357767,
@@ -6688,7 +6714,10 @@
           "plan_sha256": "9847137caef25bdcb84788d00de91fe9faf32e832817954a00e24b9195a64068",
           "seeds_sha256": "6dc50d397b6dcb164d3bb028d03d1eee650beaa78fdf40363e65cf30c263a091",
           "source_starts": 16128,
-          "purpose": "Fresh 55266 T3-5 on-policy starts. First disagreement involving buy against 53146, 54784 or buy-only. No explicit tier-up comparisons. Full turn per policy then same 55266 through T7 entry on two screening futures. Four new future salts reserved for independent checks. No direct labels, no promotion."
+          "purpose": "Fresh 55266 T3-5 on-policy starts. First disagreement involving buy against 53146, 54784 or buy-only. No explicit tier-up comparisons. Full turn per policy then same 55266 through T7 entry on two screening futures. Four new future salts reserved for independent checks. No direct labels, no promotion.",
+          "status": "failed",
+          "failure": "Second future had a missing active lane before T7. No aggregate used. Freeze original inputs and require exact replay of the first future.",
+          "prior_check_sha256": "69e6c68dc4677f5d44ada6896b257f101d0cd7cac21628a24aed850a7294e60b"
         },
         "lowHealth18": {
           "job": 1357769,
@@ -6713,6 +6742,75 @@
           "development_only": true,
           "frozen_spec_from": "highEntry18b",
           "verified_source": "highMap17"
+        },
+        "highProb18": {
+          "job": 1357829,
+          "key": "eval",
+          "afterok": [],
+          "verified_source": "highMap17",
+          "parent": "learnClass17",
+          "iteration": 55266,
+          "frozen_sha256": "89d0a8dbea77b6852069c5dbc0e088bfddb2b2f51c0290e5f213803eb5c36b36",
+          "study_sha256": "89b272e4a797ada4e94034c471eb812680d892de3d13bade81e1e92b41151861",
+          "plan_sha256": "bc3d9d693c2a41eb3b1be23a6983dd0994491f899c4c6a03296fcf29701eaf8c",
+          "seeds_sha256": "54783bf00cceb23b8f4727f0339826d2f57f939a108c2654cb2b97110fec14d1",
+          "source_starts": 3023,
+          "purpose": "55266 train-only visible states. CPU BF16 greedy vs temperature 3. First decision probabilities and pre-roll actions capped at eight. No ranking or promotion.",
+          "status": "verified_diagnostic",
+          "receipts_sha256": "2af4af3a997fb3052b5f37c3d64dbdab2a94ab7c40b7d45fc4df49f3949fcb64",
+          "audit_sha256": "78ed6de069ef24a975670dd6967f07698e051d76d2a203c7a8651c689ae266ba",
+          "distinct_states": 17271,
+          "cuts": 0,
+          "weighted_draws": 18789,
+          "distinct_drawn_states": 10295
+        },
+        "gateCross18": {
+          "job": 1357860,
+          "key": "eval",
+          "afterok": [],
+          "verified_source": "highMap17",
+          "parent": "learnClass17",
+          "iteration": 55266,
+          "frozen_sha256": "8dae3e78f85152a63fe4b9f0523f8851ba34afc95f7ee917467e008f8d63bd1b",
+          "study_sha256": "7ad66dbdeed4b689605350d004458d7bf1294f2478864cbf0aac3c78a3849d63",
+          "plan_sha256": "5063cf599f24a0adb547dc921e774c939f49c1b43b0c33721561c4a9e992b9fa",
+          "seeds_sha256": "54783bf00cceb23b8f4727f0339826d2f57f939a108c2654cb2b97110fec14d1",
+          "source_starts": 3023,
+          "purpose": "Train-only highMap17 gate, one state per opening. 55266 continues until first legal tier4 upgrade disagreement with 53964, T7-10. Cross both first actions and followers on four new futures. Primary no mech 53964 wants up, both directions recorded, no promotion or automatic labels."
+        },
+        "openMine18b": {
+          "job": 1357867,
+          "key": "eval",
+          "afterok": [],
+          "verified_source": "buyExtract18",
+          "parent": "learnClass17",
+          "iteration": 55266,
+          "frozen_sha256": "9930f27625b94704ca7ff293369d80d9b495b1a45b1f365960a802a06610c5f0",
+          "study_sha256": "0699dec47f713608a7fdefaf1e0c50dad5a3b491d99b2d8a91aedc28c06ac409",
+          "plan_sha256": "a67d975239b6472ad8a8d165bc32422e03640f8bc80aeadb43f576891cd4922a",
+          "seeds_sha256": "6dc50d397b6dcb164d3bb028d03d1eee650beaa78fdf40363e65cf30c263a091",
+          "source_starts": 16128,
+          "purpose": "Fresh 55266 T3-5 on-policy starts. First disagreement involving buy against 53146, 54784 or buy-only. No explicit tier-up comparisons. Full turn per policy then same 55266 through T7 entry on two screening futures. Four new future salts reserved for independent checks. No direct labels, no promotion. Rehydrate frozen first-disagreement inputs. Recompute both arms, match entire first future with failed run. Account for early terminal exits before T7."
+        },
+        "learnHigh17": {
+          "job": 1357870,
+          "key": "train",
+          "mode": "first",
+          "afterok": [
+            1357406
+          ],
+          "parent": "learnClass17",
+          "iteration": 55266,
+          "next_game_seed": 3722587467014148096,
+          "checkpoint_sha256": "190c2bc3fd298466c102787d32308aa16726598983869c0e832b6b3b0282759d",
+          "training_start_panel": "highCheck17",
+          "engine": "a74a2ca54363e8ea",
+          "execution": "v3-throughput",
+          "frozen_sha256": "da6776519722cb5672d2808cd3b40af772502d563b71a044ba304610bd2e2735",
+          "slurm_window_seconds": 5400,
+          "status": "submitted",
+          "purpose": "Native high-tier retail offers and level transitions, train-only panel mixed into PPO with fading starts. No cards added or forced actions in loss.",
+          "verified_smoke": "smokeHigh17"
         }
       }
     },
