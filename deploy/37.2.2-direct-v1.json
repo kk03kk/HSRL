@@ -5266,7 +5266,7 @@
     "K17b_setup": {
       "parent": "k17r",
       "iteration": 54784,
-      "status": "1354956 completed 21:28:30. Endpoint 55649 verified. Paired comparisons pending. No promotion.",
+      "status": "Parent comparisons verified. No continuation. Incumbent comparison pending.",
       "failed_preflight": {
         "job": 1354717,
         "frozen_sha256": "b51ce9e9d683c98b21521d8722cb34d8ddc75bd79e11ac4ef6e38c32edbf6092",
@@ -5321,6 +5321,15 @@
         "decisions_per_second": 5607,
         "truncations": 0,
         "max_kl": 0.002366155371155435
+      },
+      "parent_review": {
+        "report": "docs/reports/37.2.2-K17b.md",
+        "reference": "k17r",
+        "receipts_sha256": {
+          "deltaK17b": "598545f15ddfcd4b348fd06b8b4811ad7a97f5fbf690eb2702d508b74eb6cd25",
+          "deltaBaseK17b": "73e9b242343cb1c0ad18061ac3a1400da50c08a3ddbcac667608a8188c012239",
+          "reviewK17b": "4a04b88c574c638b2b156aa43e16941050139a49de92db00a8b93e0a4412e4a8"
+        }
       }
     },
     "K17r_review": {
@@ -5739,7 +5748,10 @@
           "seeds_sha256": "86fa74490024b8e62d1e05a7734f8024bed0c49c41ed88061bb111dbd32f23b9",
           "source_starts": 16128,
           "plan_sha256": "ba4cfbc0c7b1a978f153275c1d023c5697042ead10dbd92badc954e850d43718",
-          "purpose": "53146 full policy J teaching with protected decisions and replay. Reuse of same dev is diagnostic only."
+          "purpose": "53146 full policy J teaching with protected decisions and replay. Reuse of same dev is diagnostic only.",
+          "status": "complete",
+          "receipts_sha256": "3ab4a287efd8b39058a8093d59637c1ee0cff0b22288ccee17f4b408a20739a1",
+          "policy_sha256": "aea6f5935a97f3cd3f4cdcdd46fe910fdf0241fda1aea624c6a0a660f3c15e2b"
         },
         "lessonBuild17": {
           "job": 1356316,
@@ -5755,6 +5767,52 @@
           "engine": "a74a2ca54363e8ea",
           "wheel_sha256": "abba939fbe8454a6523ff72d8d7c59e6d2a05d05b53dbc9a2d880ebd5e8c300c",
           "tests": 1107
+        },
+        "jWideEval17": {
+          "job": 1356380,
+          "afterok": [],
+          "frozen_sha256": "1076e9ee3d3ba3cac20d64eb6bf07ee352dd1e1310922e8b8f7334ad4139cfa2",
+          "study_sha256": "3c158db226a09959538ed6873f6b0c08d77f3b0f74c3c4be6d7eef020d77efc5",
+          "seeds_sha256": "728229d4aae469d452b396ee9244422f274bf9bfa081a0c081defc7e04a50718",
+          "source_starts": 4032,
+          "plan_sha256": "6ba74b93e840fe68f7274c4326e3713097bb7908e2744976187213045a1d8be6",
+          "purpose": "Independent greedy paired J exercise; eligibility and outcomes by full game. Only screen."
+        },
+        "gift17": {
+          "job": 1356409,
+          "afterok": [],
+          "frozen_sha256": "710f5017dd6570ca394ca2b8dc6cca0e7af4d3b1a92e8b43e3415d23ff798c52",
+          "study_sha256": "ebc09816d23d4fe508909735299de9e0ca0dcb134e09f19b76d8e78c3991b569",
+          "seeds_sha256": "54783bf00cceb23b8f4727f0339826d2f57f939a108c2654cb2b97110fec14d1",
+          "source_starts": 4032,
+          "plan_sha256": "fb3204236ad73f85f489cb7b47a8a5f2971f59a95f7cc1bc68921de212135abc",
+          "purpose": "Synthetic T9 hand opportunities from teachTier17, compare unaided 53146 and 54784 use of supplied pieces. No forced labels. Require original parity, capacity, duplicate and lobby guards.",
+          "status": "failed before rollouts: T9 initial trinket choice blocked hand tests. Superseded by gift17r."
+        },
+        "gift17r": {
+          "job": 1356418,
+          "afterok": [],
+          "frozen_sha256": "4437386e60ad54b700f31579dede7dbb6a4b797038ff0058db3501305afd3978",
+          "study_sha256": "9fda155aa7a19d7c8d98fbe1a5af7abe67cfd67cc4510776f8807d9edf596140",
+          "seeds_sha256": "54783bf00cceb23b8f4727f0339826d2f57f939a108c2654cb2b97110fec14d1",
+          "source_starts": 4032,
+          "plan_sha256": "6bac62e496023a4aaf09dc7485251361bd64badc0cb8e48721913c8a774396be",
+          "purpose": "Synthetic T9 post-choice hand opportunities from teachTier17, compare unaided 53146 and 54784 use of supplied pieces. No forced labels. Require original parity, capacity, duplicate and lobby guards.",
+          "parity_origins": 4007,
+          "parity_decisions": 616068,
+          "eligible": 3906,
+          "admitted": 3821
+        },
+        "cycle17": {
+          "job": 1356434,
+          "afterok": [],
+          "frozen_sha256": "ea0265bf92693dcccc20bfe2c8439391b9309cf9acb6315aee59ebadede7e80a",
+          "study_sha256": "a0c394f96ca7b9c9b4e4b8c5cf87a49fdb6761428fba21b22415b27fd293e1f3",
+          "seeds_sha256": "54783bf00cceb23b8f4727f0339826d2f57f939a108c2654cb2b97110fec14d1",
+          "source_starts": 4032,
+          "plan_sha256": "a4f998513abaa2c3ad2accdcd0584539af59b0b7c494cfcb81cf7f70a6b52157",
+          "purpose": "Paired synthetic T9 Rogers engines, T9-10 bounded low-cost setup and bounty use. Same 54784 and 4 paired futures. Preserve all unassisted arms and ranks. No direct labels.",
+          "admitted": 810
         }
       }
     }
