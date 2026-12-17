@@ -6800,7 +6800,14 @@
           "plan_sha256": "a67d975239b6472ad8a8d165bc32422e03640f8bc80aeadb43f576891cd4922a",
           "seeds_sha256": "6dc50d397b6dcb164d3bb028d03d1eee650beaa78fdf40363e65cf30c263a091",
           "source_starts": 16128,
-          "purpose": "Fresh 55266 T3-5 on-policy starts. First disagreement involving buy against 53146, 54784 or buy-only. No explicit tier-up comparisons. Full turn per policy then same 55266 through T7 entry on two screening futures. Four new future salts reserved for independent checks. No direct labels, no promotion. Rehydrate frozen first-disagreement inputs. Recompute both arms, match entire first future with failed run. Account for early terminal exits before T7."
+          "purpose": "Fresh 55266 T3-5 on-policy starts. First disagreement involving buy against 53146, 54784 or buy-only. No explicit tier-up comparisons. Full turn per policy then same 55266 through T7 entry on two screening futures. Four new future salts reserved for independent checks. No direct labels, no promotion. Rehydrate frozen first-disagreement inputs. Recompute both arms, match entire first future with failed run. Account for early terminal exits before T7.",
+          "status": "verified_diagnostic",
+          "receipts_sha256": "baa3023295d869bcf166c6081b595b05e96f716267be1ccf772e42064feff549",
+          "starts_with_changes": 11609,
+          "cutoffs": 0,
+          "early_terminal": 1,
+          "screened": 347,
+          "screen_sha256": "0f28937d6d258d85a76fe759bc360d91543920f9ff9fabd69d659fb30a86153f"
         },
         "learnHigh17": {
           "job": 1357870,
@@ -6869,6 +6876,34 @@
           "seeds_sha256": "54783bf00cceb23b8f4727f0339826d2f57f939a108c2654cb2b97110fec14d1",
           "source_starts": 1498,
           "purpose": "Training-side mech lobbies with natural prefixes. First T8 upgrade opportunity where 55266, 53964 and 53146 all decline an immediate upgrade. Cross 55266 native action vs upgrade with 55266 following both on four fresh futures. Primary 20 or more combined HP and armor with no Hammer on board, hand or shop. No teaching labels or promotion."
+        },
+        "openCheck18": {
+          "job": 1357974,
+          "key": "eval",
+          "afterok": [],
+          "verified_source": "openMine18b",
+          "parent": "learnClass17",
+          "iteration": 55266,
+          "frozen_sha256": "99f55e329c3f7cd5399edeafe1c1ebe2d43eef807a5f97671dafc4b11fe10add",
+          "study_sha256": "45dad605ce75824affa9052a108d354964e708413928380f0842cdafd3a364ef",
+          "plan_sha256": "dded868db516d8786df8d49886607873b983e446427e7b028b9bd5e6dda2be6c",
+          "seeds_sha256": "6dc50d397b6dcb164d3bb028d03d1eee650beaa78fdf40363e65cf30c263a091",
+          "source_starts": 347,
+          "purpose": "Confirm screened T3-T5 whole-turn choices on 4 independent futures x 2 continuations (55266, 53146). Preserve both directions, split by full game, not promotion."
+        },
+        "openLong18": {
+          "job": 1357984,
+          "key": "eval",
+          "afterok": [],
+          "verified_source": "openMine18b",
+          "parent": "learnClass17",
+          "iteration": 55266,
+          "frozen_sha256": "0e884122cd0ffd826b430a3f23195d7fcfd7c6a5066ee9d0e807a2cf401b6a3e",
+          "study_sha256": "35d54dfc01e4bbaf8c93ae6eedca8c3e2c2d9ba028c1ae09d9d0deda50f3a1ee",
+          "plan_sha256": "c0632d713f39f4138cdd6a3fdeaa7d95ea41a784bd43c5f8c0f4d80cd57e50db",
+          "seeds_sha256": "6dc50d397b6dcb164d3bb028d03d1eee650beaa78fdf40363e65cf30c263a091",
+          "source_starts": 347,
+          "purpose": "Audit opportunity costs on screened T3-5 openings. Full game after the compared turn with 55266, 4 fresh paired futures, track gold cap, next gold, free refresh, economy commitments, high plays and placements. Training pool only, no promotion."
         }
       }
     },
