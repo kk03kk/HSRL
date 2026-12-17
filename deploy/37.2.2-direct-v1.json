@@ -7022,7 +7022,24 @@
           "plan_sha256": "05b5b5351467d65e0bbd5b13c01a1566c9cf6b012b35aee44f0bae88d841c59a",
           "seeds_sha256": "333ad46037bca503dc3518b0e9d4ca65a1f83aecc3830657dd83180db512631a",
           "source_starts": 2016,
-          "purpose": "Fresh paired holdout development. 55266 vs supervised native buy weights in T1-5 and whole game. First change must concern a buy. Verify early coverage, T6 power, T7 hp and performance. Not for promotion."
+          "purpose": "Fresh paired holdout development. 55266 vs supervised native buy weights in T1-5 and whole game. First change must concern a buy. Verify early coverage, T6 power, T7 hp and performance. Not for promotion.",
+          "status": "verified_diagnostic",
+          "receipts_sha256": "a35f4fe9e55c00d09f42578475678eb91163f262ef17d382bbe2d3ac21d32ebc",
+          "paired_starts": 2016,
+          "arms": 3,
+          "cutoffs": 0,
+          "changed_openings": 392,
+          "summary_sha256": "a52a088a87bf59c5d2245e79171b04ae29c4d745196869c1b72079f10fd2300d",
+          "panel_sha256": {
+            "11": "559fd2d51578b9691b41ed74eea0064c347e235e2508e848961da4e07d6be7e9",
+            "21": "54c5ccbcd987e6f904195517308355a36fa81f5297ef0986cfa16515fc850ca5",
+            "22": "5b0867fa746a40bf90d62a90e49abcf4cffb93be400ce015632d2dedbdd7593a"
+          },
+          "paired_audits": {
+            "11-21": "d605446f87b1e9d990900e52f33db546e0752dbce35310a84adf2294426dbad2",
+            "11-22": "afce82983910611f1351cf96726da38c58b27cbe143508d7f08f4e080d4cfe8d",
+            "21-22": "c0b7fc7b1313969fc90ed2ec69361e1cf5127341e75428845b7c1c3e8b66f3e7"
+          }
         },
         "routeBuy18": {
           "job": 1358113,
@@ -7098,7 +7115,56 @@
           "plan_sha256": "5db58891ab3cc2bd1f2e1b97f08820f8e93a1201deadc4350779ae0135869e43",
           "seeds_sha256": "54783bf00cceb23b8f4727f0339826d2f57f939a108c2654cb2b97110fec14d1",
           "source_starts": 282,
-          "purpose": "Train only. Same legal purchase in all three arms on 282 Azerite or Privateer starts. At first same-turn sale with a legal relevant spell in hand compare original, defer once, or cast now. No forced sales or bonus. Four fresh matched outcomes, no automatic labels."
+          "purpose": "Train only. Same legal purchase in all three arms on 282 Azerite or Privateer starts. At first same-turn sale with a legal relevant spell in hand compare original, defer once, or cast now. No forced sales or bonus. Four fresh matched outcomes, no automatic labels.",
+          "status": "verified_diagnostic",
+          "receipts_sha256": "931c051fe89a013a594d36d82fb8239b1280446997b1bce64bf5b1168ccac7fa",
+          "report_sha256": "cef01fb501a1addf2ca826945bff21d4a4b3d947a8df9001ced4681f34bd0c40",
+          "data_sha256": "3ac45f393a4ce02e21b9d6ff8a0a68038c48c2977160db9033fc4a443d271ce5",
+          "original_games": 282,
+          "cutoffs": 0,
+          "futures": 4,
+          "triggered_sha256": "7a63de4955cce76c5db771355ee0aec62c705f3f4933db813464fe243301dd33",
+          "triggered_sources": 98,
+          "triggered_futures": 271
+        },
+        "afterBuy18": {
+          "job": 1358234,
+          "key": "eval",
+          "afterok": [],
+          "verified_source": "highMap17",
+          "parent": "learnClass17",
+          "iteration": 55266,
+          "frozen_sha256": "027cfef8dfc1a14f010217e0d128d1d2e98f9040ba012d7aec558f3a13e9533b",
+          "study_sha256": "f989ac06bd90b862d431540cfa67bb92fe10e74e9b1790b38859ed6a041abc02",
+          "plan_sha256": "4af4a0d8e9cc8b986b7aec9c6e68a96553aa1a4bd6f640e1de7bdb6cfa43b369",
+          "seeds_sha256": "54783bf00cceb23b8f4727f0339826d2f57f939a108c2654cb2b97110fec14d1",
+          "source_starts": 1768,
+          "purpose": "Training-only T7-10 neglected high components. Start immediately after legal purchase or at first free next recruit with component retained, no gifts. Replay canonical prefixes and two future salts. No optimality labels, no forced training actions.",
+          "status": "verified_diagnostic",
+          "receipts_sha256": "8443777c3b3daa5b967d6b0ab10485952b7706a71492237bd7209d1be2cd0609",
+          "full_sha256": "199f7fd4b7a96bc95f7c13f2c7857f0df02ab0ce1a8789a266576090c3470d95",
+          "audit_sha256": "af4b0862e9414cd1dc2bce57cbf285a2c1ff0cc2bfd4a860d48cce8fc4c96054",
+          "counts": {
+            "cuts": 0,
+            "hand": 1749,
+            "ready": 1588,
+            "both": 1569,
+            "union": 1768
+          }
+        },
+        "openRep18": {
+          "job": 1358242,
+          "key": "eval",
+          "afterok": [],
+          "verified_source": "openFit18",
+          "parent": "learnClass17",
+          "iteration": 55266,
+          "frozen_sha256": "54ec59bfbde6a27d54f417ca751e8fa1fb53eeb137a4cb7530a362b180cecd1d",
+          "study_sha256": "49e5fb92dd43e14718c9b4c1c60f506bbfdd78a663735e2cd55922d00b6e84d6",
+          "plan_sha256": "b26c465a44d74a2a13b25dc076d09a498c8da968423739b295d64984c5452a75",
+          "seeds_sha256": "e250804e41060240023ae9ea08b664aa6538e1dc52beaaec8adfdc8050eba148",
+          "source_starts": 2016,
+          "purpose": "Single fresh paired replication of openEval18 on same holdout bank. Primary: T1-5 intervention mean rank and paid roll spend. Report T7 health, wins, tails, whole game weights and lobby splits regardless of sign. 55266 vs supervised native buy weights in T1-5 and whole game. First change must concern a buy. Verify early coverage, T6 power, T7 hp and performance. Not for promotion."
         }
       }
     },
