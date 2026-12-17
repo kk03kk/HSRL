@@ -3098,6 +3098,28 @@
           "incDeltaK17r",
           "incDeltaBaseK17r"
         ]
+      },
+      "smokeK17b": {
+        "job": 1354834,
+        "frozen_sha256": "0cb7ed70b837cf959dd7ebd54cf6b50df355f3e6ae9c3d266fd1e0200025e46a",
+        "afterok": [],
+        "key": "smoke",
+        "parent": "artifacts/audits/37.2.2-direct-v2/k17r",
+        "entropy_coefficient": 0.003,
+        "entropy_objective": "action",
+        "training_variant": "mix17",
+        "previous_train_sha256": "eb22e07ea5467b56e22efbf6a957bb1f2e35111be6e9a3c8695dfafe71d1bcbf",
+        "graph_sha256": "3977b3543e1b5c0571a4a8b06206d2b6ce8f43b6fe617daa829bb12bea6e2ccd",
+        "upgrade_marginal_kl": {
+          "coefficient": 0.18,
+          "tier": 4,
+          "turns": [
+            7,
+            10
+          ],
+          "reduction": "all_rows",
+          "direction": "parent_to_current"
+        }
       }
     },
     "preparation": {
@@ -4820,6 +4842,21 @@
           "study_sha256": "46d4df6726cbee88a4e7919ba6db9c66227f2f70c86c171692b4c3473b1a5913",
           "seeds_sha256": "76f7f80eea9aea919e2adfa9515ec41ba1e0dc20ce80ee16654b05277c4cce0f",
           "purpose": "Confirm 53146 to 53964 handoff at T6 vs both single policies on fresh nonmech neutral starts. No deployment or promotion."
+        },
+        "swapFit17": {
+          "job": 1354839,
+          "afterok": [
+            1352735
+          ],
+          "policies": [
+            54784
+          ],
+          "planned": 6048,
+          "same_starts_as": "swapCheck17",
+          "frozen_sha256": "4a0f8b0b5ef014af319fe8ed49a99b3fa80cbefede332977613b54812ee1e9af",
+          "study_sha256": "ffc70ffb55f775e62bd364762e03a2c5a6cbd1410fe48b69fa18b00b472a4ecd",
+          "seeds_sha256": "76f7f80eea9aea919e2adfa9515ec41ba1e0dc20ce80ee16654b05277c4cce0f",
+          "purpose": "Additional 54784 arm frozen before swapCheck17 begins. Primary nonmech comparison with 53146 using common matched starts after union of cutoffs. No model changes, no deployment."
         }
       }
     },
@@ -4973,7 +5010,7 @@
     "K17r": {
       "parent": "m17",
       "report": "docs/reports/37.2.2-crossB17.md",
-      "status": "1352729 completed at 17:18:37. 54784 retained 719 of 929 prior 53964-only nonmech upgrade choices. Paired evaluation pending. Keep 53146.",
+      "status": "Both parent comparisons complete. Neutral mean rank gain +0.001 (+0.038 no mech, -0.035 mech), old Base +0.076. Keep 53146. Await remaining incumbent comparison.",
       "upgrade_marginal_kl": {
         "coefficient": 0.18,
         "tier": 4,
@@ -5043,6 +5080,15 @@
         ],
         "threads_per_worker": 8,
         "shards": 60
+      },
+      "parent_review": {
+        "report": "docs/reports/37.2.2-K17r.md",
+        "reference": "m17",
+        "receipts_sha256": {
+          "deltaK17r": "440c6a1993b7ffd7a5781424d048072fee50b2bb9dc741fa5434dcf702f6cc6f",
+          "deltaBaseK17r": "a4c04208f659d4e51caf0ba90f23e11c581fa8997a14cd218cf81c7e7b8e7461",
+          "reviewK17r": "59b490860af690cfa1e4a5ce5e769ef7f0f2ba539723db3ca1cfe25918cbcc72"
+        }
       }
     },
     "M17c_review": {
@@ -5071,7 +5117,7 @@
     "K17b_setup": {
       "parent": "k17r",
       "iteration": 54784,
-      "status": "Conditional preparation only. No GPU job submitted. Await paired results on 54784.",
+      "status": "1354834 smoke submitted from 54784. No main successor submitted yet. Await smoke verification and remaining incumbent results.",
       "failed_preflight": {
         "job": 1354717,
         "frozen_sha256": "b51ce9e9d683c98b21521d8722cb34d8ddc75bd79e11ac4ef6e38c32edbf6092",
