@@ -7618,7 +7618,28 @@
           "plan_sha256": "1abe73a334b7221469877d5f70911dea51ea7a16f0f644a5789fdf085e3d7776",
           "seeds_sha256": "6dc50d397b6dcb164d3bb028d03d1eee650beaa78fdf40363e65cf30c263a091",
           "source_starts": 373,
-          "purpose": "Training split only. All 373 screened first-step choices. Four fresh matched futures to terminal placement with 55740. Preferred action versus natural action or contrasting action if already preferred. Check economy and placement costs independently of the eight-future screen, no promotion."
+          "purpose": "Training split only. All 373 screened first-step choices. Four fresh matched futures to terminal placement with 55740. Preferred action versus natural action or contrasting action if already preferred. Check economy and placement costs independently of the eight-future screen, no promotion.",
+          "status": "verified_diagnostic",
+          "receipts_sha256": "7d16e33f1453857839251d8f2e6353742f3685049412fc680d599c60adc1b259",
+          "complete_sources": 373,
+          "cut_sources": 0,
+          "effects_sha256": "fac8191154fae7823d498b00b6412e54e5c969f08be758b4f9760368e909c445",
+          "screen_sha256": "c32f2ef52c09dfc89c7c6dadeb6e95ca9660626171c0ed17e6ae70e2d1d375e4",
+          "summary_sha256": "7336b6bede17650878f27f1cf36281ff36a6c8eb3a5a1614638324d10c7d7960"
+        },
+        "econPath18": {
+          "job": 1358879,
+          "key": "eval",
+          "afterok": [],
+          "verified_source": "firstProof18",
+          "parent": "learnHigh17",
+          "iteration": 55740,
+          "frozen_sha256": "362637bd17ea8d05c832a053db22cce979bb562dc9e3c00d401e5cb9e8b2c9ba",
+          "study_sha256": "938c7a6787e6af4bd8fd61f03bda277ed816c41d9eebede22db9dc7152abed1d",
+          "plan_sha256": "df909ee7ab534c9e1412c1a5c40e5b87e3d29d7ea18b6caa25e2eb1f9bd26a1f",
+          "seeds_sha256": "6dc50d397b6dcb164d3bb028d03d1eee650beaa78fdf40363e65cf30c263a091",
+          "source_starts": 602,
+          "purpose": "Training split T3-5, visible offers. Natural 55740 versus first buy versus conditional plan (spell discount, steal, buy 2+3, sell for token, fill). Six matched futures to T7. Check exact actions and opportunity costs. No automatic labels or promotion."
         }
       }
     },
