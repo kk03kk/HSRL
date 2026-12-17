@@ -3442,7 +3442,10 @@
         "frozen_sha256": "4303179e450ead04029bd1412dc8735d94f58adb2f7e8c63da90404f5b408ecb",
         "target": "m17",
         "planned": 537,
-        "purpose": "Training only, MIX17 vs restoring Bridge weights on T10-11 or T12-16. Same non-mech T7-9 disagreements, 53964 continuation, 5 streams. Primary 438 starts where only 53964 upgrades. No changes to main training."
+        "purpose": "Training only, MIX17 vs restoring Bridge weights on T10-11 or T12-16. Same non-mech T7-9 disagreements, 53964 continuation, 5 streams. Primary 438 starts where only 53964 upgrades. No changes to main training.",
+        "receipts_sha256": "1df8629b9d41c339f783b6641b8f8e4c9775105cf30299d864b668a60592262d",
+        "report": "docs/reports/37.2.2-window17.md",
+        "status": "537 retained, no cuts or pre-switch differences. Primary 438: MIX17 rank gain of upgrade +0.099 vs +0.046 restoring T10-11 Bridge. Difference +0.053 [-0.018,0.124]. No clear change in relative payoff. No training adjustment."
       },
       "earlyM17b": {
         "job": 1350890,
@@ -3463,6 +3466,21 @@
         "frozen_sha256": "125d30895c26406556581144b96a3b744c4f902f2a6c4454981e703943a5cd6f",
         "planned": 16128,
         "purpose": "Opening regression only. Same early16 fixed and neutral natural openings, T3 Conjurer and T3-5 Apple intent, projected guard coverage and false positives. No action overrides, no model selection."
+      },
+      "carry17": {
+        "job": 1350976,
+        "frozen_sha256": "64efa2c62aa70bb0ec8930cacecfbef8a7c43350a2c144a7197f08b3a242b510",
+        "target": "m17",
+        "planned": 16128,
+        "purpose": "Fresh natural MIX17 openings through T7. Separate unavailable, linked and temporary hand minions from legal plays at T3-6 END with open board slots. Audit follow-up and zero-gold sale patterns, no policy intervention.",
+        "status": "Failed pre-recruit audit assertion. T0 hero choice was omitted from expected turns. No usable results. Retry in carryR17."
+      },
+      "carryR17": {
+        "job": 1350992,
+        "frozen_sha256": "973b93d4c13c7f7d265697023eb47aad2882eecfdbd1f346197bd342978ef02e",
+        "target": "m17",
+        "planned": 16128,
+        "purpose": "Retry 1350976 on unchanged seeds, keep T0 choices in prefixes and record remaining action budget and mask size. Natural opening audit only."
       }
     },
     "T16b_review": {
