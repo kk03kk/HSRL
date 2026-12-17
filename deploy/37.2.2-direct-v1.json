@@ -7555,7 +7555,14 @@
           "plan_sha256": "671a7c4e6d8d5a9a7b1f9af37219e77cbeaedc02b142a222ab6d19ba43beb244",
           "seeds_sha256": "6dc50d397b6dcb164d3bb028d03d1eee650beaa78fdf40363e65cf30c263a091",
           "source_starts": 11609,
-          "purpose": "Attribution only. Same 11609 T3-5 buy-related disagreements and two futures as openMine18b, with the teacher action followed immediately by 55266. Compare original, first-only and whole-teacher turn into T7, tier, HP and power. Split by game, keep dev out of labels. No promotion."
+          "purpose": "Attribution only. Same 11609 T3-5 buy-related disagreements and two futures as openMine18b, with the teacher action followed immediately by 55266. Compare original, first-only and whole-teacher turn into T7, tier, HP and power. Split by game, keep dev out of labels. No promotion.",
+          "status": "verified_diagnostic",
+          "receipts_sha256": "ad168166e686841c429b421429cb89cf9664182ed27ebae7e7c90d35ec836c9f",
+          "complete_sources": 11609,
+          "cut_sources": 0,
+          "effects_sha256": "4b02308c82aa2a17447c1843770e50a77a0311672cd4932b64d6427fb9577946",
+          "screen_sha256": "439e71bd93d8f7ab31ce36463270e4ed8a3b212cba550d09a022482d2ae0daec",
+          "summary_sha256": "777ef8829298089ceab2d131ee574bcff2431c03af00e9ea7cc0143bf81b6956"
         },
         "fishOrder18": {
           "job": 1358718,
@@ -7569,7 +7576,49 @@
           "plan_sha256": "d248b8594cfc0ebe3e6769ba8425658fe33f600fa4136802455c2120a81f551c",
           "seeds_sha256": "54783bf00cceb23b8f4727f0339826d2f57f939a108c2654cb2b97110fec14d1",
           "max_source_starts": 160,
-          "purpose": "Training split only. T7-10 visible Bloodfin Scholar with unlocked tavern spell in hand. Per source game choose one start. Six paired futures 55740 free vs buy and protect vs protect plus veto using last eligible spell this turn. End trigger opportunity is a proxy. No label, no promotion."
+          "purpose": "Training split only. T7-10 visible Bloodfin Scholar with unlocked tavern spell in hand. Per source game choose one start. Six paired futures 55740 free vs buy and protect vs protect plus veto using last eligible spell this turn. End trigger opportunity is a proxy. No label, no promotion.",
+          "status": "verified_diagnostic",
+          "source_starts": 114,
+          "complete_sources": 114,
+          "cut_sources": 0,
+          "receipts_sha256": "627b86f78f37f0816b25966bfd5b072c7fcc9ad670b23e3d5fc360244695f872",
+          "effects_sha256": "ae6d67474e8a12f7ac423e562347ef73abe0969923aac90589b855dfe72ea36a",
+          "summary_sha256": "38f06b06b1a3f69e265418717691544e3d85de9422a949e262fae60610c0472d"
+        },
+        "firstProof18": {
+          "job": 1358820,
+          "key": "eval",
+          "afterok": [],
+          "verified_source": "isolate18",
+          "parent": "learnHigh17",
+          "iteration": 55740,
+          "frozen_sha256": "8f2cbb36526adad24de6012a968112ec229fd1b527297928d5505d65e6d64740",
+          "study_sha256": "64fc3ca569fb2920092b30ced5a537b7e3a5ccba952b555d66d7c5af511f7f34",
+          "plan_sha256": "afd891476873dfdcdcf151246f275eb5dbdb99ed0181dd33543c72bde206591d",
+          "seeds_sha256": "6dc50d397b6dcb164d3bb028d03d1eee650beaa78fdf40363e65cf30c263a091",
+          "source_starts": 373,
+          "purpose": "Train-only matched first-action confirmation on 373 source games. Eight fresh paired futures with 55740 after step one, both alternatives and native 55740 action. Check T6 board, tier, T7 hp and economic tradeoffs before training. No promotion.",
+          "status": "verified_diagnostic",
+          "receipts_sha256": "a7a1be339b7d0b9cf7b03e97b8cc5f7c615120e28689f922fcef9378a54a6fa7",
+          "complete_sources": 373,
+          "cut_sources": 0,
+          "effects_sha256": "4974c0426bc0cfb7fc71d2bee6efb4aa72c7c6530e5069305dcdc6a1e0fc6450",
+          "screen_sha256": "0d8abc80dce9c1e561b5834b61a90df8969242209f3674a81caeded2c9b4d193",
+          "summary_sha256": "833daf67f3592d8718053e8161f06c4bcac7ffe958bc12fcba8649e14d109d02"
+        },
+        "firstEnd18": {
+          "job": 1358836,
+          "key": "eval",
+          "afterok": [],
+          "verified_source": "firstProof18",
+          "parent": "learnHigh17",
+          "iteration": 55740,
+          "frozen_sha256": "dd3731a5ee2c7415c194b18cbcd3aa8fa9640025ab9d57e870d68f763ff48f79",
+          "study_sha256": "11d9eb4270343acb84b79712c3560e0e67cd73d2d19370478c2609605ac13d8f",
+          "plan_sha256": "1abe73a334b7221469877d5f70911dea51ea7a16f0f644a5789fdf085e3d7776",
+          "seeds_sha256": "6dc50d397b6dcb164d3bb028d03d1eee650beaa78fdf40363e65cf30c263a091",
+          "source_starts": 373,
+          "purpose": "Training split only. All 373 screened first-step choices. Four fresh matched futures to terminal placement with 55740. Preferred action versus natural action or contrasting action if already preferred. Check economy and placement costs independently of the eight-future screen, no promotion."
         }
       }
     },
