@@ -8485,6 +8485,13 @@
             "rollout_digest": "fadbe2bd83960adff7f3f601d1e06bb0c2fe8029f8350aec3404e74334e91669",
             "summary_sha256": "d8496728b861465ec8235faac604c5e1d7bcc217e4569a0ef51ecaa611fa59fe",
             "audit_sha256": "d1d761ec4fa0bd81280d12463c32e733efaacafdf6aa6db36d105e7a068b76e5"
+          },
+          "phase_two": {
+            "through": 55996,
+            "decisions": 6361712,
+            "rollout_digest": "c7a85cbc270b2c62f82ffac4a332d28ae5fb6a363c07145ff3de7f565ecd7e07",
+            "summary_sha256": "e21f59aac1fef0e2d2e0f20f58d46f876dc2c822d83a9400e14a9a30e9bf3ad6",
+            "audit_sha256": "1b24c7903c42527191f82820765f5347dd94991701e34cc15dc17b898322a0ab"
           }
         },
         "freeBoard18": {
@@ -8781,7 +8788,77 @@
           "plan_sha256": "04b72e7eaa77b08ee85e798c8a6cd0ea01788b6103163735968a14a708d36e04",
           "seeds_sha256": "54783bf00cceb23b8f4727f0339826d2f57f939a108c2654cb2b97110fec14d1",
           "source_starts": 567,
-          "purpose": "Teach the existing card insertion pointer for Macaw Wolf Sewer Titus, only compare legal placements of the same card. Anchor natural actions on separate training replay. No outcomes or dev data for fitting. Skip 13 reversed orders changing precombat power."
+          "purpose": "Teach the existing card insertion pointer for Macaw Wolf Sewer Titus, only compare legal placements of the same card. Anchor natural actions on separate training replay. No outcomes or dev data for fitting. Skip 13 reversed orders changing precombat power.",
+          "status": "verified_diagnostic",
+          "receipts_sha256": "172fa8d8a0d5ef51a29df25daa3d2d9ff94a6e340d7c8d0b45de729e018e679c",
+          "steps": 8,
+          "policy_sha256": "423d5722c737ca3d3c8228a20eac4d484272c264ed1a3c3bcf2af5b4799e5a86",
+          "result_sha256": "4c8e1f16826316a807d493fbaaacd056e696083f8d76c3b950776f573ca6cc26"
+        },
+        "cashEnd18": {
+          "job": 1359682,
+          "key": "eval",
+          "afterok": [],
+          "verified_source": "teachTier17",
+          "parent": "learnHigh17",
+          "iteration": 55740,
+          "frozen_sha256": "77ec2b1164ae56c2cf30fab6193951d72f3aa285c7828ce27b1496c3a5fa8151",
+          "study_sha256": "4df4531d90268d383d4180ed8f5445a5b60ebb59bb5eae8dd1aba3e51187ad68",
+          "plan_sha256": "64364e419a648b444d2e22829d25a901822f2745cc9cd0637b8dc3f1e78e4b3e",
+          "seeds_sha256": "54783bf00cceb23b8f4727f0339826d2f57f939a108c2654cb2b97110fec14d1",
+          "max_source_starts": 4032,
+          "purpose": "Compare actual T2-T6 spending paths at 53146 and 55740. Replay T3-6 end observations with new future salt. Separate train and dev, no outcome labels."
+        },
+        "wolfDev18": {
+          "job": 1359683,
+          "key": "eval",
+          "afterok": [],
+          "verified_source": "teachTier17",
+          "parent": "learnHigh17",
+          "iteration": 55740,
+          "frozen_sha256": "35a890b08101ce96eecdc62c6489d666236931ad8a68d80cf9551af932626e9d",
+          "study_sha256": "190f0a2d1797d7cf461b0922a6cfdc8fc87bc97c1821570d3656355c139eab0b",
+          "plan_sha256": "194adba93f5f82803df833556f2890ccd97a02c9a77d9cede5a0e33537cf7360",
+          "seeds_sha256": "54783bf00cceb23b8f4727f0339826d2f57f939a108c2654cb2b97110fec14d1",
+          "max_source_starts": 1008,
+          "purpose": "Check native conditional position transfer on dev. Given same four plays and order at T8 end, compare parent vs trained play pointer choosing positions then revert to 55740. No model promotion or training labels.",
+          "status": "verified_diagnostic",
+          "receipts_sha256": "e1e19a2143d04fbefc0a5a8db28c2e8a2a9b2cb7a92128d76a8d50fbff107761",
+          "summary_sha256": "e54e27ace409efa2b87f075e5b5848fd63d0224e571c1645ee310c496f6bed60",
+          "paired_starts": 499,
+          "panel_size": 499,
+          "exclusions": {
+            "lost": 0,
+            "cuts": 0
+          }
+        },
+        "wolfOpen18": {
+          "job": 1359686,
+          "key": "eval",
+          "afterok": [],
+          "verified_source": "teachTier17",
+          "parent": "learnHigh17",
+          "iteration": 55740,
+          "frozen_sha256": "0e8731d5be4ab6efd0406ccd281d14a5cf41f99a12f781413c2d65ed6adf0c11",
+          "study_sha256": "e159dc0b739a7ea1802159b7e6fe960a1ad5900d91bb3c537916f552dc059545",
+          "plan_sha256": "d3b9c4127976945017804ff8c25b255c83cfbe2e439a4e5d475f86c9efdb0154",
+          "seeds_sha256": "54783bf00cceb23b8f4727f0339826d2f57f939a108c2654cb2b97110fec14d1",
+          "max_source_starts": 1008,
+          "purpose": "Dev test, grant four cards and room at T8 end only. 55740 vs native student free to play, sell, refresh and develop to terminal. No model promotion or training labels."
+        },
+        "freeWolf18": {
+          "job": 1359696,
+          "key": "eval",
+          "parent": "wolfFit18",
+          "verified_source": "wolfFit18",
+          "reference_eval": "freeBuy18",
+          "afterok": [],
+          "frozen_sha256": "16b457a4536aaf967544a7c339ce7bd16e25dde038e0af85882303f1a66dcb79",
+          "study_sha256": "7162faf875c301bfa438b3e0df6960f1736aa9826b2cb44c0175d57a1794eddc",
+          "plan_sha256": "89f777e08b825fab3abc0c234597ef8adcb50a7aa63defb914780c3436780bd6",
+          "seeds_sha256": "39023300b410a8a344feff169a59e3b303bcd5907ed3629f018aeccab7845c07",
+          "source_starts": 2016,
+          "purpose": "Reused 2016 development games, natural no gifts. Reproduce 55740 and evaluate native placement candidate. First changed action and board. No promotion."
         }
       }
     },
