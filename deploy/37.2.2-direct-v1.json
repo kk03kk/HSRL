@@ -7404,7 +7404,8 @@
           "audit_sha256": "f9e053a6e72a36ecc631c703eca2f67d3ae9b8f0ec725269f3e9084a765b338a",
           "paired_starts": 1055,
           "cutoffs": 0,
-          "summary_sha256": "b856a6e650a6c7a8089fb88a2cc7c5dd303e0f32981238e4b136f8ba20adbac0"
+          "summary_sha256": "b856a6e650a6c7a8089fb88a2cc7c5dd303e0f32981238e4b136f8ba20adbac0",
+          "prebuy_support_sha256": "4a0e9302da347eb76562d129f7069b21c61edd8786825beebba6a71ce267b880"
         },
         "window18": {
           "job": 1358465,
