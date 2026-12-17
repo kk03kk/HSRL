@@ -8136,7 +8136,16 @@
           "plan_sha256": "d6c1c73883f6ae7c0a2c3c12c34afbcd2db5f854047d004d157baf32b4ecc171",
           "seeds_sha256": "54783bf00cceb23b8f4727f0339826d2f57f939a108c2654cb2b97110fec14d1",
           "source_starts": 499,
-          "purpose": "Development only. Matched 55740 versus native play edit from T9 on existing dev origins. With pair and room using original setup salt, pair only and neither using fresh salt. Actual order, extra spell, retention and outcome. No forced play, no promotion."
+          "purpose": "Development only. Matched 55740 versus native play edit from T9 on existing dev origins. With pair and room using original setup salt, pair only and neither using fresh salt. Actual order, extra spell, retention and outcome. No forced play, no promotion.",
+          "status": "verified_diagnostic",
+          "receipts_sha256": "ba2d715d5ec39392c5151d7e6ed54e7964d868a8b2f030e091b8e31722cd9460",
+          "effects_sha256": "53899c023d1bbc6a510c91c6faf6738ba26dbecedbc2ddf7af3d98ac15c7f6ff",
+          "complete_sources": {
+            "space": 480,
+            "hand": 482,
+            "plain": 499
+          },
+          "summary_sha256": "efaeccd0838748809f6f3e9a53581df19eb940e2449528690599086dca4f893e"
         },
         "preferFit18": {
           "job": 1359318,
@@ -8169,7 +8178,24 @@
           "plan_sha256": "cc7e7f411351c39e411becb2bdfb8a0f787b2d9276225914d011c116dc3d579c",
           "seeds_sha256": "39023300b410a8a344feff169a59e3b303bcd5907ed3629f018aeccab7845c07",
           "source_starts": 2016,
-          "purpose": "Diagnostic reusing 2016 MIX17 development starts and cached 53146/55740. Apply metricFit18 only on T3, parent otherwise. No promotion."
+          "purpose": "Diagnostic reusing 2016 MIX17 development starts and cached 53146/55740. Apply metricFit18 only on T3, parent otherwise. No promotion.",
+          "status": "verified_diagnostic",
+          "endpoint": "metricFit18",
+          "receipts_sha256": "e95f1c124f030c8c31b40c8b12884dd9a2c39623e25341ac0ea67644a73694f9",
+          "cutoffs": 0,
+          "pairs": 2016,
+          "summaries": {
+            "00": "5185bcbbfa1f2e014c420ae7cd37b2b0a61929abbef2e59de9873dc0a1a0176e",
+            "11": "ba73d5d546610afb1b59a317f489443e7341e366d727eff11844391c390cc706"
+          },
+          "summary_sha256": "0e1fb0c5c50d7f8bf9c442f06e0d82fac60f229c0e5791e4533f85af19a21e97",
+          "panel_sha256": {
+            "00": "0b816dc527efa5ba7d738f7878a250daa984d52cfb10e64900cb416d383c490e",
+            "11": "f322233c13fe062916c899b9c083ff16322084f31f937696313b353198acfdd0",
+            "22": "f0299a1a06c8d70d16b71d9562e4b5380091df2d79ab0219a49ce0ea5d8f5b3b"
+          },
+          "opportunity_sha256": "3ce9e52f57251206d9a4a70e39ccf60a7fbdffb554d88716cae4d95cc5b61322",
+          "early_summary_sha256": "d7eaa74d8b80d1af4319384d7edd4da3766a5a463a4aa04bbd18073d5d68ebf1"
         },
         "preferDev18": {
           "job": 1359329,
@@ -8183,7 +8209,63 @@
           "plan_sha256": "4fc3afc4a55b0aebdd60156f5a66dabd87f95555c65f84e7bb5a07314872290e",
           "seeds_sha256": "54783bf00cceb23b8f4727f0339826d2f57f939a108c2654cb2b97110fec14d1",
           "source_starts": 499,
-          "purpose": "Development only. Matched 55740 versus native play edit from T9 on existing dev origins. With pair and room using original setup salt, pair only and neither using fresh salt. Actual order, extra spell, retention and outcome. No forced play, no promotion."
+          "purpose": "Development only. Matched 55740 versus native play edit from T9 on existing dev origins. With pair and room using original setup salt, pair only and neither using fresh salt. Actual order, extra spell, retention and outcome. No forced play, no promotion.",
+          "status": "verified_diagnostic",
+          "receipts_sha256": "ccc0a32984dbcdd671b86a9f2025e6cca7164b7ef16a633e1b4b06bc3e2eb437",
+          "effects_sha256": "9284aa4ee7a9eeece63c02e0df4199288e7a318f6fb644cbb0ed9b54ea004d98",
+          "complete_sources": {
+            "space": 480,
+            "hand": 482,
+            "plain": 499
+          },
+          "summary_sha256": "0fccdd3299eacc88113e6088c2198642531658de02bf84cd55f38246d696eb19",
+          "comparison_sha256": "d68101b6ef7c6456c636fa8f8d46378b8fd4c2f0091edb1fb3e021d95835ec0c",
+          "paired_reference": "bothDev18r"
+        },
+        "trigger18": {
+          "job": 1359337,
+          "key": "eval",
+          "afterok": [],
+          "verified_source": "teachTier17",
+          "parent": "learnHigh17",
+          "iteration": 55740,
+          "frozen_sha256": "4efe797442fdde3e52762164b737d837676217f00057b214d62b8c3612d63871",
+          "study_sha256": "cdf2e7fa156ab543dedaade0ed304887fd6a76e410c330f8f99c4fd0b1588e85",
+          "plan_sha256": "fa0b0e5c3ea297602710b01ed636f354f0afbedbb6569096605b4995fae8a977",
+          "seeds_sha256": "54783bf00cceb23b8f4727f0339826d2f57f939a108c2654cb2b97110fec14d1",
+          "max_source_starts": 1152,
+          "purpose": "Screen train T9 on eight guide tracks. Two offered components in hand with and without prior room. Keep 55740 free choices versus one legal change to deploy a payoff before a spell or use a free keyword trigger before losing it. Single future for mining, no labels or promotion.",
+          "status": "failed",
+          "log_sha256": "234572224defc6763c096bcad87befa459e7f50e3d682597ce86bf713f17c91f",
+          "reason": "Compared played card as part of pre-action identity even when the action changed. Pilot failed, no data used."
+        },
+        "trigger18r": {
+          "job": 1359341,
+          "key": "eval",
+          "afterok": [],
+          "verified_source": "teachTier17",
+          "parent": "learnHigh17",
+          "iteration": 55740,
+          "frozen_sha256": "b80d6a1dd4f9cb5dcf0e3d8623041ce1e2232f06b54923f98d98cee2daf34c01",
+          "study_sha256": "e147743fdfc5cbf97c8cce96fdd9ab63af611103b928063f1a5aa7eaf264f288",
+          "plan_sha256": "fa0b0e5c3ea297602710b01ed636f354f0afbedbb6569096605b4995fae8a977",
+          "seeds_sha256": "54783bf00cceb23b8f4727f0339826d2f57f939a108c2654cb2b97110fec14d1",
+          "max_source_starts": 1152,
+          "purpose": "Screen train T9 on eight guide tracks. Two offered components in hand with and without prior room. Keep 55740 free choices versus one legal change to deploy a payoff before a spell or use a free keyword trigger before losing it. Single future for mining, no labels or promotion."
+        },
+        "freePlay18": {
+          "job": 1359352,
+          "key": "eval",
+          "parent": "preferFit18",
+          "verified_source": "preferFit18",
+          "reference_eval": "freeBuy18",
+          "afterok": [],
+          "frozen_sha256": "9e282ac277e38b4e80a5cc58198845c7571ef632f1e6975d0bf75b0fa92ccc42",
+          "study_sha256": "f92e63a805cc30bf676c8feb6f0c00547b306a0dd7ba02a273ab9ae79b3f791e",
+          "plan_sha256": "3805360c43984d3f0a1fca1b952ce276a6ab40e9b3fe2a5aac37344a26ec245d",
+          "seeds_sha256": "39023300b410a8a344feff169a59e3b303bcd5907ed3629f018aeccab7845c07",
+          "source_starts": 2016,
+          "purpose": "Development only. Full native play edit with no interventions on 2016 MIX17 development starts. Re-run 55740 and compare cached receipt. Record natural Brann plus battlecry opportunities regardless of whether the policy commits. No promotion."
         }
       }
     },
