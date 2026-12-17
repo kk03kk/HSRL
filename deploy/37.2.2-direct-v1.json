@@ -3845,7 +3845,7 @@
     "opening17": {
       "parent": "p16",
       "report": "docs/reports/37.2.2-opening17.md",
-      "status": "Hold resource preview pending synergy exclusions. Investigating action-order errors with explicit closing action predictions. Neither helper deployed.",
+      "status": "Both exceptions reproduced. Guarded banking and ordering under independent checks. Neither applied to the policy.",
       "jobs": {
         "budget17": {
           "job": 1351456,
@@ -4086,7 +4086,53 @@
           "frozen_sha256": "543d79fe14dad2e1ba44586557ec518641d87edb734965ed72c28e478982cd22",
           "seeds_sha256": "1763abd983d4362c75f7ae4101e7cc2c7c5c69126be1af46a8507d1b10b565c2",
           "predictor_sha256": "034eb92090d20a642b0b2a09721a1bb0656bfe3a82217b287b1a2929d35347f1",
-          "purpose": "MIX17 training-side validation of both closing inputs and END in 3 replays per order. Require >=30 triggers and no mismatches before independent whole-game validation. No deployment."
+          "purpose": "MIX17 training-side validation of both closing inputs and END in 3 replays per order. Require >=30 triggers and no mismatches before independent whole-game validation. No deployment.",
+          "receipts_sha256": "c7b4b1c9ad4b9392e78a525636ca7de177c0e9743b4277ee21680d529c2dc369",
+          "evidence": {
+            "starts": 64512,
+            "probes": 783,
+            "triggered": 46,
+            "matched_actions": 46,
+            "pure_gain": 46,
+            "exact": 45,
+            "dragon_exact": 21,
+            "board_exact": 24,
+            "passed": false
+          }
+        },
+        "bankTrace17": {
+          "job": 1352885,
+          "frozen_sha256": "9df53ef9bc50e155bb14691d68160274628736526065f07502540cd47497393c",
+          "receipts_sha256": "c19769e42dbd227594f1ab6e729b959d00d6a54288d7f91c0ea3c89a5f8dad7e",
+          "purpose": "Diagnostic replay. Toughened Shield on the fifth minion grants +2 health on play."
+        },
+        "bankGuard17": {
+          "job": 1352894,
+          "frozen_sha256": "30afd9d604c949902a3d3bc9a4621de8c2cf4d7a2ac5bb3d7246af23bf8c3bd2",
+          "receipts_sha256": "b92566c10a1ac1ae40d10d45c5b377962714d073ef7411683eab7305ff9989f0",
+          "purpose": "Development replay of 139 prior bank alerts. Visible attachment count excludes nine including the mismatch. No fresh outcome estimate."
+        },
+        "finishDiff17": {
+          "job": 1352901,
+          "frozen_sha256": "dec3d7c47ebae4b6e1fc4555a6a4e5a7de5a9b08962b9b84edbb83389b99b461",
+          "receipts_sha256": "5a8fecc0312db665c7948afd21f28aa2dec1633afe21252bc4b9e9443367ead4",
+          "purpose": "Both orders gain the same extra shop aura when Saurfang buys his third minion. Forecast missed it."
+        },
+        "finishSafe17": {
+          "job": 1352916,
+          "planned": 64512,
+          "frozen_sha256": "9cf7be97fce94cd9eeafd68599958f2fcaef2b236cbefb3919c883aa1972c828",
+          "seeds_sha256": "430db4618eefb16d9bd6f9bce7510da2ff75b01c6b9a831edae737a0c303110c",
+          "predictor_sha256": "4b7b86efe8d56adb672c017a703117a008a1708b095c591c39d25871a3f0ea14",
+          "purpose": "Fresh MIX17 starts. Exclude purchase-related powers and visible attachments. Keep finish17 gates for independent terminal validation."
+        },
+        "bankSafe17": {
+          "job": 1352917,
+          "planned": 64512,
+          "frozen_sha256": "7b5aec1c6a861c3d89bc02e7f1cc4841f4036b1788410786e94e2308210fde23",
+          "seeds_sha256": "59fa0fa5c0ce6503b820b31010231f511d6194259a8c64601cba38c17b9eb0f1",
+          "predictor_sha256": "86b70eafe9272345b2a40273013487eddbe85d78e81610d922a933f4a9a14fb1",
+          "purpose": "Fresh neutral starts. Same bankConfirm17r pairing and gates after excluding on-board attachments. No deployment."
         }
       }
     },
