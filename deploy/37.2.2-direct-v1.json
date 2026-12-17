@@ -3406,7 +3406,10 @@
         "frozen_sha256": "6e124caca94e39e8fb4edee9d771ea648434447e8a28f6b69da5e240e39ee9b5",
         "target": "m17",
         "source": "guardApple17",
-        "purpose": "Check 100 fixed training prefixes at zero salt, then 32 paired continuations per prefix. Estimate conditional effect and uncertainty, no selection or promotion."
+        "purpose": "Check 100 fixed training prefixes at zero salt, then 32 paired continuations per prefix. Estimate conditional effect and uncertainty, no selection or promotion.",
+        "receipts_sha256": "8e64b6568d5b1dc2affa3e2a7e709fe20ad94e7bbe959a8d19b89010a2abddcc",
+        "report": "docs/reports/37.2.2-apple17.md",
+        "status": "100/100 salt-zero matches, 3200 paired alternative futures. Trigger turn power +3.14, T6 life +0.83. Rank gain +0.080 across alternative draws, +0.072 including originals with CI crossing zero. No acceptance."
       },
       "cross17": {
         "job": 1350601,
@@ -3418,6 +3421,14 @@
         ],
         "planned": 8064,
         "purpose": "Training-only pilot on MIX17. First T7–10 tier-4 upgrade disagreement. Cross first action and follow-up policies on natural and four alternative random streams. Primary rank benefit of immediate upgrade when only 53964 upgrades in non-mech lobbies. No teaching or promotion."
+      },
+      "futureJ17": {
+        "job": 1350684,
+        "source": "jTrain17",
+        "frozen_sha256": "ebe7f59fa572f73bd4588fe239c681313a0cdba9d36b54f5f1f92b21ca70cb32",
+        "parent": 53146,
+        "planned": 376,
+        "purpose": "Bridge training-only sensitivity of 1348494 to continuation draws. Exact zero-salt parity, then 12 paired repetitions. Check whether loss in wins persists. No new teacher, promotion or deployment."
       }
     },
     "T16b_review": {
