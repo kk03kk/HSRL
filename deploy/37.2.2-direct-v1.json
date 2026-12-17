@@ -7855,7 +7855,15 @@
           "plan_sha256": "c7094971977a7fe1ea652f55fa0ebe1059ff9c5214de55fcb0649401972d5465",
           "seeds_sha256": "54783bf00cceb23b8f4727f0339826d2f57f939a108c2654cb2b97110fec14d1",
           "source_starts": 328,
-          "purpose": "Isolate a single legal action, then give control to 55740 both ways. Revisit 254 historical level disagreements and stable two-recruit forks without overlap. Four independent paired futures, no full teacher continuation. Train starts only, not labels."
+          "purpose": "Isolate a single legal action, then give control to 55740 both ways. Revisit 254 historical level disagreements and stable two-recruit forks without overlap. Four independent paired futures, no full teacher continuation. Train starts only, not labels.",
+          "status": "verified_diagnostic",
+          "receipts_sha256": "679c0df85c0cd29c9752be4a69da624c32e4f316bfe168e485ad52f5076620cb",
+          "complete_sources": 327,
+          "bypassed": 1,
+          "cut_sources": 0,
+          "effects_sha256": "2efb8e0550b312ac081194971702b95e6f75acdb2328bf50ef147d68c2d0ba4e",
+          "review_sha256": "7c87f82411ff165a7d06141d073eb28b44ffa371aa90132ee0a8ff3e292fd9fa",
+          "summary_sha256": "7cf881b848fd68815d460badabdfacf8f3edb042ffd59416937cb75d531e732c"
         },
         "chainFit18": {
           "job": 1359190,
@@ -7870,7 +7878,27 @@
           "plan_sha256": "85b0e4a2ab6fc486b9e00626082548bfcca131923c4938ceb33c0fdd45fc23a8",
           "seeds_sha256": "1bd5bd158fe9b908ea9ea5593c7409e1d3655769c2c298f5ee0745d18051141e",
           "source_starts": 199,
-          "purpose": "Native buy-pointer only. Prefer a legal mage slot to a paid refresh when 55740 already plays and activates after the buy. One- or three-cost spell only. 199 train opportunities, preserve other choices, two-cost rivals, later actions and unrelated states. No rollout intervention, no promotion."
+          "purpose": "Native buy-pointer only. Prefer a legal mage slot to a paid refresh when 55740 already plays and activates after the buy. One- or three-cost spell only. 199 train opportunities, preserve other choices, two-cost rivals, later actions and unrelated states. No rollout intervention, no promotion.",
+          "status": "verified_diagnostic",
+          "receipts_sha256": "b2c65993fbf56f92d88988c08a72c9cd6232e2ac90ce466775e5ec3b03b12536",
+          "steps": 240,
+          "policy_sha256": "09d58d8c13c91a8556f5e05ba90f8325b7fca06fb1e5a3d5380577d4d9561829",
+          "result_sha256": "6f474b83b0dee25dd440b332098f7cb0f234a7074eefc646e3ef60466fb87d69"
+        },
+        "chainDev18": {
+          "job": 1359210,
+          "key": "eval",
+          "afterok": [],
+          "verified_source": "chainFit18",
+          "parent": "learnHigh17",
+          "iteration": 55740,
+          "source_iteration": 56208,
+          "frozen_sha256": "3b4f29c6baf106428aa4752b241b5af2f6014714ff5094141dab6f9035c3c252",
+          "study_sha256": "da3dc75de929ed16b867a1285fa8163376348ee8a900acc72f45ab560126862a",
+          "plan_sha256": "754798b144a0dc0c5952c1321eae64416d89d381341ec41f8a1755204154e156",
+          "seeds_sha256": "1bd5bd158fe9b908ea9ea5593c7409e1d3655769c2c298f5ee0745d18051141e",
+          "source_starts": 1301,
+          "purpose": "1301 dev-only T3 first-choice states from 56208. Full unassisted 55740 vs native chainFit18 from same observation to terminal. Include two-cost and non-roll controls. No promotion."
         }
       }
     },
