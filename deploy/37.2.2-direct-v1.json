@@ -3120,6 +3120,107 @@
           "reduction": "all_rows",
           "direction": "parent_to_current"
         }
+      },
+      "k17b": {
+        "job": 1354956,
+        "frozen_sha256": "91c33a1b66ef46bc753eeab63aca12ec8edb79700b078f41ab57bb4c67c34391",
+        "afterok": [
+          1354834
+        ],
+        "key": "train",
+        "parent": "artifacts/audits/37.2.2-direct-v2/k17r",
+        "entropy_coefficient": 0.003,
+        "entropy_objective": "action",
+        "training_variant": "mix17",
+        "previous_train_sha256": "eb22e07ea5467b56e22efbf6a957bb1f2e35111be6e9a3c8695dfafe71d1bcbf",
+        "upgrade_marginal_kl": {
+          "coefficient": 0.18,
+          "tier": 4,
+          "turns": [
+            7,
+            10
+          ],
+          "reduction": "all_rows",
+          "direction": "parent_to_current"
+        },
+        "graph_sha256": "3977b3543e1b5c0571a4a8b06206d2b6ce8f43b6fe617daa829bb12bea6e2ccd",
+        "verified_smoke": "smokeK17b"
+      },
+      "deltaK17b": {
+        "job": 1354957,
+        "frozen_sha256": "0d34e0ca96752c14183f9fb8212d13eed0b7c7dc8a2c9cdeb242064dd28410e6",
+        "afterok": [
+          1354956
+        ],
+        "key": "eval",
+        "reference": "artifacts/audits/37.2.2-direct-v2/k17r",
+        "target": "artifacts/audits/37.2.2-direct-v2/k17b",
+        "seeds_sha256": "a6c131b7e9cf941516723466416afa9117d8541276f8b76895d6248a7273eeb0",
+        "bank_sha256": "47762f57eec1e7ed59276be3581ec08d2119fddda3e583204bf4e2336ca28620"
+      },
+      "deltaBaseK17b": {
+        "job": 1354958,
+        "frozen_sha256": "5d2536563b67da91f8cf2d8ff6020d8be6d19fbb95ddc99faf4499dfbe306e13",
+        "afterok": [
+          1354956
+        ],
+        "key": "eval",
+        "reference": "artifacts/audits/37.2.2-direct-v2/k17r",
+        "target": "artifacts/audits/37.2.2-direct-v2/k17b",
+        "seeds_sha256": "234bb179b5f31b9a730fedc0c4d171e38832bb1e7d655c3feb2d82de86f794d5",
+        "bank_sha256": "e918403fe843a31c9976347f999f8460cb7123469098ada25cbf853e10df0707"
+      },
+      "reviewK17b": {
+        "job": 1354959,
+        "frozen_sha256": "d22fe9f0a6ab68b1d5730e3abf4d669843709fde3f76ec6a296b50315cfd556f",
+        "afterok": [
+          1354957,
+          1354958
+        ],
+        "key": "review",
+        "requires": [
+          "deltaK17b",
+          "deltaBaseK17b"
+        ]
+      },
+      "incDeltaK17b": {
+        "job": 1354960,
+        "frozen_sha256": "cc230c25d88c9083f7c6946cb3d449a1ecd911ebc93a7fd999b50a1b1d7b56be",
+        "afterok": [
+          1354957
+        ],
+        "key": "eval",
+        "reference": "artifacts/audits/37.2.2-direct-v2/p16",
+        "target": "artifacts/audits/37.2.2-direct-v2/k17b",
+        "seeds_sha256": "a6c131b7e9cf941516723466416afa9117d8541276f8b76895d6248a7273eeb0",
+        "bank_sha256": "47762f57eec1e7ed59276be3581ec08d2119fddda3e583204bf4e2336ca28620",
+        "same_starts_as": "deltaK17b"
+      },
+      "incDeltaBaseK17b": {
+        "job": 1354961,
+        "frozen_sha256": "e7d1870c975741f081bfba15706e3f69ddf78ca07bf8266a33bf8da74bc9b0ac",
+        "afterok": [
+          1354958
+        ],
+        "key": "eval",
+        "reference": "artifacts/audits/37.2.2-direct-v2/p16",
+        "target": "artifacts/audits/37.2.2-direct-v2/k17b",
+        "seeds_sha256": "234bb179b5f31b9a730fedc0c4d171e38832bb1e7d655c3feb2d82de86f794d5",
+        "bank_sha256": "e918403fe843a31c9976347f999f8460cb7123469098ada25cbf853e10df0707",
+        "same_starts_as": "deltaBaseK17b"
+      },
+      "incReviewK17b": {
+        "job": 1354962,
+        "frozen_sha256": "8aa26cf9a69ba604c1df02e6cb82ce477d483c08d8a91a08ffd6c0dcb34e7bfe",
+        "afterok": [
+          1354960,
+          1354961
+        ],
+        "key": "review",
+        "requires": [
+          "incDeltaK17b",
+          "incDeltaBaseK17b"
+        ]
       }
     },
     "preparation": {
@@ -4841,7 +4942,8 @@
           "frozen_sha256": "8f1c53f9f0e93a86eb9d0f0eefaacf110ffb117fc95253de1404f144bc5425ce",
           "study_sha256": "46d4df6726cbee88a4e7919ba6db9c66227f2f70c86c171692b4c3473b1a5913",
           "seeds_sha256": "76f7f80eea9aea919e2adfa9515ec41ba1e0dc20ce80ee16654b05277c4cce0f",
-          "purpose": "Confirm 53146 to 53964 handoff at T6 vs both single policies on fresh nonmech neutral starts. No deployment or promotion."
+          "purpose": "Confirm 53146 to 53964 handoff at T6 vs both single policies on fresh nonmech neutral starts. No deployment or promotion.",
+          "status": "Failed before rollouts. False overlap with a byte-identical training exclusion list."
         },
         "swapFit17": {
           "job": 1354839,
@@ -4856,7 +4958,50 @@
           "frozen_sha256": "4a0f8b0b5ef014af319fe8ed49a99b3fa80cbefede332977613b54812ee1e9af",
           "study_sha256": "ffc70ffb55f775e62bd364762e03a2c5a6cbd1410fe48b69fa18b00b472a4ecd",
           "seeds_sha256": "76f7f80eea9aea919e2adfa9515ec41ba1e0dc20ce80ee16654b05277c4cce0f",
-          "purpose": "Additional 54784 arm frozen before swapCheck17 begins. Primary nonmech comparison with 53146 using common matched starts after union of cutoffs. No model changes, no deployment."
+          "purpose": "Additional 54784 arm frozen before swapCheck17 begins. Primary nonmech comparison with 53146 using common matched starts after union of cutoffs. No model changes, no deployment.",
+          "status": "Failed before rollouts. False overlap with a byte-identical training exclusion list."
+        },
+        "swapCheck17r": {
+          "job": 1354973,
+          "afterok": [],
+          "policies": [
+            53146,
+            53964
+          ],
+          "planned": 6048,
+          "frozen_sha256": "1359ad63b3f5b60a7ecbae4bfe0fa6bcfd7c05c3949b99c3aedee9f6903ef101",
+          "study_sha256": "a19dcd5811d76b05a04ddf564a0a0ade771421dd26cb3b14cad00da2f5048cce",
+          "seeds_sha256": "76f7f80eea9aea919e2adfa9515ec41ba1e0dc20ce80ee16654b05277c4cce0f",
+          "purpose": "Confirm 53146 to 53964 handoff at T6 vs both single policies on fresh nonmech neutral starts. No deployment or promotion.",
+          "prerequisite_completed": 1352735,
+          "retry_of": 1354521
+        },
+        "swapFit17r": {
+          "job": 1354974,
+          "afterok": [],
+          "policies": [
+            54784
+          ],
+          "planned": 6048,
+          "same_starts_as": "swapCheck17r",
+          "frozen_sha256": "eb9529ee58ab237e25386a9c65df1d03cdf19154203ccd48f35a5a81ad8bd504",
+          "study_sha256": "2dab875e06afb199caedc6ba04fb6ee57416cebf2ed012af3c591d1570793bbe",
+          "seeds_sha256": "76f7f80eea9aea919e2adfa9515ec41ba1e0dc20ce80ee16654b05277c4cce0f",
+          "purpose": "Additional 54784 arm frozen before swapCheck17 begins. Primary nonmech comparison with 53146 using common matched starts after union of cutoffs. No model changes, no deployment.",
+          "prerequisite_completed": 1352735,
+          "retry_of": 1354839
+        },
+        "earlyK17b": {
+          "job": 1354975,
+          "afterok": [
+            1354956
+          ],
+          "target": "k17b",
+          "parent": "k17r",
+          "planned": 16128,
+          "frozen_sha256": "9818978efa3e2301e107f53808930cf7fc4a0abb826ae8863bcc69c98c2245c5",
+          "study_sha256": "7412fe952a895a92028a189d44c2cec49a1897cda5e2fee19feb54d424819fdf",
+          "purpose": "Identical early16 fixed and natural neutral openings. T3 Conjurer, T3-5 Apple, paid refresh and resource retention. Diagnostic only."
         }
       }
     },
@@ -5010,7 +5155,7 @@
     "K17r": {
       "parent": "m17",
       "report": "docs/reports/37.2.2-crossB17.md",
-      "status": "Both parent comparisons complete. Neutral mean rank gain +0.001 (+0.038 no mech, -0.035 mech), old Base +0.076. Keep 53146. Await remaining incumbent comparison.",
+      "status": "Reviewed against 53964 and 53146. Not promoted. Started K17b from 54784.",
       "upgrade_marginal_kl": {
         "coefficient": 0.18,
         "tier": 4,
@@ -5117,7 +5262,7 @@
     "K17b_setup": {
       "parent": "k17r",
       "iteration": 54784,
-      "status": "1354834 smoke submitted from 54784. No main successor submitted yet. Await smoke verification and remaining incumbent results.",
+      "status": "1354956 started at 18:33:14. Recipe unchanged, first rollout matches smoke 1354834. Two parent and two incumbent comparisons, two summaries and earlyK17b follow. No promotion.",
       "failed_preflight": {
         "job": 1354717,
         "frozen_sha256": "b51ce9e9d683c98b21521d8722cb34d8ddc75bd79e11ac4ef6e38c32edbf6092",
@@ -5132,12 +5277,56 @@
         "job": 1354737,
         "frozen_sha256": "28320e337bb1c0d7ca4ef28a71942852c12616222bd945e7765d4264a31c570d",
         "receipts_sha256": "9777262badf4d5b2a8343c026eec348a5e281e5d27ba18ab010b0d00b6cedf1c",
-        "plan_sha256": "4bbd4d270604b8c85c5292e5aff7e38a5f3d2904804f8a47fcda75ad8024e265"
+        "plan_sha256": "4bbd4d270604b8c85c5292e5aff7e38a5f3d2904804f8a47fcda75ad8024e265",
+        "jobs_sha256": "bc34d8ac2ac264b93596ea9a4f8790df1aca8c3a6eb1c363170be6999e2a1564"
       },
       "planIncK17b": {
         "job": 1354751,
         "frozen_sha256": "5d12430c01023d6852f9add64bfd7fddf29ca814c11fec2809591cfef233e70d",
-        "receipts_sha256": "33d79b892c05491750ba06673e72eeefc752f8b8caef5933b6839af589bbba44"
+        "receipts_sha256": "33d79b892c05491750ba06673e72eeefc752f8b8caef5933b6839af589bbba44",
+        "jobs_sha256": "92cdd9df23d01536d5df3dfb4dd929edfa1d6f000a436d1d0b26c16cf0f693d0",
+        "status": "Submitted after matching K17b candidate shards. Paired incumbent 53146 on the same starts, not an independent replication."
+      },
+      "smoke_verified_sha256": "35b826517be18fe508a4b1287ba9ecff1e59300b43cc2f2c4772c75512fce55d",
+      "smoke_first": {
+        "iteration": 54785,
+        "decisions": 67493,
+        "kl": 0.0014021334495987832,
+        "cutoff": 0,
+        "turn_limit": 0,
+        "upgrade_kl": 1.0682174870064005e-05,
+        "anchor_kl": 0.0009475210784496722,
+        "rollout": "2cf12e60b3af2014db1150038b87133c5e48f1036ec6225ec416b91448a1d6d3"
+      },
+      "first_iteration": {
+        "iteration": 54785,
+        "first_game_seed": 3722587467014024704,
+        "before_kl": 1.3980136492897088e-14,
+        "after_kl": 0.0014021334495987832,
+        "rollout_sha256": "2cf12e60b3af2014db1150038b87133c5e48f1036ec6225ec416b91448a1d6d3"
+      }
+    },
+    "K17r_review": {
+      "report": "docs/reports/37.2.2-K17r.md",
+      "promotion": false,
+      "previous": 53146,
+      "reference": "p16",
+      "parent": "m17",
+      "additional_reference": "m17",
+      "status": "Neutral and old Base rank gains vs 53146 -0.015 and +0.050. More early high tier wins but fewer late upgrades and weaker T10 median boards.",
+      "iteration": 54784,
+      "policy_sha256": "f73df952e0c947759198dc94dad08b96c4affa9b0026066672d10f9d8de8f592",
+      "checkpoint_sha256": "177da08a200e7d93a674d7ca0d69f71187c67cda01fb9c8a4327d8b68fd8c985",
+      "next_game_seed": "3722587467014024704",
+      "decisions": 55940272,
+      "verified_sha256": "7d090286989b0bd46e21dbe96218431efbceae6c8b3fd75a47c5df9c24da6765",
+      "receipts_sha256": {
+        "deltaK17r": "440c6a1993b7ffd7a5781424d048072fee50b2bb9dc741fa5434dcf702f6cc6f",
+        "deltaBaseK17r": "a4c04208f659d4e51caf0ba90f23e11c581fa8997a14cd218cf81c7e7b8e7461",
+        "reviewK17r": "59b490860af690cfa1e4a5ce5e769ef7f0f2ba539723db3ca1cfe25918cbcc72",
+        "incDeltaK17r": "934a96740cda1bc4428b075b830cd1a98708b9d6dfad7832341f747d1703fd31",
+        "incDeltaBaseK17r": "5a6c78a2b225e532dbb49bc7db871347c1c7e86bc73e238b01a2f483f11c7bc7",
+        "incReviewK17r": "bb6084742a0760fe0fb5b16305c53c6807f7ea553cd9b111f347c6d294374665"
       }
     }
   },
