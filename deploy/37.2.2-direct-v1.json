@@ -3029,7 +3029,8 @@
         "reference": "artifacts/audits/37.2.2-direct-v2/m17",
         "target": "artifacts/audits/37.2.2-direct-v2/k17r",
         "seeds_sha256": "eadf554c0d9632a6ca905d67e45a6370f38496b793effb2e971579f2ecab7d9e",
-        "bank_sha256": "47762f57eec1e7ed59276be3581ec08d2119fddda3e583204bf4e2336ca28620"
+        "bank_sha256": "47762f57eec1e7ed59276be3581ec08d2119fddda3e583204bf4e2336ca28620",
+        "evaluation_workers": 8
       },
       "deltaBaseK17r": {
         "job": 1352731,
@@ -3041,7 +3042,8 @@
         "reference": "artifacts/audits/37.2.2-direct-v2/m17",
         "target": "artifacts/audits/37.2.2-direct-v2/k17r",
         "seeds_sha256": "ae2cc98e326a8848d8f4b63dbcf51feced5f9582740aaf418a4ad54bd92b9a4a",
-        "bank_sha256": "e918403fe843a31c9976347f999f8460cb7123469098ada25cbf853e10df0707"
+        "bank_sha256": "e918403fe843a31c9976347f999f8460cb7123469098ada25cbf853e10df0707",
+        "evaluation_workers": 3
       },
       "reviewK17r": {
         "job": 1352732,
@@ -3067,7 +3069,8 @@
         "target": "artifacts/audits/37.2.2-direct-v2/k17r",
         "seeds_sha256": "eadf554c0d9632a6ca905d67e45a6370f38496b793effb2e971579f2ecab7d9e",
         "bank_sha256": "47762f57eec1e7ed59276be3581ec08d2119fddda3e583204bf4e2336ca28620",
-        "same_starts_as": "deltaK17r"
+        "same_starts_as": "deltaK17r",
+        "evaluation_workers": 3
       },
       "incDeltaBaseK17r": {
         "job": 1352734,
@@ -3080,7 +3083,8 @@
         "target": "artifacts/audits/37.2.2-direct-v2/k17r",
         "seeds_sha256": "ae2cc98e326a8848d8f4b63dbcf51feced5f9582740aaf418a4ad54bd92b9a4a",
         "bank_sha256": "e918403fe843a31c9976347f999f8460cb7123469098ada25cbf853e10df0707",
-        "same_starts_as": "deltaBaseK17r"
+        "same_starts_as": "deltaBaseK17r",
+        "evaluation_workers": 3
       },
       "incReviewK17r": {
         "job": 1352735,
@@ -5026,6 +5030,19 @@
         "continuation_sha256": "d66f330e7ca83c9866dadfa78d5a2aadf94fa58634efd19b19b23336c00dd3e4",
         "verified_sha256": "7d090286989b0bd46e21dbe96218431efbceae6c8b3fd75a47c5df9c24da6765",
         "start_sha256": "bc0fa90656c1141551fb0eec37017e55f1bc5969201c91c478f711307e9b5eaf"
+      },
+      "resource_check": {
+        "probe": 1354696,
+        "frozen_sha256": "7851056f3f5ff7780591b1fdf2f27a96ed4fd48c31f306e3a346d095c9ffaf30",
+        "receipts_sha256": "9b8342d2dad981f8b41ca2b44ac6e6533fb2defbf4a77bf71825e5317af24401",
+        "adjustment_sha256": "fb9c8a1f9e1662249b9036861279b4151aaedc8a52aea72af863adba6beefadc",
+        "changed_before_start": [
+          1352731,
+          1352733,
+          1352734
+        ],
+        "threads_per_worker": 8,
+        "shards": 60
       }
     },
     "M17c_review": {
@@ -5049,6 +5066,32 @@
         "incDeltaM17c": "63006b35810f1035616ae14602425c26e1e6715c56b7494e2e484479c9ba4579",
         "incDeltaBaseM17c": "3c3f4c8e2870c2f497015d87ccbcd679afac00e896c2a34a85691f1ec03c0dce",
         "incReviewM17c": "509585d3ce1d109da6a1a71d2f2455a3ccf072f7a93edd63ed29c3b5b44c2ac5"
+      }
+    },
+    "K17b_setup": {
+      "parent": "k17r",
+      "iteration": 54784,
+      "status": "Conditional preparation only. No GPU job submitted. Await paired results on 54784.",
+      "failed_preflight": {
+        "job": 1354717,
+        "frozen_sha256": "b51ce9e9d683c98b21521d8722cb34d8ddc75bd79e11ac4ef6e38c32edbf6092",
+        "reason": "Synthetic iteration mismatched synthetic parent. Failed before training."
+      },
+      "prepK17b2": {
+        "job": 1354728,
+        "frozen_sha256": "2ec6d11c03dce5c9e5c66caf393203c71702f0414d76b5bdc9bfd173aae1ad36",
+        "receipts_sha256": "fb9f9888e6fe5e1889c6a7b8c45b93ea19116f16c273f16d3ebb950854cece33"
+      },
+      "planK17b": {
+        "job": 1354737,
+        "frozen_sha256": "28320e337bb1c0d7ca4ef28a71942852c12616222bd945e7765d4264a31c570d",
+        "receipts_sha256": "9777262badf4d5b2a8343c026eec348a5e281e5d27ba18ab010b0d00b6cedf1c",
+        "plan_sha256": "4bbd4d270604b8c85c5292e5aff7e38a5f3d2904804f8a47fcda75ad8024e265"
+      },
+      "planIncK17b": {
+        "job": 1354751,
+        "frozen_sha256": "5d12430c01023d6852f9add64bfd7fddf29ca814c11fec2809591cfef233e70d",
+        "receipts_sha256": "33d79b892c05491750ba06673e72eeefc752f8b8caef5933b6839af589bbba44"
       }
     }
   },
