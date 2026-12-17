@@ -7639,7 +7639,28 @@
           "plan_sha256": "df909ee7ab534c9e1412c1a5c40e5b87e3d29d7ea18b6caa25e2eb1f9bd26a1f",
           "seeds_sha256": "6dc50d397b6dcb164d3bb028d03d1eee650beaa78fdf40363e65cf30c263a091",
           "source_starts": 602,
-          "purpose": "Training split T3-5, visible offers. Natural 55740 versus first buy versus conditional plan (spell discount, steal, buy 2+3, sell for token, fill). Six matched futures to T7. Check exact actions and opportunity costs. No automatic labels or promotion."
+          "purpose": "Training split T3-5, visible offers. Natural 55740 versus first buy versus conditional plan (spell discount, steal, buy 2+3, sell for token, fill). Six matched futures to T7. Check exact actions and opportunity costs. No automatic labels or promotion.",
+          "status": "verified_diagnostic",
+          "receipts_sha256": "6a3a8b0934576c2613c3ca05709fe25ffc0b6ec9e0831df5ba5cc7dde92e8797",
+          "complete_sources": 602,
+          "cut_sources": 0,
+          "effects_sha256": "e07ddd3957940edfcd1a2318a38e37c5e69fe51a250ab9a599691cd9bf4357cf",
+          "screen_sha256": "076820458beb3f67e75bd372ac0bdd7a9637f74ebe6533ca9b80ce70ec1ebac9",
+          "summary_sha256": "75ce6718a7f6ed5e6b5a2e10a8f2e3593915eac2d9560bb4feefc29dee25c9eb"
+        },
+        "econEnd18": {
+          "job": 1358976,
+          "key": "eval",
+          "afterok": [],
+          "verified_source": "econPath18",
+          "parent": "learnHigh17",
+          "iteration": 55740,
+          "frozen_sha256": "6d8951aa497822774c8b1c98206ca76eefc9d151a11243c398d4edac90976388",
+          "study_sha256": "bbd9ff9cd8f90d3560e253b4f328dab96c4fb2abce450f3529a7f249eca0a593",
+          "plan_sha256": "51c6397ef37446ce25e9357c8c2e65ed865c87e4f2d6c939ebfd9e8281ec30b0",
+          "seeds_sha256": "6dc50d397b6dcb164d3bb028d03d1eee650beaa78fdf40363e65cf30c263a091",
+          "source_starts": 301,
+          "purpose": "Training-side conditional lines versus native 55740 through placement on four fresh paired futures. All T3 Enchanter, full-board patron and rebate offers plus both directions of screened cases. Match discounted spell by visible identity and updated price after slot shift. No automatic teacher or promotion."
         }
       }
     },
