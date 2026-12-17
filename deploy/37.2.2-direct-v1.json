@@ -3384,7 +3384,29 @@
         "frozen_sha256": "a3782b4a764ec1dbc0c4b7eafed50e3f39e221caa8bacaad4ead7fdbffdc1de9",
         "target": "m17",
         "planned": 64512,
-        "purpose": "Training-only opening Apple deferral, two visible roll predictions before each skip. No forced purchases. Compare whole games and verify every projection by replay."
+        "purpose": "Training-only opening Apple deferral, two visible roll predictions before each skip. No forced purchases. Compare whole games and verify every projection by replay.",
+        "receipts_sha256": "ce1f059c4d65e35e7740f28686c3e911a4cf1719502d85a1b187d5bb51ba25f3",
+        "report": "docs/reports/37.2.2-apple17.md",
+        "status": "Not accepted. 100 pairs, 117 verified skips, 100 to 1 immediate cast-roll, +2.94 turn power, -2.57 T6 power, -0.19 rank gain, 2 to 5 bottom two."
+      },
+      "future17": {
+        "job": 1350571,
+        "frozen_sha256": "9efcdbd9fa9004614bd7de6972f0315dd73b81b81af889244d0d701f7076d212",
+        "purpose": "Isolated Direct V2 continuation diagnostic only. Reapply archived prefix replay instrument. Never use as the training or promotion engine.",
+        "receipts_sha256": "40e3e4f8ba4aeea1e1e80f4d3426b0665d484ebf4296dd410781dbac1e3e86aa",
+        "engine": "18454da662cb1d08",
+        "patch_sha256": "92ca4cbf6a564786f975000221d9304aa1d36e23d9ae2ce679871de782c9efe2",
+        "status": "Private build verified, 1107 tests passed and 1 ignored. Rules, cards, layout and legal probes matched the frozen baseline."
+      },
+      "futureApple17": {
+        "job": 1350581,
+        "afterok": [
+          1350571
+        ],
+        "frozen_sha256": "6e124caca94e39e8fb4edee9d771ea648434447e8a28f6b69da5e240e39ee9b5",
+        "target": "m17",
+        "source": "guardApple17",
+        "purpose": "Check 100 fixed training prefixes at zero salt, then 32 paired continuations per prefix. Estimate conditional effect and uncertainty, no selection or promotion."
       }
     },
     "T16b_review": {
