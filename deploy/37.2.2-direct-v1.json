@@ -8453,7 +8453,8 @@
               "cuts": 0
             }
           },
-          "mechanism_sha256": "388f823a2fac61b273b323c402aa99d50bef255356afcaf4b5c82ce4a1a4a155"
+          "mechanism_sha256": "388f823a2fac61b273b323c402aa99d50bef255356afcaf4b5c82ce4a1a4a155",
+          "support_sha256": "a0f0906c6c994c1e85206a6f04c9839e151dff4d06b1b210a386fb9b78c7fb53"
         },
         "learnBoard18": {
           "job": 1359470,
@@ -8569,7 +8570,31 @@
           "plan_sha256": "305c861e05484ed98de5c817f81a7542881e47b756716d59c89ee1ba27af90c3",
           "seeds_sha256": "54783bf00cceb23b8f4727f0339826d2f57f939a108c2654cb2b97110fec14d1",
           "max_source_starts": 679,
-          "purpose": "Six T9 end-of-turn or combat pairs, train only. Compare 55740 against not selling either initial component until first combat, then unassisted. Two paired continuations, inspect next-turn survival and rank. No training labels."
+          "purpose": "Six T9 end-of-turn or combat pairs, train only. Compare 55740 against not selling either initial component until first combat, then unassisted. Two paired continuations, inspect next-turn survival and rank. No training labels.",
+          "status": "verified_diagnostic",
+          "receipts_sha256": "74cfc3f600dc2af4e0545f16696cd39329d0bba93b476b2c7a8188616ee2f6fc",
+          "summary_sha256": "6c0c58886333bf87dcee29504dbd2c59912883f3e5f64853809b9153becb879a",
+          "paired_starts": 679,
+          "panel_size": 679,
+          "exclusions": {
+            "skips": 0,
+            "cuts": 0
+          },
+          "support_sha256": "a5f9af9d98062ac82b8c4c6a35da0a45f4aa3cba98be929d7d7a4f9907d221bf"
+        },
+        "fitTeam18": {
+          "job": 1359549,
+          "key": "eval",
+          "afterok": [],
+          "verified_source": "boardCheck18r",
+          "parent": "learnHigh17",
+          "iteration": 55740,
+          "frozen_sha256": "c481bc6c56e06a031efc6ded0ad854c5090ec40144110e989c8b38d134644304",
+          "study_sha256": "4504c58650cbb89145f0d25673a9d4c4876968a08305f561bd7fdd9a567b1a78",
+          "plan_sha256": "62ec621b6341bf9ed7998603f0003a0cb829797e9e24fdefd583f5ec3f2883ee",
+          "seeds_sha256": "54783bf00cceb23b8f4727f0339826d2f57f939a108c2654cb2b97110fec14d1",
+          "max_source_starts": 551,
+          "purpose": "Aligned T9 first combat on training-only existing prefixes. Two or more compatible non-gift allies left in play. Observe holding two components until combat vs free use with two paired futures, no winner selection or labels."
         }
       }
     },
