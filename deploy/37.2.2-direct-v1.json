@@ -6197,13 +6197,22 @@
           "verified_smoke": "smokeClass17b",
           "mode": "first",
           "key": "train",
-          "status": "running_verified_start",
+          "status": "verified",
           "slurm_window_seconds": 5400,
           "frozen_sha256": "c6cf0cd26f367077620e2499288122c74d279aafb3a1ba78cde2d60f82b6faf3",
           "start_sha256": "180f5e0c08569ca78b322865d9c70cdf24dd7b1a674e22ffb5cda2298ab3b4e8",
           "first_rollout": "19762de283f03f1104b6e6f0952f02e2b58b232ded854e47004e60212b1257aa",
           "first_kl_before": 1.4526574387829783e-14,
-          "first_kl_after": 0.0013281517869915289
+          "first_kl_after": 0.0013281517869915289,
+          "verified_sha256": "0f27baac1ea867ee908ff922f08095baf47e302cf08a491d7516b967907b6892",
+          "end_iteration": 55266,
+          "end_checkpoint_sha256": "190c2bc3fd298466c102787d32308aa16726598983869c0e832b6b3b0282759d",
+          "end_next_game_seed": 3722587467014148096,
+          "policy_sha256": "7969a252f2879760258b0b8aca05d9bd1b3ec0d657e4600c4f8a06cbe46a815f",
+          "updates": 482,
+          "decisions": 26509223,
+          "max_kl": 0.0021041675847074093,
+          "cutoffs": 0
         },
         "classEval17": {
           "job": 1356822,
@@ -6558,7 +6567,12 @@
           "plan_sha256": "2de751e306c1ff7fc9b8e1d9e6e372944a6768c4058ac1fa75744b4ff070161e",
           "seeds_sha256": "029ce916b58943836065e28abfea4aad7938346060c978160e26958974a9b8a8",
           "source_starts": 2016,
-          "purpose": "Paired development on fresh holdout openings. 11 = 54784; 21 = native turn student through T5 then 54784; 22 = native student throughout. Estimate T3-5 economy, power at T6, HP at T7 and delayed cost. No promotion from this diagnostic."
+          "purpose": "Paired development on fresh holdout openings. 11 = 54784; 21 = native turn student through T5 then 54784; 22 = native student throughout. Estimate T3-5 economy, power at T6, HP at T7 and delayed cost. No promotion from this diagnostic.",
+          "status": "verified_diagnostic",
+          "receipts_sha256": "077478658dd99a4b73239887c62d7e69298c78c3e87c4925f9cfc33412435cf5",
+          "cutoffs": 0,
+          "paired_starts": 2016,
+          "arms": 3
         },
         "turnFork18": {
           "job": 1357433,
@@ -6570,7 +6584,25 @@
           "study_sha256": "c4cd5a7fb92f261cd623c293cfb96d58157bf5b31f021d8384176102ee321364",
           "plan_sha256": "b1679bbaf9f843d330f69b372dbac30e9408376750a2b9f16fd89d83eae9134e",
           "dev_cases": 3021,
-          "purpose": "Revisit all 3021 dev disagreements. Compare 54784 and native 240-step student without forcing any action from the divergence. Both switch to 54784 next turn. Four fresh future seeds. Separate 219 target and 2802 other dev sources. Measure first choice, exact path, actual board outcomes and T6 hp and tier by clustered paired source. No promotion from these diagnostics."
+          "purpose": "Revisit all 3021 dev disagreements. Compare 54784 and native 240-step student without forcing any action from the divergence. Both switch to 54784 next turn. Four fresh future seeds. Separate 219 target and 2802 other dev sources. Measure first choice, exact path, actual board outcomes and T6 hp and tier by clustered paired source. No promotion from these diagnostics.",
+          "status": "verified_diagnostic",
+          "receipts_sha256": "5f70de5f0af05881db41aa41949fce84ce2a24d03e19478d1603d72a4f57e7bd",
+          "cutoffs": 0,
+          "paired_starts": 3021,
+          "lesson_starts": 219,
+          "futures_per_start": 4
+        },
+        "buyExtract18": {
+          "job": 1357542,
+          "key": "study",
+          "afterok": [],
+          "verified_source": "turnFit17b",
+          "parent": "k17r",
+          "iteration": 54784,
+          "frozen_sha256": "f424dd650d1de8c67a87dfd8acf95f3f833702f6e342b75210ea8970411e09af",
+          "study_sha256": "c079460a931ae2a6a449f6f2dbf57b38c22abe006f305ad32ff8e7834e203701",
+          "plan_sha256": "2c461a8ea09319ab87a893acc6a385a8faddc7c2c614c7a9f123739d901bcc20",
+          "purpose": "Development attribution only. Recover just the native buy weights from the verified 240-step student, all other tensors from 54784. Verify equivalence to replacing only buy scores, check original and changed complete paths. No training, no promotion."
         }
       }
     },
