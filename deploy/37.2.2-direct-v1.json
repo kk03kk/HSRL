@@ -3568,7 +3568,10 @@
         "target": "m17",
         "frozen_sha256": "cd23b1d35c55a6eb525eda76ad09a6dc2e6c2a6482c8f313c5cfd6585f35cc9c",
         "planned": 16128,
-        "purpose": "Fresh training-only openings, T3-7 Shoalfin Mystic sale versus targeted tavern spell order. Audit exact visible postconditions, target identity and unforced follow-up. No policy changes."
+        "purpose": "Fresh training-only openings, T3-7 Shoalfin Mystic sale versus targeted tavern spell order. Audit exact visible postconditions, target identity and unforced follow-up. No policy changes.",
+        "receipts_sha256": "d56ff1a9601f0ee19417bb1a71eb967e51f8e9b7348a59b0adbae8272fddbda1",
+        "report": "docs/reports/37.2.2-carry17.md",
+        "status": "T3-7 confirmed 68/16128 distinct openings with a strictly better visible same-target result when selling before buffing. Native policy kept both the cast and target after sale in 61. Sale logit gap <=4 flags 54 casts but only 14 confirmed adjacent improvements. No policy change."
       }
     },
     "T16b_review": {
