@@ -7728,7 +7728,14 @@
           "plan_sha256": "949ecacac098ea666243338c66507a4201fbe954d362bce650c8e6dae8add483",
           "seeds_sha256": "54783bf00cceb23b8f4727f0339826d2f57f939a108c2654cb2b97110fec14d1",
           "source_starts": 1152,
-          "purpose": "Training trajectories only, one visible decision per source. 56208 greedy vs 54784 vs 53146 vs temperature-3 56208 during current and following recruit, all return to 56208. Preserve exact legal paths and matched counterexamples. Search only, not labels or promotion."
+          "purpose": "Training trajectories only, one visible decision per source. 56208 greedy vs 54784 vs 53146 vs temperature-3 56208 during current and following recruit, all return to 56208. Preserve exact legal paths and matched counterexamples. Search only, not labels or promotion.",
+          "status": "verified_diagnostic",
+          "receipts_sha256": "ac862edcbb3c8a0db7258295477e40f3d128bfff0b9fdbd099cf55fc2c4b4e8c",
+          "complete_sources": 1152,
+          "cut_sources": 0,
+          "effects_sha256": "0e89d1247bd8937aa1813a5854f5255f414bb535ba511eaa1ad90b5c6f46a3cd",
+          "screen_sha256": "9747908434cade4107b46178b79cf615dfbf75ed63970d615974b04d08c744b6",
+          "summary_sha256": "edc494a56c21451ae66fd618c58b1b43c87a16f00106f5b9ce36e547e00d46cf"
         },
         "rollMine18": {
           "job": 1359088,
@@ -7742,7 +7749,43 @@
           "plan_sha256": "9dc9a7b2e24a84f8ab45a83494a8793c2f30dbba82dae474d2a0d0cd1d2a31db",
           "seeds_sha256": "1bd5bd158fe9b908ea9ea5593c7409e1d3655769c2c298f5ee0745d18051141e",
           "source_starts": 48384,
-          "purpose": "56208 natural T3 first free decision census, prespecified paid roll at five gold with legal three-cost BG36_354 and no two-cost tavern spell; no disagreement filter; retain other choices as controls; no training or terminal inference"
+          "purpose": "56208 natural T3 first free decision census, prespecified paid roll at five gold with legal three-cost BG36_354 and no two-cost tavern spell; no disagreement filter; retain other choices as controls; no training or terminal inference",
+          "status": "verified_diagnostic",
+          "receipts_sha256": "cc429bb24ef407edf81439accb4852f6b43f6980c1c04ebcfbef19c1e294cd9b",
+          "complete_sources": 48384,
+          "effects_sha256": "5613b70e5f727d0bab8bad49ecf8d0800404c2cfed11800b0e644003f243c818",
+          "focus_sha256": "d2a26c6c5efd27f23ffe850a3e4b6ac66160aabf31fa24a96413a60715aa4581",
+          "focus_count": 410
+        },
+        "rollProof18": {
+          "job": 1359138,
+          "key": "eval",
+          "afterok": [],
+          "verified_source": "rollMine18",
+          "parent": "learnHigh17",
+          "iteration": 55740,
+          "source_iteration": 56208,
+          "frozen_sha256": "052d93d9e45693421f2616b69e74354195ac305ea9f73c82439a61c63490e0ca",
+          "study_sha256": "9e1c49937909767d055a087bfa615a696db55d4ac7b45077567885788edc4948",
+          "plan_sha256": "c696f813d39097a4300ebb291e1fc72fd2e3387da0904187378bf4c95f971577",
+          "seeds_sha256": "1bd5bd158fe9b908ea9ea5593c7409e1d3655769c2c298f5ee0745d18051141e",
+          "source_starts": 2399,
+          "purpose": "Recheck 55740 on train-only T3 first free action states from 56208 with a legal mage, five gold, refresh price one and no two-cost tavern spell. Up to 44 parent rolls and 16 nonroll controls per lane, hash sample. Compare a legal buy-play-activate plan to free play over four matched futures. No automatic labels or promotion."
+        },
+        "lineProof18": {
+          "job": 1359142,
+          "key": "eval",
+          "afterok": [],
+          "verified_source": "lineMine18",
+          "parent": "learnHigh17",
+          "iteration": 55740,
+          "source_iteration": 56208,
+          "frozen_sha256": "06a24d377e8c2092467a8ca3c31450c7ca8ecc51a6d0f3c17ef5f226fdb96cf2",
+          "study_sha256": "99086a9d12f2b7d5d33dcaa91998498c17817d8c0c0041771e60082a64597215",
+          "plan_sha256": "9bcc005574518856a37c164851a4f0bdb5efa338c73cd70e288fd187185704b3",
+          "seeds_sha256": "54783bf00cceb23b8f4727f0339826d2f57f939a108c2654cb2b97110fec14d1",
+          "source_starts": 235,
+          "purpose": "Screened training cases only. Compare 55740 to winning two-recruit policy with original fixed sampling stream over six new game continuations, return both to 55740. Verify repeated matched visible decision forks, use and retention, ranking, wins and risks. No promotion."
         }
       }
     },
