@@ -4408,7 +4408,299 @@
           ],
           "frozen_sha256": "7d8e1010049d10db3ed5939f5131afd3a6297c27d7d23b0a75785461cc40e586",
           "study_sha256": "f861e6702d6207cea6256d43d80f4c52d279d0bf43f9096ced77cf875d0ced35",
-          "purpose": "Bank-only diagnostic using training-side resource embedding rows and protected plays. Roll back a dry-run step then fit 96 steps. Existing joint screen remains failed. No promotion."
+          "purpose": "Bank-only diagnostic using training-side resource embedding rows and protected plays. Roll back a dry-run step then fit 96 steps. Existing joint screen remains failed. No promotion.",
+          "bank_only": false,
+          "card_rows": [
+            867,
+            916,
+            1938
+          ],
+          "changed": [
+            "card_id.weight"
+          ],
+          "dev": {
+            "all": 17664,
+            "bank": 18,
+            "bank_first": 1,
+            "bank_ok": 1,
+            "drift": 40,
+            "order": 60,
+            "played": 313,
+            "played_drift": 10,
+            "protect": 616,
+            "protect_first": 616,
+            "protect_ok": 616,
+            "source_controls": 2015
+          },
+          "screen": false,
+          "steps": 96,
+          "train": {
+            "all": 46848,
+            "bank": 40,
+            "bank_first": 1,
+            "drift": 128,
+            "order": 173,
+            "played": 827,
+            "played_drift": 14,
+            "protect": 1745,
+            "protect_first": 1745,
+            "protect_ok": 1741,
+            "source_controls": 5578
+          },
+          "receipts_sha256": "22692f117bd223e40b40cc788c1f3961e0d3f333eea54092674f6864d1a8c0bf",
+          "candidate_sha256": "f1e19dc5b35232f8c35d2433c8e15427375e8b0b24e6332304a072c97a825d37"
+        },
+        "spendTrace17": {
+          "job": 1353831,
+          "sources": [
+            "spendPair17"
+          ],
+          "policies": [
+            53146,
+            53964
+          ],
+          "frozen_sha256": "b9cfb8c32568a504fdc202fc8fc8d25592990a7d0dcfa078bc9cd0c464c50b22",
+          "study_sha256": "6bfd58552ec6d1f7ba1186a44961ee7021740cfde92846dc50462f6c1b65e152",
+          "purpose": "Replay selected training starts with one or two leftover gold on T3-5 through next turn. Check paid refresh, buy options and matching locked card IDs. No counterfactual or teaching labels.",
+          "receipts_sha256": "ef80e7919d47114b5af5fb7d08ffb6658df7514188de2fc43963f6e1d83b8ab7",
+          "summary": [
+            {
+              "policy": 53146,
+              "gold": 1,
+              "all": 2686,
+              "ok": 2686,
+              "complete": 2686,
+              "rolled": 1942,
+              "paid_net": 1284,
+              "locked": 2657,
+              "same_ids": 2637,
+              "buy_before_roll": 2565,
+              "surplus_cash": 270,
+              "three_two": 97,
+              "three_two_minion": 96,
+              "quiet_cash": 44,
+              "first_upgrade": 7,
+              "first_roll": 1
+            },
+            {
+              "policy": 53146,
+              "gold": 2,
+              "all": 177,
+              "ok": 177,
+              "complete": 177,
+              "rolled": 133,
+              "locked": 177,
+              "same_ids": 174,
+              "buy_before_roll": 169,
+              "surplus_cash": 53,
+              "quiet_cash": 41,
+              "paid_net": 47,
+              "three_two": 11,
+              "three_two_minion": 11,
+              "three_two_quiet": 4
+            },
+            {
+              "policy": 53964,
+              "gold": 1,
+              "all": 2804,
+              "ok": 2804,
+              "complete": 2804,
+              "rolled": 1986,
+              "paid_net": 1321,
+              "locked": 2775,
+              "same_ids": 2752,
+              "buy_before_roll": 2704,
+              "surplus_cash": 309,
+              "three_two": 115,
+              "three_two_minion": 115,
+              "quiet_cash": 53,
+              "first_upgrade": 8
+            },
+            {
+              "policy": 53964,
+              "gold": 2,
+              "all": 155,
+              "ok": 155,
+              "complete": 155,
+              "rolled": 116,
+              "locked": 155,
+              "same_ids": 152,
+              "buy_before_roll": 145,
+              "paid_net": 44,
+              "three_two": 11,
+              "three_two_minion": 11,
+              "surplus_cash": 48,
+              "quiet_cash": 36,
+              "three_two_quiet": 5
+            }
+          ]
+        },
+        "recover17": {
+          "job": 1353895,
+          "frozen_sha256": "a47aa0bfc29890b13b2aa2fb0f9b048be2d45062909807114963fcfafae3cc94",
+          "status": "failed",
+          "reason": "Multiple resource events in one game need separate replay batches. Duplicate seed rejected at arena construction."
+        },
+        "recover17r": {
+          "job": 1353899,
+          "frozen_sha256": "d1497a2de82640f7a319c792fc0f7132ad9cee4dc54a71c8dec5effdbaf549d9",
+          "study_sha256": "2e90ed92ddeb06562f577889dd8a6333d7be7cefc9875b4fc9fd588caf8bb514",
+          "sources": [
+            "spendPair17",
+            "spendTrace17"
+          ],
+          "purpose": "One resource omitted per trace. Respect hand identity, legal suffix, original end observation and stepwise visible equality. Retrospective only, same game events separated across batches.",
+          "receipts_sha256": "4cf2b206873263b8eaee20ea72c79a0bd6557c204a1c0f5fee553df091001a68",
+          "summary": [
+            {
+              "total": {
+                "n": 323,
+                "games": 311,
+                "strict": 127,
+                "strict_games": 125,
+                "after_first": 26,
+                "masked": 100,
+                "failures": {
+                  "state": 185,
+                  "hand": 11
+                }
+              },
+              "quiet": {
+                "n": 85,
+                "games": 85,
+                "strict": 82,
+                "strict_games": 82,
+                "after_first": 17,
+                "masked": 81,
+                "failures": {
+                  "state": 3
+                }
+              },
+              "roll": {
+                "n": 197,
+                "games": 188,
+                "strict": 7,
+                "strict_games": 7,
+                "after_first": 1,
+                "masked": 6,
+                "failures": {
+                  "state": 182,
+                  "hand": 8
+                }
+              },
+              "without_roll": {
+                "n": 126,
+                "games": 125,
+                "strict": 120,
+                "strict_games": 119,
+                "after_first": 25,
+                "masked": 94,
+                "failures": {
+                  "state": 3,
+                  "hand": 3
+                }
+              }
+            },
+            {
+              "total": {
+                "n": 357,
+                "games": 334,
+                "strict": 139,
+                "strict_games": 137,
+                "after_first": 33,
+                "masked": 111,
+                "failures": {
+                  "state": 194,
+                  "hand": 20,
+                  "ambiguous": 4
+                }
+              },
+              "quiet": {
+                "n": 89,
+                "games": 89,
+                "strict": 84,
+                "strict_games": 84,
+                "after_first": 19,
+                "masked": 82,
+                "failures": {
+                  "state": 4,
+                  "hand": 1
+                }
+              },
+              "roll": {
+                "n": 219,
+                "games": 204,
+                "strict": 12,
+                "strict_games": 12,
+                "after_first": 1,
+                "masked": 9,
+                "failures": {
+                  "state": 190,
+                  "hand": 14,
+                  "ambiguous": 3
+                }
+              },
+              "without_roll": {
+                "n": 138,
+                "games": 136,
+                "strict": 127,
+                "strict_games": 126,
+                "after_first": 32,
+                "masked": 102,
+                "failures": {
+                  "hand": 6,
+                  "state": 4,
+                  "ambiguous": 1
+                }
+              }
+            }
+          ]
+        },
+        "nativeContext17": {
+          "job": 1353937,
+          "parent": "p16",
+          "sources": [
+            "orderSet17",
+            "bank17"
+          ],
+          "frozen_sha256": "4045d1c8c157eb5d09a83493da7001074613a8fd100bd25f94687d5ee4b3abdd",
+          "study_sha256": "8f9c3ff459a298adac8f3e173e82c0a958bde1fa84013b13ca2dd6f5287d18df",
+          "purpose": "One direction fitted on training contextual token activations. Modify only the last existing encoder linear2 weight. Same separate bank gate as nativeBank17. Not eligible for deployment.",
+          "status": "failed",
+          "reason": "Encoder pre-hook pass failed the original activation audit before fitting."
+        },
+        "nativeContext17r": {
+          "job": 1353958,
+          "parent": "p16",
+          "status": "failed",
+          "frozen_sha256": "44f76a4ec02d85cdd052ab89c7c64eff7d3b282982e0e474e90bceb3b9b19262",
+          "study_sha256": "890e24e7550d5cfd218ac11185d6c63d08f5cdeaea94503b0c37f76e4e281d6f",
+          "reason": "Instrumented encoder did not reproduce 47 vs 48 position tie at width 256. Stopped before fitting."
+        },
+        "nativeHand17": {
+          "job": 1353966,
+          "parent": "p16",
+          "sources": [
+            "orderSet17",
+            "bank17"
+          ],
+          "frozen_sha256": "abd66aaa437733200841c7b525191ca8991d0a95d7f710499924d68e4f04f042",
+          "study_sha256": "ec20a93dd13fa8d8c99ac2e49abf3b4dfacc79b02b617a7a5cab38e552a19293",
+          "purpose": "No hooks. Use original contextual hand outputs and constrain existing play pointer update to one fitted direction. Apply the same bank-only gate including ordinary resource plays. No deployment.",
+          "status": "failed",
+          "reason": "Norm limit assertion caught a missing pair of parentheses before saving any model."
+        },
+        "nativeHand17r": {
+          "job": 1353974,
+          "parent": "p16",
+          "sources": [
+            "orderSet17",
+            "bank17"
+          ],
+          "frozen_sha256": "dab7121c2374bffee6b289e8b69a0931651a49495e4d142eb77e0b693c13de08",
+          "study_sha256": "e90ed5a545a5fbc2d157236ef0735f0c078794dfbda8fddd2b093b862145fafb",
+          "purpose": "No hooks. Use original contextual hand outputs and constrain existing play pointer update to one fitted direction. Apply the same bank-only gate including ordinary resource plays. No deployment.",
+          "correction": "Divide by product of vector norms. Check matrix bound after each update."
         }
       }
     },
