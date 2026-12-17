@@ -4781,6 +4781,21 @@
           "frozen_sha256": "1c517dcb85c03dffe1836127c29a31c3ae61b4b0a484489b2316e104ba592024",
           "study_sha256": "7012580901958e7fd376a08bdd727f700088b35f7415673bdc89260405f27fa9",
           "purpose": "Compare greedy upgrade choice and temperature-3 probability on identical prior training-side disagreements. Not an independent end-to-end evaluation."
+        },
+        "pathK17": {
+          "job": 1354329,
+          "sources": [
+            "crossBR17",
+            "bank17",
+            "m17b",
+            "k17r"
+          ],
+          "frozen_sha256": "b18c0e59a0c5f1a771e6f68d21a6873780a8497976a002a90337e782489a827e",
+          "study_sha256": "ffdd6f49abec005e9cce8dd66a2d92f0fc4f2ea1e51240bc4cc4ef48441d8375",
+          "receipts_sha256": "44a7151b19b1cd0a410b9424c12c442e515bc5f35dbc890e85d973d8d837fe8d",
+          "snapshots_sha256": "c5f1db85df897764c9e54c25c570e1625d51115e56e36ba45b08d6af2be79353",
+          "result_sha256": "5f6b1240fd88081ec97e7265879973ab0226783e66aaed64594564397f820942",
+          "purpose": "Seven matched pairs of intermediate checkpoints on historical training-side upgrade disagreements and 40 resource paths. No checkpoint selection or promotion."
         }
       }
     },
