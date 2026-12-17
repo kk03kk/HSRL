@@ -67,8 +67,21 @@ def recipe_fields(recipe, release, job):
         fields[key] = training[key]
     fields["kl_anchor"] = {k: v for k, v in training["kl_anchor"].items()
                            if k not in ("policy", "policy_sha256")}
-    fields["entropy_objective"] = job.get("entropy_objective", "action")
+    fields["entropy_objective"] = recipe.get("entropy_objective", job.get("entropy_objective", "action"))
+    fields["curriculum"] = training.get("curriculum")
     return fields
+
+
+def scheduled_jobs(cfg):
+    """Include independent learning runs without treating CPU diagnostics as training."""
+    jobs = dict(cfg["jobs"])
+    for name, row in cfg.get("school17", {}).get("jobs", {}).items():
+        if row.get("key") not in ("train", "smoke"):
+            continue
+        if name in jobs or any(str(x["job"]) == str(row["job"]) for x in jobs.values()):
+            raise ValueError(f"Duplicate scheduled job {name}")
+        jobs[name] = row
+    return jobs
 
 
 def query(cmd, binary=False):
@@ -77,8 +90,9 @@ def query(cmd, binary=False):
 
 
 def compare(cfg, names):
+    jobs = scheduled_jobs(cfg)
     for name in names:
-        if cfg["jobs"][name]["key"] != "train":
+        if jobs.get(name, {}).get("key") not in ("train", "smoke"):
             raise ValueError(name)
     paths = [f"{name}/{file}.json" for name in names for file in ("recipe", "release")]
     data = query("cd ~/projects/HSRL/" + shlex.quote(cfg["root"]) + " && tar cf - " +
@@ -87,7 +101,7 @@ def compare(cfg, names):
     with tarfile.open(fileobj=io.BytesIO(data)) as tar:
         for name in names:
             recipe, release = [json.load(tar.extractfile(f"{name}/{k}.json")) for k in ("recipe", "release")]
-            fields[name] = recipe_fields(recipe, release, cfg["jobs"][name])
+            fields[name] = recipe_fields(recipe, release, jobs[name])
     keys = sorted(set().union(*fields.values()))
     return {k: {n: f.get(k) for n, f in fields.items()} for k in keys
             if any(k not in f or f[k] != fields[names[0]].get(k) for f in fields.values())}
@@ -134,13 +148,14 @@ def main():
     fmt = "%Y-%m-%dT%H:%M:%S"
     lines = query(f"sacct -nPX -S {start:{fmt}} -E {end:{fmt}} "
                   "--format=JobID,JobName,Submit,Eligible,Start,End,State,Partition").splitlines()
-    report = timeline(lines, start, end, cfg["jobs"])
+    jobs = scheduled_jobs(cfg)
+    report = timeline(lines, start, end, jobs)
     report.update(start=start.isoformat(), end=end.isoformat())
     queue = query("squeue --me -h -o '%i|%j|%T|%E|%R|%P'").splitlines()
     gpu = [line.split("|") for line in queue if line.split("|")[-1].startswith("gpu")
            and line.split("|")[1].startswith("D2")]
     report["live_gpu"] = gpu
-    paths = successor_paths(gpu, cfg["jobs"])
+    paths = successor_paths(gpu, jobs)
     report["successor_paths"] = paths
     report["successor_check"] = {job: [path[-1] for path in targets]
                                  for job, targets in paths.items()}

@@ -5824,7 +5824,47 @@
           "seeds_sha256": "728229d4aae469d452b396ee9244422f274bf9bfa081a0c081defc7e04a50718",
           "source_starts": 4032,
           "plan_sha256": "6ba74b93e840fe68f7274c4326e3713097bb7908e2744976187213045a1d8be6",
-          "purpose": "Independent greedy paired J exercise; eligibility and outcomes by full game. Only screen."
+          "purpose": "Independent greedy paired J exercise; eligibility and outcomes by full game. Only screen.",
+          "status": "verified_no_promotion",
+          "receipts_sha256": "174651408fa0c44fed61c8d093e39d158dd74fbfe3e1fe9af5b79cf4c4e5d68c",
+          "report_sha256": "6dc52b041e6a56a05f493a815235e300b1436c1e2d2a76cfeb857d8add134e5e",
+          "paired": 4032,
+          "ranks": [
+            [
+              1158,
+              917,
+              811,
+              452,
+              297,
+              192,
+              131,
+              74
+            ],
+            [
+              1138,
+              910,
+              760,
+              478,
+              337,
+              202,
+              133,
+              74
+            ]
+          ],
+          "rank_gain": [
+            -0.0474,
+            -0.1117,
+            0.0169
+          ],
+          "activation_ordinary": [
+            0,
+            9,
+            165
+          ],
+          "final_board_reports": [
+            "d4cff2111c4d20d94bab1fd7a42e63289dbdc22ec643a69244ff70818c1bd215",
+            "7474dba1c943df0d737d30600335c53ffb26731e0f08588a40d6376e784061f8"
+          ]
         },
         "gift17": {
           "job": 1356409,
@@ -5993,7 +6033,17 @@
           "seeds_sha256": "54783bf00cceb23b8f4727f0339826d2f57f939a108c2654cb2b97110fec14d1",
           "source_starts": 4032,
           "purpose": "Synthetic T9 post-choice hand opportunities from teachTier17, compare unaided 53146 and 54784 use of supplied pieces. No forced labels. Require original parity, capacity, duplicate and lobby guards.",
-          "admitted": 3821
+          "admitted": 3821,
+          "status": "verified",
+          "receipts_sha256": "adf8c0ebe22c5091dd026663ad7313410177c6acac63770ec3d877838ae49e75",
+          "dev_games": 951,
+          "dev_gift_types": 2841,
+          "dev_played_then_sold": [
+            2097,
+            2104
+          ],
+          "report_sha256": "7cad5d5f75419bffd791f02a50d4e6349c893fb2c482fff6f9ec5609d1315420",
+          "churn_sha256": "0aea7b327209e06b9b8fdbc7f4ad6f8e34e5047b815f160738cdbbf2cb3bf095"
         },
         "cycle17r": {
           "job": 1356623,
@@ -6047,7 +6097,7 @@
           "job": 1356646,
           "afterok": [],
           "frozen_sha256": "50b5604c3094bb98da6c6a60c51fddd71fadcb34aa0abddc630b25d188a7fc87",
-          "status": "running_bind_verified",
+          "status": "failed_minimum_duration",
           "mode": "smoke",
           "parent": "k17r",
           "iteration": 54784,
@@ -6058,7 +6108,60 @@
           "slurm_window_seconds": 900,
           "execution": "v3-throughput",
           "purpose": "Independent on-policy learning branch. 21 synthetic courses, three fading stages. Full parent restore. Same PPO objective and train-only opponents as K17b.",
-          "inputs_sha256": "1a1445a38099f9239aa6b9e914ea4278f65995e9a5a2867785a3f98d1ecaa6e3"
+          "inputs_sha256": "1a1445a38099f9239aa6b9e914ea4278f65995e9a5a2867785a3f98d1ecaa6e3",
+          "key": "smoke",
+          "start_sha256": "180f5e0c08569ca78b322865d9c70cdf24dd7b1a674e22ffb5cda2298ab3b4e8",
+          "first_rollout": "19762de283f03f1104b6e6f0952f02e2b58b232ded854e47004e60212b1257aa",
+          "first_kl_before": 1.4526574387829783e-14,
+          "first_kl_after": 0.0013281517869915289,
+          "first_decisions": 51082,
+          "first_forks": 201,
+          "training_budget_seconds": 263,
+          "elapsed_seconds": 86.76358806341887,
+          "updates": 6,
+          "decisions": 301835,
+          "cutoffs": 0
+        },
+        "smokeClass17b": {
+          "parent": "k17r",
+          "iteration": 54784,
+          "checkpoint_sha256": "177da08a200e7d93a674d7ca0d69f71187c67cda01fb9c8a4327d8b68fd8c985",
+          "next_game_seed": 3722587467014024704,
+          "training_start_panel": "classCheck17",
+          "engine": "a74a2ca54363e8ea",
+          "execution": "v3-throughput",
+          "mode": "smoke",
+          "key": "smoke",
+          "purpose": "Independent on-policy learning branch. 21 synthetic courses, three fading stages. Full parent restore. Same PPO objective and train-only opponents as K17b.",
+          "job": 1356695,
+          "slurm_window_seconds": 1800,
+          "afterok": [],
+          "afternotok": [
+            1356646
+          ],
+          "frozen_sha256": "eea93de5a44db5a9a52ba75ec113fc6fe3040c55b2be2d9271d4e79cb26996e2",
+          "status": "running_first_verified",
+          "change": "Allow for cold startup. Keep minimum steps and elapsed-time checks.",
+          "inputs_sha256": "8fb2cea6d8811c62a6213fb62a51997efd9b690eb20186ea54d0c00f8910889e",
+          "training_budget_seconds": 708,
+          "first_rollout": "19762de283f03f1104b6e6f0952f02e2b58b232ded854e47004e60212b1257aa",
+          "first_kl_before": 1.4526574387829783e-14,
+          "first_kl_after": 0.0013281517869915289,
+          "first_decisions": 51082,
+          "first_forks": 201,
+          "start_sha256": "180f5e0c08569ca78b322865d9c70cdf24dd7b1a674e22ffb5cda2298ab3b4e8"
+        },
+        "holdCore17": {
+          "job": 1356706,
+          "afterok": [],
+          "frozen_sha256": "46431fdbee75bf772df75e034db67be7572e82050f341c8b132145ab01bc8c83",
+          "study_sha256": "b4928905434c115498ccef909239199fe240b542a9dc46079e6cd47b947b95a9",
+          "plan_sha256": "f98cb883a38b9b922e5ae7911952ce4e7f7911f2449e06679700d5daafdb575d",
+          "seeds_sha256": "54783bf00cceb23b8f4727f0339826d2f57f939a108c2654cb2b97110fec14d1",
+          "source_starts": 4032,
+          "admitted": 829,
+          "purpose": "Can sales suppression during the first combat window unlock engine retention after withdrawal? 54784, synthetic T9 roles 4/8/11/13 plus 17 for comparison. No forced play, no changed rewards. One turn only. All paired outcomes incl early death. Selection on 2 resalts and 2 more for confirmation.",
+          "pilot_games_per_arm": 64
         }
       }
     },

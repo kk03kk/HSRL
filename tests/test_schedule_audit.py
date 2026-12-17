@@ -1,4 +1,6 @@
-from tools.nus.schedule_audit import recipe_fields, stamp, successor_paths, timeline
+import pytest
+
+from tools.nus.schedule_audit import recipe_fields, scheduled_jobs, stamp, successor_paths, timeline
 
 
 def test_dependency_wait_is_not_added_to_active_training():
@@ -33,6 +35,20 @@ def test_parent_change_alone_does_not_change_recipe():
     assert recipe_fields(recipe, {"training": training}, {}) == baseline
     training["kl_anchor"]["coef"] = 0
     assert recipe_fields(recipe, {"training": training}, {}) != baseline
+    training["kl_anchor"]["coef"] = .02
+    training["curriculum"] = dict(panel="new", bridge="mixed")
+    assert recipe_fields(recipe, {"training": training}, {}) != baseline
+
+
+def test_independent_training_is_visible_and_does_not_change_main_registry():
+    learning = {"prep": {"job": 2}, "smoke": {"job": 3, "key": "smoke"},
+                "course": {"job": 4, "key": "train"}}
+    cfg = {"jobs": {"main": {"job": 1, "key": "train"}}, "school17": {"jobs": learning}}
+    assert set(scheduled_jobs(cfg)) == {"main", "smoke", "course"}
+    assert set(cfg["jobs"]) == {"main"}
+    learning["course"]["job"] = 1
+    with pytest.raises(ValueError, match="Duplicate"):
+        scheduled_jobs(cfg)
 
 
 def test_successor_through_smoke_requires_both_live_edges():
