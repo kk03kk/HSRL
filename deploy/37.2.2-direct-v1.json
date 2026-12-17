@@ -6272,7 +6272,11 @@
           "parent_job": 1355747,
           "study_sha256": "05e19845e72d2b00cd82a95ecee5414bf87d9e0d3a6ba80d9f7b96bf10a0f806",
           "plan_sha256": "b405396cff368f98011b18f6d071b3c37f32c63bc7d248db80a88e75a164d20a",
-          "purpose": "Compare natural turn plans of 53146 and 54784 from the first eligible T3-5 disagreement per game. Four resamples then 54784 through T6, separate protected dev split, no labels from individual draws."
+          "purpose": "Compare natural turn plans of 53146 and 54784 from the first eligible T3-5 disagreement per game. Four resamples then 54784 through T6, separate protected dev split, no labels from individual draws.",
+          "status": "timeout",
+          "completed_parts": 24,
+          "failed_receipt": true,
+          "independent_snapshot": "duetUnion17"
         },
         "linDry17": {
           "job": 1356943,
@@ -6452,7 +6456,8 @@
           "strict_turns": {
             "train": 17,
             "dev": 1
-          }
+          },
+          "later_duplicate_pairs_verified": 6124
         },
         "duetTurn17": {
           "job": 1357190,
@@ -6466,7 +6471,58 @@
           "selected_sha256": "c1a7f0718871b4be83e44ada6becb28c510c154f1e02b1a1abe0250e91576ca0",
           "train_examples": 695,
           "dev_examples": 219,
-          "purpose": "Exploratory broadening. Selected WITHOUT T6 metric from four prior futures. One teacher follows identical path each time, ends with <2 gold, no immediate stat, hp, tier, or hand count loss and gains >=2 stats on average. Verify on four unseen random streams, each followed separately by 54784 and 53146 after this turn. Require pooled positive immediate total stats and T6 hp, check T6 stats, tier and assets do not materially deteriorate under either follow-up. Preserve all discordant outcomes. No dev for fitting or branch selection. Not optimal action labels."
+          "purpose": "Exploratory broadening. Selected WITHOUT T6 metric from four prior futures. One teacher follows identical path each time, ends with <2 gold, no immediate stat, hp, tier, or hand count loss and gains >=2 stats on average. Verify on four unseen random streams, each followed separately by 54784 and 53146 after this turn. Require pooled positive immediate total stats and T6 hp, check T6 stats, tier and assets do not materially deteriorate under either follow-up. Preserve all discordant outcomes. No dev for fitting or branch selection. Not optimal action labels.",
+          "status": "verified",
+          "receipts_sha256": "357f6774d50cc462c89c232b21246c30052b73de70abc7390bea3217cdd64773",
+          "cuts": 0,
+          "dev_replicated": 186,
+          "train_replicated": 594
+        },
+        "turnDry17": {
+          "job": 1357312,
+          "key": "study",
+          "afterok": [
+            1357190
+          ],
+          "parent": "k17r",
+          "iteration": 54784,
+          "frozen_sha256": "363094567ba5be0ee2b07055e09d16435e90a541112072b1cf476e283ba1db42",
+          "study_sha256": "112a09b692b569484d2c2eb30a5dd4671450f39b0cc93ac7d6ce3c7aeb9b00a4",
+          "plan_sha256": "ccb6b30cdec3460d44397b610ca9bf5ac49e70cc1ea1213d93f97484e92b69f7",
+          "purpose": "Study native action preference on 54784, frozen encoder and value. Fit replicated train turns only; retain opposing cases and ordinary play. Measure correct first action and exact turn on dev, deviation from parent elsewhere. Research only, not PPO continuation.",
+          "status": "failed",
+          "reason": "Candidate save self-check hit a variable collision after the four dry updates, before write. Replaced in turnDry17b."
+        },
+        "turnDry17b": {
+          "job": 1357323,
+          "key": "study",
+          "afterok": [],
+          "verified_input": 1357190,
+          "parent": "k17r",
+          "iteration": 54784,
+          "frozen_sha256": "71486ffc4f008e6f2a56eb6ba4441b06bf5f9b7be7129e960189f75a9adc83db",
+          "study_sha256": "8e20aee1e1356f0c32262da19fe51e4e3bf9b6f3021b588e7f250012488a7033",
+          "plan_sha256": "ccb6b30cdec3460d44397b610ca9bf5ac49e70cc1ea1213d93f97484e92b69f7",
+          "purpose": "Study native action preference on 54784, frozen encoder and value. Fit replicated train turns only; retain opposing cases and ordinary play. Measure correct first action and exact turn on dev, deviation from parent elsewhere. Research only, not PPO continuation.",
+          "status": "verified_diagnostic",
+          "receipts_sha256": "4cc9585654f54b8fbeff6b5a145fcb483cafeb06f8c204ac6978742fccb2d57a",
+          "candidate_sha256": "14eccdecd825a666cdfdb88cc3b5f298ba7c4f5e148189b9ecde7ef5190c1aad",
+          "fit_games": 299,
+          "steps": 4
+        },
+        "turnFit17b": {
+          "job": 1357381,
+          "key": "study",
+          "afterok": [
+            1357323
+          ],
+          "verified_smoke": "turnDry17b",
+          "parent": "k17r",
+          "iteration": 54784,
+          "frozen_sha256": "0d53615d7b63bd3734d5f8f7a856e45b373b5333f0f534f93cde3b6822ba608e",
+          "study_sha256": "8e20aee1e1356f0c32262da19fe51e4e3bf9b6f3021b588e7f250012488a7033",
+          "plan_sha256": "b831f03c57baaebf12619f6f60ff207103f93645acf347357a9d072d8782b776",
+          "purpose": "Study native action preference on 54784, frozen encoder and value. Fit replicated train turns only; retain opposing cases and ordinary play. Measure correct first action and exact turn on dev, deviation from parent elsewhere. Research only, not PPO continuation."
         }
       }
     },
