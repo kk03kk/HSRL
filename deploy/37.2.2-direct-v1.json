@@ -3718,7 +3718,7 @@
     "opening17": {
       "parent": "p16",
       "report": "docs/reports/37.2.2-opening17.md",
-      "status": "Three-row pilot rejected. Validate visible short planning from the original 53146 on fresh training starts for play order and retained resources. No deployment.",
+      "status": "Single-resource forecast matched all 62 training alerts. Whole-game neutral check on flagged pairs and separate natural reorder validation underway. No deployment.",
       "jobs": {
         "budget17": {
           "job": 1351456,
@@ -3879,7 +3879,25 @@
           "planned": 32256,
           "frozen_sha256": "6f644f666c54aee5ce95e4b55423d4a0de9fb9906b8bfb9604c4b850bc71781a",
           "seeds_sha256": "4c4b95984c63b447d74356144e086e6d02bfc8f4bb5b60bd2d3d5cddf92c7166",
-          "purpose": "Training-only. Forecast original cash conversion vs retaining spell, freeze and end. Require >=30 alerts and zero discrepancies before whole-game validation."
+          "purpose": "Training-only. Forecast original cash conversion vs retaining spell, freeze and end. Require >=30 alerts and zero discrepancies before whole-game validation.",
+          "receipts_sha256": "2a0d91505ca3d7f33be997225f0cbf8c30bebe66ce92c1881e3d3dc4416af5b6",
+          "evidence": {
+            "starts": 32256,
+            "projected": 351,
+            "alerts": 62,
+            "matched": 62,
+            "bankable_gold": 63,
+            "freeze": 54,
+            "recast_after_freeze": 53,
+            "first_turn_three_gold_skipped": 2214
+          }
+        },
+        "bankConfirm17r": {
+          "job": 1352497,
+          "planned": 64512,
+          "frozen_sha256": "f062b83113e07d117a737b8a675b497f345add66614ff5bb4e80b371c6a19f2b",
+          "seeds_sha256": "d1a72b91532141698ee588c4813903a8e8da90610e78df799cae0fe4be09abb9",
+          "purpose": "Independent neutral held-out starts. Preview spending a single bankable resource, play first flagged pair to terminal, measure actual carry and next turn use before considering further work. No promotion."
         }
       }
     },
