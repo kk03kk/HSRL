@@ -2993,6 +2993,107 @@
           "reduction": "all_rows",
           "direction": "parent_to_current"
         }
+      },
+      "k17r": {
+        "job": 1352729,
+        "frozen_sha256": "407bcf8e7405a8be362cf43e8e0ad84702d63377fd6ddbaa5811955cf2c45cef",
+        "afterok": [
+          1352635
+        ],
+        "key": "train",
+        "parent": "artifacts/audits/37.2.2-direct-v2/m17",
+        "entropy_coefficient": 0.003,
+        "entropy_objective": "action",
+        "training_variant": "mix17",
+        "previous_train_sha256": "eb22e07ea5467b56e22efbf6a957bb1f2e35111be6e9a3c8695dfafe71d1bcbf",
+        "upgrade_marginal_kl": {
+          "coefficient": 0.18,
+          "tier": 4,
+          "turns": [
+            7,
+            10
+          ],
+          "reduction": "all_rows",
+          "direction": "parent_to_current"
+        },
+        "graph_sha256": "3977b3543e1b5c0571a4a8b06206d2b6ce8f43b6fe617daa829bb12bea6e2ccd",
+        "verified_smoke": "smokeK17r"
+      },
+      "deltaK17r": {
+        "job": 1352730,
+        "frozen_sha256": "40bcd374913839d35133407384c491067233be0b1b05d56e4f9035a45833849b",
+        "afterok": [
+          1352729
+        ],
+        "key": "eval",
+        "reference": "artifacts/audits/37.2.2-direct-v2/m17",
+        "target": "artifacts/audits/37.2.2-direct-v2/k17r",
+        "seeds_sha256": "eadf554c0d9632a6ca905d67e45a6370f38496b793effb2e971579f2ecab7d9e",
+        "bank_sha256": "47762f57eec1e7ed59276be3581ec08d2119fddda3e583204bf4e2336ca28620"
+      },
+      "deltaBaseK17r": {
+        "job": 1352731,
+        "frozen_sha256": "d4987e44c1d7e965ea034112e58dd1a694f31bf5a0d9192e6080bb129c529491",
+        "afterok": [
+          1352729
+        ],
+        "key": "eval",
+        "reference": "artifacts/audits/37.2.2-direct-v2/m17",
+        "target": "artifacts/audits/37.2.2-direct-v2/k17r",
+        "seeds_sha256": "ae2cc98e326a8848d8f4b63dbcf51feced5f9582740aaf418a4ad54bd92b9a4a",
+        "bank_sha256": "e918403fe843a31c9976347f999f8460cb7123469098ada25cbf853e10df0707"
+      },
+      "reviewK17r": {
+        "job": 1352732,
+        "frozen_sha256": "4b3fb7256276da6c1d83b9ebb893735f1048fda0c375b9193121d09282e52fde",
+        "afterok": [
+          1352730,
+          1352731
+        ],
+        "key": "review",
+        "requires": [
+          "deltaK17r",
+          "deltaBaseK17r"
+        ]
+      },
+      "incDeltaK17r": {
+        "job": 1352733,
+        "frozen_sha256": "74c5ecf538d4627687af390f5950bc4f88947e1447201ee9ca0d7c117e5f4bcb",
+        "afterok": [
+          1352730
+        ],
+        "key": "eval",
+        "reference": "artifacts/audits/37.2.2-direct-v2/p16",
+        "target": "artifacts/audits/37.2.2-direct-v2/k17r",
+        "seeds_sha256": "eadf554c0d9632a6ca905d67e45a6370f38496b793effb2e971579f2ecab7d9e",
+        "bank_sha256": "47762f57eec1e7ed59276be3581ec08d2119fddda3e583204bf4e2336ca28620",
+        "same_starts_as": "deltaK17r"
+      },
+      "incDeltaBaseK17r": {
+        "job": 1352734,
+        "frozen_sha256": "d4703418b2eaa0dee23c5b0eff815887543a2ba743901c647741c6822317f60a",
+        "afterok": [
+          1352731
+        ],
+        "key": "eval",
+        "reference": "artifacts/audits/37.2.2-direct-v2/p16",
+        "target": "artifacts/audits/37.2.2-direct-v2/k17r",
+        "seeds_sha256": "ae2cc98e326a8848d8f4b63dbcf51feced5f9582740aaf418a4ad54bd92b9a4a",
+        "bank_sha256": "e918403fe843a31c9976347f999f8460cb7123469098ada25cbf853e10df0707",
+        "same_starts_as": "deltaBaseK17r"
+      },
+      "incReviewK17r": {
+        "job": 1352735,
+        "frozen_sha256": "676efc4a64ceee4df0c72d60a60ff2aaff256c8f843b4b3907f39515c4db6dc8",
+        "afterok": [
+          1352733,
+          1352734
+        ],
+        "key": "review",
+        "requires": [
+          "incDeltaK17r",
+          "incDeltaBaseK17r"
+        ]
       }
     },
     "preparation": {
@@ -3978,6 +4079,14 @@
           "frozen_sha256": "20638a9638abb363b7751e1097bfe6a826c6b8e806174350c1c0ad60d274582a",
           "receipts_sha256": "a17b652108ec221a93177c9af8d8756be10b5cfe463f1af4fdfb08045e7ac2f0",
           "purpose": "Development only. Replay 245 prior dragon or board alerts and locate intermediate feature mismatches."
+        },
+        "finish17": {
+          "job": 1352737,
+          "planned": 64512,
+          "frozen_sha256": "543d79fe14dad2e1ba44586557ec518641d87edb734965ed72c28e478982cd22",
+          "seeds_sha256": "1763abd983d4362c75f7ae4101e7cc2c7c5c69126be1af46a8507d1b10b565c2",
+          "predictor_sha256": "034eb92090d20a642b0b2a09721a1bb0656bfe3a82217b287b1a2929d35347f1",
+          "purpose": "MIX17 training-side validation of both closing inputs and END in 3 replays per order. Require >=30 triggers and no mismatches before independent whole-game validation. No deployment."
         }
       }
     },
@@ -4131,7 +4240,7 @@
     "K17r": {
       "parent": "m17",
       "report": "docs/reports/37.2.2-crossB17.md",
-      "status": "Separate eighth metric and corrected full loss verification. CPU rehearsal passed. Fresh smoke submitted, no main submission.",
+      "status": "Smoke passed with identical first rollout to M17b. One K17r training segment and six paired evaluation/review jobs submitted. All-lobby assisted checks separate. No promotion.",
       "upgrade_marginal_kl": {
         "coefficient": 0.18,
         "tier": 4,
@@ -4152,11 +4261,22 @@
         "job": 1352632,
         "frozen_sha256": "2c2b69b953bbe1015e465f0dc1fba7a8b5b1a799a9ae0ccabee78ff02d890bc1",
         "receipts_sha256": "d40778dd84a144ebf0dba595921aa89126565c244e1ac7dc222ba5e35542bd31",
-        "plan_sha256": "2b6334416ee5825a0f90ddfca6b65da88c9f7e1eccd4ab415b258269cb1dc5f7"
+        "plan_sha256": "2b6334416ee5825a0f90ddfca6b65da88c9f7e1eccd4ab415b258269cb1dc5f7",
+        "jobs_sha256": "433b090c278845a3dd61978a116091dba917ff918b068a61579a2a2fb207fd49"
       },
       "planIncK17r": {
         "frozen_sha256": "e28decd52482ece54a384f0b509d468303e07f20278b3feb0f651c56b3fe3e67",
-        "status": "Prepared only. Incumbent comparison reuses matching candidate shards."
+        "status": "Submitted after matching K17r candidate shards. Paired incumbent 53146 on the same starts, not an independent replication.",
+        "jobs_sha256": "c69f9f64da6543f24aafc3069f3669c7b4967661fbb080256c032dd5d876e08c"
+      },
+      "smoke_verified_sha256": "818918c8b7bec0ab2400871d375b2ad4b8425bbd9fdfdd070d3c3a3a8c6d9ac3",
+      "smoke_result": {
+        "iterations": 34,
+        "decisions": 2301915,
+        "cutoffs": 0,
+        "max_kl": 0.0018248310159811488,
+        "first_upgrade_kl": 4.070321667251408e-06,
+        "first_rollout_matches_m17b": true
       }
     },
     "M17c_review": {
