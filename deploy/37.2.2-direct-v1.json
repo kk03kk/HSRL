@@ -5266,7 +5266,7 @@
     "K17b_setup": {
       "parent": "k17r",
       "iteration": 54784,
-      "status": "Parent comparisons verified. No continuation. Incumbent comparison pending.",
+      "status": "Reviewed against 54784 and 53146. No promotion. No blind continuation after fewer high tier crowns.",
       "failed_preflight": {
         "job": 1354717,
         "frozen_sha256": "b51ce9e9d683c98b21521d8722cb34d8ddc75bd79e11ac4ef6e38c32edbf6092",
@@ -5813,7 +5813,78 @@
           "plan_sha256": "a4f998513abaa2c3ad2accdcd0584539af59b0b7c494cfcb81cf7f70a6b52157",
           "purpose": "Paired synthetic T9 Rogers engines, T9-10 bounded low-cost setup and bounty use. Same 54784 and 4 paired futures. Preserve all unassisted arms and ranks. No direct labels.",
           "admitted": 810
+        },
+        "orderR17": {
+          "job": 1356494,
+          "afterok": [],
+          "frozen_sha256": "82fa5e2382f048d09af48e37c393afba116cb66cd78e41ca8237e76d1da97723",
+          "study_sha256": "ca3e9ce3a7e276d42978e4b54088c36158cce0877bd78b6fff954f3186a04ee3",
+          "seeds_sha256": "54783bf00cceb23b8f4727f0339826d2f57f939a108c2654cb2b97110fec14d1",
+          "source_starts": 4032,
+          "plan_sha256": "7739f5345c0150a67484dc90c9e1c16823b677aa9a3332a441ed442c4822f32a",
+          "purpose": "Learn conditional order between deploying Rogers and spending, not selling or buying it. Match entire visible endpoint apart from counter on two distinct futures. Compare natural free slots and one synthetic setup sale separately.",
+          "status": "complete",
+          "receipts_sha256": "42a7e24634da4c0f7da1b6d511beaf098a23fa6465f99fac672e5dc1500c9971",
+          "counts_sha256": "1b505c53760e90bbe91e0a4654f11fd788df043bee36cbf0fce1f499d3dc9f46"
+        },
+        "pairSmoke17": {
+          "job": 1356516,
+          "afterok": [],
+          "frozen_sha256": "53570cd878cac9108871e089375c5f5eed4143a47482192114d68f791f3a6807",
+          "study_sha256": "9bad9e231ec0e212aba80941a6f1781c50b26e4eac26062ea3aca9cd6d2f7427",
+          "seeds_sha256": "86fa74490024b8e62d1e05a7734f8024bed0c49c41ed88061bb111dbd32f23b9",
+          "source_starts": 16128,
+          "plan_sha256": "4d73b235001a472fc68f6d94712db9ece528fc6cdf42c0db4a10252cf0ede481",
+          "purpose": "Joint native pointers only. Three-action J sequencing with counterexamples and replay, Rogers pre-spend placement followed by original spend in confirmed pairs. No inference rules.",
+          "auxiliary": "orderR17"
+        },
+        "pairFit17": {
+          "job": 1356517,
+          "afterok": [
+            1356516
+          ],
+          "frozen_sha256": "fa3237483904080b13b88b1e14ba6633aa2c7e875c58d7476d8bc100b26fa4ec",
+          "study_sha256": "9bad9e231ec0e212aba80941a6f1781c50b26e4eac26062ea3aca9cd6d2f7427",
+          "seeds_sha256": "86fa74490024b8e62d1e05a7734f8024bed0c49c41ed88061bb111dbd32f23b9",
+          "source_starts": 16128,
+          "plan_sha256": "832d7870e61bb3d0994024e0ef742a4ee263d59639fb4c260b19263081aaa081",
+          "purpose": "Joint native pointers only. Three-action J sequencing with counterexamples and replay, Rogers pre-spend placement followed by original spend in confirmed pairs. No inference rules.",
+          "auxiliary": "orderR17"
+        },
+        "speed17": {
+          "job": 1356524,
+          "afterok": [],
+          "frozen_sha256": "ab897fabf8dfd27329e6e6320812636627e2f55697d29a3ce02f806336ea2d26",
+          "study_sha256": "286a6a9364d8ad9223519dd86ea1c8a4752bb510741bee15a700fd0660097e2a",
+          "seeds_sha256": "86fa74490024b8e62d1e05a7734f8024bed0c49c41ed88061bb111dbd32f23b9",
+          "source_starts": 16128,
+          "plan_sha256": "0afcf344711f1cf24b9b7f2802492cf2081cf103ac1c757ff8c58368b1b42144",
+          "purpose": "CPU latency and exact replay check, fixed 53146, batch sizes and autocast caching, no update.",
+          "auxiliary": "orderR17"
         }
+      }
+    },
+    "K17b_review": {
+      "report": "docs/reports/37.2.2-K17b.md",
+      "promotion": false,
+      "previous": 53146,
+      "reference": "p16",
+      "parent": "k17r",
+      "additional_reference": "k17r",
+      "status": "Neutral and old Base rank gains vs 53146 +0.025 and -0.030. Stronger T12 boards among common survivors, higher share of champions below tier five and fewer tier six champions.",
+      "iteration": 55649,
+      "policy_sha256": "be1cc79ee587358571941c64e34dfbba80cbc3418f36d133f6ff7b3606f9aab8",
+      "checkpoint_sha256": "dfaa7b535fe8bb8c89f2402d2ad0561839e7525dfb64d3c825881cebe337ab8a",
+      "next_game_seed": "3722587467014246144",
+      "decisions": 58768408,
+      "verified_sha256": "c5579e7b5da1350567602634974ab9fc19f60aa7d0754857714d2e582a7fc663",
+      "receipts_sha256": {
+        "deltaK17b": "598545f15ddfcd4b348fd06b8b4811ad7a97f5fbf690eb2702d508b74eb6cd25",
+        "deltaBaseK17b": "73e9b242343cb1c0ad18061ac3a1400da50c08a3ddbcac667608a8188c012239",
+        "reviewK17b": "4a04b88c574c638b2b156aa43e16941050139a49de92db00a8b93e0a4412e4a8",
+        "incDeltaK17b": "5987c8ce00f378a6060663cbcffb37aa48fcabcdb65af0919522b1e8abf1a060",
+        "incDeltaBaseK17b": "ec5028e00fd13c492831c6161bcf49e2536da9f471ffa8baea069d911fc5914e",
+        "incReviewK17b": "933401ea352a89c871a0963c2ce1b04e21e4e94c071867ba7e970a651de1fbe5"
       }
     }
   },
