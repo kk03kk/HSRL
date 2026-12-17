@@ -1,9 +1,35 @@
 import hashlib
+import json
 
 import numpy as np
 import pytest
 
 from tools.high_pressure.direct_v2 import paired_progress as metrics
+
+
+def test_high_names_requires_matching_catalog_and_unambiguous_high_tier():
+    data = json.dumps({"cards": [
+        dict(kind="minion", normal=normal, tier=tier, name_zh=name)
+        for name, tier, normal in [("core", 5, ""), ("core", 0, "base"),
+                                  ("ambiguous", 4, ""), ("ambiguous", 6, ""),
+                                  ("higher", 7, ""), ("six", 6, "")]
+    ]}).encode()
+    assert metrics.high_names(data, "other") is None
+    assert metrics.high_names(data, hashlib.sha256(data).hexdigest()) == {"core", "six"}
+
+
+def test_high_core_requires_visible_combination_and_early_tier_for_last_two():
+    row = dict(comp="test", rank=1, evidence=dict(grade=2, core=["core"], support=["other"]),
+               board=[["core", True], ["other", False]])
+    assert metrics.core_flags(row, None, 9) == ()
+    assert metrics.core_flags(row, {"core"}, 10) == (True, True, True, True)
+    assert metrics.core_flags(row, {"core"}, 11) == (True, True, False, False)
+    assert metrics.core_flags(dict(row, rank=2), {"core"}, 9) == (True, False, True, False)
+    assert not any(metrics.core_flags(row, {"other"}, 9))
+    assert not any(metrics.core_flags(dict(row, board=[]), {"core"}, 9))
+    assert not any(metrics.core_flags(dict(row, comp="终局快照待核"), {"core"}, 9))
+    row["evidence"]["grade"] = 1
+    assert not any(metrics.core_flags(row, {"core"}, 9))
 
 
 @pytest.mark.parametrize("end,first,rank,formed,hammer,expected", [

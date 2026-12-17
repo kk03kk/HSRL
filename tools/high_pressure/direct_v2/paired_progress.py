@@ -35,6 +35,34 @@ PATH_LABELS = (
     "其中组合命中且终盘无硬锤",
 )
 
+CORE_LABELS = (
+    "终盘攻略组合含五六本核心", "终盘组合含五六本核心并夺冠",
+    "最迟 T10 到五且终盘组合含五六本核心",
+    "最迟 T10 到五且终盘组合含五六本核心并夺冠",
+)
+
+
+def high_names(catalog, expected_sha256):
+    """Only resolve board names against the exact catalog used by the classifier."""
+    if hashlib.sha256(catalog).hexdigest() != expected_sha256:
+        return None
+    tiers = {}
+    for card in json.loads(catalog)["cards"]:
+        if card["kind"] == "minion" and not card["normal"]:
+            tiers.setdefault(card["name_zh"], set()).add(card["tier"])
+    return {name for name, levels in tiers.items() if levels <= {5, 6}}
+
+
+def core_flags(row, names, first):
+    if names is None:
+        return ()
+    evidence = row["evidence"]
+    held = {m[0] for m in row["board"]}
+    hit = (row["comp"] != "终局快照待核" and evidence.get("grade", 0) >= 2
+           and bool(held & names & set(evidence.get("core", ()))))
+    early = hit and first <= 10
+    return hit, hit and row["rank"] == 1, early, early and row["rank"] == 1
+
 
 def path_flags(rank, rounds, formed, hammer):
     """Use all games as denominator, including deaths before the turn of interest."""
@@ -57,6 +85,8 @@ def read_side(root, review, name, side):
     summary = json.loads(checked(folder, f"guides/{side}/summary.json"))
     results = json.loads(checked(folder, "results.json"))
     check_panel(summary, results, side)
+    catalog = Path(__file__).resolve().parents[3] / "crates/taverngym/data/cards-37.2.json"
+    names = high_names(catalog.read_bytes(), summary["cards_sha256"]) if catalog.exists() else None
     boards = {}
     for line in gzip.decompress(checked(folder, f"guides/{side}/boards.jsonl.gz")).splitlines():
         row = json.loads(line)
@@ -80,7 +110,8 @@ def read_side(root, review, name, side):
         rows[seed] = (lobby, power, (rank, rank == 1, rank >= 7, first <= 10,
                       first <= 10 and rank == 1, rounds[-1][1] <= 4,
                       hammer, formed, formed and first < 999 and rank == 1,
-                      formed and not hammer, not valid, *path_flags(rank, rounds, formed, hammer)))
+                      formed and not hammer, not valid, *path_flags(rank, rounds, formed, hammer),
+                      *core_flags(row, names, first)))
     if boards or not rows or np.bincount([x[2][0] for x in rows.values()], minlength=9)[1:].tolist() != results["ranks"][side]:
         raise ValueError("incomplete ranks")
     identity = tuple(summary[k] for k in (
@@ -150,7 +181,7 @@ def report(root, review, name, extra=None):
     out = [f"## {name} · {old} → {new}", "",
            "战力为招募结束总攻血，不含战斗触发。到达列给出各自局数和中位数。共同到达列只比较双方都走到该回合的局。",
            "攻略组合命中要求主分类证据等级至少 2，不能证明已掌握运营。硬锤看终盘持有。比率分母为全部配对局，快照待核不算组合命中。各大厅分组表按大厅配对重抽 1,000 次给出逐项 95% 区间。",
-           "三条夺冠路径互斥。到五当回合不计入后续轮数。最后一项只统计到五后至少两轮且满足阵容条件的冠军，仍除以全部配对局。", ""]
+           "三条夺冠路径互斥。到五当回合不计入后续轮数。组合且无硬锤的冠军要求到五后至少两轮，仍除以全部配对局。", ""]
     counts, diff, low, high = cumulative_ranks(
         [r[2][0] for r in a.values()], [b[k][2][0] for k in a], [r[0] for r in a.values()])
     out += ["### 名次改善来自哪里", "",
@@ -164,6 +195,12 @@ def report(root, review, name, extra=None):
             "|区间（百分点）|" + "|".join(f"[{100*l:.2f}, {100*h:.2f}]" for l,h in zip(low, high, strict=True)) + "|", ""]
     labels = ["均名", "冠军", "末二", "T10 前含当回合到五", "T10 前含当回合到五且夺冠",
               "终局四本及以下", "硬锤", "攻略组合命中", "组合命中且到五夺冠", "无硬锤组合命中", "终局待核", *PATH_LABELS]
+    if len(next(iter(a.values()))[2]) == len(labels) + len(CORE_LABELS):
+        labels.extend(CORE_LABELS)
+        out += ["五六本核心要求终盘确实持有攻略主分类的对应核心随从，且达到组合命中标准。"
+                "三连、发现等途径也能获得高本牌，不能据此推断购买回合或升本的因果收益。", ""]
+    else:
+        out += ["未匹配原始卡表，省略五六本核心统计。", ""]
     for group, mech in [("全部", None), ("机械", True), ("无机械", False)]:
         keys = sorted(k for k in a if mech is None or bool(a[k][0] & 16) == mech)
         if not keys:
