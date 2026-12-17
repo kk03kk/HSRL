@@ -5001,7 +5001,11 @@
           "planned": 16128,
           "frozen_sha256": "9818978efa3e2301e107f53808930cf7fc4a0abb826ae8863bcc69c98c2245c5",
           "study_sha256": "7412fe952a895a92028a189d44c2cec49a1897cda5e2fee19feb54d424819fdf",
-          "purpose": "Identical early16 fixed and natural neutral openings. T3 Conjurer, T3-5 Apple, paid refresh and resource retention. Diagnostic only."
+          "purpose": "Identical early16 fixed and natural neutral openings. T3 Conjurer, T3-5 Apple, paid refresh and resource retention. Diagnostic only.",
+          "status": "complete",
+          "iteration": 55649,
+          "receipts_sha256": "b225b16f38d1d55b556e0eef03b376cac7da571ca3f779fdda3c138a9cee9225",
+          "counts_sha256": "4c9301496809a6efb581b13295c8a8515d6b83608afd5bc134731691ccacc98d"
         }
       }
     },
@@ -5262,7 +5266,7 @@
     "K17b_setup": {
       "parent": "k17r",
       "iteration": 54784,
-      "status": "1354956 started at 18:33:14. Recipe unchanged, first rollout matches smoke 1354834. Two parent and two incumbent comparisons, two summaries and earlyK17b follow. No promotion.",
+      "status": "1354956 completed 21:28:30. Endpoint 55649 verified. Paired comparisons pending. No promotion.",
       "failed_preflight": {
         "job": 1354717,
         "frozen_sha256": "b51ce9e9d683c98b21521d8722cb34d8ddc75bd79e11ac4ef6e38c32edbf6092",
@@ -5304,6 +5308,19 @@
         "before_kl": 1.3980136492897088e-14,
         "after_kl": 0.0014021334495987832,
         "rollout_sha256": "2cf12e60b3af2014db1150038b87133c5e48f1036ec6225ec416b91448a1d6d3"
+      },
+      "endpoint": {
+        "iteration": 55649,
+        "next_game_seed": 3722587467014246144,
+        "checkpoint_sha256": "dfaa7b535fe8bb8c89f2402d2ad0561839e7525dfb64d3c825881cebe337ab8a",
+        "policy_sha256": "be1cc79ee587358571941c64e34dfbba80cbc3418f36d133f6ff7b3606f9aab8",
+        "verified_sha256": "c5579e7b5da1350567602634974ab9fc19f60aa7d0754857714d2e582a7fc663",
+        "iterations": 865,
+        "games": 221440,
+        "decisions": 58768408,
+        "decisions_per_second": 5607,
+        "truncations": 0,
+        "max_kl": 0.002366155371155435
       }
     },
     "K17r_review": {
@@ -5417,7 +5434,9 @@
             4
           ],
           "purpose": "Search for robust full-turn purchase plans. No direct labels from single draws.",
-          "pack_job": 1356186
+          "pack_job": 1356186,
+          "status": "complete",
+          "receipts_sha256": "6954135fd786b179f2cedbeae9cb4d8815b5c0dbfc91ce63c17dc9ed12a386c9"
         },
         "schoolEval17": {
           "job": 1355964,
@@ -5610,7 +5629,9 @@
             "crew": 725,
             "two_spell": 512
           },
-          "pack_job": 1356187
+          "pack_job": 1356187,
+          "status": "complete",
+          "receipts_sha256": "32211c490f27254853149a595f119a43a46bd2bab4c4fca7fbcf31dcf0a4d6e6"
         },
         "replay17": {
           "job": 1356128,
@@ -5641,7 +5662,9 @@
           "future_engine": "18454da662cb1d08",
           "paired_decisions": 1273,
           "tracks": 21,
-          "purpose": "Test a brief delay of the first sale that breaks a pair after guided deployment. No direct labels."
+          "purpose": "Test a brief delay of the first sale that breaks a pair after guided deployment. No direct labels.",
+          "status": "complete",
+          "receipts_sha256": "10893bfb78516efb788fb88f52689c2ae37670fa8532c0f90fa78abede20c45d"
         },
         "jWarm17": {
           "job": 1356225,
@@ -5653,7 +5676,9 @@
           "seeds_sha256": "86fa74490024b8e62d1e05a7734f8024bed0c49c41ed88061bb111dbd32f23b9",
           "source_starts": 16128,
           "plan_sha256": "f7387b4a46ab72dd7adb9e2852e59cc916042f21db95b01a7d847e1b803bd012",
-          "purpose": "Train only J identity in 53146, positive cases screened on four T3 futures and protected economic alternatives. No release."
+          "purpose": "Train only J identity in 53146, positive cases screened on four T3 futures and protected economic alternatives. No release.",
+          "status": "complete",
+          "receipts_sha256": "bc204afa11090d5d270c2b705f6c051b0f426d1387f22af5eb1c8da2f9639768"
         },
         "jNative17": {
           "job": 1356226,
@@ -5665,7 +5690,10 @@
           "seeds_sha256": "86fa74490024b8e62d1e05a7734f8024bed0c49c41ed88061bb111dbd32f23b9",
           "source_starts": 16128,
           "plan_sha256": "28344677ea04728604b1b6dbd394438d595be0670a26ef21ef90f85050fa7303",
-          "purpose": "Train only J identity in 53146, positive cases screened on four T3 futures and protected economic alternatives. No release."
+          "purpose": "Train only J identity in 53146, positive cases screened on four T3 futures and protected economic alternatives. No release.",
+          "status": "complete",
+          "receipts_sha256": "e23413c86fb76b2694a1ed03402266ff88f9029fee2af928c58cad780935b675",
+          "policy_sha256": "45d0e2bfdbea4a6b65aa8e3bf414e2a189ba6cea7e609396f5c32b15dcb481e6"
         },
         "jEval17": {
           "job": 1356234,
@@ -5678,6 +5706,55 @@
           "source_starts": 4032,
           "plan_sha256": "850f621685d1973ea9190ecdcec6531a6c038d98c2628fae1f68b9c2d6d59931",
           "purpose": "Unassisted paired check including J buy, play and activation."
+        },
+        "jFinish17": {
+          "job": 1356268,
+          "afterok": [],
+          "frozen_sha256": "380823f81362538ceb6188f38f5677410304d84dfd54ca8f1670aed6bd5035b9",
+          "study_sha256": "d273b997b3cda3476b54c651a01bf60c24c4ef53aac2cecab83b96a7a70a4b01",
+          "seeds_sha256": "86fa74490024b8e62d1e05a7734f8024bed0c49c41ed88061bb111dbd32f23b9",
+          "source_starts": 16128,
+          "plan_sha256": "9ded5d46ecb1fc93a119e9345d2f1eb213d9f56bab2e00e7884b5a90024338f8",
+          "purpose": "Continue all J opportunities to ranks using 53146 from T6 instead of 54784. Match both visible histories and T6 entries; no new opportunities."
+        },
+        "jWideSmoke17": {
+          "job": 1356298,
+          "afterok": [],
+          "frozen_sha256": "47a9ca62e6e39847c9f01ffccbfe9984d97eee1627a073131863659aedb65c0b",
+          "study_sha256": "c1c36ebdcdd26dc5f4d590cf7a762f46d59db00efbbc341dc590e2c10b1fc5db",
+          "seeds_sha256": "86fa74490024b8e62d1e05a7734f8024bed0c49c41ed88061bb111dbd32f23b9",
+          "source_starts": 16128,
+          "plan_sha256": "d81b97468f3b32823e8f11e07d2adfb7f6ae9ff5674ebab48ba1809313dd9139",
+          "purpose": "53146 full policy J teaching with protected decisions and replay. Reuse of same dev is diagnostic only.",
+          "status": "complete",
+          "receipts_sha256": "0ed30e870e0536e203084fda1884df5ffe385bb4b71a01e1e2abebf8114e8242"
+        },
+        "jWide17": {
+          "job": 1356299,
+          "afterok": [
+            1356298
+          ],
+          "frozen_sha256": "ff487abf43b6f3dd35cd45b3d97cbaf34e5b4388c5af5ff84226847669fef57a",
+          "study_sha256": "c1c36ebdcdd26dc5f4d590cf7a762f46d59db00efbbc341dc590e2c10b1fc5db",
+          "seeds_sha256": "86fa74490024b8e62d1e05a7734f8024bed0c49c41ed88061bb111dbd32f23b9",
+          "source_starts": 16128,
+          "plan_sha256": "ba4cfbc0c7b1a978f153275c1d023c5697042ead10dbd92badc954e850d43718",
+          "purpose": "53146 full policy J teaching with protected decisions and replay. Reuse of same dev is diagnostic only."
+        },
+        "lessonBuild17": {
+          "job": 1356316,
+          "afterok": [],
+          "frozen_sha256": "73816a8f04a025bc4dda7c1113b935dd864bddbcb46dfa5d157b7dcdf7ec3259",
+          "patch_sha256": "efdcf0e46212936827a5df1be06873eb2a97a940976ac21d9b59190698764202",
+          "probe_sha256": "1eed06f1f245decf3ebda343aec2c4292b33d8a4a64bd27f7ff4207b6569fd43",
+          "plan_sha256": "d6dd6a811f0a884fd52d9f4e41f1904022e7aa37037051ede88bc6bdb17b5d1a",
+          "tracks": 21,
+          "purpose": "Synthetic training states only; no policy/evaluation engine replacement. Require unassisted parity and gift precondition validation.",
+          "status": "build verified; rollout parity pending",
+          "receipts_sha256": "2129f4ddb49524b0355f9b63df4956ec86186d559f3cd38b4ca74cc47927d406",
+          "engine": "a74a2ca54363e8ea",
+          "wheel_sha256": "abba939fbe8454a6523ff72d8d7c59e6d2a05d05b53dbc9a2d880ebd5e8c300c",
+          "tests": 1107
         }
       }
     }
