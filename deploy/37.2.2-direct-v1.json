@@ -3558,7 +3558,17 @@
         "frozen_sha256": "973b93d4c13c7f7d265697023eb47aad2882eecfdbd1f346197bd342978ef02e",
         "target": "m17",
         "planned": 16128,
-        "purpose": "Retry 1350976 on unchanged seeds, keep T0 choices in prefixes and record remaining action budget and mask size. Natural opening audit only."
+        "purpose": "Retry 1350976 on unchanged seeds, keep T0 choices in prefixes and record remaining action budget and mask size. Natural opening audit only.",
+        "receipts_sha256": "1d52232edd1f4702212336735eb3a880f5d66efe9182d579c76373d460a70c1d",
+        "report": "docs/reports/37.2.2-carry17.md",
+        "status": "T3-6: 9327 ends with open board slots and a minion in hand. 9146 locked only, 176 with a legal magnetize, 5 other. No blanket intervention. New lead from 21 Shoalfin sales among 47 zero-gold sale-roll-end sequences through T7."
+      },
+      "shoal17": {
+        "job": 1351103,
+        "target": "m17",
+        "frozen_sha256": "cd23b1d35c55a6eb525eda76ad09a6dc2e6c2a6482c8f313c5cfd6585f35cc9c",
+        "planned": 16128,
+        "purpose": "Fresh training-only openings, T3-7 Shoalfin Mystic sale versus targeted tavern spell order. Audit exact visible postconditions, target identity and unforced follow-up. No policy changes."
       }
     },
     "T16b_review": {
