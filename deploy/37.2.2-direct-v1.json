@@ -8365,12 +8365,21 @@
           "execution": "v3-throughput",
           "frozen_sha256": "babfbdb318e47c32b91175aabe430a3a1e3ec02ebc53ec4dfd193d86581b7ff0",
           "slurm_window_seconds": 1800,
-          "status": "running_verified_start",
+          "status": "verified",
           "purpose": "21 guide pairs on board, then two in hand with room, then high shops and free starts. Pre-sales and setup plays excluded. Original PPO and placement reward.",
           "start_sha256": "fb17372ad3c4f734eb5ae1fee717dbd8c3ed4bec066931a0f7e8d846462bad25",
           "first_kl_before": 1.2498682644412895e-14,
           "first_kl_after": 0.0012545571130298467,
-          "first_rollout": "82f608ade7950f31f26bddd2ead2053e3e81423333d1c3dbbab96a8c4305d157"
+          "first_rollout": "82f608ade7950f31f26bddd2ead2053e3e81423333d1c3dbbab96a8c4305d157",
+          "verified_sha256": "82832a8886fad4a507718a3f4ce17db012ac3b19aad72f16e488f7fd0833acb0",
+          "end_iteration": 55802,
+          "end_checkpoint_sha256": "f33e33fdf44cf7cc28cb495582fb4f7df8e9a756624ea2bee6e5fa69dac9bf28",
+          "end_next_game_seed": 3722587467014285312,
+          "policy_sha256": "728afcdfc3eeef3e9d28d670e1146aa0616494870b321ab2ff9ebcc424e15ade",
+          "updates": 62,
+          "decisions": 2911858,
+          "max_kl": 0.0021647041315356096,
+          "cutoffs": 0
         },
         "repeatTrigger18": {
           "job": 1359412,
@@ -8384,7 +8393,119 @@
           "plan_sha256": "0d2548778a8e0e57fccc0e61255ad7ee4b1c69b51e9c09ff93b616c7a87ead85",
           "seeds_sha256": "54783bf00cceb23b8f4727f0339826d2f57f939a108c2654cb2b97110fec14d1",
           "source_starts": 109,
-          "purpose": "Four paired new continuations on 109 original training-only opportunities for timing with space. Record mismatches, repeatability of intended spells, real undead attack and end game cost. No supervision from rank alone."
+          "purpose": "Four paired new continuations on 109 original training-only opportunities for timing with space. Record mismatches, repeatability of intended spells, real undead attack and end game cost. No supervision from rank alone.",
+          "status": "verified_diagnostic",
+          "receipts_sha256": "cd722e10ebbca5d1f71e9a18844f2d6e3b88beff14c4483ab847cee87f77e1c9",
+          "summary_sha256": "914a45faddda41bfbc08c80e56f18efd9141dab44926dfe8f10ff80777578712",
+          "paired_starts": 100,
+          "exclusions": {
+            "skips": 0,
+            "cuts": 0,
+            "changed": 33
+          },
+          "affected_sha256": "8bbaf6f989e8579c4601481e23b32939beb19da201550b10adf1dda02c11ec96"
+        },
+        "pairBase18": {
+          "job": 1359445,
+          "key": "eval",
+          "afterok": [],
+          "verified_source": "teachTier17",
+          "parent": "learnHigh17",
+          "iteration": 55740,
+          "frozen_sha256": "c6ea43c9e2a6f0b4529747a578b37e28049a011a5b2b191500602d50c1078376",
+          "study_sha256": "f834eb55c97e0d9b621aa7223ffaed3c7cb605f3f11e1cca752a23641a7a90fc",
+          "plan_sha256": "ef4028ac9b004d2e00103dfd6d1efa7c42752fd606de8440de4fbcdaba03bb79",
+          "seeds_sha256": "54783bf00cceb23b8f4727f0339826d2f57f939a108c2654cb2b97110fec14d1",
+          "max_source_starts": 1008,
+          "purpose": "55740 baseline on 21 guide pairs on dev origins. Two played with room, both in hand with room, both in hand without room assistance. No forced actions after setup, no promotion.",
+          "status": "failed",
+          "cause": "Different post-sale start digest across salts in dev setup. No results. Filter before comparing."
+        },
+        "pairBase18r": {
+          "job": 1359459,
+          "key": "eval",
+          "afterok": [],
+          "verified_source": "teachTier17",
+          "parent": "learnHigh17",
+          "iteration": 55740,
+          "frozen_sha256": "3baf436af79c05fe4eb546e2c1779d59de0966c1562f3b6ed1926715630de4e3",
+          "study_sha256": "3976f26589cd4633dbce73459679c76bb1ac32c9c4c7d879ef7db8dbfe091961",
+          "plan_sha256": "ef4028ac9b004d2e00103dfd6d1efa7c42752fd606de8440de4fbcdaba03bb79",
+          "seeds_sha256": "54783bf00cceb23b8f4727f0339826d2f57f939a108c2654cb2b97110fec14d1",
+          "max_source_starts": 1008,
+          "purpose": "55740 baseline on 21 guide pairs on dev origins. Two played with room, both in hand with room, both in hand without room assistance. No forced actions after setup, no promotion."
+        },
+        "learnBoard18": {
+          "job": 1359470,
+          "key": "train",
+          "mode": "first",
+          "afterok": [
+            1359405
+          ],
+          "parent": "learnHigh17",
+          "iteration": 55740,
+          "next_game_seed": 3722587467014269440,
+          "checkpoint_sha256": "f086da80336a6d8d8f3b627c1e5e7b5246a72abc5b153acb5f61ee74c7e6c664",
+          "training_start_panel": "boardCheck18r",
+          "engine": "a74a2ca54363e8ea",
+          "execution": "v3-throughput",
+          "frozen_sha256": "34a27d9bad353a82489b3b3ca3e0215046d5f83f9ac60ff0aa51b3953e79b180",
+          "slurm_window_seconds": 5400,
+          "status": "running_verified_start",
+          "purpose": "21 guide pairs on board, then two in hand with room, then high shops and free starts. Pre-sales and setup plays excluded. Original PPO and placement reward.",
+          "verified_smoke": "smokeBoard18",
+          "start_sha256": "fb17372ad3c4f734eb5ae1fee717dbd8c3ed4bec066931a0f7e8d846462bad25",
+          "first_kl_before": 1.2498682644412895e-14,
+          "first_kl_after": 0.0012545571130298467,
+          "first_rollout": "82f608ade7950f31f26bddd2ead2053e3e81423333d1c3dbbab96a8c4305d157"
+        },
+        "freeBoard18": {
+          "job": 1359471,
+          "key": "eval",
+          "parent": "learnBoard18",
+          "verified_source": "freeHigh18",
+          "reference_eval": "freeHigh18",
+          "afterok": [
+            1359470
+          ],
+          "frozen_sha256": "0ebca6e97fb0e266ebb0921759e7706b1d05d7baddd27fb4f4cd666702c75d6a",
+          "study_sha256": "96b1a7528735593ab7d4163d854cff9e5259bab1eaf51aeb66cd21fed9a20611",
+          "plan_sha256": "ba2c98aebcb940b0104cbd3db2e71fcf75578347b9ef6b3d4d09fe4cf0636519",
+          "seeds_sha256": "80eec639fb24a219a1a1baf2c098f6b60a82292f9b53211b2c8886481d488b40",
+          "source_starts": 2016,
+          "purpose": "Fresh no-aid MIX17 holdout screening. Full games, matched lobby and seat, 53146 vs 55740 vs learnBoard18. T10 tier five plus wins, T12 high-tier plays, guide formation, ranks and tail losses. Not promotion."
+        },
+        "takeBoard18": {
+          "job": 1359472,
+          "key": "eval",
+          "parent": "learnBoard18",
+          "verified_source": "takeHigh18",
+          "reference_eval": "takeHigh18",
+          "afterok": [
+            1359470
+          ],
+          "frozen_sha256": "c5db8beef07c851edf37688dea89dc8c31bb6ff4e90210015c8f03d4a3302f1c",
+          "study_sha256": "03a24dd7f9f6d0591860f5662ad0d9c942002ecf6f14e3a03e90ba7084a40748",
+          "plan_sha256": "10dff674c0f354cffb96e944b2baf35774e574ed70f9634a2d9a8173006ef6cb",
+          "seeds_sha256": "54783bf00cceb23b8f4727f0339826d2f57f939a108c2654cb2b97110fec14d1",
+          "source_starts": 1008,
+          "purpose": "Paired source-matched no-gift transfers. 55740 vs learnBoard18, same five development entry sets as highEntry18b. No gradient and no promotion."
+        },
+        "postBoard18": {
+          "job": 1359474,
+          "key": "eval",
+          "parent": "learnBoard18",
+          "verified_source": "afterDev18",
+          "reference_eval": "postPair18",
+          "afterok": [
+            1359470
+          ],
+          "frozen_sha256": "8ac68d03aaf4fa6ec56207a6f766f303db8f5e0db0697adff8e309983f977f3d",
+          "study_sha256": "9e11c065f5655718a81573635c8a9022e84f67e0ffd11ff97eaa495d95f72d2b",
+          "plan_sha256": "6b36d40d370c96416fa0eeb0769920b6db4f15f6346e0345715625e83b7f7e1b",
+          "seeds_sha256": "54783bf00cceb23b8f4727f0339826d2f57f939a108c2654cb2b97110fec14d1",
+          "source_starts": 558,
+          "purpose": "Same held-out opportunity panel after purchase and at next recruit. 55740 vs learnBoard18. Three turns of unaided play. Primary: two-turn retention and visible complementary plays, with paired tails. No promotion."
         }
       }
     },
