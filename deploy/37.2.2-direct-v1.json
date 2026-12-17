@@ -5836,7 +5836,9 @@
           "source_starts": 16128,
           "plan_sha256": "4d73b235001a472fc68f6d94712db9ece528fc6cdf42c0db4a10252cf0ede481",
           "purpose": "Joint native pointers only. Three-action J sequencing with counterexamples and replay, Rogers pre-spend placement followed by original spend in confirmed pairs. No inference rules.",
-          "auxiliary": "orderR17"
+          "auxiliary": "orderR17",
+          "status": "complete",
+          "receipts_sha256": "ad0cb5d8877e79198f08d1a99b7f523acfab7cb4182f33ab2d991f327c8486d3"
         },
         "pairFit17": {
           "job": 1356517,
@@ -5860,7 +5862,16 @@
           "source_starts": 16128,
           "plan_sha256": "0afcf344711f1cf24b9b7f2802492cf2081cf103ac1c757ff8c58368b1b42144",
           "purpose": "CPU latency and exact replay check, fixed 53146, batch sizes and autocast caching, no update.",
-          "auxiliary": "orderR17"
+          "auxiliary": "orderR17",
+          "status": "Timing complete but log marker check failed on trailing space. Preserved failed run. Independent verification in speedCheck17."
+        },
+        "speedCheck17": {
+          "job": 1356562,
+          "afterok": [],
+          "source_job": 1356524,
+          "frozen_sha256": "99dca6e0545b0c0946c00f01fe04201e76c6d37e18fd31481fed323964aaf3dd",
+          "receipts_sha256": "69e7ed5f1186f97d9d38dd416fb35003fc65a4961394abe1c66d274048cb92a9",
+          "status": "60 measurements verified against original output and median calculation, exact logits"
         }
       }
     },
