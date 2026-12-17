@@ -3590,6 +3590,16 @@
         "planned": 8064,
         "frozen_sha256": "e692e573137419425854df763b4cf90fa16568f3986c5e38bd471500e65b2ff3",
         "purpose": "At first T7-10 tier-4 upgrade disagreement compare 54828 and 53964 actions and continuation policies separately, five futures per state. Primary non-mech 53964-only upgrade, training-side MIX17 only."
+      },
+      "crossBR17": {
+        "job": 1351514,
+        "afternotok": [
+          1351267
+        ],
+        "target": "m17b",
+        "planned": 8064,
+        "frozen_sha256": "23cd609acf176e82e8b3755a7f3eefa5a6c2930b21a798a811cbc1dd11a57304",
+        "purpose": "Timeout recovery only. Same prefixes as 1351267. Preserve complete salt sets and recompute incomplete archives. Not an independent sample."
       }
     },
     "T16b_review": {
@@ -3690,19 +3700,30 @@
     "opening17": {
       "parent": "p16",
       "report": "docs/reports/37.2.2-opening17.md",
-      "status": "Opening decision policy experiment only. No promotion, deployment or main policy edit.",
+      "status": "Fitted a separate early reranker on 3220 training openings. Changed 206/1237 in development. No promotion, deployment or main policy edit. Whole-game neutral screen in flight.",
       "jobs": {
         "budget17": {
           "job": 1351456,
           "frozen_sha256": "33b5005fe8e806661f05ab3732af4c5d0c7bc6a6c4de98c78a4ce406c51d6ff7",
-          "planned": 8064
+          "planned": 8064,
+          "receipts_sha256": "b340bd3fdd9f5690682ef7ebf0815e3d22ea7e61add0cf6a27aa5332a036f941"
         },
         "budgetFit17": {
           "job": 1351468,
           "afterok": [
             1351456
           ],
-          "frozen_sha256": "fb9b6ffddd8b1fd04ed8eb0c359ceabd33a6b8364470b806b36fdc5be1c1bd91"
+          "frozen_sha256": "fb9b6ffddd8b1fd04ed8eb0c359ceabd33a6b8364470b806b36fdc5be1c1bd91",
+          "receipts_sha256": "b376e2e127c5cad8bf779f32a41370c027a9f78e705202eb9ed47b820b68df9b",
+          "policy_sha256": "02108c5a829ee62ee36c84676a0086020f7c33fbcaaba74ca6305683d11ec097",
+          "counts": {
+            "openings": 8064,
+            "cases": 4457,
+            "fit": 3220,
+            "dev": 1237,
+            "changed": 206,
+            "dropped": []
+          }
         },
         "budgetEval17": {
           "job": 1351479,
