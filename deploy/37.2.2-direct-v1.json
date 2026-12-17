@@ -3678,7 +3678,7 @@
     "M17c_setup": {
       "parent": "m17b",
       "reference": "m17",
-      "status": "Submitted later mode after 1350278, same verified recipe. Two fixed evaluations vs 53964.",
+      "status": "1350398 completed 54828 to 55678. Fixed evaluations pending vs 53964 and incumbent 53146. No fourth identical segment.",
       "prepM17c": {
         "job": 1350334,
         "frozen_sha256": "0349614815da04a50d724de913bee17b2a639955461439e189b4b485f840308e",
@@ -3691,7 +3691,11 @@
       },
       "jobs_sha256": "dc16aa3ea8c4b89e650e8d31cc0a4a02cbb6ce3d1bf4221570c134eab33ee285",
       "relay_frozen_sha256": "b92b50a878e2fc7b4aa28c597278b013d264b709531cab1be19793c9e301b619",
-      "report": "docs/reports/37.2.2-M17-confirmation.md"
+      "report": "docs/reports/37.2.2-M17-confirmation.md",
+      "verified_sha256": "722bc8994690b36b31f4815e7d99cd3d3c74f3b791e4b4c4b959d5f7e5309230",
+      "endpoint": 55678,
+      "decisions": 58604809,
+      "checkpoint_sha256": "7608d93be5923e6443b8d9d116c91c3f51bbf2ca622ff231074e7667048917ae"
     },
     "M17b_review": {
       "report": "docs/reports/37.2.2-M17b.md",
@@ -3718,7 +3722,7 @@
     "opening17": {
       "parent": "p16",
       "report": "docs/reports/37.2.2-opening17.md",
-      "status": "Single-resource forecast matched all 62 training alerts. Whole-game neutral check on flagged pairs and separate natural reorder validation underway. No deployment.",
+      "status": "Natural reorder preview failed full execution criteria. Isolate interactive plays and model closing actions before a new validation. Whole-game bank check ongoing. No deployment.",
       "jobs": {
         "budget17": {
           "job": 1351456,
@@ -3872,7 +3876,27 @@
           "planned": 64512,
           "frozen_sha256": "ff2e8029f128c7add3ff6c579094c5ed7b3a2859b158561c22fb1a2353d4ab3b",
           "seeds_sha256": "0dfdf17067f657e6044fd2112ea4bed289630e02218d1c53a3b1ef4cabcb54ab",
-          "purpose": "New MIX17 training starts. First alert only. Include observable preceding sale when inferring linked spells. Require exact inputs, predictions, stable stat gain and both closing actions. No deployment."
+          "purpose": "New MIX17 training starts. First alert only. Include observable preceding sale when inferring linked spells. Require exact inputs, predictions, stable stat gain and both closing actions. No deployment.",
+          "receipts_sha256": "ab70f91b64b8dcc98581af4528c796e24e0484ac8aa87821a211915fe0cb1c58",
+          "evidence": {
+            "starts": 64512,
+            "probes": 833,
+            "alerts": 300,
+            "paths_matched": 281,
+            "exact_inputs": 240,
+            "stable_gain": 273,
+            "strict": 196,
+            "strict_by_turn": [
+              109,
+              79,
+              8
+            ],
+            "strict_by_type": {
+              "dragon": 106,
+              "board": 71,
+              "mech": 19
+            }
+          }
         },
         "bank17": {
           "job": 1352391,
@@ -3903,7 +3927,7 @@
     },
     "K17": {
       "report": "docs/reports/37.2.2-crossB17.md",
-      "status": "Single-upgrade neutral non-Mech gains replicated with a 53146 executor and 53964 teacher. Independent all-lobby checks on neutral and legacy started. Aided results only. No promotion. Smoke after M17c.",
+      "status": "1351648 failed final loss verification. Added upgrade KL was not logged separately, legacy loss reconstruction omits it. Reject smoke. No main launch. Rebuild the metric and verifier together in a new experiment.",
       "parent": "m17",
       "upgrade_marginal_kl": {
         "coefficient": 0.18,
@@ -3973,7 +3997,7 @@
       },
       "planIncK17": {
         "frozen_sha256": "8150f9640ab268b83d689c3843ed2890bb1d1cacf26e4eb31ae2e5ded5c1d271",
-        "status": "Prepared only. Incumbent 53146 vs K17 on the same paired starts as the 53964 comparison, reusing validated matching candidate shards. No submission until K17 smoke and main chain checks."
+        "status": "Never submitted. Retire with failed smoke. Preserve frozen manifests."
       },
       "gateAll17": {
         "job": 1352399,
@@ -3988,6 +4012,15 @@
         "frozen_sha256": "dcb13b69f13b6ea11faf96a91904fbf3ce9b16d1a831a35fc7c8c9ac480285d6",
         "seeds_sha256": "dc82e0b427fbc92bad9949759408a8e66e58b299d1c9578147b53dea08f84363",
         "purpose": "Fresh 252-lobby legacy Base comparison. Same single upgrade, 53146 plus conditional 53964 vs 53146. No training or promotion."
+      },
+      "smoke_failure": {
+        "job": 1351648,
+        "iteration": 53998,
+        "iterations": 34,
+        "decisions": 2301915,
+        "reason": "KL anchor loss",
+        "usable": false,
+        "first_rollout_matched": true
       }
     }
   },
