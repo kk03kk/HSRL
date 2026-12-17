@@ -2893,6 +2893,84 @@
           "deltaM17c",
           "deltaBaseM17c"
         ]
+      },
+      "incDeltaM17b": {
+        "job": 1351007,
+        "frozen_sha256": "a5f9b344a7db3c929e5d4c3a98222eef57634885d4f74daca768fa55d2c887af",
+        "afterok": [
+          1350279
+        ],
+        "key": "eval",
+        "reference": "artifacts/audits/37.2.2-direct-v2/p16",
+        "target": "artifacts/audits/37.2.2-direct-v2/m17b",
+        "seeds_sha256": "a41d186afed4da531efa5b6f55583e147a65cfd375b1f6679c39c529a0d06101",
+        "bank_sha256": "47762f57eec1e7ed59276be3581ec08d2119fddda3e583204bf4e2336ca28620",
+        "same_starts_as": "deltaM17b"
+      },
+      "incDeltaBaseM17b": {
+        "job": 1351008,
+        "frozen_sha256": "6dabbdd9c17a59e424f129e1ee544d0830fc32c89b870044ef07c35999493131",
+        "afterok": [
+          1350280
+        ],
+        "key": "eval",
+        "reference": "artifacts/audits/37.2.2-direct-v2/p16",
+        "target": "artifacts/audits/37.2.2-direct-v2/m17b",
+        "seeds_sha256": "06a91a74825567a2fd1d1aaf2bc7d5fa099a8b5bd620dc7b5af6656d89012d09",
+        "bank_sha256": "e918403fe843a31c9976347f999f8460cb7123469098ada25cbf853e10df0707",
+        "same_starts_as": "deltaBaseM17b"
+      },
+      "incReviewM17b": {
+        "job": 1351009,
+        "frozen_sha256": "5ed737d4b893c7d8f18aab81906b099f1af3dea05385914a0f2aa6f2006d432c",
+        "afterok": [
+          1351007,
+          1351008
+        ],
+        "key": "review",
+        "requires": [
+          "incDeltaM17b",
+          "incDeltaBaseM17b"
+        ]
+      },
+      "incDeltaM17c": {
+        "job": 1351010,
+        "frozen_sha256": "8558e9e7797d3a121c6b0acf974de2f1b5f344166ae94176c91ddd7ac2d52fe6",
+        "afterok": [
+          1350399
+        ],
+        "key": "eval",
+        "reference": "artifacts/audits/37.2.2-direct-v2/p16",
+        "target": "artifacts/audits/37.2.2-direct-v2/m17c",
+        "seeds_sha256": "1ca1bc6f9b671c3c5d32489dcba2143388e86955c3b29aebf803a51980f6cd95",
+        "bank_sha256": "47762f57eec1e7ed59276be3581ec08d2119fddda3e583204bf4e2336ca28620",
+        "same_starts_as": "deltaM17c"
+      },
+      "incDeltaBaseM17c": {
+        "job": 1351011,
+        "frozen_sha256": "5a184f2e14195d02ee933c86557e332df07fdc4b2cf0c2a947ecb8b8a756b0ab",
+        "afterok": [
+          1350400
+        ],
+        "key": "eval",
+        "reference": "artifacts/audits/37.2.2-direct-v2/p16",
+        "target": "artifacts/audits/37.2.2-direct-v2/m17c",
+        "seeds_sha256": "528b83f22ba59b5343c86befce7ae382c9444ee007fbfa39361a0cecac5ea374",
+        "bank_sha256": "e918403fe843a31c9976347f999f8460cb7123469098ada25cbf853e10df0707",
+        "same_starts_as": "deltaBaseM17c"
+      },
+      "incReviewM17c": {
+        "job": 1351012,
+        "frozen_sha256": "673341cd888f942497a73a061f821e75620ed6a6a7025efc38ee31df6a964e21",
+        "afterok": [
+          1351010,
+          1351011
+        ],
+        "key": "review",
+        "requires": [
+          "incDeltaM17c",
+          "incDeltaBaseM17c"
+        ]
       }
     },
     "preparation": {
