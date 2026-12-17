@@ -7420,7 +7420,28 @@
           "plan_sha256": "aa6e1bd4dff011273a8ac32f06172f677abedc5a7cc1077a6d3552eafbdedf9c",
           "seeds_sha256": "4d6fe02dd3b90ffb89ed5cd7573102d7549d02c6e32d0c49427ba39480e55e57",
           "source_starts": 2016,
-          "purpose": "Fresh complete held-out paired games. Compare native 55266 and two teaching sets (23 vs 42) restricted to turns 3 to 5. Check T6 strength, T7 health, rank and tails, primary early rank gain. No deployment. Independent games, not promotion."
+          "purpose": "Fresh complete held-out paired games. Compare native 55266 and two teaching sets (23 vs 42) restricted to turns 3 to 5. Check T6 strength, T7 health, rank and tails, primary early rank gain. No deployment. Independent games, not promotion.",
+          "status": "verified_diagnostic",
+          "receipts_sha256": "ea8333c6576111610026f76f844dacc3dd882d87f326bae59d49c6e85e17d5a1",
+          "paired_starts": 2016,
+          "arms": 3,
+          "cutoffs": 0,
+          "changed_openings": {
+            "01": 359,
+            "21": 393
+          },
+          "summary_sha256": "a94c15bbf129ab87986d569d70370348e9256e31bbbafb234223dd8953f567a6",
+          "panel_sha256": {
+            "11": "3a2a29f3354bb7581f4caa2d65826e9d487115a06139b8ffc2ec4b505b6517dd",
+            "01": "c6669d1de1a645325bd8d49171a38e0b75b3dd135141d9410af55732eb8479bb",
+            "21": "d2320e7f00310dd87e62f2d1d4bc26857b757779e4450618ad89922e54df34da"
+          },
+          "paired_audits": {
+            "11-01": "2fb70e0e5f43755def6813677b01adb53ebaf39f10236a39c1a1dd20d46a3498",
+            "11-21": "52871742e7f1946ef2984051a06a08a9da17a8937489ce648f65097ceb32a2cd",
+            "01-21": "7fdc9c8ec613f834ee242966cc097e58f014d4c87b7948ec0e3738695dd177c9"
+          },
+          "focus_sha256": "bbef6320fc325a4f669dc819fa3384e469d4d20ace71798a87a177e04c356d39"
         },
         "learnFollow18": {
           "job": 1358490,
@@ -7489,6 +7510,40 @@
           "seeds_sha256": "54783bf00cceb23b8f4727f0339826d2f57f939a108c2654cb2b97110fec14d1",
           "source_starts": 1008,
           "purpose": "Paired source-matched no-gift transfers. 55740 vs learnFollow18, same five development entry sets as highEntry18b. No gradient and no promotion."
+        },
+        "supportUse18": {
+          "job": 1358542,
+          "key": "eval",
+          "afterok": [],
+          "verified_source": "highMap17",
+          "parent": "learnHigh17",
+          "iteration": 55740,
+          "after_start": [
+            1358490
+          ],
+          "frozen_sha256": "2cb9a9522480949408879f6d7a1347d4855595980e8bc01bc2c2afe5c0aba9d5",
+          "study_sha256": "7b400d83882aaf3929d892f2483710cf5cec4505d986b57a436c8062e608f8b8",
+          "plan_sha256": "26130242891fe79c4ef679bf670fff0a8dfff1e7c7d4f6a0b246788665669ffd",
+          "seeds_sha256": "54783bf00cceb23b8f4727f0339826d2f57f939a108c2654cb2b97110fec14d1",
+          "max_source_starts": 384,
+          "purpose": "Train split only, visible T7-10, legal shop. Select by board or hand support, guide complement and isolated controls. Compare 55740 free vs first buy vs buy, legal play and bounded protection through the turn. Three matched follow-ups. Validate usage and two-turn persistence, price in rank and tails. No labels or promotion."
+        },
+        "isolate18": {
+          "job": 1358555,
+          "key": "eval",
+          "afterok": [],
+          "verified_source": "openMine18b",
+          "parent": "learnClass17",
+          "iteration": 55266,
+          "afterany": [
+            1358542
+          ],
+          "frozen_sha256": "f4dba66c639891e6bc1d25c57eb9e83c67f18c5b431030a304aabef63b04f91c",
+          "study_sha256": "caa898e389b36fdd4c3a337122ef7351793728fdee647d067ca9d5674aa080dd",
+          "plan_sha256": "671a7c4e6d8d5a9a7b1f9af37219e77cbeaedc02b142a222ab6d19ba43beb244",
+          "seeds_sha256": "6dc50d397b6dcb164d3bb028d03d1eee650beaa78fdf40363e65cf30c263a091",
+          "source_starts": 11609,
+          "purpose": "Attribution only. Same 11609 T3-5 buy-related disagreements and two futures as openMine18b, with the teacher action followed immediately by 55266. Compare original, first-only and whole-teacher turn into T7, tier, HP and power. Split by game, keep dev out of labels. No promotion."
         }
       }
     },
