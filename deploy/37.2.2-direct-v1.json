@@ -3700,7 +3700,7 @@
     "M17c_setup": {
       "parent": "m17b",
       "reference": "m17",
-      "status": "1350398 completed 54828 to 55678. Fixed evaluations pending vs 53964 and incumbent 53146. No fourth identical segment.",
+      "status": "Complete. Same-recipe extension stopped after three segments.",
       "prepM17c": {
         "job": 1350334,
         "frozen_sha256": "0349614815da04a50d724de913bee17b2a639955461439e189b4b485f840308e",
@@ -3744,7 +3744,7 @@
     "opening17": {
       "parent": "p16",
       "report": "docs/reports/37.2.2-opening17.md",
-      "status": "Natural reorder preview failed full execution criteria. Isolate interactive plays and model closing actions before a new validation. Whole-game bank check ongoing. No deployment.",
+      "status": "Hold resource preview pending synergy exclusions. Investigating action-order errors with explicit closing action predictions. Neither helper deployed.",
       "jobs": {
         "budget17": {
           "job": 1351456,
@@ -3943,7 +3943,41 @@
           "planned": 64512,
           "frozen_sha256": "f062b83113e07d117a737b8a675b497f345add66614ff5bb4e80b371c6a19f2b",
           "seeds_sha256": "d1a72b91532141698ee588c4813903a8e8da90610e78df799cae0fe4be09abb9",
-          "purpose": "Independent neutral held-out starts. Preview spending a single bankable resource, play first flagged pair to terminal, measure actual carry and next turn use before considering further work. No promotion."
+          "purpose": "Independent neutral held-out starts. Preview spending a single bankable resource, play first flagged pair to terminal, measure actual carry and next turn use before considering further work. No promotion.",
+          "receipts_sha256": "fc5cc548dfb741ab4fd76b6948cb851b8f8a64ec6903dc3a7121873de6d5f7ee",
+          "evidence": {
+            "starts": 64512,
+            "projected": 687,
+            "triggered": 139,
+            "completed": 139,
+            "retained": 139,
+            "exact": 138,
+            "recash_next": 137,
+            "next_buy": [
+              387,
+              419
+            ],
+            "next_refresh_gold": [
+              74,
+              113
+            ],
+            "crowns": [
+              26,
+              36
+            ]
+          }
+        },
+        "bankDiff17": {
+          "job": 1352685,
+          "frozen_sha256": "c8ed90ccce3a599b6aebf99cca581731b6744cbe87cb9a8e792431d12374d490",
+          "receipts_sha256": "3cc068a49689010d7c453cd30ee48f5f40db6554e00d4168e444852c5cd1146c",
+          "purpose": "Reproduce both end states of the one bank forecast mismatch. Original has two more health on one unit."
+        },
+        "close17r": {
+          "job": 1352668,
+          "frozen_sha256": "20638a9638abb363b7751e1097bfe6a826c6b8e806174350c1c0ad60d274582a",
+          "receipts_sha256": "a17b652108ec221a93177c9af8d8756be10b5cfe463f1af4fdfb08045e7ac2f0",
+          "purpose": "Development only. Replay 245 prior dragon or board alerts and locate intermediate feature mismatches."
         }
       }
     },
@@ -4123,6 +4157,29 @@
       "planIncK17r": {
         "frozen_sha256": "e28decd52482ece54a384f0b509d468303e07f20278b3feb0f651c56b3fe3e67",
         "status": "Prepared only. Incumbent comparison reuses matching candidate shards."
+      }
+    },
+    "M17c_review": {
+      "report": "docs/reports/37.2.2-M17c.md",
+      "promotion": false,
+      "previous": 53146,
+      "iteration": 55678,
+      "policy_sha256": "4b9acd2abf5b940504235e54592a58cc407d8ef48dead2d975b07f7a46c678e2",
+      "checkpoint_sha256": "7608d93be5923e6443b8d9d116c91c3f51bbf2ca622ff231074e7667048917ae",
+      "next_game_seed": 3722587467014253568,
+      "decisions": 58604809,
+      "status": "No promotion. Crown gains +23 and +5 vs 53146, more late upgrades, fewer top fours and fewer early upgrades in both arenas. K17r from 53964.",
+      "reference": "p16",
+      "parent": "m17b",
+      "additional_reference": "m17",
+      "verified_sha256": "722bc8994690b36b31f4815e7d99cd3d3c74f3b791e4b4c4b959d5f7e5309230",
+      "receipts_sha256": {
+        "deltaM17c": "7d1ffc47544526f3761c12467e57515736133a7626665ca381a3992283799842",
+        "deltaBaseM17c": "3a659d9e57f4feb94b87cdc63baf4dbca4199d3503621dabe3bf9c3a8f4d39a6",
+        "reviewM17c": "66ab624e0ed826858f43d6b5d172546c9b5798fe77e1dd3adcb28ce74f00b4e7",
+        "incDeltaM17c": "63006b35810f1035616ae14602425c26e1e6715c56b7494e2e484479c9ba4579",
+        "incDeltaBaseM17c": "3c3f4c8e2870c2f497015d87ccbcd679afac00e896c2a34a85691f1ec03c0dce",
+        "incReviewM17c": "509585d3ce1d109da6a1a71d2f2455a3ccf072f7a93edd63ed29c3b5b44c2ac5"
       }
     }
   },
