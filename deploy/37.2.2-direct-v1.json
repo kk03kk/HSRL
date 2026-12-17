@@ -6237,7 +6237,42 @@
           "plan_sha256": "c2222b3d9d9784ab7823d454a1ef561b97dd4b05e256209399585cd4eb564fe5",
           "seeds_sha256": "54783bf00cceb23b8f4727f0339826d2f57f939a108c2654cb2b97110fec14d1",
           "source_starts": 4032,
-          "purpose": "Ready beast deathrattle exercise. Shared legal setup at T9 for both arms, matched observations across four new continuations. Compare 54784 greedy and T9 sale suppression of five pieces, then release without intervention. Measure next-round retention, wolf growth, survival and ranks. No action labels."
+          "purpose": "Ready beast deathrattle exercise. Shared legal setup at T9 for both arms, matched observations across four new continuations. Compare 54784 greedy and T9 sale suppression of five pieces, then release without intervention. Measure next-round retention, wolf growth, survival and ranks. No action labels.",
+          "status": "verified_diagnostic",
+          "admitted": 512,
+          "receipts_sha256": "1f85d85457228c5e454281fcf73e2854920eee03d78d58561b0ff0d0a823c946",
+          "report_sha256": "5c543a51e6da740cb99c91d537d021b61a73d280f7fb53417d32b33ba04f915a",
+          "halves_sha256": "ad6520a350ba0f7206452bdc34afed7924a93fbb33133a140e85c785aa6803f0",
+          "visible_growth_sha256": "020d6c7642139d710b5de09a5141f73e2f562c7efefbd3756b44071bc3d9cb45",
+          "cutoffs": 0
+        },
+        "weave17": {
+          "job": 1356904,
+          "afterok": [],
+          "frozen_sha256": "48fdb3f356937e1f63ac3ea1e7485037a4dede4ec0149cf6f465a228af5bbab7",
+          "seeds_sha256": "86fa74490024b8e62d1e05a7734f8024bed0c49c41ed88061bb111dbd32f23b9",
+          "source_starts": 16128,
+          "parent_job": 1355747,
+          "study_sha256": "adb7e93149268c5e2e80f7f45a83201eb89bccbb2fb01402627fc4c2d00f6f7e",
+          "plan_sha256": "2e2de64b102ef99b1906470a69ad2e79e6e9faf42016b8a41d43656ba8b82f14",
+          "purpose": "Full visible suffix order mining with 53146 on archived MIX17 training starts. Retain lobby split. Same board identity, hand, shop, mask and non-board-stat observations at turn end. Verify both paths on three resampled futures. No automatic labels or promotion.",
+          "status": "verified_diagnostic",
+          "receipts_sha256": "a04c52ae9191b46e91259108ef551925472fa71ae21d8df64cae06e8b8146003",
+          "aggregate_sha256": "2a738c5e52badee9de711783d3185d4edc09f18e34a1249a167d0e5d0e047802",
+          "turns": 48384,
+          "gain_turns": 66,
+          "stable_counter_turns": 833
+        },
+        "duet17": {
+          "job": 1356918,
+          "afterok": [],
+          "frozen_sha256": "e494eba3f7969e377db37751f37154b1989792adfa1e03c54693d016de76c1fc",
+          "seeds_sha256": "86fa74490024b8e62d1e05a7734f8024bed0c49c41ed88061bb111dbd32f23b9",
+          "source_starts": 16128,
+          "parent_job": 1355747,
+          "study_sha256": "05e19845e72d2b00cd82a95ecee5414bf87d9e0d3a6ba80d9f7b96bf10a0f806",
+          "plan_sha256": "b405396cff368f98011b18f6d071b3c37f32c63bc7d248db80a88e75a164d20a",
+          "purpose": "Compare natural turn plans of 53146 and 54784 from the first eligible T3-5 disagreement per game. Four resamples then 54784 through T6, separate protected dev split, no labels from individual draws."
         }
       }
     },
