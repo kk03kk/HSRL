@@ -6224,7 +6224,12 @@
           "plan_sha256": "076c6858288179b84cdaba1a2132460843a8c6615b62e81c8e5652af5d92efce",
           "seeds_sha256": "af474b47de28027133646cd50f9958caae255f0906dad6b027c5960185903e73",
           "source_starts": 2016,
-          "purpose": "Development only. Holdout opponents, fresh balanced seeds, same seat and lobby, no gifts or prefix. Compare 53146, parent 54784 and class endpoint. Report all ranks, paired intervals, unassisted economy, high play and guide formation."
+          "purpose": "Development only. Holdout opponents, fresh balanced seeds, same seat and lobby, no gifts or prefix. Compare 53146, parent 54784 and class endpoint. Report all ranks, paired intervals, unassisted economy, high play and guide formation.",
+          "status": "verified_diagnostic",
+          "receipts_sha256": "03bae325bfd81915f56d79b6b8a3804c5ba0bc75e579b654bda6aa994516b010",
+          "end_iteration": 55266,
+          "paired_starts": 2016,
+          "cutoffs": 0
         },
         "classDev17": {
           "job": 1356823,
@@ -6236,7 +6241,20 @@
           "plan_sha256": "f928306549cec1af254682c8826af5dc3a2ccf498e74317558c8188b6bda4f49",
           "seeds_sha256": "54783bf00cceb23b8f4727f0339826d2f57f939a108c2654cb2b97110fec14d1",
           "source_starts": 4032,
-          "purpose": "Dev only. T9 restart with and without all or some gifts. Shared unchanged input and bank, no forced play. Compare parent 54784 and native class learner across 21 routes."
+          "purpose": "Dev only. T9 restart with and without all or some gifts. Shared unchanged input and bank, no forced play. Compare parent 54784 and native class learner across 21 routes.",
+          "status": "verified_diagnostic",
+          "receipts_sha256": "b3ec254ad3e08d7cf3e7b553cf8b8bc964293e2210776515d0a23e10e5e0201d",
+          "end_iteration": 55266,
+          "paired_starts": {
+            "hand": 919,
+            "partial": 919,
+            "bare": 919
+          },
+          "cutoffs": {
+            "hand": 0,
+            "partial": 0,
+            "bare": 0
+          }
         },
         "readyGold17": {
           "job": 1356850,
@@ -6602,7 +6620,25 @@
           "frozen_sha256": "f424dd650d1de8c67a87dfd8acf95f3f833702f6e342b75210ea8970411e09af",
           "study_sha256": "c079460a931ae2a6a449f6f2dbf57b38c22abe006f305ad32ff8e7834e203701",
           "plan_sha256": "2c461a8ea09319ab87a893acc6a385a8faddc7c2c614c7a9f123739d901bcc20",
-          "purpose": "Development attribution only. Recover just the native buy weights from the verified 240-step student, all other tensors from 54784. Verify equivalence to replacing only buy scores, check original and changed complete paths. No training, no promotion."
+          "purpose": "Development attribution only. Recover just the native buy weights from the verified 240-step student, all other tensors from 54784. Verify equivalence to replacing only buy scores, check original and changed complete paths. No training, no promotion.",
+          "status": "verified_diagnostic",
+          "receipts_sha256": "2c2bed3e941ccd9f4566b28e2101939f8c901c6977356a7641f5f28dac4a5b79",
+          "candidate_sha256": "25b73d18e15cc902ece291256cbd897da370d01b33a3f63011415e4bf2d34eee",
+          "steps": 0
+        },
+        "buyEval18": {
+          "job": 1357639,
+          "key": "eval",
+          "afterok": [],
+          "verified_source": "buyExtract18",
+          "parent": "k17r",
+          "iteration": 54784,
+          "frozen_sha256": "b0beb6b930d8c233ae685f344f01bec0ed943b5a1cfcfd3d1a3b6e2c2468b1c4",
+          "study_sha256": "9cf7bbe89096e5c68a12d64a7d8c96e42c14cffd120640a0a595b46219fd67c0",
+          "plan_sha256": "26c426dac29d2b57fb6ad26febf9e9b41b403da3a9d62f00fe4589cdba9e97eb",
+          "seeds_sha256": "0107100a550908250df8d4542e7f347c7b9e277bc5c2da8cd129ca2d7b21fcc8",
+          "source_starts": 2016,
+          "purpose": "Fresh paired holdout development. 54784 vs buy weights extracted from native student in T1-5 and whole game. First change must concern a buy. Verify early coverage, T6 power, T7 hp and performance. Not for promotion."
         }
       }
     },
