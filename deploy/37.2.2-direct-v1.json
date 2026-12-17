@@ -4207,7 +4207,71 @@
           "planned": 32256,
           "frozen_sha256": "ee897a914864260fa87e88facc40ddf6c3467c71446aff453709aa09c71277d9",
           "seeds_sha256": "e6d5755973b7f8c3fb723ae2c092d98312296e290d7a9b3f9c5d4f38df686d4c",
-          "purpose": "Native trajectories only. Same new MIX17 training starts with 53146 and 53964. Check unspent resources, powers, original-path preview accuracy and coverage. No counterfactual claims."
+          "purpose": "Native trajectories only. Same new MIX17 training starts with 53146 and 53964. Check unspent resources, powers, original-path preview accuracy and coverage. No counterfactual claims.",
+          "receipts_sha256": "21dff7aebc145541d97ed4741720bfd868346a067cd5268deb739d804dbf6516",
+          "completed_pairs_t5": 32256,
+          "policies": [
+            53146,
+            53964
+          ],
+          "end_events": {
+            "t1_2plus_skip_hero": [
+              2273,
+              2608
+            ],
+            "t2_2plus": [
+              0,
+              1
+            ],
+            "t3_5_1": [
+              2686,
+              2804
+            ],
+            "t3_5_2plus": [
+              177,
+              155
+            ],
+            "t3_5_2plus_frozen": [
+              177,
+              155
+            ],
+            "t3_5_2plus_earlier_roll": [
+              133,
+              116
+            ],
+            "t3_5_2plus_gold_buy_legal": [
+              6,
+              2
+            ]
+          },
+          "first_hand_slot_only": {
+            "quiet": [
+              66,
+              73
+            ],
+            "skill_use_in_quiet": [
+              0,
+              0
+            ],
+            "predicted": [
+              47,
+              59
+            ],
+            "original_matched": [
+              47,
+              59
+            ]
+          },
+          "order": {
+            "predicted": [
+              17,
+              25
+            ],
+            "original_matched": [
+              17,
+              25
+            ]
+          }
         },
         "nativeOpen17": {
           "job": 1353416,
@@ -4270,7 +4334,81 @@
           ],
           "frozen_sha256": "0658dcc9bba44444817e36dd0b1f96a191f307676b33f660344722888b3c8cb4",
           "study_sha256": "9457bc2409852350cfa476f2bc367cdc0d1cde870bc9ed0ec8c97454e6219f70",
-          "purpose": "Mine conflicts from training partition only. Restart with unmodified 53146 and protect these decisions while fitting native pointers at lower LR. Same fixed screening criteria. No promotion from development."
+          "purpose": "Mine conflicts from training partition only. Restart with unmodified 53146 and protect these decisions while fitting native pointers at lower LR. Same fixed screening criteria. No promotion from development.",
+          "changed": [
+            "pointers.buy.weight",
+            "pointers.play.weight",
+            "pair_context.play.weight"
+          ],
+          "dev": {
+            "all": 17664,
+            "bank": 18,
+            "bank_first": 9,
+            "bank_ok": 5,
+            "drift": 364,
+            "order": 60,
+            "order_first": 2,
+            "order_ok": 2,
+            "protect": 616,
+            "protect_first": 612,
+            "protect_ok": 601
+          },
+          "screen": false,
+          "steps": 160,
+          "train": {
+            "all": 46848,
+            "bank": 40,
+            "bank_first": 7,
+            "bank_ok": 4,
+            "drift": 729,
+            "order": 173,
+            "order_first": 11,
+            "order_ok": 9,
+            "protect": 1745,
+            "protect_first": 1740,
+            "protect_ok": 1717
+          },
+          "receipts_sha256": "9a2d8e33b89c16d70e1a574405707f5ea12401aca4c35d3775b17dc1ad2e2317",
+          "candidate_sha256": "9501b5febcf08d61fef0384db3749afb6a5d95dd8f5a174e6f79a62b74908a46"
+        },
+        "nativeConflict17": {
+          "job": 1353583,
+          "parent": "p16",
+          "sources": [
+            "nativeOpen17r",
+            "nativeProtect17"
+          ],
+          "frozen_sha256": "d6e2f3d1bc4cf22acee5abe00a170bfbab90975a3426917c86af82f1c1454f2c",
+          "study_sha256": "cab8f4fa450cdf205903f9f29ed7c680ea669bd13052f255a44696aaf50b54b2",
+          "purpose": "Recompose trained projections on training rows. Require prior fit reproduction. Bit 1 buy, 2 play, 4 play context. Diagnostic only.",
+          "receipts_sha256": "8c992bb342fbcf2c573fd218bc3f94a7d692085217812a4d6c5f4cec5342d93d",
+          "order_step_conflicts": {
+            "0>play": 1,
+            "buy>buy": 58,
+            "buy>play": 1,
+            "play>buy": 113,
+            "play>play": 30,
+            "pos": 84
+          },
+          "bank_step_conflicts": {
+            "play>0": 40,
+            "play>2": 36
+          },
+          "full_fit_position_changes": [
+            1024,
+            414
+          ]
+        },
+        "nativeBank17": {
+          "job": 1353608,
+          "parent": "p16",
+          "sources": [
+            "orderSet17",
+            "bank17"
+          ],
+          "frozen_sha256": "7d8e1010049d10db3ed5939f5131afd3a6297c27d7d23b0a75785461cc40e586",
+          "study_sha256": "f861e6702d6207cea6256d43d80f4c52d279d0bf43f9096ced77cf875d0ced35",
+          "purpose": "Bank-only diagnostic using training-side resource embedding rows and protected plays. Roll back a dry-run step then fit 96 steps. Existing joint screen remains failed. No promotion."
         }
       }
     },
