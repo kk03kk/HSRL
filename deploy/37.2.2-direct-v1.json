@@ -7899,6 +7899,52 @@
           "seeds_sha256": "1bd5bd158fe9b908ea9ea5593c7409e1d3655769c2c298f5ee0745d18051141e",
           "source_starts": 1301,
           "purpose": "1301 dev-only T3 first-choice states from 56208. Full unassisted 55740 vs native chainFit18 from same observation to terminal. Include two-cost and non-roll controls. No promotion."
+        },
+        "metricDry18": {
+          "job": 1359230,
+          "key": "study",
+          "afterok": [],
+          "verified_source": "chainData18",
+          "parent": "learnHigh17",
+          "iteration": 55740,
+          "source_iteration": 56208,
+          "frozen_sha256": "0c939b6f09f10486745178e1b38ad660be7bb8843fef06027d05a3eee0c2db99",
+          "study_sha256": "bc49872d3c5c376653f2d61926d095e9c885d824bac63ab09c488540c9390fe0",
+          "plan_sha256": "a87f322cbbfaf8aa562c41c4dfa25274d76e0ce07b5e3c8006d470aa51613c9e",
+          "seeds_sha256": "1bd5bd158fe9b908ea9ea5593c7409e1d3655769c2c298f5ee0745d18051141e",
+          "source_starts": 199,
+          "purpose": "Second moment constrained native buy repair with active protection for 68 conflicts. Prefer a legal mage slot to a paid refresh when 55740 already plays and activates after the buy. One- or three-cost spell only. 199 train opportunities, preserve other choices, two-cost rivals, later actions and unrelated states. No rollout intervention, no promotion."
+        },
+        "double18": {
+          "job": 1359239,
+          "key": "eval",
+          "afterok": [],
+          "verified_source": "teachTier17",
+          "parent": "learnHigh17",
+          "iteration": 55740,
+          "frozen_sha256": "151d32e39828df4b6de2f75bf336c16f9117dc498535318e51c2d5af9a1c71e9",
+          "study_sha256": "199a2703eba95bdcecb71d750e74f18609cfb450b581deaea0549d5ba19138be",
+          "plan_sha256": "605f3e0fe395ff4cb71bd3ee886706a95c6d0ab50342601a73833e59d5dfe13c",
+          "seeds_sha256": "54783bf00cceb23b8f4727f0339826d2f57f939a108c2654cb2b97110fec14d1",
+          "max_source_starts": 2016,
+          "purpose": "T9 fixed pair in hand, same space creation and positions. Compare Brann before or after BG35_881 battlecry by actual extra spell, with greedy 55740 order and legal-action controls. No sale supervision or policy changes.",
+          "status": "failed",
+          "log_sha256": "c9ac7a0d6500063911b511eec1ce899db741ca8ddc3b9937f35bc18092c61bf0",
+          "reason": "Ambiguous hand tags after the pair offer. Discard incomplete outputs. Require unique plain identities and no matching board before making the comparison."
+        },
+        "double18r": {
+          "job": 1359243,
+          "key": "eval",
+          "afterok": [],
+          "verified_source": "teachTier17",
+          "parent": "learnHigh17",
+          "iteration": 55740,
+          "frozen_sha256": "f68e365182032b3dd22cfa60b2a5f79d75468111114b101bf2c1741cf020beb4",
+          "study_sha256": "754907bec8dca6844b70e558cfd1f9cc2f306a8f90ca75b5e353e277faff7699",
+          "plan_sha256": "605f3e0fe395ff4cb71bd3ee886706a95c6d0ab50342601a73833e59d5dfe13c",
+          "seeds_sha256": "54783bf00cceb23b8f4727f0339826d2f57f939a108c2654cb2b97110fec14d1",
+          "max_source_starts": 2016,
+          "purpose": "T9 fixed pair in hand, same space creation and positions. Compare Brann before or after BG35_881 battlecry by actual extra spell, with greedy 55740 order and legal-action controls. No sale supervision or policy changes."
         }
       }
     },
