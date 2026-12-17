@@ -6333,6 +6333,53 @@
             7
           ],
           "purpose": "Parallelize remaining verification salts for four slow duet17 shards. No changed examples and no added starts. Check the same setup, original prefix and frozen inputs before replay. Treat as the same pairs and require equality of any duplicate outputs. First two salts remain with original job."
+        },
+        "highMap17": {
+          "job": 1357020,
+          "afterok": [],
+          "frozen_sha256": "b8ea43e1da1162ccdf75f523db43668499723f58ee7e1dfdf5596f7811887090",
+          "study_sha256": "1a41713e25b49c595716ea43a984d77f292d2b273f7e8fae4d800831b7b5070e",
+          "plan_sha256": "87d65983aa33d2ab6c0127d8bfeff0294a654ee0df4cf42c1aa55790a92d2749",
+          "seeds_sha256": "54783bf00cceb23b8f4727f0339826d2f57f939a108c2654cb2b97110fec14d1",
+          "parent_job": 1355748,
+          "source_starts": 4032,
+          "purpose": "Replay both native and tier-practice arms from teachTier17. Within each source keep first visible entry to a T7-10 tier 4 upgrade decision, tier 5 or tier 6 store, affordable tier 5+ guide core, and complementary offer. Turn 12 cap. No gifts, no action labels, no selection by future survival or placement. Separate train/dev by the original seed even for shared prefixes. De-duplicate at sampling.",
+          "status": "verified_sources",
+          "receipts_sha256": "097ba0eb14f2e79400d2d907556c4352927d1e5fcf46defd801963eb7a704d7b",
+          "files_sha256": "780602c5f26878d45ecd044f26ef54365ce75c06b49fe8bde5fc66302435a79b",
+          "report_sha256": "d1a0b90aea9f82ffb9fc0aca0834fd5291bb1902bde3aed8886074d7714fdb6c",
+          "origins": {
+            "train": {
+              "train-core": 2986,
+              "train-gate": 3023,
+              "train-link": 1988,
+              "train-open5": 3017,
+              "train-open6": 2893
+            },
+            "dev": {
+              "dev-core": 996,
+              "dev-gate": 1007,
+              "dev-link": 673,
+              "dev-open5": 1005,
+              "dev-open6": 956
+            }
+          }
+        },
+        "highCheck17": {
+          "job": 1357129,
+          "afterok": [],
+          "frozen_sha256": "866fd43b6f5b6e44d6c5a347c4b1725c09aa000b4ed3e83469212f9bd6945af6",
+          "study_sha256": "7b029c34444b7b019f03e29c6c60b6274e4d67a2e8e3cce1323550e434673ada",
+          "plan_sha256": "d0e7672cb7e7807aa4be1a66b87c8abc7be66bed24400cff016cb6e2e6729ea3",
+          "bridge_sha256": "a1ba2eb01cfcf936a4ce0b6bb7e569a1a2987bab474143303caca0ca2615a0c3",
+          "seeds_sha256": "54783bf00cceb23b8f4727f0339826d2f57f939a108c2654cb2b97110fec14d1",
+          "parent_job": 1357020,
+          "source_starts": 4032,
+          "purpose": "Check a no-gift curriculum on MIX17 training lobbies only. Three schedules 65/40/20% prior to exact matching. For each logical lobby and seat the selected class must exist or return to free start. No source repeated in a batch. No recommendations or class tags given to policy. Test seeds, no gradients.",
+          "status": "verified_dry_run",
+          "receipts_sha256": "daacae5bb0f536903bad108066d2de8e247e41fa0f1ffdc1c92c15ecad5619cf",
+          "panel_sha256": "e6ae016fb1ca0185868241e6f4a0e59e67b1173fa7cabd271b143daf718b5bb9",
+          "report_sha256": "40b82b0b06cadc43ae729570d1ed5e348f8775273380a5ac8978d6d1e8dc2144"
         }
       }
     },
