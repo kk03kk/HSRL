@@ -3845,7 +3845,7 @@
     "opening17": {
       "parent": "p16",
       "report": "docs/reports/37.2.2-opening17.md",
-      "status": "Guarded ordering improved one unit in all 52 neutral triggers but missed two forecasts and did not establish rank benefit. Keep diagnostics only. Comparing idle-gold opportunities on 53146 and 53964.",
+      "status": "Native buy and play updates tested in parallel with K17r. Failed fixed development gates. No deployment. Prioritize training-side conflicting decisions before attempting any continuation.",
       "jobs": {
         "budget17": {
           "job": 1351456,
@@ -4208,6 +4208,69 @@
           "frozen_sha256": "ee897a914864260fa87e88facc40ddf6c3467c71446aff453709aa09c71277d9",
           "seeds_sha256": "e6d5755973b7f8c3fb723ae2c092d98312296e290d7a9b3f9c5d4f38df686d4c",
           "purpose": "Native trajectories only. Same new MIX17 training starts with 53146 and 53964. Check unspent resources, powers, original-path preview accuracy and coverage. No counterfactual claims."
+        },
+        "nativeOpen17": {
+          "job": 1353416,
+          "frozen_sha256": "8b9d8ef53fd6ca7246d128e7061276bd8ba8f4fdb32e2823a2e4da313441fa62",
+          "purpose": "Aborted before fitting. A filtered lane did not replay its freeze, invalidating its next observation. No training evidence."
+        },
+        "nativeOpen17r": {
+          "job": 1353421,
+          "frozen_sha256": "e964c6f27a3d6c9f441111f845e773710e643fa1567ac052fd204640796e7b25",
+          "study_sha256": "a8712c2081ea05bce7261ed562050d0d8368b0bb9c3623ebf7d9eb2fc289fd57",
+          "parent": "p16",
+          "sources": [
+            "orderSet17",
+            "bank17"
+          ],
+          "purpose": "Native buy and play projection fit. Training sources only. Replay first, then omit attachments from teaching. Fixed 160 steps. Development requires >=6/60 order paths, >=2 and >=20% bank paths, zero broken protected paths, <=0.25% control drift. Strict reload before scoring. Neither deployment nor PPO resumption.",
+          "train": {
+            "protect": 1745,
+            "protect_ok": 1636,
+            "protect_first": 1699,
+            "order": 173,
+            "order_ok": 51,
+            "order_first": 90,
+            "bank": 40,
+            "bank_ok": 22,
+            "bank_first": 24,
+            "drift": 2147,
+            "all": 46848
+          },
+          "dev": {
+            "protect": 616,
+            "protect_ok": 572,
+            "protect_first": 604,
+            "order": 60,
+            "order_ok": 13,
+            "order_first": 21,
+            "bank": 18,
+            "bank_ok": 14,
+            "bank_first": 14,
+            "drift": 889,
+            "all": 17664
+          },
+          "changed": [
+            "pointers.buy.weight",
+            "pointers.play.weight",
+            "pair_context.play.weight"
+          ],
+          "steps": 160,
+          "screen": false,
+          "receipts_sha256": "468c3311238bac9c32c14906d6a94529cffb066551219bf0498d1dd4bf8dc7fd",
+          "candidate_sha256": "48fb7e8eeeecd1c0b481f8deea36e5ec211014df774f5cd61e679687a772b424"
+        },
+        "nativeProtect17": {
+          "job": 1353457,
+          "parent": "p16",
+          "sources": [
+            "orderSet17",
+            "bank17",
+            "nativeOpen17r"
+          ],
+          "frozen_sha256": "0658dcc9bba44444817e36dd0b1f96a191f307676b33f660344722888b3c8cb4",
+          "study_sha256": "9457bc2409852350cfa476f2bc367cdc0d1cde870bc9ed0ec8c97454e6219f70",
+          "purpose": "Mine conflicts from training partition only. Restart with unmodified 53146 and protect these decisions while fitting native pointers at lower LR. Same fixed screening criteria. No promotion from development."
         }
       }
     },
