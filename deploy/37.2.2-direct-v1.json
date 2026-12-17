@@ -7459,13 +7459,22 @@
           "execution": "v3-throughput",
           "frozen_sha256": "405c436b6c54c530ed9ad7a30071c0b9e3c7a55d010b7a7ee0f2df8705861f67",
           "slurm_window_seconds": 5400,
-          "status": "running_verified_start",
+          "status": "verified",
           "purpose": "Post-purchase and next-recruit starts fade into normal high offers and free games. No gifts, retain and buy interventions precede learning. Original PPO and placement reward.",
           "verified_smoke": "smokeFollow18",
           "start_sha256": "5aa790053583f16668d0c46dd9330c0d2ea6343d5f60491fe829a02cdb4eab54",
           "first_kl_before": 1.371819324802459e-14,
           "first_kl_after": 0.0012414977075430767,
-          "first_rollout": "3d493904503f2d881ba16283753588575ac6b1156f6b483b2489ecb70e77339e"
+          "first_rollout": "3d493904503f2d881ba16283753588575ac6b1156f6b483b2489ecb70e77339e",
+          "verified_sha256": "b1df499d8f1fda479679d60b98602f829765f079ec6f625e4f7976d526315f07",
+          "end_iteration": 56208,
+          "end_checkpoint_sha256": "604f38547e102853c0795e66da6c2fc5909d32d14d822b3cc5795568b7f688f7",
+          "end_next_game_seed": 3722587467014389248,
+          "policy_sha256": "893063426c030b4d3af1e3f8e28d73e4930cb071db1b31062eccb0027b92cab8",
+          "updates": 468,
+          "decisions": 25397947,
+          "max_kl": 0.0020470208980634098,
+          "cutoffs": 0
         },
         "freeFollow18": {
           "job": 1358495,
@@ -7481,7 +7490,22 @@
           "plan_sha256": "9b1480b807d10c798bfacd4215999566751ed938200a30cd41985caade97e9a9",
           "seeds_sha256": "253fb1b29953a0af1c9fd0dfe3c9684d5c86609a6604ef378f827afa9905c1eb",
           "source_starts": 2016,
-          "purpose": "Fresh no-aid MIX17 holdout screening. Full games, matched lobby and seat, 53146 vs 55740 vs learnFollow18. T10 tier five plus wins, T12 high-tier plays, guide formation, ranks and tail losses. Not promotion."
+          "purpose": "Fresh no-aid MIX17 holdout screening. Full games, matched lobby and seat, 53146 vs 55740 vs learnFollow18. T10 tier five plus wins, T12 high-tier plays, guide formation, ranks and tail losses. Not promotion.",
+          "status": "verified_diagnostic",
+          "endpoint": 56208,
+          "receipts_sha256": "4e896472112179927b598a52e1002e93bbf88c94c39492b605b7691ca1af2e55",
+          "cutoffs": 0,
+          "pairs": 2016,
+          "summaries": {
+            "00": "e8328317df21bd31dae4b5d4dad1e08f9ff2a4bb7cb2edfbc7f26b37c0132fc1",
+            "11": "3eb8bf5e3b736d0eca74ea070cc1ba62b1147f57e412e9035cf1db6a9902fa4c"
+          },
+          "summary_sha256": "9994c09d5daa5e63416c481f3518ecb211f0658953a24980f5231d7bd549baa0",
+          "panel_sha256": {
+            "00": "fbe4daf926e4c31f1aa42895753a19351477af3706dbb16831e1229f55bcf6e0",
+            "11": "e217ba2cbb1952fc6a0412e086fd9d626107921530bb04d0bc9749bd494ac7ba",
+            "22": "601465b92bf9bf0c1f1fcc5571841eae6d85673c61e75125da87e0143da2f765"
+          }
         },
         "postFollow18": {
           "job": 1358497,
@@ -7497,7 +7521,15 @@
           "plan_sha256": "356a287bbb4d8dd005190ece55ba31ea4161b7e9b58defda821cc8da59def167",
           "seeds_sha256": "54783bf00cceb23b8f4727f0339826d2f57f939a108c2654cb2b97110fec14d1",
           "source_starts": 558,
-          "purpose": "Same held-out opportunity panel after purchase and at next recruit. 55740 vs learnFollow18. Three turns of unaided play. Primary: two-turn retention and visible complementary plays, with paired tails. No promotion."
+          "purpose": "Same held-out opportunity panel after purchase and at next recruit. 55740 vs learnFollow18. Three turns of unaided play. Primary: two-turn retention and visible complementary plays, with paired tails. No promotion.",
+          "status": "verified_diagnostic",
+          "endpoint": 56208,
+          "receipts_sha256": "b67a98e1e0298a5312457ff22e363f9b9764e3412ffcaa9b791620d89bd09c8c",
+          "audit_sha256": "feb7edc6760c81e5238d6932eb1edccdcc151852390ee0163063a4d5e71cfc90",
+          "paired_starts": 1055,
+          "cutoffs": 0,
+          "summary_sha256": "01a68cffaa9161945c8df38ac631219f4f55a02a62bade4615b8352389ae54a3",
+          "prebuy_support_sha256": "9c112a7578156e19ae43d40bb01954d13c37eaec6d222010904efee7be1291f5"
         },
         "takeFollow18": {
           "job": 1358499,
@@ -7513,7 +7545,22 @@
           "plan_sha256": "69ae9a56d46e9375745f9cf81669492a4983310e208b0327287dc72904966084",
           "seeds_sha256": "54783bf00cceb23b8f4727f0339826d2f57f939a108c2654cb2b97110fec14d1",
           "source_starts": 1008,
-          "purpose": "Paired source-matched no-gift transfers. 55740 vs learnFollow18, same five development entry sets as highEntry18b. No gradient and no promotion."
+          "purpose": "Paired source-matched no-gift transfers. 55740 vs learnFollow18, same five development entry sets as highEntry18b. No gradient and no promotion.",
+          "endpoint": 56208,
+          "status": "verified_diagnostic",
+          "receipts_sha256": "75980368e9421aa215fc6e8d60baac6c4d0bb4139a58bb8c1167a38273737278",
+          "pairs_by_entry": {
+            "gate": 1007,
+            "open5": 1005,
+            "open6": 956,
+            "core": 996,
+            "link": 673
+          },
+          "cutoffs": 0,
+          "transition_by_guide_sha256": "3166c4aca9b7f4850db80edd2d6dc31d1fd675a3c2ef1069c01d13429a2a81c3",
+          "transition_by_card_sha256": "15450677e6456e7b77ed34b906f381d1e414bb1c157a1f210b8d7de78787102a",
+          "link_focus_sha256": "0fac2a93c5e02edfe7377dbd1ccf2ec9f42c824c694c82774bfd49375d3093f7",
+          "summary_sha256": "75b72b43ad7432103947a0870677ea781149de7f5259c914b6910e01c532ec8f"
         },
         "supportUse18": {
           "job": 1358542,
@@ -7660,7 +7707,42 @@
           "plan_sha256": "51c6397ef37446ce25e9357c8c2e65ed865c87e4f2d6c939ebfd9e8281ec30b0",
           "seeds_sha256": "6dc50d397b6dcb164d3bb028d03d1eee650beaa78fdf40363e65cf30c263a091",
           "source_starts": 301,
-          "purpose": "Training-side conditional lines versus native 55740 through placement on four fresh paired futures. All T3 Enchanter, full-board patron and rebate offers plus both directions of screened cases. Match discounted spell by visible identity and updated price after slot shift. No automatic teacher or promotion."
+          "purpose": "Training-side conditional lines versus native 55740 through placement on four fresh paired futures. All T3 Enchanter, full-board patron and rebate offers plus both directions of screened cases. Match discounted spell by visible identity and updated price after slot shift. No automatic teacher or promotion.",
+          "status": "verified_diagnostic",
+          "receipts_sha256": "14208ab82ab075c2e20821e7b724a6dbe836ed3e75b898e7479e6a2f8a523d0d",
+          "complete_sources": 301,
+          "cut_sources": 0,
+          "effects_sha256": "30ec5d9e0bdd217aa3c0afa20e3c77d88fe0265e53c87311c8b017fb999f865a",
+          "screen_sha256": "a7fd9d619e9ba9c936d2e5740adb89be6ca09469f92f2d7a9e3defb7f84fc564",
+          "summary_sha256": "e0b09977f3bfb129430c3bd7c14af6eeadfc2e7170ee26510346d277a3c0a463"
+        },
+        "lineMine18": {
+          "job": 1359072,
+          "key": "eval",
+          "afterok": [],
+          "verified_source": "postFollow18",
+          "parent": "learnFollow18",
+          "iteration": 56208,
+          "frozen_sha256": "65c9cbd28d2cd5d564aab01774364cdddf69aa3037aca500296cb946de9bc978",
+          "study_sha256": "41fb160589aef5840b4c41840a2aa81e8143c56905dde84315d12cd945f90890",
+          "plan_sha256": "949ecacac098ea666243338c66507a4201fbe954d362bce650c8e6dae8add483",
+          "seeds_sha256": "54783bf00cceb23b8f4727f0339826d2f57f939a108c2654cb2b97110fec14d1",
+          "source_starts": 1152,
+          "purpose": "Training trajectories only, one visible decision per source. 56208 greedy vs 54784 vs 53146 vs temperature-3 56208 during current and following recruit, all return to 56208. Preserve exact legal paths and matched counterexamples. Search only, not labels or promotion."
+        },
+        "rollMine18": {
+          "job": 1359088,
+          "key": "eval",
+          "afterok": [],
+          "verified_source": "postFollow18",
+          "parent": "learnFollow18",
+          "iteration": 56208,
+          "frozen_sha256": "2ae3a9e5f8f295e96d8d81eb1c824fbebd0d9140dc2a7ecee7105ee662caa11f",
+          "study_sha256": "f60e8244c1a3c2a47613de059bd0d7c136a7f142a60de800a5051a637bb3c914",
+          "plan_sha256": "9dc9a7b2e24a84f8ab45a83494a8793c2f30dbba82dae474d2a0d0cd1d2a31db",
+          "seeds_sha256": "1bd5bd158fe9b908ea9ea5593c7409e1d3655769c2c298f5ee0745d18051141e",
+          "source_starts": 48384,
+          "purpose": "56208 natural T3 first free decision census, prespecified paid roll at five gold with legal three-cost BG36_354 and no two-cost tavern spell; no disagreement filter; retain other choices as controls; no training or terminal inference"
         }
       }
     },
