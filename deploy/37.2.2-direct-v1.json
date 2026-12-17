@@ -3845,7 +3845,7 @@
     "opening17": {
       "parent": "p16",
       "report": "docs/reports/37.2.2-opening17.md",
-      "status": "Guarded bank preview preserved 133/133 triggers on neutral holdout. No clear overall rank evidence. Guarded order preview passed 40/40 development cases, testing independently. No deployment.",
+      "status": "Guarded ordering improved one unit in all 52 neutral triggers but missed two forecasts and did not establish rank benefit. Keep diagnostics only. Comparing idle-gold opportunities on 53146 and 53964.",
       "jobs": {
         "budget17": {
           "job": 1351456,
@@ -4173,7 +4173,41 @@
           "frozen_sha256": "337d825ee1eba7ede9094889d46fc4ec9354fc219dfea99a41ef6aa96b5ecf3a",
           "seeds_sha256": "49a06c8d10c66cb4266d6c06c9406ff2f823fa046f756b53ec09a98a05acf849",
           "predictor_sha256": "4b7b86efe8d56adb672c017a703117a008a1708b095c591c39d25871a3f0ea14",
-          "purpose": "Independent neutral terminal comparison for first finishSafe17 trigger. Require >=30, no cuts, exact closing forecasts, no fallback, single unit gain only. No promotion."
+          "purpose": "Independent neutral terminal comparison for first finishSafe17 trigger. Require >=30, no cuts, exact closing forecasts, no fallback, single unit gain only. No promotion.",
+          "receipts_sha256": "5e8f8e072082c7853042c0aff04487cf20291b4e29a29742add8d7063d2bbf38",
+          "evidence": {
+            "starts": 64512,
+            "probes": 812,
+            "triggered": 52,
+            "pairs": 52,
+            "cuts": 0,
+            "strict": 50,
+            "single_unit_visible_gain": 52,
+            "rank_gain_sum": -17,
+            "crowns": [
+              12,
+              8
+            ],
+            "passed": false
+          }
+        },
+        "finishAudit17": {
+          "job": 1353328,
+          "frozen_sha256": "c9d84f1c64ef3f17fb139690351fe638b0fbaaff96e03df482d5afdecd7f0fd6",
+          "purpose": "Failed diagnostic. Four logged actions omitted the remaining hero power target prompt. No evidence from this job."
+        },
+        "finishAudit17r": {
+          "job": 1353329,
+          "frozen_sha256": "5361f3b54a6f77700c669cde02be557eea37ce4fee28e3e1a8c1554dcde07669",
+          "receipts_sha256": "69f384d0748547e4ce8e25e54f5f6e628b8760cdf32cf99e41267750e73ce0cb",
+          "purpose": "Replayed both forecast misses to actual end of turn. Reno power availability and a borrowed Hat Trick effect differed from forecast."
+        },
+        "spendPair17": {
+          "job": 1353347,
+          "planned": 32256,
+          "frozen_sha256": "ee897a914864260fa87e88facc40ddf6c3467c71446aff453709aa09c71277d9",
+          "seeds_sha256": "e6d5755973b7f8c3fb723ae2c092d98312296e290d7a9b3f9c5d4f38df686d4c",
+          "purpose": "Native trajectories only. Same new MIX17 training starts with 53146 and 53964. Check unspent resources, powers, original-path preview accuracy and coverage. No counterfactual claims."
         }
       }
     },
