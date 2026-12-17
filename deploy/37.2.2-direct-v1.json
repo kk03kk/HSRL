@@ -8433,7 +8433,27 @@
           "plan_sha256": "ef4028ac9b004d2e00103dfd6d1efa7c42752fd606de8440de4fbcdaba03bb79",
           "seeds_sha256": "54783bf00cceb23b8f4727f0339826d2f57f939a108c2654cb2b97110fec14d1",
           "max_source_starts": 1008,
-          "purpose": "55740 baseline on 21 guide pairs on dev origins. Two played with room, both in hand with room, both in hand without room assistance. No forced actions after setup, no promotion."
+          "purpose": "55740 baseline on 21 guide pairs on dev origins. Two played with room, both in hand with room, both in hand without room assistance. No forced actions after setup, no promotion.",
+          "status": "verified_diagnostic",
+          "receipts_sha256": "b2d7bc29ef923ddc61658a659f47125333b2a52745cce6b3c5cbe823a7191055",
+          "summary_sha256": "09e2faba5a246e756d913b186667b939164b777c3bedb9ed09dc4e7a7e2a1155",
+          "paired_starts": 915,
+          "panel_size": 925,
+          "exclusions": {
+            "ready": {
+              "skip": 0,
+              "cuts": 0
+            },
+            "room": {
+              "skip": 0,
+              "cuts": 0
+            },
+            "raw": {
+              "skip": 10,
+              "cuts": 0
+            }
+          },
+          "mechanism_sha256": "388f823a2fac61b273b323c402aa99d50bef255356afcaf4b5c82ce4a1a4a155"
         },
         "learnBoard18": {
           "job": 1359470,
@@ -8506,6 +8526,50 @@
           "seeds_sha256": "54783bf00cceb23b8f4727f0339826d2f57f939a108c2654cb2b97110fec14d1",
           "source_starts": 558,
           "purpose": "Same held-out opportunity panel after purchase and at next recruit. 55740 vs learnBoard18. Three turns of unaided play. Primary: two-turn retention and visible complementary plays, with paired tails. No promotion."
+        },
+        "pairBoard18": {
+          "job": 1359499,
+          "key": "eval",
+          "parent": "learnBoard18",
+          "verified_source": "pairBase18r",
+          "reference_eval": "pairBase18r",
+          "afterok": [
+            1359470
+          ],
+          "frozen_sha256": "bd073e2127c4a86ca72d61749985538824b389a666f91abf385c6dacd9e28a0a",
+          "study_sha256": "236d622220b1ede5db082c06ecc6e3575e3860ef3e0818133705c403f2971efb",
+          "plan_sha256": "fd63c19f1c4cc395c57f9030e6dacc08de02c554d97783516c63769b62eca4fc",
+          "seeds_sha256": "54783bf00cceb23b8f4727f0339826d2f57f939a108c2654cb2b97110fec14d1",
+          "source_starts": 1008,
+          "purpose": "learnBoard18 on same dev roster as pairBase18r, same setup, salt and modes. Check removal of room and deployment aid. Not promotion."
+        },
+        "cashRoll18": {
+          "job": 1359504,
+          "key": "eval",
+          "afterok": [],
+          "verified_source": "learnHigh17",
+          "parent": "learnHigh17",
+          "iteration": 55740,
+          "frozen_sha256": "a62dc4801403b5d16eedfc495a90c8b15ed1a9f98ae9148db2c4f7f6a1a61839",
+          "study_sha256": "7664d89dee6f5ab1eed3dc030fc226e03c5af1a5ed5dc86b117bce5ba2005ff7",
+          "plan_sha256": "ec4368c498445ddbd2ffd40380fa68ad25c8a0312f1dc1fe0ffb2953bb39bbb3",
+          "seeds_sha256": "8b8833555fa54f45b1cd88e235acaca29e95a362c2625cdab28f3bac397bccea",
+          "max_source_starts": 2016,
+          "purpose": "All T3-T5 first paid refresh opportunities with >=3 gold and a full price minion vs model preferred minion. Free continuation. Training-only, 2016 new starts and 2016 reserved. No rule or labels."
+        },
+        "holdTurn18": {
+          "job": 1359513,
+          "key": "eval",
+          "afterok": [],
+          "verified_source": "boardCheck18r",
+          "parent": "learnHigh17",
+          "iteration": 55740,
+          "frozen_sha256": "a22f539c6e9b77421d701e60f543644fd107dd6ed393f1e492723765c6fb6ec1",
+          "study_sha256": "fb0d376659479e4f3f0d6ad8272888cb4bd011ad2db4d26a61bb6dd007271caa",
+          "plan_sha256": "305c861e05484ed98de5c817f81a7542881e47b756716d59c89ee1ba27af90c3",
+          "seeds_sha256": "54783bf00cceb23b8f4727f0339826d2f57f939a108c2654cb2b97110fec14d1",
+          "max_source_starts": 679,
+          "purpose": "Six T9 end-of-turn or combat pairs, train only. Compare 55740 against not selling either initial component until first combat, then unassisted. Two paired continuations, inspect next-turn survival and rank. No training labels."
         }
       }
     },
