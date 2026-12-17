@@ -6675,6 +6675,44 @@
           "seeds_sha256": "54783bf00cceb23b8f4727f0339826d2f57f939a108c2654cb2b97110fec14d1",
           "source_starts": 1008,
           "purpose": "Fixed dev transitions 54784 vs 55266. One obs per game per group, prefer natural prefix, no gifts. Record actual buy, retained pairs, upgrades and wins. Same training pool, dev games only, no promotion."
+        },
+        "openMine18": {
+          "job": 1357767,
+          "key": "eval",
+          "afterok": [],
+          "verified_source": "buyExtract18",
+          "parent": "learnClass17",
+          "iteration": 55266,
+          "frozen_sha256": "592fe2f74245c858a2cb080cd5ed13cd060e0257853bf3fb987e5dac8151a731",
+          "study_sha256": "1eedc8d4d6611b448e74b4a16fc5e0a8bbe87f64ce25dfe10ec0aa5d38590c11",
+          "plan_sha256": "9847137caef25bdcb84788d00de91fe9faf32e832817954a00e24b9195a64068",
+          "seeds_sha256": "6dc50d397b6dcb164d3bb028d03d1eee650beaa78fdf40363e65cf30c263a091",
+          "source_starts": 16128,
+          "purpose": "Fresh 55266 T3-5 on-policy starts. First disagreement involving buy against 53146, 54784 or buy-only. No explicit tier-up comparisons. Full turn per policy then same 55266 through T7 entry on two screening futures. Four new future salts reserved for independent checks. No direct labels, no promotion."
+        },
+        "lowHealth18": {
+          "job": 1357769,
+          "key": "eval",
+          "afterok": [],
+          "parent": "learnClass17",
+          "iteration": 55266,
+          "frozen_sha256": "35d5b8b827aac3540cc074760f07a2abc1611612c8b62491f217a386e0922031",
+          "study_sha256": "5142ba39e5d06192218db15a90aebff1b2e9b47e4051c8508b490ecd497e906d",
+          "plan_sha256": "c0d31cf0e503c59f5f72faf5db60de4bb6ad3a5089d7e218c837fef96d3b419b",
+          "seeds_sha256": "54783bf00cceb23b8f4727f0339826d2f57f939a108c2654cb2b97110fec14d1",
+          "source_starts": 1,
+          "purpose": "Development-only reproduction of missing T9 recruit end. Compare every legal last choice from identical observations for 54784 and 55266. No training or promotion.",
+          "status": "verified_diagnostic",
+          "receipts_sha256": "8e09521c89565e59e932b42d257b86fb894b14d48a7aeca26265bd2f64c7b3fa",
+          "policies": [
+            54784,
+            55266
+          ],
+          "legal_choices_each": 19,
+          "immediate_fatal_choice_verified": true,
+          "development_only": true,
+          "frozen_spec_from": "highEntry18b",
+          "verified_source": "highMap17"
         }
       }
     },
