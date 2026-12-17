@@ -5416,7 +5416,8 @@
             4,
             4
           ],
-          "purpose": "Search for robust full-turn purchase plans. No direct labels from single draws."
+          "purpose": "Search for robust full-turn purchase plans. No direct labels from single draws.",
+          "pack_job": 1356186
         },
         "schoolEval17": {
           "job": 1355964,
@@ -5513,7 +5514,49 @@
           "source_starts": 2016,
           "plan_sha256": "504b43850f56566b007399345da8f489dd6d53734e97a4c154e754b26449ab64",
           "retry_of": 1355964,
-          "purpose": "Unassisted neutral paired screen vs 53146. No promotion."
+          "purpose": "Unassisted neutral paired screen vs 53146. No promotion.",
+          "status": "complete",
+          "receipts_sha256": "2a41bb1bb85fbf696d391691d063caa996d781786c0c2d1ce1bf4bf25e0adf97",
+          "pairs": 2016,
+          "cuts": 0,
+          "ranks": [
+            [
+              576,
+              461,
+              378,
+              247,
+              144,
+              95,
+              62,
+              53
+            ],
+            [
+              582,
+              457,
+              383,
+              240,
+              153,
+              89,
+              66,
+              46
+            ]
+          ],
+          "rank_improvement_ci": [
+            0.0169,
+            -0.068,
+            0.1017
+          ],
+          "nonmech_up10_delta_pp_ci": [
+            5.1587,
+            1.2615,
+            9.056
+          ],
+          "mech_hp7_delta_ci": [
+            -0.3819,
+            -0.6241,
+            -0.1398
+          ],
+          "verdict": "Learning only. Earlier tier five in non-mech, no confirmed rank gain; preserve opening strength."
         },
         "bridge17": {
           "job": 1356025,
@@ -5533,7 +5576,58 @@
             2,
             2
           ],
-          "purpose": "Paired trajectories from a visible missing component. Greedy, purchase only, purchase with brief deployment. No direct labels."
+          "purpose": "Paired trajectories from a visible missing component. Greedy, purchase only, purchase with brief deployment. No direct labels.",
+          "status": "complete",
+          "receipts_sha256": "7f63ab8c2e99fa3f12e1ad0c57cf162c146c997a6c93644c0f26e26301e01cca",
+          "completed": 1273,
+          "cuts": 0,
+          "initial_screen": [
+            37,
+            11
+          ],
+          "confirmed_train": 6,
+          "verdict": "Guided deployment increases pairs but worsens mean placement on dev. No generic buy or hold label."
+        },
+        "fivePlan17": {
+          "job": 1356088,
+          "afterok": [],
+          "frozen_sha256": "2347b63d8bb6813da3ac53207cdf07b17dc7ca4bb9bd8f3b10c495934ab102a3",
+          "study_sha256": "0a0bff22297542df6a9cc197e3d23df05dfb5ce224386b4f45169a5eecebee42",
+          "seeds_sha256": "86fa74490024b8e62d1e05a7734f8024bed0c49c41ed88061bb111dbd32f23b9",
+          "source_starts": 16128,
+          "plan_sha256": "9111126af535a9db338e52acec28921b3489969ff64c398c99c0880f24258257",
+          "parent_job": 1355747,
+          "future_engine": "18454da662cb1d08",
+          "resample": [
+            2,
+            2
+          ],
+          "purpose": "Five-gold sequences vs greedy, including non-refresh decisions and competing two-cost spell alternatives. Study only.",
+          "selected": 2583,
+          "by_group": {
+            "conjurer": 766,
+            "conjurer_vs_two": 580,
+            "crew": 725,
+            "two_spell": 512
+          },
+          "pack_job": 1356187
+        },
+        "replay17": {
+          "job": 1356128,
+          "afterok": [],
+          "frozen_sha256": "aec62170fff21c8c80de5a18befde78b177e069bb50d89dd6e90d9f8ff885664",
+          "study_sha256": "2c26474d197deb53040a97a78c5a5e9ec0198cc3f52220d8c583671bf9988094",
+          "seeds_sha256": "54783bf00cceb23b8f4727f0339826d2f57f939a108c2654cb2b97110fec14d1",
+          "source_starts": 4032,
+          "plan_sha256": "4d708db814f6a7c15f5f42350d4be010d0aabf148218d55a65695d91e3004981",
+          "parent_job": 1355748,
+          "future_engine": "18454da662cb1d08",
+          "purpose": "Replay natural trajectories to retain skills. Preserve original splits. Stores inputs, no new policy.",
+          "status": "complete",
+          "receipts_sha256": "4959c307676a83a6afd73f8cfc759880468e1e408372638b41db95b3869471b9",
+          "rows": 102842,
+          "dev_rows": 25859,
+          "special_rows": 12455
         }
       }
     }
