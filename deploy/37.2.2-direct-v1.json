@@ -3420,7 +3420,10 @@
           53964
         ],
         "planned": 8064,
-        "purpose": "Training-only pilot on MIX17. First T7–10 tier-4 upgrade disagreement. Cross first action and follow-up policies on natural and four alternative random streams. Primary rank benefit of immediate upgrade when only 53964 upgrades in non-mech lobbies. No teaching or promotion."
+        "purpose": "Training-only pilot on MIX17. First T7–10 tier-4 upgrade disagreement. Cross first action and follow-up policies on natural and four alternative random streams. Primary rank benefit of immediate upgrade when only 53964 upgrades in non-mech lobbies. No teaching or promotion.",
+        "receipts_sha256": "ff11fed6685758631d2356022b0f0d6ad2f5a335804c03f4347bbc46e716e2bf",
+        "status": "711 disagreements, no cuts. Non-mech 53964-only upgrade, 468 starts. Immediate upgrade +0.059 rank gain, +2.39 pp wins. Continuation difference unresolved. No promotion.",
+        "report": "docs/reports/37.2.2-cross17.md"
       },
       "futureJ17": {
         "job": 1350684,
@@ -3428,7 +3431,18 @@
         "frozen_sha256": "ebe7f59fa572f73bd4588fe239c681313a0cdba9d36b54f5f1f92b21ca70cb32",
         "parent": 53146,
         "planned": 376,
-        "purpose": "Bridge training-only sensitivity of 1348494 to continuation draws. Exact zero-salt parity, then 12 paired repetitions. Check whether loss in wins persists. No new teacher, promotion or deployment."
+        "purpose": "Bridge training-only sensitivity of 1348494 to continuation draws. Exact zero-salt parity, then 12 paired repetitions. Check whether loss in wins persists. No new teacher, promotion or deployment.",
+        "receipts_sha256": "1e48504c3b49e30e873f6a5f6be7e06afa83ef6f9ad64cbee6c071bd849f624c",
+        "status": "376/376 original replay matches. 12 alternate draws: T4 life +1.12, T6 power -3.62, rank gain +0.053, win change -0.71 pp uncertain. No forced teaching.",
+        "report": "docs/reports/37.2.2-futureJ17.md"
+      },
+      "window17": {
+        "job": 1350873,
+        "source": "cross17",
+        "frozen_sha256": "4303179e450ead04029bd1412dc8735d94f58adb2f7e8c63da90404f5b408ecb",
+        "target": "m17",
+        "planned": 537,
+        "purpose": "Training only, MIX17 vs restoring Bridge weights on T10-11 or T12-16. Same non-mech T7-9 disagreements, 53964 continuation, 5 streams. Primary 438 starts where only 53964 upgrades. No changes to main training."
       }
     },
     "T16b_review": {
