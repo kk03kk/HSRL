@@ -3845,7 +3845,7 @@
     "opening17": {
       "parent": "p16",
       "report": "docs/reports/37.2.2-opening17.md",
-      "status": "Both exceptions reproduced. Guarded banking and ordering under independent checks. Neither applied to the policy.",
+      "status": "Guarded bank preview preserved 133/133 triggers on neutral holdout. No clear overall rank evidence. Guarded order preview passed 40/40 development cases, testing independently. No deployment.",
       "jobs": {
         "budget17": {
           "job": 1351456,
@@ -4124,7 +4124,17 @@
           "frozen_sha256": "9cf7be97fce94cd9eeafd68599958f2fcaef2b236cbefb3919c883aa1972c828",
           "seeds_sha256": "430db4618eefb16d9bd6f9bce7510da2ff75b01c6b9a831edae737a0c303110c",
           "predictor_sha256": "4b7b86efe8d56adb672c017a703117a008a1708b095c591c39d25871a3f0ea14",
-          "purpose": "Fresh MIX17 starts. Exclude purchase-related powers and visible attachments. Keep finish17 gates for independent terminal validation."
+          "purpose": "Fresh MIX17 starts. Exclude purchase-related powers and visible attachments. Keep finish17 gates for independent terminal validation.",
+          "receipts_sha256": "4c2be2448fae0a5eee66ea06568f52521c13b8fb6ab2cd1af4124ef5696031df",
+          "evidence": {
+            "starts": 64512,
+            "probes": 779,
+            "triggered": 40,
+            "strict": 40,
+            "dragon_exact": 18,
+            "board_exact": 22,
+            "qualified_for_neutral": true
+          }
         },
         "bankSafe17": {
           "job": 1352917,
@@ -4132,7 +4142,38 @@
           "frozen_sha256": "7b5aec1c6a861c3d89bc02e7f1cc4841f4036b1788410786e94e2308210fde23",
           "seeds_sha256": "59fa0fa5c0ce6503b820b31010231f511d6194259a8c64601cba38c17b9eb0f1",
           "predictor_sha256": "86b70eafe9272345b2a40273013487eddbe85d78e81610d922a933f4a9a14fb1",
-          "purpose": "Fresh neutral starts. Same bankConfirm17r pairing and gates after excluding on-board attachments. No deployment."
+          "purpose": "Fresh neutral starts. Same bankConfirm17r pairing and gates after excluding on-board attachments. No deployment.",
+          "receipts_sha256": "9e666e527d0cef5e37e8561fbc61345c1bb86b811a9c843be53c9c6f3f008ee2",
+          "evidence": {
+            "starts": 64512,
+            "projected": 659,
+            "triggered": 133,
+            "completed": 133,
+            "retained": 133,
+            "exact": 133,
+            "recash_next": 133,
+            "next_buy": [
+              340,
+              393
+            ],
+            "next_refresh_gold": [
+              105,
+              128
+            ],
+            "crowns": [
+              24,
+              32
+            ],
+            "rank_gain_sum": 32
+          }
+        },
+        "finishPair17": {
+          "job": 1353060,
+          "planned": 64512,
+          "frozen_sha256": "337d825ee1eba7ede9094889d46fc4ec9354fc219dfea99a41ef6aa96b5ecf3a",
+          "seeds_sha256": "49a06c8d10c66cb4266d6c06c9406ff2f823fa046f756b53ec09a98a05acf849",
+          "predictor_sha256": "4b7b86efe8d56adb672c017a703117a008a1708b095c591c39d25871a3f0ea14",
+          "purpose": "Independent neutral terminal comparison for first finishSafe17 trigger. Require >=30, no cuts, exact closing forecasts, no fallback, single unit gain only. No promotion."
         }
       }
     },
@@ -4286,7 +4327,7 @@
     "K17r": {
       "parent": "m17",
       "report": "docs/reports/37.2.2-crossB17.md",
-      "status": "Smoke passed with identical first rollout to M17b. One K17r training segment and six paired evaluation/review jobs submitted. All-lobby assisted checks separate. No promotion.",
+      "status": "Started 14:21:08 from 53964. Verified first iteration 53965, optimizer and seed. Six afterok reviews queued. No promotion.",
       "upgrade_marginal_kl": {
         "coefficient": 0.18,
         "tier": 4,
@@ -4323,6 +4364,12 @@
         "max_kl": 0.0018248310159811488,
         "first_upgrade_kl": 4.070321667251408e-06,
         "first_rollout_matches_m17b": true
+      },
+      "first_iteration": {
+        "iteration": 53965,
+        "before_kl": 1.4155343563970746e-14,
+        "after_kl": 0.0010744092682266305,
+        "first_game_seed": 3722587467013814784
       }
     },
     "M17c_review": {
