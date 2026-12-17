@@ -5456,7 +5456,51 @@
           "seeds_sha256": "54783bf00cceb23b8f4727f0339826d2f57f939a108c2654cb2b97110fec14d1",
           "source_starts": 4032,
           "plan_sha256": "fca260a4bb623c7400892e560c78df32344d07a7f85cfedd3b2c0661e405046d",
-          "retry_of": 1355770
+          "retry_of": 1355770,
+          "status": "complete",
+          "receipts_sha256": "e254a42f7e1e2b4cd020463b99429ab3345ea907f8ac3a71de50a678bb52287d",
+          "candidate_sha256": "dd7cbf20a2674f63a9c6083baed1645672751b631235edcf73ee5feaed717e09",
+          "updates": 240,
+          "teacher_rows": 38493,
+          "disagreement_rows": 5181,
+          "preservation_rows": 54484,
+          "dev_columns": [
+            "states",
+            "teacher_top1",
+            "53146_top1"
+          ],
+          "dev": {
+            "t3_5": [
+              5909,
+              5764,
+              5764
+            ],
+            "mech_late": [
+              12352,
+              11825,
+              11825
+            ],
+            "nonmech": [
+              12819,
+              11882,
+              11546
+            ],
+            "disagree": [
+              1765,
+              1019,
+              683
+            ],
+            "guided_disagree": [
+              794,
+              445,
+              329
+            ],
+            "natural_disagree": [
+              971,
+              574,
+              354
+            ]
+          }
         },
         "schoolEval17r": {
           "job": 1355987,
@@ -5470,6 +5514,26 @@
           "plan_sha256": "504b43850f56566b007399345da8f489dd6d53734e97a4c154e754b26449ab64",
           "retry_of": 1355964,
           "purpose": "Unassisted neutral paired screen vs 53146. No promotion."
+        },
+        "bridge17": {
+          "job": 1356025,
+          "afterok": [],
+          "frozen_sha256": "e4c2f84cfc5cc95f41d4446bf2e771d6487d6be84f78eecd6493851070709fd2",
+          "study_sha256": "1d8f2079073ff94a6dd6ccf60dd402ba525587b8d89e68d912eed318416d40df",
+          "seeds_sha256": "54783bf00cceb23b8f4727f0339826d2f57f939a108c2654cb2b97110fec14d1",
+          "source_starts": 4032,
+          "plan_sha256": "8c9fa75a221a6b6d5d90ea15f3f1fa2241e1dee2846d57368ab3ce0db8d9b120",
+          "parent_job": 1355748,
+          "paired_decisions": 1273,
+          "fit": 953,
+          "dev": 320,
+          "tracks": 21,
+          "future_engine": "18454da662cb1d08",
+          "resample": [
+            2,
+            2
+          ],
+          "purpose": "Paired trajectories from a visible missing component. Greedy, purchase only, purchase with brief deployment. No direct labels."
         }
       }
     }
