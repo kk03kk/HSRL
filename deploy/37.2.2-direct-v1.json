@@ -3407,6 +3407,17 @@
         "target": "m17",
         "source": "guardApple17",
         "purpose": "Check 100 fixed training prefixes at zero salt, then 32 paired continuations per prefix. Estimate conditional effect and uncertainty, no selection or promotion."
+      },
+      "cross17": {
+        "job": 1350601,
+        "frozen_sha256": "2903b86722cc72bdb558cc93e7c7d9ae0e1632a5188a4cd3f1feb9b84f29e499",
+        "source": "future17",
+        "policies": [
+          53146,
+          53964
+        ],
+        "planned": 8064,
+        "purpose": "Training-only pilot on MIX17. First T7–10 tier-4 upgrade disagreement. Cross first action and follow-up policies on natural and four alternative random streams. Primary rank benefit of immediate upgrade when only 53964 upgrades in non-mech lobbies. No teaching or promotion."
       }
     },
     "T16b_review": {
