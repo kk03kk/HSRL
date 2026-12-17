@@ -5328,6 +5328,58 @@
         "incDeltaBaseK17r": "5a6c78a2b225e532dbb49bc7db871347c1c7e86bc73e238b01a2f483f11c7bc7",
         "incReviewK17r": "bb6084742a0760fe0fb5b16305c53c6807f7ea553cd9b111f347c6d294374665"
       }
+    },
+    "school17": {
+      "status": "submitted",
+      "purpose": "Independent CPU curriculum and distillation pilot, no promotion or deployment",
+      "report": "docs/reports/37.2.2-school17.md",
+      "training_source": "mix17",
+      "policies": [
+        53146,
+        54784
+      ],
+      "jobs": {
+        "teachEconomy17": {
+          "job": 1355747,
+          "afterok": [],
+          "frozen_sha256": "f31b379303ee3f9c0f802067eb76e17a2edc533f74ee333ee3e814827a35156e",
+          "study_sha256": "e87e547038a1977e1b905bb38bea913ab58f55d113ea5e2029c4ad2e463d100c",
+          "seeds_sha256": "86fa74490024b8e62d1e05a7734f8024bed0c49c41ed88061bb111dbd32f23b9",
+          "source_starts": 16128,
+          "plan_sha256": "b04191fbea0f77767a739dc667a06a3b13a3839b98adbecb863db603083281d6"
+        },
+        "teachTier17": {
+          "job": 1355748,
+          "afterok": [],
+          "frozen_sha256": "da38043fcd6fb777e7a5722dde6a8086f6949eb29e66a5eca59c19e65ee9a1e5",
+          "study_sha256": "e87e547038a1977e1b905bb38bea913ab58f55d113ea5e2029c4ad2e463d100c",
+          "seeds_sha256": "54783bf00cceb23b8f4727f0339826d2f57f939a108c2654cb2b97110fec14d1",
+          "source_starts": 4032,
+          "plan_sha256": "3b96ea10acc3bf2184eb1edad4ec3fd0ca1a33c319dd601e8cf1e2d1c3b60326"
+        },
+        "schoolSmoke17": {
+          "job": 1355768,
+          "afterok": [
+            1355748
+          ],
+          "frozen_sha256": "30350c7c3814ccb272bcb0233e4e0c7ac8b1e29a389e71faa5856d5225e0e827",
+          "study_sha256": "4cb894cc0730df114ce74fb7be304f172fc3d863e729c3de328b0da7baff51e0",
+          "seeds_sha256": "54783bf00cceb23b8f4727f0339826d2f57f939a108c2654cb2b97110fec14d1",
+          "source_starts": 4032,
+          "plan_sha256": "de0177b876d90995b23af6328867d8eb1fac09ce1ae712e41a9deed81736ee9a"
+        },
+        "schoolFit17": {
+          "job": 1355770,
+          "afterok": [
+            1355768
+          ],
+          "frozen_sha256": "66c09ee71d913ef375e758458487965b0031a8db1758f07c772005be458f87e3",
+          "study_sha256": "4cb894cc0730df114ce74fb7be304f172fc3d863e729c3de328b0da7baff51e0",
+          "seeds_sha256": "54783bf00cceb23b8f4727f0339826d2f57f939a108c2654cb2b97110fec14d1",
+          "source_starts": 4032,
+          "plan_sha256": "fca260a4bb623c7400892e560c78df32344d07a7f85cfedd3b2c0661e405046d"
+        }
+      }
     }
   },
   "relay14": {
