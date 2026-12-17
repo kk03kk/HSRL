@@ -3845,7 +3845,7 @@
     "opening17": {
       "parent": "p16",
       "report": "docs/reports/37.2.2-opening17.md",
-      "status": "Native buy and play updates tested in parallel with K17r. Failed fixed development gates. No deployment. Prioritize training-side conflicting decisions before attempting any continuation.",
+      "status": "Small isolated weight edits failed held-out opening tasks. Stop this route. Measure T1-5 vs T6 onward independently and check K17r on prior decisions before considering a longer run.",
       "jobs": {
         "budget17": {
           "job": 1351456,
@@ -4700,7 +4700,87 @@
           "frozen_sha256": "dab7121c2374bffee6b289e8b69a0931651a49495e4d142eb77e0b693c13de08",
           "study_sha256": "e90ed5a545a5fbc2d157236ef0735f0c078794dfbda8fddd2b093b862145fafb",
           "purpose": "No hooks. Use original contextual hand outputs and constrain existing play pointer update to one fitted direction. Apply the same bank-only gate including ordinary resource plays. No deployment.",
-          "correction": "Divide by product of vector norms. Check matrix bound after each update."
+          "correction": "Divide by product of vector norms. Check matrix bound after each update.",
+          "bank_only": false,
+          "changed": [
+            "pointers.play.weight"
+          ],
+          "dev": {
+            "all": 17664,
+            "bank": 18,
+            "drift": 65,
+            "order": 60,
+            "played": 313,
+            "played_drift": 1,
+            "protect": 616,
+            "protect_first": 616,
+            "protect_ok": 612,
+            "source_controls": 2015,
+            "bank_ok": 0,
+            "bank_first": 0,
+            "order_ok": 0,
+            "order_first": 0
+          },
+          "screen": false,
+          "source_rows": [
+            867,
+            916,
+            1938
+          ],
+          "steps": 96,
+          "train": {
+            "all": 46848,
+            "bank": 40,
+            "drift": 185,
+            "order": 173,
+            "played": 827,
+            "played_drift": 2,
+            "protect": 1745,
+            "protect_first": 1745,
+            "protect_ok": 1740,
+            "source_controls": 5578,
+            "bank_ok": 0,
+            "bank_first": 0,
+            "order_ok": 0,
+            "order_first": 0
+          },
+          "receipts_sha256": "0d1d3047c3421761254cd8cea5aa59348cad25b934139b4bdd634633b89d1a43",
+          "candidate_sha256": "d9d4ae054be220f263a73a8009027309224e9f90200e964cfb3207a2dfeb850a"
+        },
+        "earlyK17r": {
+          "job": 1354107,
+          "afterok": [
+            1352729
+          ],
+          "target": "k17r",
+          "parent": "m17",
+          "planned": 16128,
+          "frozen_sha256": "831eee6b6695c36f5a4e2023f8006ebef498cc28b14ac2a2e9f148bed26a846a",
+          "study_sha256": "84cff821618d63a08f11d0f55c0796b684de8c1d33982894760d19eb5742b9c0",
+          "purpose": "Identical early16 fixed and natural neutral openings. T3 Conjurer, T3-5 Apple, paid refresh and resource retention. Diagnostic only."
+        },
+        "openSwap17": {
+          "job": 1354123,
+          "policies": [
+            53146,
+            53964
+          ],
+          "planned": 4032,
+          "frozen_sha256": "cdf9912a41d078e4f21bb924a3cbf4c0f771c144cba27eb06114b1226e79c5cd",
+          "study_sha256": "dd456129025ac2be39ad9a950c096a068299f7064ff7b01bb6c766d028575c60",
+          "seeds_sha256": "daf783b6aa90566523cd2eb4e8e40f3bb7f9860d95cb809df84cc28ea10be67e",
+          "purpose": "2x2 neutral matched openings. Change greedy actor through T5 independently of actor from T6. Verify handoff hashes. Measure T10 tier 5 and first place without mech, and overall mean rank. No training, deployment or promotion."
+        },
+        "retainK17r": {
+          "job": 1354155,
+          "afterok": [
+            1352729
+          ],
+          "target": "k17r",
+          "source": "crossBR17",
+          "frozen_sha256": "1c517dcb85c03dffe1836127c29a31c3ae61b4b0a484489b2316e104ba592024",
+          "study_sha256": "7012580901958e7fd376a08bdd727f700088b35f7415673bdc89260405f27fa9",
+          "purpose": "Compare greedy upgrade choice and temperature-3 probability on identical prior training-side disagreements. Not an independent end-to-end evaluation."
         }
       }
     },
