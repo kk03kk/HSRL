@@ -2971,6 +2971,28 @@
           "incDeltaM17c",
           "incDeltaBaseM17c"
         ]
+      },
+      "smokeK17r": {
+        "job": 1352635,
+        "frozen_sha256": "1804ccd946a0bd8f931c7595b25de6fbe231a2e721f0a400c7a312dc60bab5d6",
+        "afterok": [],
+        "key": "smoke",
+        "parent": "artifacts/audits/37.2.2-direct-v2/m17",
+        "entropy_coefficient": 0.003,
+        "entropy_objective": "action",
+        "training_variant": "mix17",
+        "previous_train_sha256": "eb22e07ea5467b56e22efbf6a957bb1f2e35111be6e9a3c8695dfafe71d1bcbf",
+        "graph_sha256": "3977b3543e1b5c0571a4a8b06206d2b6ce8f43b6fe617daa829bb12bea6e2ccd",
+        "upgrade_marginal_kl": {
+          "coefficient": 0.18,
+          "tier": 4,
+          "turns": [
+            7,
+            10
+          ],
+          "reduction": "all_rows",
+          "direction": "parent_to_current"
+        }
       }
     },
     "preparation": {
@@ -3545,7 +3567,21 @@
         "target": "m17c",
         "frozen_sha256": "125d30895c26406556581144b96a3b744c4f902f2a6c4454981e703943a5cd6f",
         "planned": 16128,
-        "purpose": "Opening regression only. Same early16 fixed and neutral natural openings, T3 Conjurer and T3-5 Apple intent, projected guard coverage and false positives. No action overrides, no model selection."
+        "purpose": "Opening regression only. Same early16 fixed and neutral natural openings, T3 Conjurer and T3-5 Apple intent, projected guard coverage and false positives. No action overrides, no model selection.",
+        "receipts_sha256": "e61674ed304ddbc460b2f7295f8032b069d0abb7a237bcd2c93b1b1e42e3a8c6",
+        "evidence": {
+          "starts": 16128,
+          "conjurer_buy_first": 0,
+          "conjurer_cases": 783,
+          "conjurer_roll": 89,
+          "apple_roll": 71,
+          "apple_cases": 923,
+          "apple_prior_buy": 42,
+          "apple_fixed_roll": [
+            65,
+            50
+          ]
+        }
       },
       "carry17": {
         "job": 1350976,
@@ -3990,14 +4026,49 @@
         "planned": 16128,
         "frozen_sha256": "d185d4aef129e5f5fffb7c495f1d083de4c3609023e0c076ebaa5bf45e011db6",
         "seeds_sha256": "03b58e56733cdb82e4c1925ce06f72c883939a25e320c533a03d96908c9e26d6",
-        "purpose": "Fresh 252-lobby neutral comparison. Same single upgrade, 53146 plus conditional 53964 vs 53146. No training or promotion."
+        "purpose": "Fresh 252-lobby neutral comparison. Same single upgrade, 53146 plus conditional 53964 vs 53146. No training or promotion.",
+        "receipts_sha256": "4774aa8c4feb2e1f256fcb599b64cc99218380d5ce84f7df4a23ea0078f649bf",
+        "evidence": {
+          "pairs": 16128,
+          "excluded": 0,
+          "changed": 864,
+          "teacher_queries": 223404,
+          "early": [
+            2923,
+            3301
+          ],
+          "crowns": [
+            4427,
+            4451
+          ],
+          "mech_crown_delta": 1,
+          "nonmech_crown_delta": 23,
+          "missing_both_end_actions": 1
+        }
       },
       "gateBase17": {
         "job": 1352400,
         "planned": 16128,
         "frozen_sha256": "dcb13b69f13b6ea11faf96a91904fbf3ce9b16d1a831a35fc7c8c9ac480285d6",
         "seeds_sha256": "dc82e0b427fbc92bad9949759408a8e66e58b299d1c9578147b53dea08f84363",
-        "purpose": "Fresh 252-lobby legacy Base comparison. Same single upgrade, 53146 plus conditional 53964 vs 53146. No training or promotion."
+        "purpose": "Fresh 252-lobby legacy Base comparison. Same single upgrade, 53146 plus conditional 53964 vs 53146. No training or promotion.",
+        "receipts_sha256": "7722070e667d18c94d4928fd41a1ddd997ebe60c869adf9c8ce7b8eccfc0b3ee",
+        "evidence": {
+          "pairs": 16126,
+          "excluded": 2,
+          "changed": 822,
+          "teacher_queries": 222324,
+          "early": [
+            2966,
+            3328
+          ],
+          "crowns": [
+            2991,
+            3002
+          ],
+          "mech_crown_delta": 0,
+          "nonmech_crown_delta": 11
+        }
       },
       "smoke_failure": {
         "job": 1351648,
@@ -4021,6 +4092,37 @@
           "previous_train_sha256": "eb22e07ea5467b56e22efbf6a957bb1f2e35111be6e9a3c8695dfafe71d1bcbf",
           "graph_sha256": "2359a4933126ac30864974a541014be75742ddcec49f230cc9366fab115165e0"
         }
+      }
+    },
+    "K17r": {
+      "parent": "m17",
+      "report": "docs/reports/37.2.2-crossB17.md",
+      "status": "Separate eighth metric and corrected full loss verification. CPU rehearsal passed. Fresh smoke submitted, no main submission.",
+      "upgrade_marginal_kl": {
+        "coefficient": 0.18,
+        "tier": 4,
+        "turns": [
+          7,
+          10
+        ],
+        "reduction": "all_rows",
+        "direction": "parent_to_current"
+      },
+      "graph_sha256": "3977b3543e1b5c0571a4a8b06206d2b6ce8f43b6fe617daa829bb12bea6e2ccd",
+      "prepK17v2": {
+        "job": 1352625,
+        "frozen_sha256": "782990103b14546f082858c8f65805acd6ab77a15a2152dcbcfd48b574655334",
+        "receipts_sha256": "8fe59ad6d3389f7d3e3a06a3969cef21d8e75bdc36cddea47d13c7006c2ecd06"
+      },
+      "planK17r": {
+        "job": 1352632,
+        "frozen_sha256": "2c2b69b953bbe1015e465f0dc1fba7a8b5b1a799a9ae0ccabee78ff02d890bc1",
+        "receipts_sha256": "d40778dd84a144ebf0dba595921aa89126565c244e1ac7dc222ba5e35542bd31",
+        "plan_sha256": "2b6334416ee5825a0f90ddfca6b65da88c9f7e1eccd4ab415b258269cb1dc5f7"
+      },
+      "planIncK17r": {
+        "frozen_sha256": "e28decd52482ece54a384f0b509d468303e07f20278b3feb0f651c56b3fe3e67",
+        "status": "Prepared only. Incumbent comparison reuses matching candidate shards."
       }
     }
   },
