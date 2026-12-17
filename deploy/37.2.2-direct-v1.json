@@ -4757,7 +4757,9 @@
           "planned": 16128,
           "frozen_sha256": "831eee6b6695c36f5a4e2023f8006ebef498cc28b14ac2a2e9f148bed26a846a",
           "study_sha256": "84cff821618d63a08f11d0f55c0796b684de8c1d33982894760d19eb5742b9c0",
-          "purpose": "Identical early16 fixed and natural neutral openings. T3 Conjurer, T3-5 Apple, paid refresh and resource retention. Diagnostic only."
+          "purpose": "Identical early16 fixed and natural neutral openings. T3 Conjurer, T3-5 Apple, paid refresh and resource retention. Diagnostic only.",
+          "receipts_sha256": "ee49d76e3d385bbe017bbe2f2bf02b03ffb7e94e1413d329bb2e44dfa562b6fa",
+          "iteration": 54784
         },
         "openSwap17": {
           "job": 1354123,
@@ -4769,7 +4771,9 @@
           "frozen_sha256": "cdf9912a41d078e4f21bb924a3cbf4c0f771c144cba27eb06114b1226e79c5cd",
           "study_sha256": "dd456129025ac2be39ad9a950c096a068299f7064ff7b01bb6c766d028575c60",
           "seeds_sha256": "daf783b6aa90566523cd2eb4e8e40f3bb7f9860d95cb809df84cc28ea10be67e",
-          "purpose": "2x2 neutral matched openings. Change greedy actor through T5 independently of actor from T6. Verify handoff hashes. Measure T10 tier 5 and first place without mech, and overall mean rank. No training, deployment or promotion."
+          "purpose": "2x2 neutral matched openings. Change greedy actor through T5 independently of actor from T6. Verify handoff hashes. Measure T10 tier 5 and first place without mech, and overall mean rank. No training, deployment or promotion.",
+          "receipts_sha256": "fbb7ed5e3020c15151ff13b59da6c7f05dad658d533f981743dfbb6df1733724",
+          "report": "docs/reports/37.2.2-openSwap17.md"
         },
         "retainK17r": {
           "job": 1354155,
@@ -4780,7 +4784,8 @@
           "source": "crossBR17",
           "frozen_sha256": "1c517dcb85c03dffe1836127c29a31c3ae61b4b0a484489b2316e104ba592024",
           "study_sha256": "7012580901958e7fd376a08bdd727f700088b35f7415673bdc89260405f27fa9",
-          "purpose": "Compare greedy upgrade choice and temperature-3 probability on identical prior training-side disagreements. Not an independent end-to-end evaluation."
+          "purpose": "Compare greedy upgrade choice and temperature-3 probability on identical prior training-side disagreements. Not an independent end-to-end evaluation.",
+          "receipts_sha256": "413b1f8e84eb9a765f40e7d54ac82487cecea0769eb7057f836020d0f06ae5ec"
         },
         "pathK17": {
           "job": 1354329,
@@ -4796,6 +4801,21 @@
           "snapshots_sha256": "c5f1db85df897764c9e54c25c570e1625d51115e56e36ba45b08d6af2be79353",
           "result_sha256": "5f6b1240fd88081ec97e7265879973ab0226783e66aaed64594564397f820942",
           "purpose": "Seven matched pairs of intermediate checkpoints on historical training-side upgrade disagreements and 40 resource paths. No checkpoint selection or promotion."
+        },
+        "swapCheck17": {
+          "job": 1354521,
+          "afterok": [
+            1352735
+          ],
+          "policies": [
+            53146,
+            53964
+          ],
+          "planned": 6048,
+          "frozen_sha256": "8f1c53f9f0e93a86eb9d0f0eefaacf110ffb117fc95253de1404f144bc5425ce",
+          "study_sha256": "46d4df6726cbee88a4e7919ba6db9c66227f2f70c86c171692b4c3473b1a5913",
+          "seeds_sha256": "76f7f80eea9aea919e2adfa9515ec41ba1e0dc20ce80ee16654b05277c4cce0f",
+          "purpose": "Confirm 53146 to 53964 handoff at T6 vs both single policies on fresh nonmech neutral starts. No deployment or promotion."
         }
       }
     },
@@ -4949,7 +4969,7 @@
     "K17r": {
       "parent": "m17",
       "report": "docs/reports/37.2.2-crossB17.md",
-      "status": "Started 14:21:08 from 53964. Verified first iteration 53965, optimizer and seed. Six afterok reviews queued. No promotion.",
+      "status": "1352729 completed at 17:18:37. 54784 retained 719 of 929 prior 53964-only nonmech upgrade choices. Paired evaluation pending. Keep 53146.",
       "upgrade_marginal_kl": {
         "coefficient": 0.18,
         "tier": 4,
@@ -4992,6 +5012,20 @@
         "before_kl": 1.4155343563970746e-14,
         "after_kl": 0.0010744092682266305,
         "first_game_seed": 3722587467013814784
+      },
+      "endpoint": {
+        "iteration": 54784,
+        "next_game_seed": "3722587467014024704",
+        "checkpoint_sha256": "177da08a200e7d93a674d7ca0d69f71187c67cda01fb9c8a4327d8b68fd8c985",
+        "policy_sha256": "f73df952e0c947759198dc94dad08b96c4affa9b0026066672d10f9d8de8f592",
+        "games": 209920,
+        "decisions": 55940272,
+        "turn_limit_replacements": 0,
+        "combat_cutoff_replacements": 0,
+        "max_final_kl": 0.0020907160814497353,
+        "continuation_sha256": "d66f330e7ca83c9866dadfa78d5a2aadf94fa58634efd19b19b23336c00dd3e4",
+        "verified_sha256": "7d090286989b0bd46e21dbe96218431efbceae6c8b3fd75a47c5df9c24da6765",
+        "start_sha256": "bc0fa90656c1141551fb0eec37017e55f1bc5969201c91c478f711307e9b5eaf"
       }
     },
     "M17c_review": {
