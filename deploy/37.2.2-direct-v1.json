@@ -6273,6 +6273,66 @@
           "study_sha256": "05e19845e72d2b00cd82a95ecee5414bf87d9e0d3a6ba80d9f7b96bf10a0f806",
           "plan_sha256": "b405396cff368f98011b18f6d071b3c37f32c63bc7d248db80a88e75a164d20a",
           "purpose": "Compare natural turn plans of 53146 and 54784 from the first eligible T3-5 disagreement per game. Four resamples then 54784 through T6, separate protected dev split, no labels from individual draws."
+        },
+        "linDry17": {
+          "job": 1356943,
+          "afterok": [],
+          "frozen_sha256": "28528caf294910f02ae2ba08b87c10e9c48b36121c4c6c740ae934c0501b7b46",
+          "study_sha256": "3ecc61484c6a18c32b3f7c1d5982c3ed67ff226d831c7603c51bbadc06dc504f",
+          "plan_sha256": "40ca8d7947fb06f9144126f529e79777d2d8a05d98345150a06aac013ac88c3a",
+          "parent": "p16",
+          "iteration": 53146,
+          "policy_sha256": "01dd86807d8cafc77e7eecfe590bb0c45ee307800e419e74a3de44376a91fbee",
+          "purpose": "Rollback and reload smoke. Offline native ranking edit in three decoder matrices, using orderSet17 and bank17 training lobbies with old development gates. No PPO continuation.",
+          "status": "verified_smoke",
+          "receipts_sha256": "dc68a4a14b375ba8a2ed8aa8fde0ce99a9e37a8decbdd01b0ed720983a02e481",
+          "result_sha256": "21039e29d7a05a5c10eff83a1430bb9e951e432a00be6ff61851a4a8ac3bca2c",
+          "candidate_sha256": "3bc2b41631919109553f39ece673b2f44302d22bf08d5190c57ee77f4218ee26"
+        },
+        "linRank17": {
+          "job": 1356944,
+          "afterok": [
+            1356943
+          ],
+          "frozen_sha256": "04c0ece7556a02f0ab7c1ad94ec44fd712a1a12483eef12e78a97837b976b6fc",
+          "study_sha256": "3ecc61484c6a18c32b3f7c1d5982c3ed67ff226d831c7603c51bbadc06dc504f",
+          "plan_sha256": "79aeda7323ce12fd910338c300cc565c0958e58eccab763af89c87ee96a0eb2e",
+          "parent": "p16",
+          "iteration": 53146,
+          "policy_sha256": "01dd86807d8cafc77e7eecfe590bb0c45ee307800e419e74a3de44376a91fbee",
+          "purpose": "Offline native ranking edit in three decoder matrices, using orderSet17 and bank17 training lobbies with old development gates. No PPO continuation.",
+          "status": "not_promoted",
+          "receipts_sha256": "43899184f1fa269b4501f1e65f22311c683c79665e6a7465e778632387b6c0ba",
+          "result_sha256": "0623f31724a596342c7a9e9123ce2d5e59e16acbc585cea1da25c239e7cea88e",
+          "candidate_sha256": "6ca0f57cb2f84e16b404becfcd8e14f0440244b773ec58f0e877ae6ea029c9f1",
+          "dev": {
+            "all": 17664,
+            "bank": 18,
+            "bank_first": 11,
+            "bank_ok": 10,
+            "drift": 656,
+            "order": 60,
+            "order_first": 18,
+            "order_ok": 10,
+            "protect": 616,
+            "protect_first": 608,
+            "protect_ok": 570
+          }
+        },
+        "duetCheck17": {
+          "job": 1356978,
+          "afterok": [],
+          "frozen_sha256": "151f285f50ef5bb483cb15c23ae0d1427066f94f6d722470d2aeb6b3cd407bd8",
+          "study_sha256": "7766bdcc7073c70330f26e7d38b003c36527c4e927e20355823d8662cab9efb9",
+          "plan_sha256": "b405396cff368f98011b18f6d071b3c37f32c63bc7d248db80a88e75a164d20a",
+          "parent_job": 1356918,
+          "source_shards": [
+            0,
+            1,
+            6,
+            7
+          ],
+          "purpose": "Parallelize remaining verification salts for four slow duet17 shards. No changed examples and no added starts. Check the same setup, original prefix and frozen inputs before replay. Treat as the same pairs and require equality of any duplicate outputs. First two salts remain with original job."
         }
       }
     },
