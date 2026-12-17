@@ -3718,7 +3718,7 @@
     "opening17": {
       "parent": "p16",
       "report": "docs/reports/37.2.2-opening17.md",
-      "status": "Fresh neutral confirmation of unchanged reranker in progress. Auxiliary only. No promotion, deployment or change in main policy.",
+      "status": "Stopped the early roll reranker. Found 36 visible order losses under a restricted closing-sequence test on 8064 starts. Collecting multi-step teaching and retention examples, not deployed.",
       "jobs": {
         "budget17": {
           "job": 1351456,
@@ -3756,13 +3756,33 @@
         "budgetConfirm17": {
           "job": 1351611,
           "frozen_sha256": "42a1bc60ebff99aa373fcacfbbf7be42fb6479847b17a1d84388376076d025ce",
-          "planned": 16128
+          "planned": 16128,
+          "receipts_sha256": "13122d2eb11fa0b11f1feb122088161aa18224060033eb2f6ee7754c3fef89c0",
+          "status": "Failed prespecified confirmation. 16128 paired, 0 cuts, 8943 opportunities, 1542 changes. Candidate minus native: +0.010 mean rank, 19 fewer wins, 22 fewer top fours and three extra bottom two. Stop this policy."
         },
         "flow17": {
           "job": 1351747,
           "planned": 4457,
           "frozen_sha256": "b492d71c24b0b2a44a473046390f752fe2245dedc8ce8a8d9d679500cce21160",
-          "purpose": "MIX17 training-side audit of same 53146 decisions. Log gold recovery, cheaper buys, freeze actions, minions bought and next-turn development. Original and one new random future. Do not count as independent starts."
+          "purpose": "MIX17 training-side audit of same 53146 decisions. Log gold recovery, cheaper buys, freeze actions, minions bought and next-turn development. Original and one new random future. Do not count as independent starts.",
+          "receipts_sha256": "036db6a57aca92e00fb3693f5c2a3223cb6c0d47597b35ce112f472a46bd6e1a",
+          "status": "4456 paired starts. One start without T7 on one trajectory excluded across arms. No drift on original future. At 3 gold, 585 of 668 trajectories buying a minion after a refresh sold before that purchase."
+        },
+        "lastOrder17": {
+          "job": 1351960,
+          "planned": 8064,
+          "frozen_sha256": "b0bda4701a0d231d066e519d0e3f35c913c1cf8a2511247ce4a5f10a651b97d9",
+          "seeds_sha256": "f4e43d9992fa23d6b5cd7567f206b89eed4f7f9a7a1ee9cb6296d7faf1c7101e",
+          "purpose": "New MIX17 training starts. Exchange two visible closing blocks of actions, requiring exact baseline replay, legal moves, same positions, same inputs except board stats. Diagnostic only.",
+          "receipts_sha256": "84031fc1497de18de105281b1a306d4da273e8408094f39dc0213e5741adf744",
+          "status": "Complete. 24192 turns, 2438 evaluated reversals, 36 gains on distinct starts, 303 losses. Only visible stat changes, no claim of added wins."
+        },
+        "orderSet17": {
+          "job": 1351996,
+          "planned": 64512,
+          "frozen_sha256": "eecaf5de05409f7517f4faa46dd85c476a0ffd5326dd1cb57afd49666436cc89",
+          "seeds_sha256": "eb6f22e99c77f06f4724a54c0f3be8829e6a33ab2ba6ce290bd9dcaf7520381c",
+          "purpose": "New MIX17 training-only openings. For visible stat-dominating action orders, check every step on 3 new random continuations. Preserve positive and negative examples, both paths and sampled native controls. Split development by lobby. Collection only, no training or inference change."
         }
       }
     },
