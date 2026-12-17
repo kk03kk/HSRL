@@ -3533,7 +3533,9 @@
         "target": "m17b",
         "frozen_sha256": "a5333dd8021cee8fee4f9218c147fb35e93f724f741cb9fa4bba58fee25321bb",
         "planned": 16128,
-        "purpose": "Opening regression only. Same early16 fixed and neutral natural openings, T3 Conjurer and T3-5 Apple intent, projected guard coverage and false positives. No action overrides, no model selection."
+        "purpose": "Opening regression only. Same early16 fixed and neutral natural openings, T3 Conjurer and T3-5 Apple intent, projected guard coverage and false positives. No action overrides, no model selection.",
+        "receipts_sha256": "3e075dd28668368cd20f50bdfda55b5ae70ff3d7eb3359db7dbc7d5c15791cf8",
+        "status": "54828 on the 16128 opening regression. Natural Conjurer first buy 0/767. Apple then roll 62/1093 when reroll available, 51/984 on identical 53146 inputs. No intervention."
       },
       "earlyM17c": {
         "job": 1350891,
@@ -3572,6 +3574,20 @@
         "receipts_sha256": "d56ff1a9601f0ee19417bb1a71eb967e51f8e9b7348a59b0adbae8272fddbda1",
         "report": "docs/reports/37.2.2-carry17.md",
         "status": "T3-7 confirmed 68/16128 distinct openings with a strictly better visible same-target result when selling before buffing. Native policy kept both the cast and target after sale in 61. Sale logit gap <=4 flags 54 casts but only 14 confirmed adjacent improvements. No policy change."
+      },
+      "shoalB17": {
+        "job": 1351259,
+        "target": "m17b",
+        "planned": 16128,
+        "frozen_sha256": "7146d93d18b5acd0ffec9736df01b7329d115a24ba0b2dcf4b1034dce87adb19",
+        "purpose": "Replicate Shoalfin order loss on 54828, check 68 prior inputs separately, and collect deterministic projection examples. Training side only. No policy change."
+      },
+      "crossB17": {
+        "job": 1351267,
+        "target": "m17b",
+        "planned": 8064,
+        "frozen_sha256": "e692e573137419425854df763b4cf90fa16568f3986c5e38bd471500e65b2ff3",
+        "purpose": "At first T7-10 tier-4 upgrade disagreement compare 54828 and 53964 actions and continuation policies separately, five futures per state. Primary non-mech 53964-only upgrade, training-side MIX17 only."
       }
     },
     "T16b_review": {
@@ -3646,6 +3662,28 @@
       "jobs_sha256": "dc16aa3ea8c4b89e650e8d31cc0a4a02cbb6ce3d1bf4221570c134eab33ee285",
       "relay_frozen_sha256": "b92b50a878e2fc7b4aa28c597278b013d264b709531cab1be19793c9e301b619",
       "report": "docs/reports/37.2.2-M17-confirmation.md"
+    },
+    "M17b_review": {
+      "report": "docs/reports/37.2.2-M17b.md",
+      "promotion": false,
+      "previous": 53146,
+      "iteration": 54828,
+      "policy_sha256": "6abc0bceec4ba11e98a5a83b50d5507c47b1744d7aa6fb8332593ccf5850445e",
+      "checkpoint_sha256": "10cf0a7cfdec0358f7f99b8b8fe4e2bee28ece754038543f5ca3c7694e159721",
+      "next_game_seed": 3722587467014035968,
+      "decisions": 58682683,
+      "status": "No promotion. T10 upgrades and early upgrade wins fell versus 53964 in neutral. Rank gains versus 53146 neutral +0.001, legacy -0.018. M17c started 22 seconds after M17b.",
+      "reference": "p16",
+      "parent": "m17",
+      "verified_sha256": "4a7a065fedad5e36c52f2174f1f558b8e5b43248dc32a21b27aa2e5459a40e27",
+      "receipts_sha256": {
+        "deltaM17b": "a73cd0b1a4ecaea68a219c3f964e8147015b1bb4d5153d2b8da397f013a6e6fb",
+        "deltaBaseM17b": "a5acb96c1ef060f879fc8fc8b432e8520ca80557fc08fd969721308fe62bcdc9",
+        "reviewM17b": "1ade2e94420fd0d978a4db1a3defc10810075b20ea063b83ca3ce6bcdce7c485",
+        "incDeltaM17b": "f1e74a599f377af5c9ab2244780c897c47e56e0a101a528af770707168898b56",
+        "incDeltaBaseM17b": "9655bd6b86ab6b7ef689764cdaf8c4018da58009077875a18ab0a0ae959814cc",
+        "incReviewM17b": "4865ff87db37380d37171ee6b07dad6e23a2f6245aff79afb5a7843ded06487a"
+      }
     }
   },
   "relay14": {
