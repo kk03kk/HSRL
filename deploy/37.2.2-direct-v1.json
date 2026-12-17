@@ -3443,6 +3443,26 @@
         "target": "m17",
         "planned": 537,
         "purpose": "Training only, MIX17 vs restoring Bridge weights on T10-11 or T12-16. Same non-mech T7-9 disagreements, 53964 continuation, 5 streams. Primary 438 starts where only 53964 upgrades. No changes to main training."
+      },
+      "earlyM17b": {
+        "job": 1350890,
+        "afterok": [
+          1350278
+        ],
+        "target": "m17b",
+        "frozen_sha256": "a5333dd8021cee8fee4f9218c147fb35e93f724f741cb9fa4bba58fee25321bb",
+        "planned": 16128,
+        "purpose": "Opening regression only. Same early16 fixed and neutral natural openings, T3 Conjurer and T3-5 Apple intent, projected guard coverage and false positives. No action overrides, no model selection."
+      },
+      "earlyM17c": {
+        "job": 1350891,
+        "afterok": [
+          1350398
+        ],
+        "target": "m17c",
+        "frozen_sha256": "125d30895c26406556581144b96a3b744c4f902f2a6c4454981e703943a5cd6f",
+        "planned": 16128,
+        "purpose": "Opening regression only. Same early16 fixed and neutral natural openings, T3 Conjurer and T3-5 Apple intent, projected guard coverage and false positives. No action overrides, no model selection."
       }
     },
     "T16b_review": {
