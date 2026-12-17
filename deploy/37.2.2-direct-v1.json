@@ -5628,6 +5628,56 @@
           "rows": 102842,
           "dev_rows": 25859,
           "special_rows": 12455
+        },
+        "space17": {
+          "job": 1356212,
+          "afterok": [],
+          "frozen_sha256": "3efd71a0d285e4dd770e21270012b30287c880f01c1e43bd751dae52a726353c",
+          "study_sha256": "7f9e8b3c27378f4f4ade97e36871dd35c561b9800df175371a29d6774fedaf61",
+          "seeds_sha256": "54783bf00cceb23b8f4727f0339826d2f57f939a108c2654cb2b97110fec14d1",
+          "source_starts": 4032,
+          "plan_sha256": "b23d6f90fc4e03e4169b0306c4a809880abb3cc2c22e007f9fa17b37b2212ffc",
+          "parent_job": 1356025,
+          "future_engine": "18454da662cb1d08",
+          "paired_decisions": 1273,
+          "tracks": 21,
+          "purpose": "Test a brief delay of the first sale that breaks a pair after guided deployment. No direct labels."
+        },
+        "jWarm17": {
+          "job": 1356225,
+          "afterok": [
+            1356088
+          ],
+          "frozen_sha256": "741abf549b2b9b01b9e9bea4f6c8d2e6f6b2019324d26d87119c792f53d9a74b",
+          "study_sha256": "26500fd11a4976927ebb2ed7748af67c402f927e61c29c164a3f0fadd5912988",
+          "seeds_sha256": "86fa74490024b8e62d1e05a7734f8024bed0c49c41ed88061bb111dbd32f23b9",
+          "source_starts": 16128,
+          "plan_sha256": "f7387b4a46ab72dd7adb9e2852e59cc916042f21db95b01a7d847e1b803bd012",
+          "purpose": "Train only J identity in 53146, positive cases screened on four T3 futures and protected economic alternatives. No release."
+        },
+        "jNative17": {
+          "job": 1356226,
+          "afterok": [
+            1356225
+          ],
+          "frozen_sha256": "ebe6a6cb6b59b6f62e211011fcf1e19ebd049b0f5ed48dda794a02c39e6f6504",
+          "study_sha256": "26500fd11a4976927ebb2ed7748af67c402f927e61c29c164a3f0fadd5912988",
+          "seeds_sha256": "86fa74490024b8e62d1e05a7734f8024bed0c49c41ed88061bb111dbd32f23b9",
+          "source_starts": 16128,
+          "plan_sha256": "28344677ea04728604b1b6dbd394438d595be0670a26ef21ef90f85050fa7303",
+          "purpose": "Train only J identity in 53146, positive cases screened on four T3 futures and protected economic alternatives. No release."
+        },
+        "jEval17": {
+          "job": 1356234,
+          "afterok": [
+            1356226
+          ],
+          "frozen_sha256": "df475c9ccd6b87bff30e941e9eee9c8c8eacc723647842ca885a62c7d75dd99b",
+          "study_sha256": "2f4048d3bd3e21d4e7733d32b1f7f50a79ad0a345f1637fd5351f919bcaf31c0",
+          "seeds_sha256": "e25b8f5db19736df47c13f732a2296b793d5ba8892a7db7a199cd3fb81e45846",
+          "source_starts": 4032,
+          "plan_sha256": "850f621685d1973ea9190ecdcec6531a6c038d98c2628fae1f68b9c2d6d59931",
+          "purpose": "Unassisted paired check including J buy, play and activation."
         }
       }
     }
