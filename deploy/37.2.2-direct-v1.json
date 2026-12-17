@@ -5346,7 +5346,13 @@
           "study_sha256": "e87e547038a1977e1b905bb38bea913ab58f55d113ea5e2029c4ad2e463d100c",
           "seeds_sha256": "86fa74490024b8e62d1e05a7734f8024bed0c49c41ed88061bb111dbd32f23b9",
           "source_starts": 16128,
-          "plan_sha256": "b04191fbea0f77767a739dc667a06a3b13a3839b98adbecb863db603083281d6"
+          "plan_sha256": "b04191fbea0f77767a739dc667a06a3b13a3839b98adbecb863db603083281d6",
+          "status": "complete",
+          "receipts_sha256": "f8f0dc3e6d0672f1c0a25190cbb958aa56153846c8407163541384bed77f6cfc",
+          "completed": 16128,
+          "cuts": 0,
+          "changed_train": 6642,
+          "changed_dev": 2210
         },
         "teachTier17": {
           "job": 1355748,
@@ -5355,7 +5361,17 @@
           "study_sha256": "e87e547038a1977e1b905bb38bea913ab58f55d113ea5e2029c4ad2e463d100c",
           "seeds_sha256": "54783bf00cceb23b8f4727f0339826d2f57f939a108c2654cb2b97110fec14d1",
           "source_starts": 4032,
-          "plan_sha256": "3b96ea10acc3bf2184eb1edad4ec3fd0ca1a33c319dd601e8cf1e2d1c3b60326"
+          "plan_sha256": "3b96ea10acc3bf2184eb1edad4ec3fd0ca1a33c319dd601e8cf1e2d1c3b60326",
+          "status": "complete",
+          "receipts_sha256": "676592a4aaaf2f9488cc37f57576a1492308855c1f7ff9f4895e042fc54a096e",
+          "completed": 4032,
+          "cuts": 0,
+          "changed_train": 3011,
+          "changed_dev": 1005,
+          "training_events": [
+            4316,
+            8593
+          ]
         },
         "schoolSmoke17": {
           "job": 1355768,
@@ -5366,7 +5382,9 @@
           "study_sha256": "4cb894cc0730df114ce74fb7be304f172fc3d863e729c3de328b0da7baff51e0",
           "seeds_sha256": "54783bf00cceb23b8f4727f0339826d2f57f939a108c2654cb2b97110fec14d1",
           "source_starts": 4032,
-          "plan_sha256": "de0177b876d90995b23af6328867d8eb1fac09ce1ae712e41a9deed81736ee9a"
+          "plan_sha256": "de0177b876d90995b23af6328867d8eb1fac09ce1ae712e41a9deed81736ee9a",
+          "status": "failed_before_update",
+          "superseded_by": 1355980
         },
         "schoolFit17": {
           "job": 1355770,
@@ -5377,7 +5395,81 @@
           "study_sha256": "4cb894cc0730df114ce74fb7be304f172fc3d863e729c3de328b0da7baff51e0",
           "seeds_sha256": "54783bf00cceb23b8f4727f0339826d2f57f939a108c2654cb2b97110fec14d1",
           "source_starts": 4032,
-          "plan_sha256": "fca260a4bb623c7400892e560c78df32344d07a7f85cfedd3b2c0661e405046d"
+          "plan_sha256": "fca260a4bb623c7400892e560c78df32344d07a7f85cfedd3b2c0661e405046d",
+          "status": "cancelled_before_start",
+          "superseded_by": 1355986
+        },
+        "t3Teacher17": {
+          "job": 1355948,
+          "afterok": [],
+          "frozen_sha256": "04e604892c14f0692f0c70a318a1be55ffb090eaff5b3990832ace3bd449d4ed",
+          "study_sha256": "78994041429b4beb0d0f51d0c38bf205411ff288d97529a2cc748f995fd4f7df",
+          "seeds_sha256": "86fa74490024b8e62d1e05a7734f8024bed0c49c41ed88061bb111dbd32f23b9",
+          "source_starts": 16128,
+          "plan_sha256": "77c61d8d08c61e222ec727b22f27e2aba1b61f2fc7e0f9509dab1936a1ba38e2",
+          "parent_job": 1355747,
+          "paired_t3": 2163,
+          "fit": 1623,
+          "dev": 540,
+          "future_engine": "18454da662cb1d08",
+          "resample": [
+            4,
+            4
+          ],
+          "purpose": "Search for robust full-turn purchase plans. No direct labels from single draws."
+        },
+        "schoolEval17": {
+          "job": 1355964,
+          "afterok": [
+            1355770
+          ],
+          "frozen_sha256": "88711f697f25d2e623bf829ec2432fe00663d63cdc1655ea570613c0d494f4d9",
+          "study_sha256": "d7c754de83526b0b4e46604e70b01ac77e9a01799d45a4aec3f4b5b527240426",
+          "seeds_sha256": "f5956e14c9f35926a9a28ee268720a985493223bb8693d97c8f2441c232e3f97",
+          "source_starts": 2016,
+          "plan_sha256": "72f615b59946485b6e8e21cf0adcda6a17491e0d5f9b913239172703b22b8f1f",
+          "purpose": "Unassisted neutral paired screen vs 53146. No promotion.",
+          "status": "cancelled_before_start",
+          "superseded_by": 1355987
+        },
+        "schoolSmoke17r": {
+          "job": 1355980,
+          "afterok": [],
+          "frozen_sha256": "420e052b058da344ff1634ad769e0076943af3708e133068682ad44bbbf58591",
+          "study_sha256": "80e8c3710ba1e1506ceb3bee0d707c5c257b315bbfcd01eb3c766d7a1c2bca4a",
+          "seeds_sha256": "54783bf00cceb23b8f4727f0339826d2f57f939a108c2654cb2b97110fec14d1",
+          "source_starts": 4032,
+          "plan_sha256": "de0177b876d90995b23af6328867d8eb1fac09ce1ae712e41a9deed81736ee9a",
+          "retry_of": 1355768,
+          "status": "complete",
+          "receipt": "SMOKE_ALL_OK",
+          "prerequisite_completed": 1355748,
+          "receipts_sha256": "e31312e37d543109328d2ec04c4f63a1b29ea798fc1709590cb6d5e1cfe2372b"
+        },
+        "schoolFit17r": {
+          "job": 1355986,
+          "afterok": [
+            1355980
+          ],
+          "frozen_sha256": "d089a881dfc1a8d64c3caa49e82565b2fc22e35b2d9a4d402598ce28c0d4b230",
+          "study_sha256": "80e8c3710ba1e1506ceb3bee0d707c5c257b315bbfcd01eb3c766d7a1c2bca4a",
+          "seeds_sha256": "54783bf00cceb23b8f4727f0339826d2f57f939a108c2654cb2b97110fec14d1",
+          "source_starts": 4032,
+          "plan_sha256": "fca260a4bb623c7400892e560c78df32344d07a7f85cfedd3b2c0661e405046d",
+          "retry_of": 1355770
+        },
+        "schoolEval17r": {
+          "job": 1355987,
+          "afterok": [
+            1355986
+          ],
+          "frozen_sha256": "e9a0d906b2c8c0eb60f316cb71178b9a5d5d620c7dd583380e248759c660798c",
+          "study_sha256": "367697a963197504a1b564f280ba19c2853f5447b3b22cc9edac297a8657f5dc",
+          "seeds_sha256": "87326b4e97c9da61087c8bb1bf2fb36e3c5ce888796323685dc7656136bf4efc",
+          "source_starts": 2016,
+          "plan_sha256": "504b43850f56566b007399345da8f489dd6d53734e97a4c154e754b26449ab64",
+          "retry_of": 1355964,
+          "purpose": "Unassisted neutral paired screen vs 53146. No promotion."
         }
       }
     }
