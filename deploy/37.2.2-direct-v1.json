@@ -6875,7 +6875,18 @@
           "plan_sha256": "466a9abdf5f9e5d5ad26f355608b751f6bdf9f1e0a1e0440060737a2923cd5ab",
           "seeds_sha256": "54783bf00cceb23b8f4727f0339826d2f57f939a108c2654cb2b97110fec14d1",
           "source_starts": 1498,
-          "purpose": "Training-side mech lobbies with natural prefixes. First T8 upgrade opportunity where 55266, 53964 and 53146 all decline an immediate upgrade. Cross 55266 native action vs upgrade with 55266 following both on four fresh futures. Primary 20 or more combined HP and armor with no Hammer on board, hand or shop. No teaching labels or promotion."
+          "purpose": "Training-side mech lobbies with natural prefixes. First T8 upgrade opportunity where 55266, 53964 and 53146 all decline an immediate upgrade. Cross 55266 native action vs upgrade with 55266 following both on four fresh futures. Primary 20 or more combined HP and armor with no Hammer on board, hand or shop. No teaching labels or promotion.",
+          "status": "verified_diagnostic",
+          "receipts_sha256": "a842d73a087a80e3234869c59e95fdc0c88317444cdf75d8db9f0c839cff188a",
+          "report_sha256": "819cbf03f512235057da1dcc4a8131baba9bb40cc3eda451708a37b4ac400fae",
+          "both_decline": 1413,
+          "cutoffs": 0,
+          "pairs": {
+            "healthy": 915,
+            "owned": 386,
+            "low": 48,
+            "offered": 64
+          }
         },
         "openCheck18": {
           "job": 1357974,
@@ -6889,7 +6900,19 @@
           "plan_sha256": "dded868db516d8786df8d49886607873b983e446427e7b028b9bd5e6dda2be6c",
           "seeds_sha256": "6dc50d397b6dcb164d3bb028d03d1eee650beaa78fdf40363e65cf30c263a091",
           "source_starts": 347,
-          "purpose": "Confirm screened T3-T5 whole-turn choices on 4 independent futures x 2 continuations (55266, 53146). Preserve both directions, split by full game, not promotion."
+          "purpose": "Confirm screened T3-T5 whole-turn choices on 4 independent futures x 2 continuations (55266, 53146). Preserve both directions, split by full game, not promotion.",
+          "status": "verified_diagnostic",
+          "receipts_sha256": "368362571181cc094446d82962fca9e48ba17f6b694d10afdb651c99f423702c",
+          "screened": 347,
+          "cutoffs": 0,
+          "early_terminal": 0,
+          "retained": {
+            "dev w1": 5,
+            "train w1": 14,
+            "train w0": 12
+          },
+          "audit_sha256": "f40904350afece90663e0171d34ecb7c14c9978d40cae7e192a67ac9d60cb43b",
+          "usable_sha256": "6d302c5a0b80097e3b4730c464f726f9f0cf9c446cafac552385c65bf8b13620"
         },
         "openLong18": {
           "job": 1357984,
@@ -6903,7 +6926,77 @@
           "plan_sha256": "c0632d713f39f4138cdd6a3fdeaa7d95ea41a784bd43c5f8c0f4d80cd57e50db",
           "seeds_sha256": "6dc50d397b6dcb164d3bb028d03d1eee650beaa78fdf40363e65cf30c263a091",
           "source_starts": 347,
-          "purpose": "Audit opportunity costs on screened T3-5 openings. Full game after the compared turn with 55266, 4 fresh paired futures, track gold cap, next gold, free refresh, economy commitments, high plays and placements. Training pool only, no promotion."
+          "purpose": "Audit opportunity costs on screened T3-5 openings. Full game after the compared turn with 55266, 4 fresh paired futures, track gold cap, next gold, free refresh, economy commitments, high plays and placements. Training pool only, no promotion.",
+          "guarded_sha256": "18e935206d25f585cb6495db88b547df9484868575ac774d2841d3bd7d09f84a",
+          "guarded_counts": {
+            "dev1": 4,
+            "train1": 12,
+            "train0": 11
+          },
+          "status": "verified_diagnostic",
+          "receipts_sha256": "a079ecbd1be165213dfdcfe4a09b5d1cd5871f13c6781f8576520e655a5e0c50",
+          "audit_sha256": "5f79dbad934720fa407757f9dd58513c2683bd3a4e6d5365845cfa12cb981586",
+          "cutoffs": 0,
+          "screened": 347
+        },
+        "openDry18": {
+          "job": 1358030,
+          "key": "study",
+          "afterok": [],
+          "verified_source": "openCheck18",
+          "economy_check": "openLong18",
+          "reference_check": "openCheck18",
+          "parent": "learnClass17",
+          "iteration": 55266,
+          "frozen_sha256": "870c48eb4fba57d9aa1073f05257441a303dd3cac3203527483ed8142557f073",
+          "study_sha256": "d7fe0ced4aa8cbb27629b75c604bc56a80b28a9032725320e03088943a6124a0",
+          "plan_sha256": "65eccdce639dfabb505e9da288c20d35ec76e71b740bcc5acd77257f621350ff",
+          "seeds_sha256": "6dc50d397b6dcb164d3bb028d03d1eee650beaa78fdf40363e65cf30c263a091",
+          "source_starts": 27,
+          "purpose": "Native buy-only paired margins on verified T3-5 whole turns. Opposite examples and unaffected actions protected, all 84 held-out initial-screen paths only for evaluation, never training labels. CPU diagnostic, no PPO parent replacement.",
+          "status": "failed",
+          "check_sha256": "135e91405c571cdbec1038d0559b1c321b6983dd78cfa21381f0a0195228148a",
+          "reason": "Cache parity passed on 26959 states. Sample guard before optimization failed. Only nine follow-up buy actions in 23 verified turns. No candidate."
+        },
+        "openDry18b": {
+          "job": 1358031,
+          "key": "study",
+          "afterok": [],
+          "verified_source": "openCheck18",
+          "economy_check": "openLong18",
+          "reference_check": "openCheck18",
+          "parent": "learnClass17",
+          "iteration": 55266,
+          "frozen_sha256": "3552c3602c19d7d357a7aa9617aaab629463b9d5451f2cb5ee1e5d6594ba8098",
+          "study_sha256": "9f5fba21e48a7832a147a1843f0f0712d41a2392568cf8906e416f45a0ce191b",
+          "plan_sha256": "65eccdce639dfabb505e9da288c20d35ec76e71b740bcc5acd77257f621350ff",
+          "seeds_sha256": "6dc50d397b6dcb164d3bb028d03d1eee650beaa78fdf40363e65cf30c263a091",
+          "source_starts": 27,
+          "purpose": "Native buy-only paired margins on verified T3-5 whole turns. Opposite examples and unaffected actions protected, all 84 held-out initial-screen paths only for evaluation, never training labels. CPU diagnostic, no PPO parent replacement.",
+          "status": "verified_diagnostic",
+          "steps": 4,
+          "fit_games": 23,
+          "candidate_sha256": "30a1dd574822d27bf537594be2b0776421634d9985e76039146e6d83741360c3",
+          "receipts_sha256": "8b26e47e43dd8f20831bf0c1be2982b15e36b5c7804cff2e3303f63869d03447",
+          "result_sha256": "8aa50f305f0218c67cfe38d68b57e20e6802ac565014047de2ae3a43281d566e"
+        },
+        "openFit18": {
+          "job": 1358069,
+          "key": "study",
+          "afterok": [
+            1358031
+          ],
+          "verified_source": "openCheck18",
+          "economy_check": "openLong18",
+          "reference_check": "openDry18b",
+          "parent": "learnClass17",
+          "iteration": 55266,
+          "frozen_sha256": "2d26640bccae888fd9a1d59452c02d6012d6ad954eaf3c7cc4d657ec1743a715",
+          "study_sha256": "9f5fba21e48a7832a147a1843f0f0712d41a2392568cf8906e416f45a0ce191b",
+          "plan_sha256": "b40fad645b7a5e2588daadc26690295cd4c84778770c970bd28ab5ad745da879",
+          "seeds_sha256": "6dc50d397b6dcb164d3bb028d03d1eee650beaa78fdf40363e65cf30c263a091",
+          "source_starts": 27,
+          "purpose": "Native buy-only paired margins on verified T3-5 whole turns. Opposite examples and unaffected actions protected, all 84 held-out initial-screen paths only for evaluation, never training labels. CPU diagnostic, no PPO parent replacement."
         }
       }
     },
