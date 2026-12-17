@@ -6332,7 +6332,9 @@
             6,
             7
           ],
-          "purpose": "Parallelize remaining verification salts for four slow duet17 shards. No changed examples and no added starts. Check the same setup, original prefix and frozen inputs before replay. Treat as the same pairs and require equality of any duplicate outputs. First two salts remain with original job."
+          "purpose": "Parallelize remaining verification salts for four slow duet17 shards. No changed examples and no added starts. Check the same setup, original prefix and frozen inputs before replay. Treat as the same pairs and require equality of any duplicate outputs. First two salts remain with original job.",
+          "status": "verified_parts",
+          "receipts_sha256": "0f55cd7d56683322f0e8c84ddb9f54b1b03177981cbe99033932aa13cdf77865"
         },
         "highMap17": {
           "job": 1357020,
@@ -6394,7 +6396,77 @@
             6,
             7
           ],
-          "purpose": "Independently rerun the second future of four slow duet17 shards. Reproduce first 252 pairs per affected shard under the first future for a cross-host consistency check. Frozen inputs and identical episode groups. No extra starts. Compare overlapping trials before acceptance."
+          "purpose": "Independently rerun the second future of four slow duet17 shards. Reproduce first 252 pairs per affected shard under the first future for a cross-host consistency check. Frozen inputs and identical episode groups. No extra starts. Compare overlapping trials before acceptance.",
+          "status": "verified_parts",
+          "receipts_sha256": "e2979183fc46126d9091327eed72a9a6376a353f1a00ef3f1416ce20faf15578"
+        },
+        "warmHigh17": {
+          "job": 1357172,
+          "key": "check",
+          "afterok": [],
+          "parent": "k17r",
+          "iteration": 54784,
+          "training_start_panel": "highCheck17",
+          "frozen_sha256": "d202ba16be054c38eef85835be142a4646f4f9aa2398b571c601b0aeae169c4b",
+          "preflight_sha256": "6db8be0fa2646cd3f9e2f7ae66f52ec96742924b439c2d8108949a567a610281",
+          "files_sha256": "9223fc08e1361ae11077a4da8a4a169aa85ad67e2c79bf302469b4a5eac73be5",
+          "purpose": "CPU-only training loader binding and legal replay exercises. No weights or optimizer updates.",
+          "status": "failed",
+          "reason": "Binding passed. Preflight looked for release.json in runtime working directory. Superseded by warmHigh17b."
+        },
+        "warmHigh17b": {
+          "job": 1357177,
+          "key": "check",
+          "afterok": [],
+          "parent": "k17r",
+          "iteration": 54784,
+          "training_start_panel": "highCheck17",
+          "frozen_sha256": "887185e924644d23728b4a1f44b36fe426a8c8f1f65803266b28d48298c128cf",
+          "preflight_sha256": "373020c02ca0424a80de6eb9c7ea7f5202986141850fb6f3c6899ff3cfc67092",
+          "files_sha256": "6a555cf076d0a9d2749581430211e7f55cfb40df7107ac7c405cd9948d4bbfd5",
+          "purpose": "CPU-only training loader binding and legal replay exercises. No weights or optimizer updates.",
+          "status": "verified",
+          "receipts_sha256": "0bd43c07d2a9ccdd93ebe70e96d6b153138d82cbd27c6f19ce70b9d83e214064",
+          "exercises": "Eligible starts per 256 at offsets 0, 32768 and 65536: 148, 79, 53. First batch reproduced exactly. Retry salt altered, course matched."
+        },
+        "duetUnion17": {
+          "job": 1357184,
+          "key": "study",
+          "afterok": [
+            1357150
+          ],
+          "frozen_sha256": "001ccdd3fcfb55acb1bad6c7dba4e503ccc957e0ca622b6b3468123f3129a618",
+          "study_sha256": "f6c8fdfb272cbfd096accce58ccd805576d5cae13bc05b9588cb0631bc75ff12",
+          "plan_sha256": "b405396cff368f98011b18f6d071b3c37f32c63bc7d248db80a88e75a164d20a",
+          "sources": [
+            1356918,
+            1356978,
+            1357150
+          ],
+          "purpose": "Independent immutable snapshot validating 8 input shards, 4 paired futures per opening, overlap and original completion markers. Not a receipt for the source job.",
+          "status": "verified",
+          "receipts_sha256": "afb997f26045b657ae00c78071f3db58570caa88bd6072446a883e95764d4821",
+          "repeated_pairs": 1008,
+          "first_disagreements": 12194,
+          "paired_cuts": 0,
+          "strict_turns": {
+            "train": 17,
+            "dev": 1
+          }
+        },
+        "duetTurn17": {
+          "job": 1357190,
+          "afterok": [
+            1357184
+          ],
+          "key": "study",
+          "frozen_sha256": "16a2af0b03653b942c17899abf285b917d2d794f2b1328e6a890051ed7957274",
+          "study_sha256": "43638b1967f681f81a4c17b4e3f7bec55b2d881577d975cd616fa1c37d517a96",
+          "plan_sha256": "f4f0194d9bb7536ad67b7772fb55f4f7ec36c5a7c19826aeae3f54addf8cc847",
+          "selected_sha256": "c1a7f0718871b4be83e44ada6becb28c510c154f1e02b1a1abe0250e91576ca0",
+          "train_examples": 695,
+          "dev_examples": 219,
+          "purpose": "Exploratory broadening. Selected WITHOUT T6 metric from four prior futures. One teacher follows identical path each time, ends with <2 gold, no immediate stat, hp, tier, or hand count loss and gains >=2 stats on average. Verify on four unseen random streams, each followed separately by 54784 and 53146 after this turn. Require pooled positive immediate total stats and T6 hp, check T6 stats, tier and assets do not materially deteriorate under either follow-up. Preserve all discordant outcomes. No dev for fitting or branch selection. Not optimal action labels."
         }
       }
     },
