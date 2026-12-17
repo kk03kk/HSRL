@@ -5714,7 +5714,47 @@
           "seeds_sha256": "e25b8f5db19736df47c13f732a2296b793d5ba8892a7db7a199cd3fb81e45846",
           "source_starts": 4032,
           "plan_sha256": "850f621685d1973ea9190ecdcec6531a6c038d98c2628fae1f68b9c2d6d59931",
-          "purpose": "Unassisted paired check including J buy, play and activation."
+          "purpose": "Unassisted paired check including J buy, play and activation.",
+          "status": "verified_no_transfer",
+          "receipts_sha256": "925551853118b1f7759028f596de1e6fafff2e2759b6fd82cf2149708576975d",
+          "report_sha256": "97fc55a77f47e35907b6664d77b41ec6205052d3d553d62d3dc34a569fb693f8",
+          "paired": 4032,
+          "ranks": [
+            [
+              1121,
+              930,
+              773,
+              443,
+              347,
+              219,
+              125,
+              74
+            ],
+            [
+              1137,
+              914,
+              772,
+              452,
+              344,
+              208,
+              128,
+              77
+            ]
+          ],
+          "rank_gain": [
+            0.0047,
+            -0.0208,
+            0.0302
+          ],
+          "activation_ordinary": [
+            0,
+            0,
+            174
+          ],
+          "final_board_reports": [
+            "20f16b6c288c9264f834f95a75f477cf678103145c3e8935b1c8462fc00e9f9f",
+            "dd3c9615cf6b2b2c13eed2331871404f6619faa94defc4ddb448450d9307c2aa"
+          ]
         },
         "jFinish17": {
           "job": 1356268,
@@ -5724,7 +5764,15 @@
           "seeds_sha256": "86fa74490024b8e62d1e05a7734f8024bed0c49c41ed88061bb111dbd32f23b9",
           "source_starts": 16128,
           "plan_sha256": "9ded5d46ecb1fc93a119e9345d2f1eb213d9f56bab2e00e7884b5a90024338f8",
-          "purpose": "Continue all J opportunities to ranks using 53146 from T6 instead of 54784. Match both visible histories and T6 entries; no new opportunities."
+          "purpose": "Continue all J opportunities to ranks using 53146 from T6 instead of 54784. Match both visible histories and T6 entries; no new opportunities.",
+          "receipts_sha256": "a0be41ea3027c26c992f04772d2149b1fd681e1aaeb89a7cfa9b0f8a223923d1",
+          "status": "completed_diagnostic",
+          "origins": 766,
+          "cuts": 0,
+          "dev_origins": 200,
+          "dev_rank_gain": 0.056,
+          "dev_rank_radius": 0.141,
+          "report_sha256": "585974664b8ff139163f0f7e261f83751b45568defa75a445f7d44a72c9c65a6"
         },
         "jWideSmoke17": {
           "job": 1356298,
@@ -5801,7 +5849,9 @@
           "parity_origins": 4007,
           "parity_decisions": 616068,
           "eligible": 3906,
-          "admitted": 3821
+          "admitted": 3821,
+          "status": "cancelled_missing_step",
+          "replacement": "gift17s"
         },
         "cycle17": {
           "job": 1356434,
@@ -5812,7 +5862,9 @@
           "source_starts": 4032,
           "plan_sha256": "a4f998513abaa2c3ad2accdcd0584539af59b0b7c494cfcb81cf7f70a6b52157",
           "purpose": "Paired synthetic T9 Rogers engines, T9-10 bounded low-cost setup and bounty use. Same 54784 and 4 paired futures. Preserve all unassisted arms and ranks. No direct labels.",
-          "admitted": 810
+          "admitted": 810,
+          "status": "failed_missing_step",
+          "replacement": "cycle17r"
         },
         "orderR17": {
           "job": 1356494,
@@ -5851,7 +5903,15 @@
           "source_starts": 16128,
           "plan_sha256": "832d7870e61bb3d0994024e0ef742a4ee263d59639fb4c260b19263081aaa081",
           "purpose": "Joint native pointers only. Three-action J sequencing with counterexamples and replay, Rogers pre-spend placement followed by original spend in confirmed pairs. No inference rules.",
-          "auxiliary": "orderR17"
+          "auxiliary": "orderR17",
+          "receipts_sha256": "ca16cc8fabd64a98cebd8cb8d622020404eca0a7b57f9c4f6e1dd839e86c7a50",
+          "status": "completed_diagnostic",
+          "steps": 360,
+          "policy_sha256": "bda484efdd003996f013a6ffaebe5b358eea3a618eff791af77cda90bf8086ab",
+          "report_sha256": "4e37c3b2eed360ea538275b82a29dc6f4fa0629af9e249ba89a44e9429c0be36",
+          "j_dev_full": 2,
+          "rogers_dev_full": 8,
+          "rogers_dev_other_changes": 394
         },
         "speed17": {
           "job": 1356524,
@@ -5872,6 +5932,133 @@
           "frozen_sha256": "99dca6e0545b0c0946c00f01fe04201e76c6d37e18fd31481fed323964aaf3dd",
           "receipts_sha256": "69e7ed5f1186f97d9d38dd416fb35003fc65a4961394abe1c66d274048cb92a9",
           "status": "60 measurements verified against original output and median calculation, exact logits"
+        },
+        "class17": {
+          "job": 1356612,
+          "afterok": [],
+          "frozen_sha256": "c67415142e24a865ed721a305acf2f98ec801ba62ef3c6bebfc2239fa52394e6",
+          "study_sha256": "e7d7278429f27206f1477a91d6997b14fcad8b83e17e0caa5ec2c97955a85aae",
+          "plan_sha256": "8e08841db1c166ee9187433095197afa2ed32b6eccd5dcae565b1c9c9c304957",
+          "seeds_sha256": "54783bf00cceb23b8f4727f0339826d2f57f939a108c2654cb2b97110fec14d1",
+          "source_starts": 4032,
+          "purpose": "PPO start panel. Train origins only. Matched early T7 and T9 bare, partial and full offers, require parity and invariant root across salts.",
+          "receipts_sha256": "9cc535055a380c845f6b5f717dea852e580ee6a99e6a7c0dad67e34e0a0814a8",
+          "status": "verified",
+          "origins": 2790,
+          "tier7": {
+            "4": 1149,
+            "3": 1604,
+            "2": 37
+          },
+          "tier9": {
+            "5": 1627,
+            "4": 1099,
+            "3": 48,
+            "6": 16
+          },
+          "arms": {
+            "1": 1451,
+            "0": 1339
+          },
+          "counts": {
+            "19": 67,
+            "3": 340,
+            "11": 126,
+            "15": 128,
+            "2": 123,
+            "10": 126,
+            "9": 128,
+            "6": 127,
+            "18": 120,
+            "17": 120,
+            "20": 126,
+            "5": 128,
+            "13": 125,
+            "7": 129,
+            "8": 127,
+            "14": 127,
+            "16": 130,
+            "0": 123,
+            "4": 125,
+            "1": 126,
+            "12": 119
+          }
+        },
+        "gift17s": {
+          "job": 1356620,
+          "afterok": [],
+          "frozen_sha256": "6b960b798f5a74409b98d938937b3282f7657c4cb2b25ef8ac9707bf498836ff",
+          "study_sha256": "865fbf2a5d3c8535f6cacb283c35c7844e35d2627c5564a72be6be8ea0051f84",
+          "plan_sha256": "6bac62e496023a4aaf09dc7485251361bd64badc0cb8e48721913c8a774396be",
+          "seeds_sha256": "54783bf00cceb23b8f4727f0339826d2f57f939a108c2654cb2b97110fec14d1",
+          "source_starts": 4032,
+          "purpose": "Synthetic T9 post-choice hand opportunities from teachTier17, compare unaided 53146 and 54784 use of supplied pieces. No forced labels. Require original parity, capacity, duplicate and lobby guards.",
+          "admitted": 3821
+        },
+        "cycle17r": {
+          "job": 1356623,
+          "afterok": [],
+          "frozen_sha256": "bb5f8d90630d93057aa10bf522df817b1a8a65cc35528106ee6e9151186dfed1",
+          "study_sha256": "d50199699b983a90d500b5c1a9c8c7309496ba191a2c13699334d38b7c68c0ac",
+          "plan_sha256": "a4f998513abaa2c3ad2accdcd0584539af59b0b7c494cfcb81cf7f70a6b52157",
+          "seeds_sha256": "54783bf00cceb23b8f4727f0339826d2f57f939a108c2654cb2b97110fec14d1",
+          "source_starts": 4032,
+          "purpose": "Paired synthetic T9 Rogers engines, T9-10 bounded low-cost setup and bounty use. Same 54784 and 4 paired futures. Preserve all unassisted arms and ranks. No direct labels.",
+          "admitted": 810
+        },
+        "classCheck17": {
+          "job": 1356631,
+          "afterok": [],
+          "frozen_sha256": "66ab90e6a41112b69f9ffa6883448ea49ec97737973ac00580e060584ffe58c9",
+          "study_sha256": "902edd1f03a949fe1d926298c4c7e0e8b05599978cf495a66fa93aba94cc41c0",
+          "plan_sha256": "5ee6254d63a667950ee400daaf8dc22e93cd0e7b15507a6ea75da9b97d03762b",
+          "seeds_sha256": "54783bf00cceb23b8f4727f0339826d2f57f939a108c2654cb2b97110fec14d1",
+          "source_starts": 2790,
+          "purpose": "Class17 bridge. All 21 lanes and 3 withdrawal stages. End-to-end counted choices agree with simulator after excluding forced prefix. Logical seeds keep lobby and seat.",
+          "bridge_sha256": "8c6608a021f84c396d94571e6c633e3847648c0830d74648ce4052e2e39c62d7",
+          "status": "verified",
+          "receipts_sha256": "8a0a0d11ccc2300be7c18e9ce79dd33987643daa62fe9c99fab61c14545b91b1",
+          "panel_sha256": "d6bd3a4f80d07d1dc05abf5501ba7ad718eb35d0b3401a3bc570803c02649b91",
+          "planned_counts": [
+            {
+              "hand": 15788,
+              "partial": 6444,
+              "normal": 6478,
+              "early": 2710,
+              "bare": 1348
+            },
+            {
+              "hand": 6536,
+              "early": 4363,
+              "normal": 10832,
+              "partial": 8837,
+              "bare": 2200
+            },
+            {
+              "normal": 19429,
+              "early": 5271,
+              "hand": 2048,
+              "partial": 4076,
+              "bare": 1944
+            }
+          ]
+        },
+        "smokeClass17": {
+          "job": 1356646,
+          "afterok": [],
+          "frozen_sha256": "50b5604c3094bb98da6c6a60c51fddd71fadcb34aa0abddc630b25d188a7fc87",
+          "status": "running_bind_verified",
+          "mode": "smoke",
+          "parent": "k17r",
+          "iteration": 54784,
+          "checkpoint_sha256": "177da08a200e7d93a674d7ca0d69f71187c67cda01fb9c8a4327d8b68fd8c985",
+          "next_game_seed": 3722587467014024704,
+          "training_start_panel": "classCheck17",
+          "engine": "a74a2ca54363e8ea",
+          "slurm_window_seconds": 900,
+          "execution": "v3-throughput",
+          "purpose": "Independent on-policy learning branch. 21 synthetic courses, three fading stages. Full parent restore. Same PPO objective and train-only opponents as K17b.",
+          "inputs_sha256": "1a1445a38099f9239aa6b9e914ea4278f65995e9a5a2867785a3f98d1ecaa6e3"
         }
       }
     },
