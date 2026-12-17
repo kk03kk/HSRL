@@ -7786,6 +7786,41 @@
           "seeds_sha256": "54783bf00cceb23b8f4727f0339826d2f57f939a108c2654cb2b97110fec14d1",
           "source_starts": 235,
           "purpose": "Screened training cases only. Compare 55740 to winning two-recruit policy with original fixed sampling stream over six new game continuations, return both to 55740. Verify repeated matched visible decision forks, use and retention, ranking, wins and risks. No promotion."
+        },
+        "chainData18": {
+          "job": 1359150,
+          "key": "eval",
+          "afterok": [],
+          "verified_source": "rollMine18",
+          "parent": "learnHigh17",
+          "iteration": 55740,
+          "source_iteration": 56208,
+          "frozen_sha256": "1c69c8334f6708983ca4357c7c00fbc383be59e14265b2f054541cebadcfffa2",
+          "study_sha256": "540e0a2bbac95c386a217b8c29b5bf7d4d8281a5ab6e5547913cda7ea6dd8b15",
+          "plan_sha256": "626c8f9b54975e817502b83dd6a8520f2320f43a9a7cba2a300db7c4f7d3f1b7",
+          "seeds_sha256": "1bd5bd158fe9b908ea9ea5593c7409e1d3655769c2c298f5ee0745d18051141e",
+          "source_starts": 5510,
+          "purpose": "Prepare split pre-action frames from the 5510 legal T3 shop opportunities. Measure 55740 autonomous buy, play, and activation choices after legal preceding steps. Inspect actual transfer and spending. No rewards, training or terminal comparison.",
+          "status": "verified_diagnostic",
+          "receipts_sha256": "e5fd783bde2fe97b8329f0667f567b3cabb807201b43f6936196df48cf0d3405",
+          "complete_sources": 5510,
+          "effects_sha256": "903517de850852557290900be373f450c0704446f5a347e9221b14b6cd744a05",
+          "frames_sha256": "1fd71bc0ba53f3371ee8af39945456c19514d4f562962f335a6ff8bdb75cada8"
+        },
+        "chainDry18": {
+          "job": 1359163,
+          "key": "study",
+          "afterok": [],
+          "verified_source": "chainData18",
+          "parent": "learnHigh17",
+          "iteration": 55740,
+          "source_iteration": 56208,
+          "frozen_sha256": "2db752c84c4546be25ced52688f542729ff0ffac86b3ba70501ba311a9378daa",
+          "study_sha256": "3bdb0a9df4e8c3861f2512dffb95a7e18d5180c9d5d683e783f43641b396cd0b",
+          "plan_sha256": "fb3c047e63f292b3325e7b85a5f027447b0393c4db543f7303bcf7a5f0cbed3e",
+          "seeds_sha256": "1bd5bd158fe9b908ea9ea5593c7409e1d3655769c2c298f5ee0745d18051141e",
+          "source_starts": 199,
+          "purpose": "Native buy-pointer only. Prefer a legal mage slot to a paid refresh when 55740 already plays and activates after the buy. One- or three-cost spell only. 199 train opportunities, preserve other choices, two-cost rivals, later actions and unrelated states. No rollout intervention, no promotion."
         }
       }
     },
