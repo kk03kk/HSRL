@@ -146,6 +146,18 @@ def inspect_iteration(row, cfg, weights=None):
                 and math.isfinite(o["anchor_kl"]) and o["anchor_kl"] > 0, "KL anchor metrics")
         loss = (o["policy"] + weights["value"] * o["value"] + weights["placement"] * o["placement"]
                 - weights["entropy"] * o["entropy"] + cfg["anchor_coefficient"] * o["anchor_kl"])
+        if "upgrade_marginal_kl" in cfg:
+            contract = cfg["upgrade_marginal_kl"]
+            require(contract == dict(coefficient=.18, tier=4, turns=[7, 10],
+                                     reduction="all_rows", direction="parent_to_current"),
+                    "upgrade KL contract")
+            extra = o.get("upgrade_kl")
+            require(type(extra) in (float, int) and math.isfinite(extra) and extra >= -1e-7,
+                    "upgrade KL metric")
+            loss += contract["coefficient"] * extra
+            result["upgrade_kl"] = extra
+        else:
+            require("upgrade_kl" not in o, "unregistered upgrade KL")
         require(abs(o["loss"] - loss) < 2e-6, "KL anchor loss")
         result["anchor_kl"] = o["anchor_kl"]
     return result
@@ -474,6 +486,11 @@ def check_chain(spec, live):
             cfg = dict(parent_iteration=prev["iteration"], next_game_seed=resume["next_game_seed"],
                        anchor_coefficient=.02, anchor_policy_sha256=prev["policy_sha256"], temperature=3)
             cfg["entropy_coefficient"] = job.get("entropy_coefficient", .003)
+            if "upgrade_marginal_kl" in recipe or "upgrade_marginal_kl" in job:
+                require("upgrade_marginal_kl" in job and
+                        recipe.get("upgrade_marginal_kl") == job["upgrade_marginal_kl"],
+                        name + " upgrade KL recipe")
+                cfg["upgrade_marginal_kl"] = job["upgrade_marginal_kl"]
             weights = anchor_weights(cfg, release, recipe)
             objective = recipe.get("entropy_objective", "action")
             require(objective == job.get("entropy_objective", "action"), name + " entropy objective")

@@ -2971,20 +2971,6 @@
           "incDeltaM17c",
           "incDeltaBaseM17c"
         ]
-      },
-      "smokeK17": {
-        "job": 1351648,
-        "frozen_sha256": "4019bb56f68183bb63c695cce57e74f06e840732be23e52ab6f98dbe75e94778",
-        "afterok": [
-          1350398
-        ],
-        "key": "smoke",
-        "parent": "artifacts/audits/37.2.2-direct-v2/m17",
-        "entropy_coefficient": 0.003,
-        "entropy_objective": "action",
-        "training_variant": "mix17",
-        "previous_train_sha256": "eb22e07ea5467b56e22efbf6a957bb1f2e35111be6e9a3c8695dfafe71d1bcbf",
-        "graph_sha256": "2359a4933126ac30864974a541014be75742ddcec49f230cc9366fab115165e0"
       }
     },
     "preparation": {
@@ -4020,7 +4006,21 @@
         "decisions": 2301915,
         "reason": "KL anchor loss",
         "usable": false,
-        "first_rollout_matched": true
+        "first_rollout_matched": true,
+        "registration": {
+          "job": 1351648,
+          "frozen_sha256": "4019bb56f68183bb63c695cce57e74f06e840732be23e52ab6f98dbe75e94778",
+          "afterok": [
+            1350398
+          ],
+          "key": "smoke",
+          "parent": "artifacts/audits/37.2.2-direct-v2/m17",
+          "entropy_coefficient": 0.003,
+          "entropy_objective": "action",
+          "training_variant": "mix17",
+          "previous_train_sha256": "eb22e07ea5467b56e22efbf6a957bb1f2e35111be6e9a3c8695dfafe71d1bcbf",
+          "graph_sha256": "2359a4933126ac30864974a541014be75742ddcec49f230cc9366fab115165e0"
+        }
       }
     }
   },

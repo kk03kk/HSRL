@@ -515,6 +515,20 @@ def test_anchor_rejects_wrong_teacher_and_missing_loss():
     row = dict(iteration=10, sampling=dict(seed_range=[100, 356], terminal_events=256, decisions=1234,
                combat_cutoff_replacements=[], turn_limit_replacements=[]), optimization=opt)
     assert inspect_iteration(row, cfg, weights)["anchor_kl"] == .1
+    upgrade = dict(coefficient=.18, tier=4, turns=[7, 10],
+                   reduction="all_rows", direction="parent_to_current")
+    guarded = dict(cfg, upgrade_marginal_kl=upgrade)
+    measured = dict(row, optimization=dict(opt, loss=.1108, upgrade_kl=.01))
+    assert inspect_iteration(measured, guarded, weights)["upgrade_kl"] == .01
+    with pytest.raises(ValueError, match="unregistered"):
+        inspect_iteration(measured, cfg, weights)
+    with pytest.raises(ValueError, match="upgrade KL metric"):
+        inspect_iteration(row, guarded, weights)
+    with pytest.raises(ValueError, match="upgrade KL contract"):
+        inspect_iteration(measured, dict(cfg, upgrade_marginal_kl=dict(upgrade, tier=3)), weights)
+    for bad in (float("nan"), -.01, .02, 0):
+        with pytest.raises(ValueError, match="upgrade KL metric|anchor loss"):
+            inspect_iteration(dict(row, optimization=dict(opt, loss=.1108, upgrade_kl=bad)), guarded, weights)
     changed = dict(recipe, natural_ppo=dict(temperature=3, entropy=.001))
     with pytest.raises(ValueError, match="entropy coefficient"):
         anchor_weights(cfg, release, changed)
