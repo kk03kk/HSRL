@@ -3757,6 +3757,12 @@
           "job": 1351611,
           "frozen_sha256": "42a1bc60ebff99aa373fcacfbbf7be42fb6479847b17a1d84388376076d025ce",
           "planned": 16128
+        },
+        "flow17": {
+          "job": 1351747,
+          "planned": 4457,
+          "frozen_sha256": "b492d71c24b0b2a44a473046390f752fe2245dedc8ce8a8d9d679500cce21160",
+          "purpose": "MIX17 training-side audit of same 53146 decisions. Log gold recovery, cheaper buys, freeze actions, minions bought and next-turn development. Original and one new random future. Do not count as independent starts."
         }
       }
     },
