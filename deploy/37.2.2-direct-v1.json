@@ -3718,7 +3718,7 @@
     "opening17": {
       "parent": "p16",
       "report": "docs/reports/37.2.2-opening17.md",
-      "status": "Stopped the early roll reranker. Found 36 visible order losses under a restricted closing-sequence test on 8064 starts. Collecting multi-step teaching and retention examples, not deployed.",
+      "status": "Only 123/233 order cases complete after the first correction. Rejected three-row edits. Test short visible plans with the parent unchanged. Cash audit in progress.",
       "jobs": {
         "budget17": {
           "job": 1351456,
@@ -3782,7 +3782,14 @@
           "planned": 64512,
           "frozen_sha256": "eecaf5de05409f7517f4faa46dd85c476a0ffd5326dd1cb57afd49666436cc89",
           "seeds_sha256": "eb6f22e99c77f06f4724a54c0f3be8829e6a33ab2ba6ce290bd9dcaf7520381c",
-          "purpose": "New MIX17 training-only openings. For visible stat-dominating action orders, check every step on 3 new random continuations. Preserve positive and negative examples, both paths and sampled native controls. Split development by lobby. Collection only, no training or inference change."
+          "purpose": "New MIX17 training-only openings. For visible stat-dominating action orders, check every step on 3 new random continuations. Preserve positive and negative examples, both paths and sampled native controls. Split development by lobby. Collection only, no training or inference change.",
+          "receipts_sha256": "0c39d3c59b0b732feed114b8903f49dcceb91acfb9252956dc330d6177b00453",
+          "evidence": {
+            "turns": 193536,
+            "tested": 19360,
+            "stable_gain": 233,
+            "stable_protect": 2361
+          }
         },
         "orderAudit17": {
           "job": 1352018,
@@ -3790,7 +3797,43 @@
             1351996
           ],
           "frozen_sha256": "c35010b9e88907ac662f519a963c2c19cacd2cfe1562f36d51eeaef6a4527b74",
-          "purpose": "Check exact coverage and native action stability on both paths. Measure how often correcting the first step suffices. Cache teacher logits on normal states for retention, no fit or deployment."
+          "purpose": "Check exact coverage and native action stability on both paths. Measure how often correcting the first step suffices. Cache teacher logits on normal states for retention, no fit or deployment.",
+          "receipts_sha256": "abd02643555a9078e4eed7dc020a522719f9c9ba0cb4e1ea77d908736ae10893",
+          "evidence": {
+            "control": 64512,
+            "control_drift": 0,
+            "fit_completed": 89,
+            "fit_total": 173,
+            "dev_completed": 34,
+            "dev_total": 60
+          }
+        },
+        "cash17": {
+          "job": 1352178,
+          "planned": 64512,
+          "frozen_sha256": "d643045ab13e4f8f436d97b698a94ae7481170f4bde7b1594c1bd8807fba12a6",
+          "seeds_sha256": "4cc097e5ecc1159a1d3a20e35e0ee8de54a10b09020b7b093a4ba472bf0f995f",
+          "purpose": "Training-only T1-5 budget audit on fresh MIX17 starts. Reconstruct the original and compare retaining a resource through the remaining actions."
+        },
+        "rowFit17": {
+          "job": 1352229,
+          "frozen_sha256": "f61717042c78285b9ad02e2c893c9c5332751935dcc089867d5fee7bd6fa6932",
+          "source": [
+            "orderSet17",
+            "orderAudit17"
+          ],
+          "purpose": "Frozen training replay pilot on a 53146 copy. Only update 3 card embedding rows. Fixed 96 steps, development requires >=6/60 fixed paths, 0/616 damaged, <=0.25% control drift. No continuation or deployment.",
+          "receipts_sha256": "3af7f24ff94740f7d02494fe2218f8f19cf723a15acdcd019d18c93f271e527d",
+          "rows_sha256": "c119b632a0e66fbf03549d1fc69c001a4c76c30aeac0c1c7c661d8bbb49aeeee",
+          "screen": false,
+          "dev": {
+            "fixed": 0,
+            "total": 60,
+            "broken": 20,
+            "protect": 616,
+            "drift": 177,
+            "controls": 17664
+          }
         }
       }
     },
