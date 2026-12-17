@@ -3718,7 +3718,7 @@
     "opening17": {
       "parent": "p16",
       "report": "docs/reports/37.2.2-opening17.md",
-      "status": "Only 123/233 order cases complete after the first correction. Rejected three-row edits. Test short visible plans with the parent unchanged. Cash audit in progress.",
+      "status": "Three-row pilot rejected. Validate visible short planning from the original 53146 on fresh training starts for play order and retained resources. No deployment.",
       "jobs": {
         "budget17": {
           "job": 1351456,
@@ -3813,7 +3813,18 @@
           "planned": 64512,
           "frozen_sha256": "d643045ab13e4f8f436d97b698a94ae7481170f4bde7b1594c1bd8807fba12a6",
           "seeds_sha256": "4cc097e5ecc1159a1d3a20e35e0ee8de54a10b09020b7b093a4ba472bf0f995f",
-          "purpose": "Training-only T1-5 budget audit on fresh MIX17 starts. Reconstruct the original and compare retaining a resource through the remaining actions."
+          "purpose": "Training-only T1-5 budget audit on fresh MIX17 starts. Reconstruct the original and compare retaining a resource through the remaining actions.",
+          "receipts_sha256": "ef4237c50ef82d50aa2086dcc93867041f38547bf018bdd2e70862388c892110",
+          "evidence": {
+            "starts": 64512,
+            "unspent_two_T3_T5": [
+              161,
+              130,
+              102
+            ],
+            "coin_cast_with_unspent": 567,
+            "coin_saved_short": 74
+          }
         },
         "rowFit17": {
           "job": 1352229,
@@ -3834,12 +3845,47 @@
             "drift": 177,
             "controls": 17664
           }
+        },
+        "look17": {
+          "job": 1352334,
+          "frozen_sha256": "a9cc84ff0a1b59f613d003f73e99bd48092d93bd7627dd415e0ffc7a5f08ab40",
+          "receipts_sha256": "31cd4f756dfef3781f8715719ef7e78008abcc2a90a812714b7c51957d72c2f0",
+          "source": [
+            "orderSet17",
+            "orderAudit17"
+          ],
+          "purpose": "Development only. Given one visible input, forecast buy and play after a held card. Compare a reordered three-action plan in the simulator.",
+          "evidence": {
+            "proposed": 105,
+            "positive": 233,
+            "negative": 2361,
+            "negative_hits": 0,
+            "matched_actions": 105,
+            "matched_inputs": 89,
+            "controls": 64512,
+            "control_hits": 18,
+            "overlap": 7
+          }
+        },
+        "lookNat17": {
+          "job": 1352356,
+          "planned": 64512,
+          "frozen_sha256": "ff2e8029f128c7add3ff6c579094c5ed7b3a2859b158561c22fb1a2353d4ab3b",
+          "seeds_sha256": "0dfdf17067f657e6044fd2112ea4bed289630e02218d1c53a3b1ef4cabcb54ab",
+          "purpose": "New MIX17 training starts. First alert only. Include observable preceding sale when inferring linked spells. Require exact inputs, predictions, stable stat gain and both closing actions. No deployment."
+        },
+        "bank17": {
+          "job": 1352391,
+          "planned": 32256,
+          "frozen_sha256": "6f644f666c54aee5ce95e4b55423d4a0de9fb9906b8bfb9604c4b850bc71781a",
+          "seeds_sha256": "4c4b95984c63b447d74356144e086e6d02bfc8f4bb5b60bd2d3d5cddf92c7166",
+          "purpose": "Training-only. Forecast original cash conversion vs retaining spell, freeze and end. Require >=30 alerts and zero discrepancies before whole-game validation."
         }
       }
     },
     "K17": {
       "report": "docs/reports/37.2.2-crossB17.md",
-      "status": "Single upgrade intervention passed non-mech neutral diagnostic on 54828. Smoke queued after M17c. Transfer to 53146 in progress. This diagnostic neither validates the KL loss nor promotes any model.",
+      "status": "Single-upgrade neutral non-Mech gains replicated with a 53146 executor and 53964 teacher. Independent all-lobby checks on neutral and legacy started. Aided results only. No promotion. Smoke after M17c.",
       "parent": "m17",
       "upgrade_marginal_kl": {
         "coefficient": 0.18,
@@ -3882,7 +3928,48 @@
         "frozen_sha256": "4098909d41c11fd3e135f96124db9fcc909ddbb370d9de485b17b59a48104eed",
         "seeds_sha256": "9be54316b0ff0b24e2d0e07cc497db0d1eef1fc0c295c505647f256906150e7b",
         "planned": 16128,
-        "purpose": "Fresh neutral non-mech test. Same single upgrade intervention using 53964 but native 53146. No fitting or promotion."
+        "purpose": "Fresh neutral non-mech test. Same single upgrade intervention using 53964 but native 53146. No fitting or promotion.",
+        "receipts_sha256": "d376e57cc29d4e0e83e6349fdf05adc0a5b02d95b326e0911b79cf700b3b56ce",
+        "evidence": {
+          "pairs": 16128,
+          "cuts": 0,
+          "changes": 1617,
+          "crowns": [
+            1923,
+            1960
+          ],
+          "early5": [
+            5746,
+            6456
+          ],
+          "early5_and_won": [
+            1106,
+            1202
+          ],
+          "six": [
+            2198,
+            2349
+          ],
+          "screen": true
+        }
+      },
+      "planIncK17": {
+        "frozen_sha256": "8150f9640ab268b83d689c3843ed2890bb1d1cacf26e4eb31ae2e5ded5c1d271",
+        "status": "Prepared only. Incumbent 53146 vs K17 on the same paired starts as the 53964 comparison, reusing validated matching candidate shards. No submission until K17 smoke and main chain checks."
+      },
+      "gateAll17": {
+        "job": 1352399,
+        "planned": 16128,
+        "frozen_sha256": "d185d4aef129e5f5fffb7c495f1d083de4c3609023e0c076ebaa5bf45e011db6",
+        "seeds_sha256": "03b58e56733cdb82e4c1925ce06f72c883939a25e320c533a03d96908c9e26d6",
+        "purpose": "Fresh 252-lobby neutral comparison. Same single upgrade, 53146 plus conditional 53964 vs 53146. No training or promotion."
+      },
+      "gateBase17": {
+        "job": 1352400,
+        "planned": 16128,
+        "frozen_sha256": "dcb13b69f13b6ea11faf96a91904fbf3ce9b16d1a831a35fc7c8c9ac480285d6",
+        "seeds_sha256": "dc82e0b427fbc92bad9949759408a8e66e58b299d1c9578147b53dea08f84363",
+        "purpose": "Fresh 252-lobby legacy Base comparison. Same single upgrade, 53146 plus conditional 53964 vs 53146. No training or promotion."
       }
     }
   },
