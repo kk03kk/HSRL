@@ -7186,7 +7186,27 @@
           "plan_sha256": "b26c465a44d74a2a13b25dc076d09a498c8da968423739b295d64984c5452a75",
           "seeds_sha256": "e250804e41060240023ae9ea08b664aa6538e1dc52beaaec8adfdc8050eba148",
           "source_starts": 2016,
-          "purpose": "Single fresh paired replication of openEval18 on same holdout bank. Primary: T1-5 intervention mean rank and paid roll spend. Report T7 health, wins, tails, whole game weights and lobby splits regardless of sign. 55266 vs supervised native buy weights in T1-5 and whole game. First change must concern a buy. Verify early coverage, T6 power, T7 hp and performance. Not for promotion."
+          "purpose": "Single fresh paired replication of openEval18 on same holdout bank. Primary: T1-5 intervention mean rank and paid roll spend. Report T7 health, wins, tails, whole game weights and lobby splits regardless of sign. 55266 vs supervised native buy weights in T1-5 and whole game. First change must concern a buy. Verify early coverage, T6 power, T7 hp and performance. Not for promotion.",
+          "status": "verified_diagnostic",
+          "receipts_sha256": "8b807370bcfa56958d7c7dae663b5a2c653032b1b53f09678207fbc9b1b55cd0",
+          "paired_starts": 2016,
+          "arms": 3,
+          "cutoffs": 0,
+          "changed_openings": 416,
+          "summary_sha256": "109d94566761ed32c073167059cc466ea9957fa03327582a6d8562573d155d0a",
+          "panel_sha256": {
+            "11": "4239ad2a0b5ea0469851e907bb74bdc8dd8d05a0d3ba28abcf0b01199b5b0c9c",
+            "21": "61c1c67f5ec7eae25d1dfda11215a85591e687f3ab87d8e44c8aa3d0651ca0b9",
+            "22": "e9f3235921738b5b503c149ba71a733691c71617196e6f87a90615b239be08d5"
+          },
+          "paired_audits": {
+            "11-21": "5b1f2a68bdb286ff9de52bcb85e8ddc67e7d19e2cd7c1e0f6f03ecdaada65738",
+            "11-22": "8a9a1e5187f6e8935a16e9eb4ee009743b64f49200a162d42b832cf72f04777d",
+            "21-22": "199768925b0fabd9eca64c9e0125bc927c403bda69bd736fea254b6d55575e52"
+          },
+          "pooled_sha256": "15d54e9b2c98420b2daed1b317b4738a5a2bab60414349e7ccd835c8c595825c",
+          "pooled_starts": 4032,
+          "impact_sha256": "78c139ab8b7386f71cb9e64c08e2a73d29ec4bc54af5196382248437fc0da9b9"
         },
         "followCheck18": {
           "job": 1358304,
@@ -7262,7 +7282,75 @@
           "plan_sha256": "573900dc57678b5c4e16d182d936a0d4f0eb8af11d2fe785abc1ebf53d281824",
           "seeds_sha256": "6dc50d397b6dcb164d3bb028d03d1eee650beaa78fdf40363e65cf30c263a091",
           "source_starts": 50,
-          "purpose": "Native buy-only paired margins on verified T3-5 whole turns. Opposite examples and unaffected actions protected, 84 whole paths and 220 adaptive opening choices held out only for evaluation, never training labels. CPU diagnostic, no PPO parent replacement."
+          "purpose": "Native buy-only paired margins on verified T3-5 whole turns. Opposite examples and unaffected actions protected, 84 whole paths and 220 adaptive opening choices held out only for evaluation, never training labels. CPU diagnostic, no PPO parent replacement.",
+          "status": "verified_diagnostic",
+          "steps": 200,
+          "fit_games": 42,
+          "candidate_sha256": "5088b4c9d8d8a1633208f18fa67daa1e53bca9d10d04c3116d474ccc74129148",
+          "receipts_sha256": "60b3777cfedd7d3b659e175de32ed4fc72d961844cdeb61f6c639b5dfb05a34a",
+          "result_sha256": "34c50a36cb9d72035b4596e127fda25f56068491648c6f7bcfefcdbcf42fe90c"
+        },
+        "smokeFollow18": {
+          "job": 1358377,
+          "key": "train",
+          "mode": "smoke",
+          "afterok": [
+            1357870
+          ],
+          "parent": "learnHigh17",
+          "iteration": 55740,
+          "next_game_seed": 3722587467014269440,
+          "checkpoint_sha256": "f086da80336a6d8d8f3b627c1e5e7b5246a72abc5b153acb5f61ee74c7e6c664",
+          "training_start_panel": "followCheck18",
+          "engine": "a74a2ca54363e8ea",
+          "execution": "v3-throughput",
+          "frozen_sha256": "8f7f82e6157a867409c275f1322e5f065d115edbd3c790c5d1a135038208d77e",
+          "slurm_window_seconds": 1800,
+          "status": "running_verified_start",
+          "purpose": "Post-purchase and next-recruit starts fade into normal high offers and free games. No gifts, retain and buy interventions precede learning. Original PPO and placement reward.",
+          "start_sha256": "5aa790053583f16668d0c46dd9330c0d2ea6343d5f60491fe829a02cdb4eab54",
+          "first_kl_before": 1.371819324802459e-14,
+          "first_kl_after": 0.0012414977075430767,
+          "first_rollout": "3d493904503f2d881ba16283753588575ac6b1156f6b483b2489ecb70e77339e"
+        },
+        "afterDev18": {
+          "job": 1358391,
+          "key": "eval",
+          "afterok": [],
+          "verified_source": "highMap17",
+          "parent": "learnClass17",
+          "iteration": 55266,
+          "frozen_sha256": "dfdb612cf820ecbe05eaa67b6030fb686ce23336d4c05d5f0b197f3731191af9",
+          "study_sha256": "d72924bf09462823f7a22f66007e318bdc18abf68c96447b2de2be81244030fc",
+          "plan_sha256": "50aad06f37f04eedf4454b1664064831ba5cd7590af29b2c0e39ba3491305425",
+          "seeds_sha256": "54783bf00cceb23b8f4727f0339826d2f57f939a108c2654cb2b97110fec14d1",
+          "source_starts": 560,
+          "purpose": "Development-only, disjoint from all training starts. Same frozen T7-10 component selection and 55266 intervention prefix as afterBuy18. Not for training or promotion. Start immediately after legal purchase or at first free next recruit with component retained, no gifts. Replay canonical prefixes and two future salts. No optimality labels, no forced training actions.",
+          "status": "verified_diagnostic",
+          "receipts_sha256": "48ffdf6826081f49851539364032b2967413037ef6cb228f16515970effb6332",
+          "full_sha256": "aee6f4c7e27c39f3ddf905fa6ae972c45015aff7482e27e1987e1bf67abf5bbb",
+          "audit_sha256": "c798770f08ddd2c34144942efca4827bdd849522bdc6c9276c6b326895a84521",
+          "counts": {
+            "cuts": 0,
+            "hand": 552,
+            "ready": 503,
+            "both": 497,
+            "union": 558
+          }
+        },
+        "postPair18": {
+          "job": 1358405,
+          "key": "eval",
+          "afterok": [],
+          "verified_source": "afterDev18",
+          "parent": "learnHigh17",
+          "iteration": 55740,
+          "frozen_sha256": "c10072f71832928fbfb6b4354fcc621fddd0cddc4e72f105f9f5cae30295f6fd",
+          "study_sha256": "9d15d9e335dfd7ce3e30ccaf921081e3ce4d1d9bee3748b5049a660c8bb8eea2",
+          "plan_sha256": "4c457b8910690fb9610700efe28e734a951e258b8ffe9ec84d4d40ce51f27967",
+          "seeds_sha256": "54783bf00cceb23b8f4727f0339826d2f57f939a108c2654cb2b97110fec14d1",
+          "source_starts": 558,
+          "purpose": "Paired development inheritance, 55266 versus 55740. Hand and next-recruit starts for twelve unpopular high components. No nudging after handoff. Check immediate sale, play, persistence, complement, visible sequence and results separately. No promotion."
         }
       }
     },
