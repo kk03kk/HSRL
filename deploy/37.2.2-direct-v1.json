@@ -2971,6 +2971,20 @@
           "incDeltaM17c",
           "incDeltaBaseM17c"
         ]
+      },
+      "smokeK17": {
+        "job": 1351648,
+        "frozen_sha256": "4019bb56f68183bb63c695cce57e74f06e840732be23e52ab6f98dbe75e94778",
+        "afterok": [
+          1350398
+        ],
+        "key": "smoke",
+        "parent": "artifacts/audits/37.2.2-direct-v2/m17",
+        "entropy_coefficient": 0.003,
+        "entropy_objective": "action",
+        "training_variant": "mix17",
+        "previous_train_sha256": "eb22e07ea5467b56e22efbf6a957bb1f2e35111be6e9a3c8695dfafe71d1bcbf",
+        "graph_sha256": "2359a4933126ac30864974a541014be75742ddcec49f230cc9366fab115165e0"
       }
     },
     "preparation": {
@@ -3589,7 +3603,8 @@
         "target": "m17b",
         "planned": 8064,
         "frozen_sha256": "e692e573137419425854df763b4cf90fa16568f3986c5e38bd471500e65b2ff3",
-        "purpose": "At first T7-10 tier-4 upgrade disagreement compare 54828 and 53964 actions and continuation policies separately, five futures per state. Primary non-mech 53964-only upgrade, training-side MIX17 only."
+        "purpose": "At first T7-10 tier-4 upgrade disagreement compare 54828 and 53964 actions and continuation policies separately, five futures per state. Primary non-mech 53964-only upgrade, training-side MIX17 only.",
+        "status": "Timeout after 39 of 40 complete shards. See crossBR17 for the recovered result. Do not double count."
       },
       "crossBR17": {
         "job": 1351514,
@@ -3599,7 +3614,10 @@
         "target": "m17b",
         "planned": 8064,
         "frozen_sha256": "23cd609acf176e82e8b3755a7f3eefa5a6c2930b21a798a811cbc1dd11a57304",
-        "purpose": "Timeout recovery only. Same prefixes as 1351267. Preserve complete salt sets and recompute incomplete archives. Not an independent sample."
+        "purpose": "Timeout recovery only. Same prefixes as 1351267. Preserve complete salt sets and recompute incomplete archives. Not an independent sample.",
+        "status": "Completed. 974 disagreements from 8064 starts, no cuts or batch drift. 929 non-mech 53964-only upgrades. First action rank improvement 0.0609, win rate +3.06 pp. MIX17 training-side diagnostic.",
+        "report": "docs/reports/37.2.2-crossB17.md",
+        "receipts_sha256": "fa01e6e6f26e3659ae6028ea7c9d6cddb0a1193b683c30c860e7fd007ecaf888"
       }
     },
     "T16b_review": {
@@ -3700,7 +3718,7 @@
     "opening17": {
       "parent": "p16",
       "report": "docs/reports/37.2.2-opening17.md",
-      "status": "Fitted a separate early reranker on 3220 training openings. Changed 206/1237 in development. No promotion, deployment or main policy edit. Whole-game neutral screen in flight.",
+      "status": "Fresh neutral confirmation of unchanged reranker in progress. Auxiliary only. No promotion, deployment or change in main policy.",
       "jobs": {
         "budget17": {
           "job": 1351456,
@@ -3731,8 +3749,54 @@
             1351468
           ],
           "frozen_sha256": "ae25a5b35a1b2fc826108ced6bb90c0670dcf24862ae6e8825b7b9f0a0b7dd69",
-          "planned": 4032
+          "planned": 4032,
+          "receipts_sha256": "a317f3da99527b31010ec651cf61011f3a2b131ff73f77e5cec7a3e1fd3366ae",
+          "status": "Screen only. 4032 pairs, zero exclusions. Changed 382 of 2234 opportunities. Nine extra wins, twelve fewer top fours, one fewer bottom two. No clear aggregate rank benefit."
+        },
+        "budgetConfirm17": {
+          "job": 1351611,
+          "frozen_sha256": "42a1bc60ebff99aa373fcacfbbf7be42fb6479847b17a1d84388376076d025ce",
+          "planned": 16128
         }
+      }
+    },
+    "K17": {
+      "report": "docs/reports/37.2.2-crossB17.md",
+      "status": "CPU checks passed. GPU smoke queued after M17c. No K17 main training submitted. Branch from 53964, same MIX17, optimizer, RNG and next seed as M17b. Check neutral diagnostic and smoke before launching.",
+      "parent": "m17",
+      "upgrade_marginal_kl": {
+        "coefficient": 0.18,
+        "tier": 4,
+        "turns": [
+          7,
+          10
+        ],
+        "reduction": "all_rows",
+        "direction": "parent_to_current"
+      },
+      "graph_sha256": "2359a4933126ac30864974a541014be75742ddcec49f230cc9366fab115165e0",
+      "prepK17": {
+        "job": 1351629,
+        "frozen_sha256": "4d55019aa9cbe13d270612722bcdf898aafbe89bd7bf32a3ccf60905b98e2e8c",
+        "status": "CPU seed reservation assertion stopped before simulation. Superseded by prepK17r."
+      },
+      "prepK17r": {
+        "job": 1351633,
+        "frozen_sha256": "d422827d35e4b5833e0791c15afb23117bbc4e7d777ace81f2e7ddfe9d6a6edf",
+        "receipts_sha256": "083f0636910273da269c328ee189cb508748e0ccf65e0e996701b948b05fbec6"
+      },
+      "planK17": {
+        "job": 1351643,
+        "frozen_sha256": "a1edea6a55cbba532e4239dd708008845c4a3f3900d46521ce2e5329391abd61",
+        "receipts_sha256": "e572b4f52d42dc11edc9fa49a4b6139c1f5394711c42516ddff69220e9fbbd04",
+        "plan_sha256": "1707e43be7e965375c0f49f9e3cd518b05856034f46a816fd51176877716009f"
+      },
+      "gate17": {
+        "job": 1351656,
+        "frozen_sha256": "e45686c16f94194fec40827109f00e17426d4bae44275458922b00a9077d3409",
+        "seeds_sha256": "7c708bb50a7928938823735b221c3abde46cb83c133a2ccd867c7f28547fee87",
+        "planned": 16128,
+        "purpose": "Fresh neutral non-mech diagnostic only. Change at most one 54828 choice when 53964 alone wants to upgrade on T7-10 at tier four. Not the KL loss or a deployable model."
       }
     }
   },
