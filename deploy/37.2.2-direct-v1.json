@@ -6522,7 +6522,55 @@
           "frozen_sha256": "0d53615d7b63bd3734d5f8f7a856e45b373b5333f0f534f93cde3b6822ba608e",
           "study_sha256": "8e20aee1e1356f0c32262da19fe51e4e3bf9b6f3021b588e7f250012488a7033",
           "plan_sha256": "b831f03c57baaebf12619f6f60ff207103f93645acf347357a9d072d8782b776",
-          "purpose": "Study native action preference on 54784, frozen encoder and value. Fit replicated train turns only; retain opposing cases and ordinary play. Measure correct first action and exact turn on dev, deviation from parent elsewhere. Research only, not PPO continuation."
+          "purpose": "Study native action preference on 54784, frozen encoder and value. Fit replicated train turns only; retain opposing cases and ordinary play. Measure correct first action and exact turn on dev, deviation from parent elsewhere. Research only, not PPO continuation.",
+          "status": "verified_diagnostic",
+          "receipts_sha256": "6c04dd90da241b1b7dcc60ec63993838ac2faf708975437ddecf2199a0ec21aa",
+          "candidate_sha256": "2383fca8567633b8d66833f1b2555e5bd637e4a531b35c918f037a405c133d13",
+          "fit_games": 299,
+          "steps": 240
+        },
+        "smokeHigh17": {
+          "job": 1357406,
+          "afterok": [
+            1356792
+          ],
+          "key": "train",
+          "mode": "smoke",
+          "status": "submitted",
+          "parent": "learnClass17",
+          "parent_frozen_sha256": "c6cf0cd26f367077620e2499288122c74d279aafb3a1ba78cde2d60f82b6faf3",
+          "frozen_sha256": "20245e9eba0d3996427a9a74bb04a01464096e25e4d1af725e911032ec41fa73",
+          "pending_sha256": "258fcdf0ed6f36e2e2f556be862450b8b066d202ce5ac379360dc672a6115528",
+          "training_start_panel": "highCheck17",
+          "engine": "a74a2ca54363e8ea",
+          "execution": "v3-throughput",
+          "slurm_window_seconds": 1800,
+          "purpose": "Technical smoke only. Bind parent from verified completed endpoint with matching release, first rollout and seed progression. Test natural high-tier opportunity sampling without injected cards. No promotion."
+        },
+        "turnEval18": {
+          "job": 1357423,
+          "key": "eval",
+          "afterok": [
+            1357381
+          ],
+          "frozen_sha256": "f458360dab78be48c7980c74c6afcfbb70814774037f5c1cc65d9a030c23ac48",
+          "study_sha256": "432c3f64856c32bac71d1aabecddd093f0222b09bf2a0c0e0fed1f2f24507fdc",
+          "plan_sha256": "2de751e306c1ff7fc9b8e1d9e6e372944a6768c4058ac1fa75744b4ff070161e",
+          "seeds_sha256": "029ce916b58943836065e28abfea4aad7938346060c978160e26958974a9b8a8",
+          "source_starts": 2016,
+          "purpose": "Paired development on fresh holdout openings. 11 = 54784; 21 = native turn student through T5 then 54784; 22 = native student throughout. Estimate T3-5 economy, power at T6, HP at T7 and delayed cost. No promotion from this diagnostic."
+        },
+        "turnFork18": {
+          "job": 1357433,
+          "key": "study",
+          "afterok": [
+            1357381
+          ],
+          "frozen_sha256": "2c4c5389cf4ff33b5563b85027953cc85da688301d200e9bd9e351a5a0be1ed0",
+          "study_sha256": "c4cd5a7fb92f261cd623c293cfb96d58157bf5b31f021d8384176102ee321364",
+          "plan_sha256": "b1679bbaf9f843d330f69b372dbac30e9408376750a2b9f16fd89d83eae9134e",
+          "dev_cases": 3021,
+          "purpose": "Revisit all 3021 dev disagreements. Compare 54784 and native 240-step student without forcing any action from the divergence. Both switch to 54784 next turn. Four fresh future seeds. Separate 219 target and 2802 other dev sources. Measure first choice, exact path, actual board outcomes and T6 hp and tier by clustered paired source. No promotion from these diagnostics."
         }
       }
     },
