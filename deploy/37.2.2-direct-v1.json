@@ -9078,6 +9078,26 @@
           "plan_sha256": "21e3774d2295b824ffa74deda66ace7e9c4a153ef14113150f6dfc36097bed86",
           "seeds_sha256": "54783bf00cceb23b8f4727f0339826d2f57f939a108c2654cb2b97110fec14d1",
           "source_segments_limit": 176,
+          "purpose": "Early play sequencing only. Require matched purchases with no price or visible side effects, same end slots, exact Interpreter or Synthesizer gain. Protect correct orders and disjoint replay. Only update native play pointer. No promotion.",
+          "status": "verified_diagnostic",
+          "receipts_sha256": "ace9fd80f307e88463043e88aa1c0de787db0f37f133ccfcd808ada73ce6648a",
+          "steps": 1,
+          "policy_sha256": "1c556fb3779527cdba0c9a72cd9a9dc4a6f6dea8cf04388b71d58ad30f55c5b0",
+          "result_sha256": "da8ffdd22a5f1de89a1f06cc25fbaa8084e5cb6544ad30cb19f516ab9c160941",
+          "summary_sha256": "4bd4c43ac50b1cf876b0368d710d5dab075ec02ed5b651a46c9c95806c224c70"
+        },
+        "orderFit18": {
+          "job": 1359826,
+          "key": "study",
+          "afterok": [],
+          "verified_source": "orderBank18",
+          "parent": "learnHigh17",
+          "iteration": 55740,
+          "frozen_sha256": "efcc8ccaf37b1dc7e22b3a31ebb9e75587e0b849dda7ea881c69dce6602aec43",
+          "study_sha256": "d7b7eab9d1974d97d83d9575eda47d6f3d1a52e31e30f27b628b6b536177c340",
+          "plan_sha256": "3405d0af14b611e2caf39592bb2902d80afa12c999b9dabff356f7381a70ed0f",
+          "seeds_sha256": "54783bf00cceb23b8f4727f0339826d2f57f939a108c2654cb2b97110fec14d1",
+          "source_segments_limit": 176,
           "purpose": "Early play sequencing only. Require matched purchases with no price or visible side effects, same end slots, exact Interpreter or Synthesizer gain. Protect correct orders and disjoint replay. Only update native play pointer. No promotion."
         }
       }
