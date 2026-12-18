@@ -8480,7 +8480,7 @@
           "execution": "v3-throughput",
           "frozen_sha256": "34a27d9bad353a82489b3b3ca3e0215046d5f83f9ac60ff0aa51b3953e79b180",
           "slurm_window_seconds": 5400,
-          "status": "running_verified_start",
+          "status": "verified",
           "purpose": "21 guide pairs on board, then two in hand with room, then high shops and free starts. Pre-sales and setup plays excluded. Original PPO and placement reward.",
           "verified_smoke": "smokeBoard18",
           "start_sha256": "fb17372ad3c4f734eb5ae1fee717dbd8c3ed4bec066931a0f7e8d846462bad25",
@@ -8507,7 +8507,16 @@
             "rollout_digest": "71c9ef137175e9e7d6724cb277f06ef58bef62d05da1959a7809092e6e028ecd",
             "summary_sha256": "405641fd305ad3ca1edebb8a59fbdc8bba7d1211e14f823746f3e22ff4811e82",
             "audit_sha256": "f1e8bf44933014a711978742829d2e0f2aed427864b38290436e211d74ace896"
-          }
+          },
+          "verified_sha256": "1c919261ad7ee50ef9473f17f1f98ed90e0838a01ee8702372566d2355a88d3d",
+          "end_iteration": 56238,
+          "end_checkpoint_sha256": "5b3156521278798588da62073dbbc010262dbe140d5a0906e1e620ba06c570b3",
+          "end_next_game_seed": 3722587467014396928,
+          "policy_sha256": "1be40b22302e16ec8569fd1eeab525b804946619c22b2f52a8b065a6d0e2cfb0",
+          "updates": 498,
+          "decisions": 25503783,
+          "max_kl": 0.0021647041315356096,
+          "cutoffs": 0
         },
         "freeBoard18": {
           "job": 1359471,
@@ -9098,7 +9107,13 @@
           "plan_sha256": "3405d0af14b611e2caf39592bb2902d80afa12c999b9dabff356f7381a70ed0f",
           "seeds_sha256": "54783bf00cceb23b8f4727f0339826d2f57f939a108c2654cb2b97110fec14d1",
           "source_segments_limit": 176,
-          "purpose": "Early play sequencing only. Require matched purchases with no price or visible side effects, same end slots, exact Interpreter or Synthesizer gain. Protect correct orders and disjoint replay. Only update native play pointer. No promotion."
+          "purpose": "Early play sequencing only. Require matched purchases with no price or visible side effects, same end slots, exact Interpreter or Synthesizer gain. Protect correct orders and disjoint replay. Only update native play pointer. No promotion.",
+          "status": "verified_diagnostic",
+          "receipts_sha256": "99769481b1b886bc7a977960f5d274a9217f4e7bf0d82526176fba8c4bc9abd3",
+          "steps": 8,
+          "policy_sha256": "21faba49583012d465513bf59cc42bf1fca6048cb2b1e3f3b7b774e185bffc98",
+          "result_sha256": "ce6f6225129c3e0c3ffcc243769c80eb19ccb1542e4fcfdb7d1797c149c5cae2",
+          "summary_sha256": "0cb55e320478e1a55459159e4801fffb9ca8bfdbfee8ec0fd5177af61014911a"
         }
       }
     },
