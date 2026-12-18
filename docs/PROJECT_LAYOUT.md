@@ -48,11 +48,22 @@ NUS 的 `~/projects/HSRL` 是开发与训练工作区。Windows 本地用于查�
 | `runs/` | 本机少量报告与验证记录 |
 | `runs/deployment/` | Windows 私有推理权重、固定观测样例和校验回执 |
 | `artifacts/audits/` | NUS 的隔离复核、差分、验收结果和证据 |
-| `~/projects/HSRL-Archive/` | 与现役检出同级的旧工程、平台历史副本和归档目录 |
+| `artifacts/data/firestone/<版本>/<日期>/` | 火石原始数据、来源索引、隔离记录及校验摘要 |
+| `artifacts/archive/` | 仍有追溯价值的源码和少量历史证据 |
+| `runs/live/` | Windows 实机批次、客户端状态、按日期归档的共享日志 |
+| `runs/maintenance/`、`artifacts/maintenance/` | 双端私有维护记录与索引 |
 
-同一来源只保留必要的轻量证明进入 Git。跨补丁的原始日志、旧权重和旧 wheel 按版本保存，项目运行使用 HSRL 已生成并登记的资产。
+## 2026 年 12 月 18 日起的资产管理
+
+Windows 和 NUS 各用一个项目根目录。Windows 的 `runs/deployment/37.2-official/active.json` 指向唯一正式软件包。保留实机依赖和测试夹具，实机统计从 12 月 15 日的批次开始，按客户端回执判定结果。炉石安装目录与系统凭据独立于工程。
+
+37.2 火石索引见 `artifacts/data/firestone/37.2/origins.json`。12 月 18 日的抓取结果以 `verified.json` 为准。按原始对局分组，保留既有训练、留出和新鲜集边界。新增来源单独保存，进入训练或验收前核查构建号、阵容重叠和规则兼容性。
+
+更新版本时另建数据目录和候选登记，记录构建、规则、卡表、观测与动作协议。复核模拟器和客户端回放后再切换。每段结束先核对依赖、完整续训断点、候选及父模型、评测证据和原始数据，再回收已合并分片、旧编译缓存和无引用的临时快照。冻结运行可能通过符号链接或 Python 路径引用早期目录，不能按日期整目录删除。
+
+以下为历史记录。旧备份、37.2 之前的实验数据和部分中间产物已退役，原路径及完整复现条件不再保证。
 
 
 2026 年 12 月 2 日，26 个 NUS 分支和 6 个 Windows 分支（含本轮已合并的观测工作分支）的提交已交叉备份在两端 `refs/tags/archive/20261202/{nus,windows}/`。退休前确认所有挂载的旧检出均干净，之后原路径以同一提交冻结。当时服务器保留研究主线 `codex/hsrl` 和上游基线 `main`。模型、原始对局和实验目录继续按回执恢复。
 
-Windows 的 `runs/deployment/37.2-official/active.json` 指向唯一正式软件包。旧活动目录的 135 个文件按哈希移至 `runs/deployment/archive/37.2-ce37febe-flat`。五个旧构建缓存保存在同级 `retired-build-caches`。本轮用过的 22 个提交脚本、单节点诊断及手牌取证文件按原路径和摘要登记在 `runs/archive-transfer-20261201/retirement-20261202/37.2-rollout-diagnostics/manifest.json`。
+当时的部署归档和构建缓存已清理。诊断清单曾登记在 `runs/archive-transfer-20261201/retirement-20261202/37.2-rollout-diagnostics/manifest.json`。
