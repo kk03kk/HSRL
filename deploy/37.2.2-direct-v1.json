@@ -8492,6 +8492,13 @@
             "rollout_digest": "c7a85cbc270b2c62f82ffac4a332d28ae5fb6a363c07145ff3de7f565ecd7e07",
             "summary_sha256": "e21f59aac1fef0e2d2e0f20f58d46f876dc2c822d83a9400e14a9a30e9bf3ad6",
             "audit_sha256": "1b24c7903c42527191f82820765f5347dd94991701e34cc15dc17b898322a0ab"
+          },
+          "phase_three": {
+            "through": 56124,
+            "decisions": 6921976,
+            "rollout_digest": "71c9ef137175e9e7d6724cb277f06ef58bef62d05da1959a7809092e6e028ecd",
+            "summary_sha256": "405641fd305ad3ca1edebb8a59fbdc8bba7d1211e14f823746f3e22ff4811e82",
+            "audit_sha256": "f1e8bf44933014a711978742829d2e0f2aed427864b38290436e211d74ace896"
           }
         },
         "freeBoard18": {
@@ -8957,6 +8964,66 @@
             "unmatched": 62,
             "cuts": 0
           }
+        },
+        "wolfKeep18": {
+          "job": 1359745,
+          "key": "eval",
+          "afterok": [],
+          "verified_source": "teachTier17",
+          "parent": "learnHigh17",
+          "iteration": 55740,
+          "frozen_sha256": "a1590f6e194854281323900466736df1f7ee1f2f21e6f39cea6655de58db1b55",
+          "study_sha256": "f31789614f3c1f816e729255d289427ee81121de5bb1b8db55c40b4a30b39925",
+          "plan_sha256": "f8068a45e75d662addac362060309fb1a7e8b799e2fc6ace4a0f975cd69f17db",
+          "seeds_sha256": "54783bf00cceb23b8f4727f0339826d2f57f939a108c2654cb2b97110fec14d1",
+          "max_source_starts": 704,
+          "purpose": "Training only: start of T8 with real inherited board, add a single Goldrinn in hand. Compare 55740 with itself when suppressing only sales of non-golden Goldrinn during T8 until first fight. No forced play, placement or other sales. Separate existing support and low-cost slots. Two paired new futures."
+        },
+        "orderTwin18": {
+          "job": 1359765,
+          "key": "eval",
+          "afterok": [],
+          "verified_source": "teachTier17",
+          "parent": "learnHigh17",
+          "iteration": 55740,
+          "frozen_sha256": "ab9538bcdc5b2aff29a2a8e02cc66adcfdd86054e6291057bfd9bc2a3bf9f78a",
+          "study_sha256": "e5308187fccbffc439642df5ad9cb7e7c5f8b8ad989c9674d94afd09e0cf5ffa",
+          "plan_sha256": "566a09c28b4b6fd068b36e1436f4c607eec398865766fff1db7f45ca27b1cb4f",
+          "seeds_sha256": "54783bf00cceb23b8f4727f0339826d2f57f939a108c2654cb2b97110fec14d1",
+          "max_source_starts": 3024,
+          "purpose": "Mine actual 55740 training T2-6 consecutive minion plays, intervening buys only. Buy same entities in same order at same price first, require exact control observation equality. Replay swapped plays to identical final positions, masks, cards and all visible features except board atk hp max hp. Diagnostic only, no decisions optimized against future offers.",
+          "status": "verified_diagnostic",
+          "receipts_sha256": "d8975520aaecf11939bef06e2a3b7dfa0cfaac9b8b93a9d2df4f3e48b320b6f3",
+          "summary_sha256": "5db6b3ac8a1ef4d290df471b64ce826831bd339fba6a53fbd9fee2f8aafc7db8",
+          "segments": 3458,
+          "categories": {
+            "same": 2570,
+            "loss": 151,
+            "buy_side_effect": 414,
+            "win": 47,
+            "state": 66,
+            "card": 10,
+            "hand": 26,
+            "pending": 54,
+            "board": 98,
+            "trade": 8,
+            "place": 14
+          },
+          "improved_origins": 46
+        },
+        "orderBank18": {
+          "job": 1359777,
+          "key": "eval",
+          "afterok": [],
+          "verified_source": "rollMine18",
+          "parent": "learnHigh17",
+          "iteration": 55740,
+          "frozen_sha256": "ef8cd2be07fc3871d282623950a55d755bb3dabf2697b31192910dd5bb2dc119",
+          "study_sha256": "a2bbc4f5602685b1a02df9c4d7f4c1c0d64eff014520558094548f60240c2e6c",
+          "plan_sha256": "1c666771559b4b12198661a23b60b70f25d03b77cd45de0eaaf49b9b17733ad2",
+          "seeds_sha256": "1bd5bd158fe9b908ea9ea5593c7409e1d3655769c2c298f5ee0745d18051141e",
+          "max_source_starts": 24192,
+          "purpose": "Extract T2-5 reordered visible operations and counterexamples at 55740. Use half the rollMine18 panel with original train and dev split, never fit on dev. Strict post observation, legality and same purchases, filter by rule later. No award based on card identity alone."
         }
       }
     },
