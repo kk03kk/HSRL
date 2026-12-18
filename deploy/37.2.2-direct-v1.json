@@ -5397,7 +5397,15 @@
           "training_events": [
             4316,
             8593
-          ]
+          ],
+          "board_course_inventory": {
+            "seeds": 3024,
+            "first_offer_events": 2249,
+            "unique_origins": 1317,
+            "panel_sha256": "67df9e2ce482944762d733339585823313bfa140b4d9576647100b7fea6cb3f7",
+            "summary_sha256": "3a36f9853fa2ab6ff59b5633ec08a3fc1f2aad1446da8e114d1f2cae23540622",
+            "catalog": "ed3c79283d7e7b1df47ca7b7ff110cb069f8eeea7d0d2d1d9db84b94c87897c9"
+          }
         },
         "schoolSmoke17": {
           "job": 1355768,
@@ -8977,7 +8985,16 @@
           "plan_sha256": "f8068a45e75d662addac362060309fb1a7e8b799e2fc6ace4a0f975cd69f17db",
           "seeds_sha256": "54783bf00cceb23b8f4727f0339826d2f57f939a108c2654cb2b97110fec14d1",
           "max_source_starts": 704,
-          "purpose": "Training only: start of T8 with real inherited board, add a single Goldrinn in hand. Compare 55740 with itself when suppressing only sales of non-golden Goldrinn during T8 until first fight. No forced play, placement or other sales. Separate existing support and low-cost slots. Two paired new futures."
+          "purpose": "Training only: start of T8 with real inherited board, add a single Goldrinn in hand. Compare 55740 with itself when suppressing only sales of non-golden Goldrinn during T8 until first fight. No forced play, placement or other sales. Separate existing support and low-cost slots. Two paired new futures.",
+          "status": "verified_diagnostic",
+          "receipts_sha256": "fe33b4959dff960d5059d82df5920422268bcefacd35c02b663adf8caa8c5c07",
+          "summary_sha256": "fc50a792db85d669b50d45b97472b236a9ea92953c25cdc37a71a322e525e58a",
+          "paired_starts": 687,
+          "panel_size": 687,
+          "exclusions": {
+            "lost": 0,
+            "cuts": 0
+          }
         },
         "orderTwin18": {
           "job": 1359765,
@@ -9023,7 +9040,45 @@
           "plan_sha256": "1c666771559b4b12198661a23b60b70f25d03b77cd45de0eaaf49b9b17733ad2",
           "seeds_sha256": "1bd5bd158fe9b908ea9ea5593c7409e1d3655769c2c298f5ee0745d18051141e",
           "max_source_starts": 24192,
-          "purpose": "Extract T2-5 reordered visible operations and counterexamples at 55740. Use half the rollMine18 panel with original train and dev split, never fit on dev. Strict post observation, legality and same purchases, filter by rule later. No award based on card identity alone."
+          "purpose": "Extract T2-5 reordered visible operations and counterexamples at 55740. Use half the rollMine18 panel with original train and dev split, never fit on dev. Strict post observation, legality and same purchases, filter by rule later. No award based on card identity alone.",
+          "status": "verified_diagnostic",
+          "receipts_sha256": "79d78ec1496a452ad49c551fc9c03623f3c290f6f9467dc7ed31d054967bccba",
+          "summary_sha256": "9a69ee8bca5b505a188fe7846c56fae2d626eda689a05ffe47cffd6dfd30e0ae",
+          "frames_sha256": "44a964dc53e68a99274d00e09bd46068041a56d5a28e8828e283c6fecce22b81",
+          "segments": 21457,
+          "categories": {
+            "same": 15721,
+            "buy_side_effect": 3079,
+            "board": 609,
+            "card": 50,
+            "place": 112,
+            "loss": 969,
+            "win": 285,
+            "hand": 129,
+            "pending": 151,
+            "state": 341,
+            "ability": 3,
+            "trade": 5,
+            "price": 3
+          },
+          "frame_counts": {
+            "train": 2749,
+            "dev": 944
+          }
+        },
+        "orderDry18": {
+          "job": 1359814,
+          "key": "study",
+          "afterok": [],
+          "verified_source": "orderBank18",
+          "parent": "learnHigh17",
+          "iteration": 55740,
+          "frozen_sha256": "9f156070cfdd0be5e5591c8c35ddc6981089fe1385a295a3947a8a65612cdde3",
+          "study_sha256": "d7b7eab9d1974d97d83d9575eda47d6f3d1a52e31e30f27b628b6b536177c340",
+          "plan_sha256": "21e3774d2295b824ffa74deda66ace7e9c4a153ef14113150f6dfc36097bed86",
+          "seeds_sha256": "54783bf00cceb23b8f4727f0339826d2f57f939a108c2654cb2b97110fec14d1",
+          "source_segments_limit": 176,
+          "purpose": "Early play sequencing only. Require matched purchases with no price or visible side effects, same end slots, exact Interpreter or Synthesizer gain. Protect correct orders and disjoint replay. Only update native play pointer. No promotion."
         }
       }
     },
