@@ -11100,6 +11100,45 @@
     },
     "report": "docs/reports/37.2.2-stage0.md"
   },
+  "stage1_20261219": {
+    "status": "parent_selected",
+    "parent": 53346,
+    "parent_policy_sha256": "e423a4b5b243c2a43e2f8c548d285aace93dafa97f9fbb7ddef43b87a07574ea",
+    "parent_checkpoint_sha256": "aafbb7283ef5ce0c01db4ad484667c56fd5acd1cf4e85b7797c7d35f961c236a",
+    "engine": "6f6f0c7fbe9ea8aa",
+    "selection_jobs": [
+      1369114,
+      1369115,
+      1369116,
+      1369117,
+      1369118,
+      1369119
+    ],
+    "comparison_jobs": [
+      1369250,
+      1369251
+    ],
+    "standard_weight": 0.6,
+    "hard_weight": 0.4,
+    "initial_mean_ranks": {
+      "53346": 3.2007333,
+      "53446": 3.2177333,
+      "53396": 3.2286667,
+      "54828": 3.2466,
+      "53964": 3.2586667,
+      "53146": 3.275
+    },
+    "combined_mean_ranks": {
+      "53346": 3.2035,
+      "53446": 3.2116667
+    },
+    "smoke_jobs": [
+      1369294,
+      1369295
+    ],
+    "start_controller": 1369296,
+    "report": "docs/reports/37.2.2-stage1.md"
+  },
   "windows_research": {
     "model": "Research-53146",
     "client": "37.2.2.260747",
