@@ -11060,6 +11060,46 @@
     "order_recheck_subset": 80,
     "scope": "holdout_diagnostic_only"
   },
+  "stage0_20261219": {
+    "status": "completed_keep_53146",
+    "reference": 53146,
+    "selected": 53346,
+    "iterations": 300,
+    "endpoint": 53446,
+    "training_games": 1228800,
+    "training_decisions": 335361675,
+    "selected_policy_sha256": "e423a4b5b243c2a43e2f8c548d285aace93dafa97f9fbb7ddef43b87a07574ea",
+    "endpoint_policy_sha256": "e47255cf244f45aed502e4794bfdcb9ffae46b883b63936e75a00995df07925e",
+    "train_engine": "6f6f0c7fbe9ea8aa",
+    "engine_by_panel": {
+      "neutral": "6f6f0c7fbe9ea8aa",
+      "base": "a72d51eb99d22980"
+    },
+    "terminal_jobs": {
+      "neutral": [
+        1368800,
+        1368803
+      ],
+      "base": [
+        1368801,
+        1368804
+      ]
+    },
+    "paired_per_panel": 6000,
+    "mean_rank_gain_ci95": {
+      "neutral": [
+        -0.001833,
+        -0.054778,
+        0.051111
+      ],
+      "base": [
+        0.059667,
+        0.000212,
+        0.119122
+      ]
+    },
+    "report": "docs/reports/37.2.2-stage0.md"
+  },
   "windows_research": {
     "model": "Research-53146",
     "client": "37.2.2.260747",
