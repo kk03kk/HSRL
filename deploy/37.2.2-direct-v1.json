@@ -11140,13 +11140,16 @@
     "report": "docs/reports/37.2.2-stage1.md",
     "acceleration": {
       "rounds_each": 100,
-      "winner_total": 300,
+      "fixed_extension": "B",
+      "rounds_total_by_route": {"A": 100, "B": 300},
+      "wait_for_rank_at_100": false,
+      "controller_sha256": "666ab8b71086b0d8a000f0eeccca12033c14954ae0a88a406a329a1d6407cffd",
       "preview": 250,
       "total_games": 1638400,
-      "test_job": 1372137,
-      "controller": 1372138,
+      "test_job": 1372282,
+      "controller": 1372290,
       "depends_on": 1371565,
-      "superseded_controller": 1371566
+      "superseded_controller": 1372138
     }
   },
   "windows_research": {
