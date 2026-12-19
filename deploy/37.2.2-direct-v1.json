@@ -11101,7 +11101,7 @@
     "report": "docs/reports/37.2.2-stage0.md"
   },
   "stage1_20261219": {
-    "status": "parent_selected",
+    "status": "training",
     "parent": 53346,
     "parent_policy_sha256": "e423a4b5b243c2a43e2f8c548d285aace93dafa97f9fbb7ddef43b87a07574ea",
     "parent_checkpoint_sha256": "aafbb7283ef5ce0c01db4ad484667c56fd5acd1cf4e85b7797c7d35f961c236a",
@@ -11137,7 +11137,17 @@
       1369295
     ],
     "start_controller": 1369296,
-    "report": "docs/reports/37.2.2-stage1.md"
+    "report": "docs/reports/37.2.2-stage1.md",
+    "acceleration": {
+      "rounds_each": 100,
+      "winner_total": 300,
+      "preview": 250,
+      "total_games": 1638400,
+      "test_job": 1372137,
+      "controller": 1372138,
+      "depends_on": 1371565,
+      "superseded_controller": 1371566
+    }
   },
   "windows_research": {
     "model": "Research-53146",
