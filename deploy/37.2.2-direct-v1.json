@@ -11169,7 +11169,8 @@
     }
   },
   "stage3_20261220": {
-    "status": "submitted",
+    "status": "training",
+    "report": "docs/reports/37.2.2-stage3-launch.md",
     "run": "s3main01",
     "controller": "s3ctl01",
     "source_commit": "75876cedb727f56525a741697db1e3eb287eccf6",
@@ -11191,7 +11192,17 @@
     "smoke_result": "SMOKE_ALL_OK",
     "start": 1380066,
     "first_training_job": 1380070,
-    "first_handoff": 1380071
+    "first_handoff": 1380071,
+    "started_at": "2026-12-20T17:35:24+08:00",
+    "first_iteration": {
+      "iteration": 53647,
+      "games": 4096,
+      "decisions": 1094432,
+      "stop": "all_minibatches",
+      "kl": 0.0015483853413440017,
+      "checkpoint_sha256": "76ac579ca3907338ee3fc31fb475ed1cb717d7577f63083c14500e1c6d03296c",
+      "policy_sha256": "c0ce6d9ab74a443a4091910507a36b6f98698051acabe5dfb01385bde2cbb220"
+    }
   },
   "stage2_20261220": {
     "status": "completed",
