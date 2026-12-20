@@ -11193,6 +11193,18 @@
     "start": 1380066,
     "first_training_job": 1380070,
     "first_handoff": 1380071,
+    "snapshot_50": {
+      "iteration": 53696,
+      "games": 204800,
+      "decisions": 54804139,
+      "optimizer_steps": 6715,
+      "max_final_kl": 0.0017636032038533481,
+      "checkpoint_sha256": "58ab860f52d3c591e92ea6718d683d0f3d627069b0c01098260c7101e793ffbb",
+      "policy_sha256": "b6c84ba3295b5fd0de4b2c931e0243cdf0709cea85a331b4609dac62de81b782",
+      "dev_jobs": [1381192, 1381193, 1381194]
+    },
+    "second_training_job": 1381190,
+    "second_handoff": 1381191,
     "started_at": "2026-12-20T17:35:24+08:00",
     "first_iteration": {
       "iteration": 53647,
