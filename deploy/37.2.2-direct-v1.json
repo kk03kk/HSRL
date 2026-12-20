@@ -11194,7 +11194,8 @@
     "first_handoff": 1380071
   },
   "stage2_20261220": {
-    "status": "final_evaluation",
+    "status": "completed",
+    "report": "docs/reports/37.2.2-stage2.md",
     "final_evaluation": {
       "candidate": "safe100",
       "references": ["53146", "53546"],
@@ -11202,7 +11203,18 @@
       "submit": 1379993,
       "panels": [1379995, 1379996, 1379997, 1379998],
       "summary": 1379999,
-      "groups": 1380000
+      "groups": 1380000,
+      "paired_starts": 12000,
+      "replaced_starts": 1,
+      "weight_standard": 0.6,
+      "weight_hard": 0.4,
+      "mean_rank": 3.2103,
+      "first": 0.2613667,
+      "vs_53146_rank_gain_ci95": [0.0627667, 0.0193952, 0.1061381],
+      "vs_53146_first_delta_ci95": [0.0162, 0.0059942, 0.0264058],
+      "vs_53546_rank_gain_ci95": [0.0076, -0.0286667, 0.0438667],
+      "vs_53546_first_delta_ci95": [0.0039, -0.0056563, 0.0134563],
+      "groups_sha256": "b8a6db9a07197d2c36a57c888bd5834d962b2e167f221b0a8cf89931aeaada9b"
     },
     "smoke_result": "SMOKE_ALL_OK",
     "first_training_job": 1377039,
