@@ -11169,7 +11169,7 @@
     }
   },
   "stage2_20261220": {
-    "status": "training",
+    "status": "selection",
     "smoke_result": "SMOKE_ALL_OK",
     "first_training_job": 1377039,
     "first_handoff": 1377040,
@@ -11186,6 +11186,19 @@
     },
     "third_training_job": 1378844,
     "close_150": 1378850,
+    "snapshot_150": {
+      "iteration": 53696,
+      "games": 614400,
+      "decisions": 164110221,
+      "optimizer_steps": 20105,
+      "max_final_kl": 0.0016853490049463214,
+      "checkpoint_sha256": "173e39cad068ea95206622e280052242ffa062c5112c63718340c0d9d447c7cd",
+      "policy_sha256": "f0de0933bd38ddd2ab23befc88461c2656b944249481815ea388a6a34bb143da",
+      "audit": 1379783,
+      "dev_jobs": [1379911, 1379912, 1379913, 1379914],
+      "compare": 1379915,
+      "order": 1379623
+    },
     "cancelled_continuation": 1378845,
     "research_only": {
       "order_probe": [1377760, 1377927, 1377928, 1377929],
@@ -11194,7 +11207,19 @@
       "upgrade_frames": 1378712,
       "dual50": [1378715, 1378721, 1378722, 1378723, 1378724],
       "dual50_order": [1378730, 1378766, 1378778],
-      "dual100_training": 1378848
+      "dual100_training": 1378848,
+      "dual100_order": 1379027,
+      "level100_comparison": 1379265,
+      "safe100": {
+        "iteration": 53646,
+        "resumable": false,
+        "policy_sha256": "07e3dde105e82b52086470bf6eab5d5279fa4adc38c3dd946e5c7234be3f3ff8",
+        "weights": [1379189, 1379201, 1379272],
+        "dev_jobs": [1379284, 1379286, 1379287, 1379372, 1379373, 1379374],
+        "order": [1379288, 1379504, 1379505, 1379627],
+        "opening_crossover": [1379721, 1379722, 1379723]
+      },
+      "purchase_timing_rejected": 1379628
     },
     "parent": "s1mainB01.200",
     "parent_iteration": 53546,
