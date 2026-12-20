@@ -11169,7 +11169,10 @@
     }
   },
   "stage2_20261220": {
-    "status": "launched_pending_smoke",
+    "status": "training",
+    "smoke_result": "SMOKE_ALL_OK",
+    "first_training_job": 1377039,
+    "first_handoff": 1377040,
     "parent": "s1mainB01.200",
     "parent_iteration": 53546,
     "parent_checkpoint_sha256": "fbfb7996bc6d03fddc95e2088a716d16a20bc9420067fff3a38dc3afbba553c6",
@@ -11190,7 +11193,11 @@
       1376811,
       1376812
     ],
-    "fork_pilot": 1376824
+    "pilot_timeout": 1376824,
+    "fork_pilot": 1376904,
+    "fork_pilot_summary": 1377008,
+    "fork_expansion": [1377011, 1377012],
+    "contrast": [1377065, 1377067]
   },
   "windows_research": {
     "model": "Research-53146",
