@@ -11101,7 +11101,23 @@
     "report": "docs/reports/37.2.2-stage0.md"
   },
   "stage1_20261219": {
-    "status": "training",
+    "status": "completed",
+    "result": {
+      "selected": "s1mainB01.200",
+      "iteration": 53546,
+      "policy_sha256": "9d10031d53e0528ea9d4a4213ab402bedf1d8a66279a2adb341835f227ad274e",
+      "checkpoint_sha256": "fbfb7996bc6d03fddc95e2088a716d16a20bc9420067fff3a38dc3afbba553c6",
+      "final_jobs": [
+        1376595,
+        1376596,
+        1376597,
+        1376598
+      ],
+      "finish_job": 1376599,
+      "paired_games": 12000,
+      "weighted_mean": 3.2122,
+      "parent_mean": 3.2502
+    },
     "parent": 53346,
     "parent_policy_sha256": "e423a4b5b243c2a43e2f8c548d285aace93dafa97f9fbb7ddef43b87a07574ea",
     "parent_checkpoint_sha256": "aafbb7283ef5ce0c01db4ad484667c56fd5acd1cf4e85b7797c7d35f961c236a",
