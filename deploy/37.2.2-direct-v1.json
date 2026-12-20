@@ -11168,8 +11168,42 @@
       "superseded_controller": 1372138
     }
   },
+  "stage3_20261220": {
+    "status": "submitted",
+    "run": "s3main01",
+    "controller": "s3ctl01",
+    "source_commit": "75876cedb727f56525a741697db1e3eb287eccf6",
+    "engine": "6f6f0c7fbe9ea8aa",
+    "parent": "s2main01.100",
+    "parent_iteration": 53646,
+    "parent_checkpoint_sha256": "2498829ec0a7c804445f152770470aeaa118e8ef40b5b9bdc368baebf0d53ab7",
+    "initial_policy": "safe100",
+    "initial_policy_sha256": "07e3dde105e82b52086470bf6eab5d5279fa4adc38c3dd946e5c7234be3f3ff8",
+    "correction_sha256": "0c09cf5c6a34c8a6f596c51485a1e64371636ce988f06b3f46f587859e28f9a2",
+    "apply_correction_once": true,
+    "training": "B",
+    "max_rounds": 300,
+    "games_per_round": 4096,
+    "eval_interval_rounds": 50,
+    "eval_games_per_candidate": 6000,
+    "prep": 1379992,
+    "smoke": 1380004,
+    "smoke_result": "SMOKE_ALL_OK",
+    "start": 1380066,
+    "first_training_job": 1380070,
+    "first_handoff": 1380071
+  },
   "stage2_20261220": {
-    "status": "selection",
+    "status": "final_evaluation",
+    "final_evaluation": {
+      "candidate": "safe100",
+      "references": ["53146", "53546"],
+      "planned_paired_starts": 12000,
+      "submit": 1379993,
+      "panels": [1379995, 1379996, 1379997, 1379998],
+      "summary": 1379999,
+      "groups": 1380000
+    },
     "smoke_result": "SMOKE_ALL_OK",
     "first_training_job": 1377039,
     "first_handoff": 1377040,
