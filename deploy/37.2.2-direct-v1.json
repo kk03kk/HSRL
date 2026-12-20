@@ -11201,7 +11201,15 @@
       "max_final_kl": 0.0017636032038533481,
       "checkpoint_sha256": "58ab860f52d3c591e92ea6718d683d0f3d627069b0c01098260c7101e793ffbb",
       "policy_sha256": "b6c84ba3295b5fd0de4b2c931e0243cdf0709cea85a331b4609dac62de81b782",
-      "dev_jobs": [1381192, 1381193, 1381194]
+      "dev_jobs": [1381192, 1381193, 1381194],
+      "dev_vs_safe100": {
+        "paired_games": 6000,
+        "mean_rank_gain_ci95": [-0.0418667, -0.0941867, 0.0104533],
+        "win_rate_delta_ci95": [0.0012, -0.0118088, 0.0142088],
+        "preserved_card_order_of_435": [434, 421],
+        "corrected_card_order_of_151": [7, 7],
+        "tables": "docs/reports/37.2.2-stage3-tables.md"
+      }
     },
     "second_training_job": 1381190,
     "second_handoff": 1381191,
