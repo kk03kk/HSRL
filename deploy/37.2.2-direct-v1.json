@@ -11168,6 +11168,30 @@
       "superseded_controller": 1372138
     }
   },
+  "stage2_20261220": {
+    "status": "launched_pending_smoke",
+    "parent": "s1mainB01.200",
+    "parent_iteration": 53546,
+    "parent_checkpoint_sha256": "fbfb7996bc6d03fddc95e2088a716d16a20bc9420067fff3a38dc3afbba553c6",
+    "engine": "6f6f0c7fbe9ea8aa",
+    "training": "B",
+    "placement_bonus": "(I(rank=1)-0.25)/7 added to linear utility",
+    "anchor_rounds": 0,
+    "planned_rounds": 250,
+    "games_per_round": 4096,
+    "prep": 1376809,
+    "failed_path_check": 1376810,
+    "smoke": 1376829,
+    "controller_test": 1376828,
+    "controller": 1376830,
+    "baseline_summary": 1376831,
+    "controller_sha256": "954a5904ac6ae9806d3aae74e29b16037ccc71e4be90911c4714c6fb807f3e19",
+    "baseline": [
+      1376811,
+      1376812
+    ],
+    "fork_pilot": 1376824
+  },
   "windows_research": {
     "model": "Research-53146",
     "client": "37.2.2.260747",
