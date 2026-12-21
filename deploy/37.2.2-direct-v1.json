@@ -11169,11 +11169,19 @@
     }
   },
   "focus_20261221": {
-    "status": "smoke_started",
+    "status": "first_segment_running",
+    "run": "s4wmain01",
+    "job": 1387049,
+    "post_job": 1387059,
+    "target_rounds": 50,
+    "first_kl": 0.0019028074462813442,
+    "first_rollout_matched_control": true,
     "parent": "s3main01.150",
     "control": "s4main01",
     "smoke_run": "s4wsmoke01",
     "smoke_job": 1386940,
+    "smoke_verification_job": 1387048,
+    "smoke_games": 12288,
     "dry_run_job": 1386649,
     "policy_advantage": {
       "turns_inclusive": [6, 13],
@@ -11183,7 +11191,7 @@
     }
   },
   "pressure_20261221": {
-    "status": "round_100_sealed_selection_started",
+    "status": "round_100_selection_complete_no_promotion",
     "run": "s4main01",
     "parent": "s3main01.150",
     "iteration_start": 53796,
@@ -11227,7 +11235,14 @@
       "checkpoint_sha256": "ef208dce613cdbc57093ed8a43ca63a5c540ccd645a8c0eecdd145ed1275bf0c",
       "policy_sha256": "dfbb2d5b1b55135ca2ba01ef50485ad05be1c4b826e6b9e8b2e6bc1e78ab65a0",
       "development_jobs": [1386934, 1386935],
-      "score_job": 1386936
+      "score_job": 1386936,
+      "paired_starts": 6000,
+      "weighted_rank_gain": -0.0248,
+      "weighted_win_delta": -0.0044667,
+      "weighted_tier5_delta": -0.0631333,
+      "equal_budget_job": 1386937,
+      "pace_job": 1386938,
+      "training_comparison_job": 1386939
     },
     "selection": {
       "reference": "s3main01.150",
