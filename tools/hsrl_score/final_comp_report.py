@@ -10,6 +10,8 @@ import sys
 HERE = Path(__file__).resolve().parent
 CATALOG = HERE / "hsreplay_s15_comps.json"
 DEC13 = HERE / "hsreplay_s15_20261213.json"
+DEC21 = HERE / "hsreplay_s15_20261221.json"
+SNAPSHOTS = {"2026-12-13": DEC13, "2026-12-21": DEC21}
 RED = "电表红龙"
 RED_GUIDE = "龙 - 手速火铸唤魔师"
 GUIDES = {(RED if name == RED_GUIDE else name): rule
@@ -36,9 +38,9 @@ SECONDARY = {"空军上将罗杰斯":"海盗 - 手速悬赏令",
 UNFORMED = "未成型"
 INVALID = "终局快照待核"
 
-def december_guides(cards):
+def december_guides(cards, source=DEC13):
     """Resolve the public guide's card IDs against the exact simulation catalog."""
-    data = json.loads(DEC13.read_bytes())
+    data = json.loads(source.read_bytes())
     raw = cards.read_bytes()
     if hashlib.sha256(raw).hexdigest() != data["cards_sha256"]:
         raise ValueError("Guide requires its frozen 37.2.2 card table")
@@ -103,6 +105,8 @@ def classify(board, guides=GUIDES):
     demon_payoff = demon in candidates and "狂蝠恐惧卫士" in names and bool(
         names.intersection({"灰烬腐蚀者","散漫的睡魔","梦境审判官"}))
     undead_payoff = "亡灵 - 手速亡灵" in candidates and evidence["亡灵 - 手速亡灵"]["grade"] == 3
+    if "恶魔 - 自伤" in guides:
+        demon_payoff |= demon in candidates and {"狂蝠恐惧卫士", "恶魔干扰者"} <= names
     if pirate in candidates and (fire_payoff or demon_payoff or undead_payoff):
         # Shared pirate economy supports the identifiable payoff on this board.
         del candidates[pirate]
@@ -113,6 +117,8 @@ def classify(board, guides=GUIDES):
         "冬拥食尸鬼": "亡灵 - 溢出", "蹒跚的暗影魔": "畸变怪 - 软泥怪",
         "灰烬腐蚀者": demon, "蓄能女沙皇": "机械 - 圣盾",
     }
+    if "恶魔 - 自伤" in guides:
+        secondary.pop("灰烬腐蚀者", None)
     for lookup, basis in ((ENGINES, "项目核心"), (FLEX_ENGINES, "独立核心"), (secondary, "方向牌推断")):
         matches = defaultdict(list)
         for n in names.intersection(lookup):
@@ -203,13 +209,14 @@ def main():
     for k in ("panel","contract","seeds","cards","output"):
         p.add_argument("--"+k,required=True,type=Path)
     p.add_argument("--legacy-dir",type=Path,help="Include a migration table from the frozen legacy labels")
-    p.add_argument("--guide-version", choices=("legacy", "2026-12-13"), default="legacy")
+    p.add_argument("--guide-version", choices=("legacy", *SNAPSHOTS), default="legacy")
     p.add_argument("--policy-sha256",help="Policy digest when evaluating a candidate override")
     p.add_argument("--iteration",type=int,help="Candidate iteration when overriding the release policy")
     a=p.parse_args()
     guides, source = GUIDES, CATALOG
-    if a.guide_version == "2026-12-13":
-        guides, source = december_guides(a.cards), DEC13
+    if a.guide_version in SNAPSHOTS:
+        source = SNAPSHOTS[a.guide_version]
+        guides = december_guides(a.cards, source)
         if a.output.exists() and any(a.output.iterdir()):
             p.error("Use a separate empty output directory for the new guide")
     spec=read(a.contract)
@@ -254,7 +261,7 @@ def main():
                     old=classify_board(units(raw,catalog),valid)["primary"]
                     count(migration[old][label],rank)
                 count(totals[label],rank)
-                if valid and source == DEC13:
+                if valid and source in SNAPSHOTS.values():
                     for key in project_combinations(board):
                         count(combinations[key],rank)
                         combinations[key]["unformed"] += int(label == UNFORMED)
@@ -273,7 +280,7 @@ def main():
                 source_sha256=hashlib.sha256(source.read_bytes()).hexdigest(),
                 classifier_sha256=hashlib.sha256(Path(__file__).read_bytes()).hexdigest(),
                 ranks=[ranks[i] for i in range(1,9)],comps=totals,guide_grades=grades,from_legacy=migration)
-    if source == DEC13:
+    if source in SNAPSHOTS.values():
         report.update(guide_version=a.guide_version, cards_sha256=read(source)["cards_sha256"],
                       project_combinations=combinations)
     (a.output/"summary.json").write_text(json.dumps(report,indent=2,ensure_ascii=False)+"\n",encoding="utf8")

@@ -76,3 +76,29 @@ def test_entry_pair_is_weaker_than_a_payoff():
     _, entry, _ = report.classify(board("布莱恩·铜须", "鳄鱼人园丁"), RULES)
     _, payoff, _ = report.classify(board("小瞎眼", "豪壮的新兵", "合唱鱼人"), RULES)
     assert entry["grade"] == 2 and payoff["grade"] == 3
+
+
+def test_dec21_guide_consistency():
+    snapshot = json.loads(report.DEC21.read_bytes())
+    behavior = json.loads(report.DEC21.with_name("hsreplay_s15_20261221_behavior.json").read_bytes())
+    rules = snapshot["rules"]
+    assert snapshot["cards_sha256"] == behavior["cards_sha256"]
+    assert len(rules) == len(behavior["behavioral_review"]) == 22
+    assert Counter(r["tier"] for r in rules.values()) == {"S": 3, "A": 7, "B": 12}
+    for entry in behavior["behavioral_review"]:
+        rule = rules[entry["name"]]
+        assert (entry["tier"], entry["core"]) == (rule["tier"], rule["core"])
+    assert len(report.december_guides(CARDS)) == 19
+
+
+@pytest.mark.parametrize("names,expected", [
+    (["奥术守护者卡雷苟斯", "布莱恩·铜须"], "龙 - 战吼"),
+    (["活化艾泽里特", "魔网浮灵"], "元素 - 活化艾泽里特"),
+    (["灰烬腐蚀者", "梦境审判官", "提克迪奥斯"], "恶魔 - 自伤"),
+    (["恶魔干扰者", "狂蝠恐惧卫士"], "恶魔 - 法术/商店增益"),
+    (["灰烬腐蚀者", "梦境审判官"], report.UNFORMED),
+    (["布莱恩·铜须", "神殿守卫"], report.UNFORMED),
+])
+def test_dec21_classification(names, expected):
+    guides = report.december_guides(CARDS, report.DEC21)
+    assert report.classify(board(*names), guides)[0] == expected

@@ -1,5 +1,7 @@
 # 酒馆战棋流派攻略 · 第 15 赛季
 
+> **12 月 21 日更新**　[22 条路线与最新核心牌](reports/37.2.2-guide-dec21.md) · [行为判据](../tools/hsrl_score/hsreplay_s15_20261221_behavior.json)。下方保留历史版本。
+
 > **12 月 16 日更新**　[21 条攻略逐条解读与 53146 实际操作](reports/37.2.2-mastery53146.md) · [卡牌与行为判据](../tools/hsrl_score/hsreplay_s15_20261216_behavior.json)。新判据单列，不改旧评测。
 
 > 本文保留 12 月 9 日的历史快照。12 月 13 日的[19 条路线及评测复核](reports/37.2.2-guide-dec13.md)与[新版核心牌清单](../tools/hsrl_score/hsreplay_s15_20261213.json)另行维护。下列梯队和玩法不能直接当作当前训练标签。
