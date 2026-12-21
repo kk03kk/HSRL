@@ -11168,6 +11168,33 @@
       "superseded_controller": 1372138
     }
   },
+  "pressure_20261221": {
+    "status": "first_segment_submitted",
+    "run": "s4main01",
+    "parent": "s3main01.150",
+    "iteration_start": 53796,
+    "parent_sha256": "76a189b72f8814ad1369dfd50112610ecf42d0e792fab282d0187e176b122f44",
+    "train_bank_sha256": "5661d22501de6e892f555431aaf2107fed41b8b6ac77726356a52ed2145f1cf0",
+    "smoke": {
+      "job": 1384323,
+      "verification": 1384421,
+      "games": 12288,
+      "first_kl": 0.0016629416350636642
+    },
+    "first_segment": {
+      "job": 1384441,
+      "target_rounds": 50,
+      "post_job": 1384446
+    },
+    "selection": {
+      "reference": "s3main01.150",
+      "panels": [
+        "std2",
+        "hard2"
+      ],
+      "guide_version": "2026-12-21"
+    }
+  },
   "stage3_20261220": {
     "status": "completed",
     "ended_at": "2026-12-21T07:57:53+08:00",
