@@ -11168,8 +11168,29 @@
       "superseded_controller": 1372138
     }
   },
+  "growth_20261222": {
+    "status": "queued_smoke_then_training",
+    "parent": "s3main01.150",
+    "run": "s4ymain01",
+    "dry_run_job": 1389278,
+    "smoke_run": "s4ysmoke01",
+    "joint_job": 1389460,
+    "post_job": 1389461,
+    "target_rounds": 50,
+    "deferred_horizon_jobs_cancelled_before_start": [1389449, 1389450, 1389451]
+  },
   "investment_20261221": {
-    "status": "smoke_controller_pending",
+    "status": "round_50_selection_complete_behavior_change",
+    "job": 1388797,
+    "smoke_job": 1388699,
+    "post_job": 1388798,
+    "games": 204800,
+    "decisions": 51180966,
+    "policy_sha256": "6759cf1f7d9abbaa2eb56aee5e5ea0c713afa64fad9fe6a508716eadb186357a",
+    "dev25_jobs": [1389179, 1389180, 1389181],
+    "dev50_jobs": [1389453, 1389455, 1389456],
+    "path_job": 1389457,
+    "dev_gain": [-0.0316, -0.0860757, 0.0228757],
     "run": "s4vmain01",
     "parent": "s3main01.150",
     "dry_run_job": 1388286,
@@ -11178,7 +11199,14 @@
     "target_rounds": 50
   },
   "exploration_20261221": {
-    "status": "first_segment_running",
+    "status": "round_50_selection_complete_no_promotion",
+    "games": 204800,
+    "decisions": 51553008,
+    "policy_sha256": "322f4a69afdfb66037df83eae1400ff119c7ebf673f721e3f1b7d6688abbe273",
+    "eval_jobs": [1388702, 1388703],
+    "score_job": 1388704,
+    "path_job": 1388709,
+    "dev_gain": [-0.0438667, -0.0981493, 0.010416],
     "run": "s4umain01",
     "parent": "s3main01.150",
     "dry_run_job": 1387812,
