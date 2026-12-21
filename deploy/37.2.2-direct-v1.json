@@ -11169,7 +11169,7 @@
     }
   },
   "pressure_20261221": {
-    "status": "first_segment_submitted",
+    "status": "second_segment_running",
     "run": "s4main01",
     "parent": "s3main01.150",
     "iteration_start": 53796,
@@ -11184,7 +11184,23 @@
     "first_segment": {
       "job": 1384441,
       "target_rounds": 50,
-      "post_job": 1384446
+      "post_job": 1384446,
+      "iteration": 53846,
+      "games": 204800,
+      "decisions": 51554665,
+      "checkpoint_sha256": "ecce0b52320942e0c8ab0293a5b1ef097f65b4ea8c1d9c4f2bd81fcc657e9354",
+      "policy_sha256": "7177b24902bd92bd680ce80a1af614a3ba1200cc9445820354b9ca9b44c2391d",
+      "development_jobs": [1385644, 1385646],
+      "paired_starts": 6000,
+      "weighted_rank_gain": -0.0226667,
+      "weighted_win_delta": 0.0105333
+    },
+    "second_segment": {
+      "job": 1385648,
+      "post_job": 1385649,
+      "iteration_start": 53846,
+      "target_cumulative_rounds": 100,
+      "first_kl": 0.0015157262722555527
     },
     "selection": {
       "reference": "s3main01.150",
