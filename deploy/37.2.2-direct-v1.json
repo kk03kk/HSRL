@@ -11169,7 +11169,287 @@
     }
   },
   "stage3_20261220": {
-    "status": "training",
+    "status": "completed",
+    "ended_at": "2026-12-21T07:57:53+08:00",
+    "closeout": "docs/reports/37.2.2-stage3.md",
+    "tables": "docs/reports/37.2.2-stage3-final-tables.md",
+    "sealed_segments": [
+      {
+        "round": 50,
+        "job": 1380070,
+        "handoff": 1380071,
+        "dev_jobs": [
+          1381192,
+          1381193,
+          1381194
+        ],
+        "iteration": 53696,
+        "games": 204800,
+        "decisions": 54804139,
+        "optimizer_steps": 6715,
+        "checkpoint_sha256": "58ab860f52d3c591e92ea6718d683d0f3d627069b0c01098260c7101e793ffbb",
+        "policy_sha256": "b6c84ba3295b5fd0de4b2c931e0243cdf0709cea85a331b4609dac62de81b782",
+        "max_final_kl": 0.0017636032038533481,
+        "dev_mean_gain_ci95": [
+          -0.0418667,
+          -0.0941867,
+          0.0104533
+        ],
+        "dev_win_delta_ci95": [
+          0.0012,
+          -0.0118088,
+          0.0142088
+        ]
+      },
+      {
+        "round": 100,
+        "job": 1381190,
+        "handoff": 1381191,
+        "dev_jobs": [
+          1381849,
+          1381850,
+          1381851
+        ],
+        "iteration": 53746,
+        "games": 409600,
+        "decisions": 109381441,
+        "optimizer_steps": 13403,
+        "checkpoint_sha256": "4b2dd6af828799b21ed40ba145bf1e398116064672861cc0c52e5f70d090ac91",
+        "policy_sha256": "300dbe76ad529fa30e95cbfb9dab5ecee8a13de9c4902c4b4f63a385a1724e01",
+        "max_final_kl": 0.0017636032038533481,
+        "dev_mean_gain_ci95": [
+          -0.0182,
+          -0.0715301,
+          0.0351301
+        ],
+        "dev_win_delta_ci95": [
+          0.0007333,
+          -0.0128258,
+          0.0142925
+        ]
+      },
+      {
+        "round": 150,
+        "job": 1381847,
+        "handoff": 1381848,
+        "dev_jobs": [
+          1382434,
+          1382435,
+          1382436
+        ],
+        "iteration": 53796,
+        "games": 614400,
+        "decisions": 163551693,
+        "optimizer_steps": 20036,
+        "checkpoint_sha256": "76a189b72f8814ad1369dfd50112610ecf42d0e792fab282d0187e176b122f44",
+        "policy_sha256": "b11b239033577d26fda68ef483d67040863b4da9ffa0d95f18d543f25623f74c",
+        "max_final_kl": 0.0017636032038533481,
+        "dev_mean_gain_ci95": [
+          0.0236,
+          -0.0303117,
+          0.0775117
+        ],
+        "dev_win_delta_ci95": [
+          0.0048,
+          -0.0088778,
+          0.0184778
+        ]
+      },
+      {
+        "round": 200,
+        "job": 1382432,
+        "handoff": 1382433,
+        "dev_jobs": [
+          1383042,
+          1383043,
+          1383044
+        ],
+        "iteration": 53846,
+        "games": 819200,
+        "decisions": 217299986,
+        "optimizer_steps": 26623,
+        "checkpoint_sha256": "0240ccd1188d97aed3913b31a31a12405bb0c5b4a9fd6d8e5d65d0084cde4d46",
+        "policy_sha256": "89755e7bf495df996c12024c7cf39563e92bec590d7ab28fa01b331ec584859c",
+        "max_final_kl": 0.0017636032038533481,
+        "dev_mean_gain_ci95": [
+          -0.0042667,
+          -0.0586782,
+          0.0501448
+        ],
+        "dev_win_delta_ci95": [
+          0.0039333,
+          -0.0090597,
+          0.0169264
+        ]
+      },
+      {
+        "round": 250,
+        "job": 1383040,
+        "handoff": 1383041,
+        "dev_jobs": [
+          1383404,
+          1383405,
+          1383406
+        ],
+        "iteration": 53896,
+        "games": 1024000,
+        "decisions": 271460044,
+        "optimizer_steps": 33263,
+        "checkpoint_sha256": "6c77caac03e3f91fe2ca418cc5e7ac840ec4b2165acfc5af9681c8f96d950892",
+        "policy_sha256": "5b20241b3edbe8e3d84ebb5e9d0087843b7378d37c45c9e6222f628dbe43b34f",
+        "max_final_kl": 0.0018807328933383612,
+        "dev_mean_gain_ci95": [
+          0.0,
+          -0.0572904,
+          0.0572904
+        ],
+        "dev_win_delta_ci95": [
+          0.009,
+          -0.0056502,
+          0.0236502
+        ]
+      },
+      {
+        "round": 300,
+        "job": 1383402,
+        "handoff": 1383403,
+        "dev_jobs": [
+          1383772,
+          1383773,
+          1383774
+        ],
+        "iteration": 53946,
+        "games": 1228800,
+        "decisions": 325987975,
+        "optimizer_steps": 39946,
+        "checkpoint_sha256": "b771abba69ffa3d4f389d06bbe7f80db576ff96811b9c2e350f357ff609bbffb",
+        "policy_sha256": "313eeb892ceaa5f6b307d4b7d7d93bcd10a01611a4b4de07494da174f78457bf",
+        "max_final_kl": 0.0018807328933383612,
+        "dev_mean_gain_ci95": [
+          -0.0086,
+          -0.0689115,
+          0.0517115
+        ],
+        "dev_win_delta_ci95": [
+          0.0004,
+          -0.0135351,
+          0.0143351
+        ]
+      }
+    ],
+    "final_evaluation": {
+      "frozen_before_round": 300,
+      "selected_round": 150,
+      "candidate": "s3main01.150",
+      "iteration": 53796,
+      "reference": "safe100",
+      "legacy": "53146",
+      "controller": "s3close21",
+      "preflight": 1383669,
+      "jobs": [
+        1383674,
+        1383675,
+        1383677,
+        1383678,
+        1383679,
+        1383680,
+        1383682
+      ],
+      "panels": [
+        14,
+        15
+      ],
+      "paired_starts": 6000,
+      "replacements": 0,
+      "vs_53146": {
+        "gain": [
+          0.1140667,
+          0.0536825,
+          0.1744508
+        ],
+        "win": [
+          0.0305333,
+          0.0167502,
+          0.0443165
+        ],
+        "top4": [
+          0.0103333,
+          -0.0029357,
+          0.0236023
+        ],
+        "tail": [
+          -0.0012,
+          -0.0100633,
+          0.0076633
+        ],
+        "five": [
+          0.1945333,
+          0.17877,
+          0.2102967
+        ],
+        "t10": [
+          0.0584,
+          0.0448974,
+          0.0719026
+        ],
+        "six": [
+          0.0802667,
+          0.0681906,
+          0.0923427
+        ]
+      },
+      "vs_safe100": {
+        "gain": [
+          0.0102667,
+          -0.0469542,
+          0.0674876
+        ],
+        "win": [
+          -0.0019333,
+          -0.0159883,
+          0.0121217
+        ],
+        "top4": [
+          0.0063333,
+          -0.0061185,
+          0.0187852
+        ],
+        "tail": [
+          0.0050667,
+          -0.0035864,
+          0.0137198
+        ],
+        "five": [
+          0.0940667,
+          0.0780879,
+          0.1100455
+        ],
+        "t10": [
+          0.0341333,
+          0.0228515,
+          0.0454151
+        ],
+        "six": [
+          0.0617333,
+          0.0499663,
+          0.0735003
+        ]
+      },
+      "free_order_diagnostic": {
+        "job": 1383681,
+        "train_pool_paired_games": 12288,
+        "safe100_error_games": 140,
+        "snapshot_error_games": 163,
+        "both": 94,
+        "error_rate_delta_ci95": [
+          0.0018717,
+          0.0001615,
+          0.003582
+        ]
+      },
+      "decision": "retain_safe100_as_reference_use_53796_for_research",
+      "policy_sha256": "b11b239033577d26fda68ef483d67040863b4da9ffa0d95f18d543f25623f74c"
+    },
     "report": "docs/reports/37.2.2-stage3-launch.md",
     "run": "s3main01",
     "controller": "s3ctl01",
