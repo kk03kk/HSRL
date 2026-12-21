@@ -11168,8 +11168,22 @@
       "superseded_controller": 1372138
     }
   },
+  "focus_20261221": {
+    "status": "smoke_started",
+    "parent": "s3main01.150",
+    "control": "s4main01",
+    "smoke_run": "s4wsmoke01",
+    "smoke_job": 1386940,
+    "dry_run_job": 1386649,
+    "policy_advantage": {
+      "turns_inclusive": [6, 13],
+      "no_mech": 1.5,
+      "mech": 0.5,
+      "normalization": "mean_one_over_selected_decisions"
+    }
+  },
   "pressure_20261221": {
-    "status": "second_segment_running",
+    "status": "round_100_sealed_selection_started",
     "run": "s4main01",
     "parent": "s3main01.150",
     "iteration_start": 53796,
@@ -11200,7 +11214,20 @@
       "post_job": 1385649,
       "iteration_start": 53846,
       "target_cumulative_rounds": 100,
-      "first_kl": 0.0015157262722555527
+      "first_kl": 0.0015157262722555527,
+      "interruption": "reserved_memory_guard_before_saving_53888",
+      "checkpoint_audit_job": 1386502,
+      "recovery_iteration": 53887,
+      "recovery_job": 1386479,
+      "recovery_first_kl": 0.0014188007918468615,
+      "recovery_post_job": 1386485,
+      "iteration": 53896,
+      "cumulative_games": 409600,
+      "cumulative_decisions": 103347341,
+      "checkpoint_sha256": "ef208dce613cdbc57093ed8a43ca63a5c540ccd645a8c0eecdd145ed1275bf0c",
+      "policy_sha256": "dfbb2d5b1b55135ca2ba01ef50485ad05be1c4b826e6b9e8b2e6bc1e78ab65a0",
+      "development_jobs": [1386934, 1386935],
+      "score_job": 1386936
     },
     "selection": {
       "reference": "s3main01.150",
