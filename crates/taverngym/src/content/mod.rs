@@ -1,7 +1,7 @@
 //! Card content: scripts for minions, spells, hero powers, trinkets and Dark Gifts, plus
 //! system hooks (deity awakening, discard triggers, scheduled effects).
 //!
-//! Content is intentionally a subset (see docs/CONTENT.md); the engine treats unscripted
+//! Content is intentionally a subset; the engine treats unscripted
 //! cards as vanilla bodies and `ContentMode::Implemented` keeps them out of pools.
 
 use crate::cards::{CardId, cid, db};

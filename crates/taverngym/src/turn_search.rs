@@ -1,6 +1,6 @@
 //! 回合内状态枚举 + 两两战斗胜率搜索（Rust 版 TurnSearch）。
 //!
-//! 与旧的 Python `hsbg/search/turn_search.py` 同形，但不做完整 bot rollout：
+//! 只搜索当前回合，不做完整 bot rollout：
 //! 1. 从当前合法动作 `a` 出发，执行 `a`（不推进回合）；
 //! 2. 用引擎内 bot 完成**当前回合剩余动作**，在 end_turn 前停住；
 //! 3. 枚举最多 `states_budget` 个回合末状态；
@@ -73,7 +73,7 @@ struct TurnState {
     game: Game,
 }
 
-/// 旧 Python `hsbg.agents.heuristic.HeuristicPolicy` 的精简 Rust 移植。
+/// 回合内搜索的启发式评估。
 /// 只用于 completion（旧 TurnSearch 的 completion_policy=heuristic），不是最终策略。
 fn heuristic_action(game: &Game, seat: usize) -> Option<Action> {
     let mask = game.legal_mask(seat);

@@ -1752,7 +1752,7 @@ fn write_v1_report(
     let mut raw = BufWriter::new(File::create(output.join("v1-routes.csv"))?);
     writeln!(
         report,
-        "# AutoTavern 策略 Bot {}\n\n{} 个大厅种子，覆盖 {} 种种族组合。所有对手均为原版 Bot。",
+        "# HSRL 策略 Bot {}\n\n{} 个大厅种子，覆盖 {} 种种族组合。所有对手均为原版 Bot。",
         arms[arm].name(),
         rows.len(),
         rows.iter()

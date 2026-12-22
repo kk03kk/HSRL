@@ -6,7 +6,7 @@
 use super::trinkets_p6::shown_left;
 use super::*;
 
-/// Quests and Rewards in the current pool (hsdata 253216 tags 2466 / 2641; matches the hsbg.cards
+/// Quests and Rewards in the current pool (hsdata 253216 tags 2466 / 2641; matches the reference
 /// 36.6.2 pool lists).
 const POOL_QUESTS: [&str; 11] = [
     "BG24_Quest_114",

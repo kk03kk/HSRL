@@ -857,7 +857,11 @@ fn clan_trainer_multiplies_only_the_two_lowest_attack_minions() {
     for (trainer, factor) in [("PRE15_135908", 2), ("PRE15_135908_G", 3)] {
         let mut g = game(372214);
         set_board(&mut g, 0, &[trainer, "BG25_010", "BG25_010"]);
-        for (m, (atk, hp)) in g.players[0].board.iter_mut().zip([(15, 16), (4, 7), (2, 9)]) {
+        for (m, (atk, hp)) in g.players[0]
+            .board
+            .iter_mut()
+            .zip([(15, 16), (4, 7), (2, 9)])
+        {
             m.atk = atk;
             m.hp = hp;
             m.max_hp = hp;

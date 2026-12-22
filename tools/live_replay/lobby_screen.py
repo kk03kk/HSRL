@@ -15,7 +15,7 @@ def clean(text):
 
 
 def solo_start(rows):
-    # The archived HSAI title/start checks remain necessary. The release's
+    # The title/start checks remain necessary. The release's
     # eight-player caption distinguishes solo from a Duos start button.
     blockers = {"重新连接", "连接失败", "验证码", "正在匹配", "取消匹配", "搜寻对手", "寻找对手", "发生错误", "确定", "确认"}
     if any(score >= .85 and clean(text) in blockers for text, score, _ in rows):
@@ -112,7 +112,7 @@ def race_panel_region(image, engine, *, detected=None):
 
 
 def hero_banner_rows(detected):
-    """Use the HSAI banner's title and single centered roster line."""
+    """Use the lobby banner's title and single centered roster line."""
     from hero_selection import HERO_OFFER_HEADER, races_from_panel
 
     rows = [(text, score, (fmean(x for x, _ in box), fmean(y for _, y in box))) for text, score, box in detected]

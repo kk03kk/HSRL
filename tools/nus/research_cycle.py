@@ -873,7 +873,7 @@ def main():
         record["paused"] = True
     else:
         try:
-            remote = json.loads(run("ssh", "-o", "BatchMode=yes", "-o", "ConnectTimeout=10", "hsai-nus",
+            remote = json.loads(run("ssh", "-o", "BatchMode=yes", "-o", "ConnectTimeout=10", os.environ.get("HSRL_NUS_HOST") or (ROOT / "runs/nus-tunnel/host.txt").read_text().strip(),
                                     "cd ~/projects/HSRL && python3 tools/nus/research_cycle.py --server"))
             record["nus"] = remote
             require(record["commit"] == remote["commit"], "git divergence")

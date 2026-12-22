@@ -15,6 +15,8 @@ use crate::script::{Me, Script, TargetSpec, flag, script};
 use crate::state::{HandCard, Item, Minion, Pending, Player, Pool};
 use crate::types::{EntityId, Kw, PlayerId, Races, Side};
 
+type CombatIdentity = (Option<CardId>, Vec<crate::state::HeroPowerState>);
+
 #[derive(Clone, Copy, Debug, PartialEq, Eq, Serialize, Deserialize)]
 pub enum Phase {
     HeroSelect,
@@ -171,8 +173,7 @@ pub struct Game {
     pub(crate) replay_rich: Option<[bool; 8]>,
     // Donor identity is scoped to combat, including fights against a dead seat.
     #[serde(default, skip_serializing_if = "Option::is_none")]
-    pub(crate) combat_identity:
-        Option<Box<[Option<(Option<CardId>, Vec<crate::state::HeroPowerState>)>; 8]>>,
+    pub(crate) combat_identity: Option<Box<[Option<CombatIdentity>; 8]>>,
     #[serde(default, skip_serializing_if = "diagnostic_is_zero")]
     pub(crate) warband_pending_chains: u32,
     /// Last donor turn and its known number of consecutive turns at its final Tavern Tier.
@@ -5662,8 +5663,10 @@ mod v33_tests {
         m.max_hp = 10;
         let hand_minion = Minion::new(888, db().id("BG36_345"));
         let hand_card: HandCard = serde_json::from_value(serde_json::json!({"hid": 888, "item": {"Minion": hand_minion}, "locked": 0, "link": 0})).unwrap();
-        let mut stats = PlayerStats::default();
-        stats.undead_atk = 36;
+        let stats = PlayerStats {
+            undead_atk: 36,
+            ..PlayerStats::default()
+        };
         let mut frame = BoardFrame::legacy(5, vec![m], 0, 0, 0, None);
         frame.hero = Some(db().id("BG25_HERO_103"));
         frame.powers = vec![HeroPowerState {

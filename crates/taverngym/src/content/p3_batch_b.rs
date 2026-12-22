@@ -1,7 +1,5 @@
-//! HSBRSIM P3（P1-B/P1-D 批次 B）：37.0.0 池内缺失随从 + 池内酒馆法术的 Rust content 移植。
+//! P3（P1-B/P1-D 批次 B）：37.0.0 池内缺失随从 + 池内酒馆法术的 Rust content 移植。
 //!
-//! 负责人：content-delta-analyst（写范围：本文件 + `tests/p3_cards_b.rs`）。
-//! 卡表/取值/参考：`docs/PORTING_37_PLAN.md` §4.1/§4.3/§5.2。
 //! 数值/文本以 37 数据为准（data/cards.json meta 37.0.0.255790）；本批 8 张均无
 //! `script_data_num` 导出（AT schema 无该字段），故数值按卡面文本字面量，金色行为用
 //! `me.g()` 表达（金色独立 CardDef 的文本差异：twice / 4 次 / +4/+6 等）。
@@ -19,18 +17,13 @@
 //! - `BG32_815` Shifting Tide（使一个随从 +1/+1 两次；若是纳迦，重复一次 = 共 4 次）
 //! - `BG35_922` Queen's Command（使你的随从 +2/+2；使你的纳迦再 +2/+2）
 //!
-//! 语义参考（hsrl2 legacy，只读 oracle）：`batches/batch_unfreeze.py::CageyConjurerScript`、
-//! `batch_rally2.py::SeafloorRecruiterScript`、`batch_counters.py::AbyssalBruiserScript`、
-//! `batch_econ_misc2.py::{TorrentialRuinerScript,FleeingFugitiveScript}`、
-//! `batch_spells4.py::ShiftingTideScript`、`batch_spells_final.py::QueensCommandScript`；
-//! `BG33_319` 在 hsrl2 无脚本（按卡面新写；AT `content/buddies_c.rs` Lantern Tender
-//! 提供“随机获取给属性酒馆法术”的同款口径与 STAT_SPELLS 清单）。
+//! BG33_319 复用 Lantern Tender 对属性法术的筛选规则。
 //!
 //! 与 AT 引擎原语的对齐（P3 起以 AT 为权威）：
 //! - “Cast X”（`BG34_925`/`BG36_508`）按 `Ctx::you_cast` 语义——卡面文本让“你”施放：
 //!   计入法术计数、触发 after-you-cast、受 spells-cast-extra-time 影响（引擎注释同口径）；
 //! - “Whenever you cast a spell on …” 用 `ev::SPELL_CAST` + `aimed_at_me`/`cast_from_hand`
-//!   （AT `content/mod.rs::aimed_at_me` 的“从手牌瞄准”口径；效果施法不算，hsrl2 同裁定）；
+//!   （AT `content/mod.rs::aimed_at_me` 的“从手牌瞄准”口径；效果施法不算）；
 //! - `BG35_921` 的“本局每施放酒馆法术 +2/+1”是自光环：引擎 `bonus_of` 只硬编码了部分
 //!   卡 id（改动属引擎核心，不在本任务写范围），故按 AT Script 原语实现为
 //!   `ev::SPELL_CAST` 递增 + `ev::SUMMONED` 入场回溯补算；数值与 “Has +X/+Y” 等效
@@ -87,7 +80,7 @@ fn is_naga(c: &Ctx, eid: EntityId) -> bool {
 }
 
 /// Get `n` random Tavern spells that give stats (Tier <= your Tavern Tier; the same tier
-/// filter as hsrl2 Lantern Tender / Stash of the Scribe).
+/// filter as Lantern Tender / Stash of the Scribe).
 fn get_stat_spells(c: &mut Ctx, side: Side, n: i32) {
     let tier = c.tier(side);
     for _ in 0..n {
@@ -105,7 +98,7 @@ fn cast_random_tavern_spells(c: &mut Ctx, side: Side, source: EntityId, n: i32) 
     let tier = c.tier(side);
     for _ in 0..n {
         // The source may be gone after an earlier cast (Transform / destroy): stop there
-        // (hsrl2 Cagey Conjurer rechecks before every cast).
+        // (Cagey Conjurer rechecks before every cast).
         if source != 0 && c.find_any(source).is_none() {
             break;
         }
@@ -131,7 +124,7 @@ fn cast_random_tavern_spells(c: &mut Ctx, side: Side, source: EntityId, n: i32) 
 
 // ── BG34_925 Seafloor Recruiter ──────────────────────────────────────
 /// Rally: cast Chef's Choice on the minion to the right (golden: twice). No right neighbor
-/// or a dead one -> nothing (hsrl2 `batch_rally2` same edge behavior).
+/// or a dead one -> nothing.
 fn seafloor_rally(c: &mut Ctx, me: Me, _defender: EntityId) {
     let Some((side, i)) = c.locate(me.eid) else {
         return;

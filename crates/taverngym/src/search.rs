@@ -1,6 +1,6 @@
 //! 逐步（move-level）MCTS 搜索核（P4-M1）。
 //!
-//! 设计（详见 `docs/AZ_MCTS_SELFPLAY_DESIGN.md` §3）：
+//! 设计：
 //! - 只对 **`seat` 的动作**建树（动作空间 245，`legal_mask` 精确约束）；其余座位由内置
 //!   bot 推进（`bot::play_turn`），即 chance/对手策略在边内折叠，不做对手分支。
 //! - 每个节点持完整 `Game`（`Game: Clone`，RNG 随克隆）；PUCT 选择、标量 value 备份

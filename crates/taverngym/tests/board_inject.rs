@@ -1,6 +1,6 @@
 //! 人类战团（board-only）注入（`Game::inject_board`）回归测试。
 //!
-//! 覆盖 `docs/HUMAN_BOARD_OPPONENT.md` 的引擎侧验收项：
+//! 覆盖引擎侧验收项：
 //! 1. 只替换 `board`（+ `tier`）：hand / shop / gold / health / alive / placement / hero
 //!    等全部保留当前局原值，且**不改** `ended_turn`（该座位本回合照常行动）；
 //! 2. EID：新随从由 `alloc_eid()` 重新分配（与旧 EID 不重叠），全局无重复；

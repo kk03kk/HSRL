@@ -1,8 +1,6 @@
-//! HSBRSIM P3（P1-B 批次 A）：37.0.0 池内缺失随从的 Rust content 移植。
+//! P3（P1-B 批次 A）：37.0.0 池内缺失随从的 Rust content 移植。
 //!
-//! 负责人：engine-fixer（写范围：本文件 + `tests/p3_cards_a.rs`）。
-//! 卡表/取值/参考：`docs/PORTING_37_PLAN.md` §4.1/§5.2；hsrl2 参考脚本见各卡注释。
-//! 文本/数值以 37 数据（`crates/hsbg-engine/data/cards.json`，meta 37.0.0.255790）为准。
+//! 文本/数值以 37 数据（`crates/taverngym/data/cards.json`，meta 37.0.0.255790）为准。
 //!
 //! 批次 A 卡（8 张，全部 M 级，均为 Naga/Spellcraft 族）：
 //! - `BG23_002` Shell Collector（Battlecry: Get a Tavern Coin；金 2 枚）
@@ -14,10 +12,7 @@
 //! - `BG32_835` Tranquil Meditative（Spellcraft：酒馆法术额外 +1/+1 this game；金 +2/+2）
 //! - `BG32_837` Fauna Whisperer（EoT：对相邻随从施放 Natural Blessing；金两次）
 //!
-//! 说明（与 hsrl2 legacy oracle 的一处有意口径差异）：hsrl2 的 "Improved by every 3 spells
-//! you've cast this game" 用 `TAVERN_SPELLS_CAST_THIS_GAME`（仅酒馆法术，hsrl2 引擎缺口）；
-//! AutoTavern 引擎有完整 `PlayerStats::spells_cast`（所有计入的施放，含 Spellcraft），
-//! 与官方卡面 "every 3 spells you've cast this game" 一致 → 本移植用 `spells_cast`。
+//! 计数使用 PlayerStats::spells_cast，包含 Spellcraft 在内的所有有效施法。
 
 use super::*;
 

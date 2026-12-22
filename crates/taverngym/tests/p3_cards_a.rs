@@ -1,6 +1,6 @@
 //! P3 批次 A（8 张 37 池内缺失随从）机制用例。
 //!
-//! 卡与实现：`src/content/p3_batch_a.rs`；语义参考 hsrl2 legacy 脚本（见该文件头注释）。
+//! 卡与实现：`src/content/p3_batch_a.rs`。
 //! 数值以 37 数据为准：Groundbreaker 基础 +1/+1（金 +2/+2）、Showy Cyclist 基础 +2/+1
 //! （金 +4/+2）、Natural Blessing BG28_845 +2/+1、Tavern Coin BG28_810。
 

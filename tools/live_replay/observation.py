@@ -1,6 +1,6 @@
 """Encode an evidenced public 37.2 view to the frozen B24 observation layout.
 
-This is the 37.2 form of the archived HSAI public-view encoder. Provenance and
+Provenance and
 action legality belong to the producer. Missing values raise rather than
 borrowing hidden state from a simulator or guessing that a value is zero.
 """

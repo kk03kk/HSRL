@@ -1,6 +1,6 @@
 //! 回合末场面快照注入（`taverngym::snapshot`）回归测试。
 //!
-//! 覆盖 `docs/MIRROR_SNAPSHOT_DESIGN.md` §8 的引擎侧验收项：
+//! 覆盖引擎侧验收项：
 //! 1. 字段白名单（health/alive/placement/hero 不变，board/tier 替换）；
 //! 2. 逐物种池守恒（含异种三连 `pool_parts` 与 `pool_copies=0`）；注入实体不占池；
 //! 3. 全局 EID 唯一（`invariants::check` 无 duplicate eid）；

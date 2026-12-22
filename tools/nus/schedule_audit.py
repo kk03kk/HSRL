@@ -4,6 +4,7 @@ import collections
 import datetime as dt
 import io
 import json
+import os
 import shlex
 import subprocess
 import tarfile
@@ -85,7 +86,7 @@ def scheduled_jobs(cfg):
 
 
 def query(cmd, binary=False):
-    return subprocess.check_output(["ssh", "-o", "BatchMode=yes", "hsai-nus", cmd],
+    return subprocess.check_output(["ssh", "-o", "BatchMode=yes", os.environ.get("HSRL_NUS_HOST") or (ROOT / "runs/nus-tunnel/host.txt").read_text().strip(), cmd],
                                    text=not binary, timeout=45)
 
 

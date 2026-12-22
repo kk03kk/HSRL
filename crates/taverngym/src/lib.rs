@@ -1,8 +1,7 @@
 #![recursion_limit = "256"]
-//! HSbg Engine: a Hearthstone Battlegrounds solo-mode simulator engine with a
-//! reinforcement-learning interface. This is the vendored fork of the TavernGym engine
-//! (AutoTavern, MIT; see `FORK.md`): action/observation contracts follow upstream;
-//! snapshot injection, audited fixes and dated live bans are explicit fork differences.
+
+//! HSRL game simulation and reinforcement learning interface.
+//! Engine origins and license are documented in docs/NOTICE.md.
 //! The reported game-data version is read from
 //! `data/cards.json`'s `meta` (so replacing the data file updates it).
 //!
@@ -40,12 +39,11 @@ pub mod obs;
 pub mod recruit;
 pub mod rng;
 pub mod script;
-// P4-M1：逐步 MCTS 搜索核（新增能力，不改变默认行为；设计与用法见
-// docs/AZ_MCTS_SELFPLAY_DESIGN.md §7 与 hsbg/az/search.py）。
+// Optional search over legal actions.
 pub mod search;
 pub mod state;
 pub mod turn_search;
-// 回合末场面快照镜像注入（docs/MIRROR_SNAPSHOT_DESIGN.md）；
+// 回合末场面快照镜像注入；
 // 默认关闭，只有显式调用 `Game::apply_turn_snapshots` 才生效。
 pub mod snapshot;
 pub mod strategy;
@@ -74,7 +72,7 @@ pub const SERVER_RULES_VERSION: &str = "37.0.3";
 /// Hearthstone client build the embedded card data replicates (`meta.client_version` of
 /// `data/cards.json`), or [`GAME_VERSION`] when the data file carries none.
 ///
-/// Data-driven on purpose: HSBRSIM 替换卡牌数据（36.6.3 -> 37.0.0.255790）不必改引擎代码，
+/// Data-driven on purpose: 替换卡牌数据（36.6.3 -> 37.0.0.255790）不必改引擎代码，
 /// 上报的版本自动跟随数据文件。
 pub fn game_version() -> &'static str {
     let v = crate::cards::db().client_version.as_str();
@@ -98,7 +96,7 @@ mod tests {
 
     #[test]
     fn versions() {
-        // 版本由数据 meta 驱动，常量只是数据缺 meta 时的 fallback（见 rust/FORK.md）。
+        // 版本由数据 meta 驱动，常量只是数据缺 meta 时的 fallback。
         let d = crate::cards::db();
         assert_eq!(game_version(), d.client_version.as_str());
         assert_eq!(server_rules_version(), d.server_patch.as_str());

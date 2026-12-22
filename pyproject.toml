@@ -5,7 +5,7 @@ build-backend = "maturin"
 [project]
 name = "taverngym"
 version = "1.1.0"
-description = "TavernGym: a Hearthstone Battlegrounds solo-mode simulator with a reinforcement-learning interface"
+description = "HSRL simulation engine and reinforcement learning interface"
 readme = "README.md"
 requires-python = ">=3.10"
 license = "MIT"
@@ -13,13 +13,9 @@ dependencies = ["numpy"]
 
 [project.optional-dependencies]
 test = ["pytest"]
-# TavernBench model runners (scoring needs none of these)
-bench = ["openai>=1.0", "httpx", "requests"]
 
 [project.urls]
 Repository = "https://github.com/kk03kk/HSRL"
-Upstream = "https://github.com/MCG-NJU/AutoTavern"
-Paper = "https://arxiv.org/abs/2610.33845v1"
 
 [tool.maturin]
 manifest-path = "crates/taverngym-py/Cargo.toml"

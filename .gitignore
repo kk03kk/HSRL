@@ -32,10 +32,12 @@ id_ed25519*
 .netrc
 .pypirc
 
-# your own runs, logs and models (the released results are tavernbench/results/)
+# Local Windows connection helpers
+/tools/nus/tunnel.ps1
+/tools/nus/tunnel-auth.ps1
+
+# Runtime outputs and weights
 /answers/
-/tavernbench/answers/
-/tavernbench/runs/
 /runs/
 logs/
 *.log

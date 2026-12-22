@@ -119,7 +119,7 @@ class ClientWindow:
         if before['foreground']:
             return before
         handle = before['window']
-        self.user.ShowWindow(handle, 9)  # SW_RESTORE, as in the existing HSAI startup.
+        self.user.ShowWindow(handle, 9)  # SW_RESTORE
         for _ in range(3):
             self.user.BringWindowToTop(handle)
             self.user.SetForegroundWindow(handle)

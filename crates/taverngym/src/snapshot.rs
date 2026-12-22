@@ -1,6 +1,6 @@
 //! 回合末场面快照镜像（外部快照 / `pool_delta_unknown` 安全版本）。
 //!
-//! 设计：`docs/MIRROR_SNAPSHOT_DESIGN.md`。本模块只做**引擎侧**注入：把某个座位在
+//! 本模块只做**引擎侧**注入：把某个座位在
 //! 「EOT 完成、combat 尚未开始」时刻的 `Player` 场面，按**字段白名单**搬到当前局的
 //! 目标座位，视作外生战团；不重放对手动作、不整体替换 `Player`。
 //!
@@ -35,7 +35,7 @@ use crate::types::EntityId;
 
 /// 人类战团（board-only）注入的结果（Python 侧转成 dict；拒绝不抛异常）。
 ///
-/// 设计：`docs/HUMAN_BOARD_OPPONENT.md`。与 [`SnapshotReport`] 的整场面快照不同，
+/// 与 [`SnapshotReport`] 的整场面快照不同，
 /// 这里只替换 `board`（+ 可选 `tier`），其余字段（hand / shop / 资源 / 生命周期 /
 /// 配对 / 侦察）全部保留当前局原值。
 #[derive(Clone, Debug, Default)]
@@ -665,7 +665,7 @@ impl Game {
 impl Game {
     /// **只替换战团**的人类观测注入：`minions` 为按位置排列的 `(card, atk, hp)`（≤ `cfg.board_size`）。
     ///
-    /// 语义（`docs/HUMAN_BOARD_OPPONENT.md`）：
+    /// 语义：
     /// - 只改 `board`（+ 可选的 `tier`）与派生字段 `last_board`；hand / shop / hand_queue /
     ///   gold / 资源 / alive / health / placement / hero / 能力 / 统计 / 配对 / 侦察 /
     ///   pending / scheduled / effects 全部保留当前局原值；

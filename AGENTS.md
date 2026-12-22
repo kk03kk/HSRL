@@ -1,16 +1,13 @@
 # HSRL 工作约定
 
-开工先读[错题本](docs/MISTAKES.md)、[当前状态](docs/CURRENT.md)和[研发入口](docs/HSRL.md)。当前训练或评测以 [候选登记](deploy/37.2.2-direct-v1.json)、Slurm 和实际落盘回执三方核对。历史报告中的排队安排、默认模型和启动命令只适用当时。
+先读 [项目说明](README.md)、[构建说明](docs/development.md)和相关模块文档。开始前检查两端 git status -sb、git fetch origin、git rev-parse HEAD origin/main。只在一端编辑同一文件，通过 main 同步，干净且落后时仅快进。保护未提交工作和冻结检出，禁止强推。
 
-## 日常协作
+## 两端职责
 
-- 两端只维护 `main`，GitHub `origin/main` 交换公开代码。每项修改只在一端编辑。NUS 负责模拟、研究和训练，Windows 负责实机、轻量测试和日志复核。开工查 `git status -sb`、`git fetch origin`、`git rev-parse HEAD origin/main`。干净且落后才 `git pull --ff-only`。分叉先保存并核对差异，禁止强推或覆盖他人改动。交接前核查公开内容，推送后另一端快进并核对提交。
-- Windows 连接按 [NUS 手册](docs/NUS.md#连接)先探测，再按需后台恢复，勿暴露凭据。NUS 登录节点只做编辑、Git、提交和短查询。构建、测试、模拟与训练用 Slurm。查状态用 squeue、sacct 和日志，控制器 arm、advance 有提交副作用。
-- [项目目录](docs/PROJECT_LAYOUT.md)区分源码和资产。冻结源码、旧工作树、wheel、权重、面板、原始日志和运行目录保持原位，禁止批量清理。公开提交不得包含原始对局、模型、本机配置、凭据或私有绝对路径。
-- 自主研发任务按[运行手册](docs/AUTONOMY.md)核对当前用户授权和暂停指示。该任务已获项目内研究、改动、训练与模拟评测授权，不逐次报批。实机由用户自行安排，定时任务不观察、不操作、不自动部署。仅应用户明确请求接入本地模型或复盘指定批次。其他用户或项目不能靠本文件取得权限。同步维护状态、登记与验收证据。
+Windows 负责开发、轻量测试、桌面端和回放。已有工作站从项目根运行 powershell.exe -NoProfile -ExecutionPolicy Bypass -File tools/nus/tunnel.ps1 -Probe，连接不可用时按本地交接手册恢复。连接脚本与主机别名属于私有配置。NUS 项目位于 ~/projects/HSRL，登录节点只做编辑、Git 和短查询。构建、测试、模拟、性能采样和训练使用 Slurm 计算节点。
 
-## 实验与交付
+## 研究状态
 
-1. 提交训练或评测前逐项跑[自检清单](docs/MISTAKES.md#提交训练评测前的自检清单)。新建独立目录，固定源码、工作树差异、引擎、规则、卡表、依赖和种子。实测 build_info、build_is_current 和合法动作。旧训练需按原始运行目录复现。历史合同不能通过修改哈希强行复用。
-2. 从完整断点恢复模型、优化器、随机状态和下一局种子，核对 continuation、start、父摘要及首轮 KL。当前十抽五要显式指定 size=10。seven 表示七名对手。正式用 gpu 短队列单张 gpu:h100-96:1，排除 xgpi0，按队列时限与观察需求确定时长，v3-throughput。先冒烟，再查作业号、首轮和吞吐。
-3. 训练、选择和终验按完整局切分。核对 train 与 holdout 来源及合成模板，留出新种子，同场同座配对。每次新模型评测交付八名分布与最终阵容，按攻略核心、项目补充、未成型依次归类，见[评测规范](docs/WORKFLOW.md#终局阵容评测规范)。报告实际样本数与不确定性，区分诊断、晋级和实机收益。实机以客户端回执为准。
+CPU 基准与架构研究可单独开展。原强化学习训练、批量评测、实机和自动调度保持暂停。不得自行移除 runs/autonomy/PAUSE、启动旧控制器、部署或发送实机操作。两个工作区的 runs/maintenance/layout-af9a2cf/snapshot/docs/ 保留 PAUSE.md、MISTAKES.md、NUS.md、WORKFLOW.md、CURRENT.md 和原始报告。恢复旧实验前阅读这些记录并核对用户授权、登记、Slurm 状态与实际回执。旧排期不自动续接。
+
+每次正式实验用新目录，固定源码、配置、依赖、卡表、种子与工作树差异，核对引擎指纹、结果一致性和独立评测。冻结源码、旧工作树、wheel、权重、模型包、原始对局和日志保持原位。公开仓库只提交可公开的源码、说明与去标识的汇总。
