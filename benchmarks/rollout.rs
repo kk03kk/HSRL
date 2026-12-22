@@ -70,12 +70,10 @@ fn run(rows: &[Row], threads: usize, verify: bool, record: bool) -> Value {
             for f in &b.floats {
                 f.to_bits().hash(&mut hash);
             }
-            for ((mask, &a), &i) in b
-                .legal
-                .chunks_exact(N_ACTIONS)
-                .zip(&actions)
-                .zip(&b.indices)
-            {
+            let (masks, tail) = b.legal.as_chunks::<N_ACTIONS>();
+            assert!(tail.is_empty());
+            assert_eq!(masks.len(), b.indices.len());
+            for ((mask, &a), &i) in masks.iter().zip(&actions).zip(&b.indices) {
                 assert_eq!(mask[a], 1, "tick {tick} slot {i}");
                 streams[i as usize].push(a);
             }
