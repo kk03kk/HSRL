@@ -903,7 +903,7 @@ impl Arena {
                         for (e, action) in pairs {
                             advance(e, **action)?;
                         }
-                        Ok(())
+                        Ok::<_, String>(())
                     })
                 })
                 .collect();
