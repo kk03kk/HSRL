@@ -97,6 +97,8 @@ impl Game {
     /// Create a lobby: pick types, deity and Dark Paradox variant, build pools, deal hero
     /// offers. The game starts in `Phase::HeroSelect`.
     pub fn new(seed: u64, mut cfg: RulesConfig) -> Game {
+        #[cfg(feature = "phase-timing")]
+        let _scope = crate::timing::enter(crate::timing::Phase::Setup);
         if cfg.experimental_mode {
             cfg.timewarp_enabled = true;
         }
@@ -383,6 +385,8 @@ impl Game {
 
     /// Begin a new turn for every living player.
     pub fn start_turn(&mut self) {
+        #[cfg(feature = "phase-timing")]
+        let _scope = crate::timing::enter(crate::timing::Phase::StartTurn);
         self.turn += 1;
         let t = self.turn;
         self.log(|| format!("=== turn {t} ==="));
@@ -1061,6 +1065,8 @@ impl Game {
     }
 
     fn combat_round_with_ghost(&mut self, override_ghost: Option<(&[Minion], u8)>) {
+        #[cfg(feature = "phase-timing")]
+        let _scope = crate::timing::enter(crate::timing::Phase::Round);
         // Records (and replay frames) describe only the most recent round.
         self.last_combats.clear();
         let alive: Vec<PlayerId> = (0..self.players.len())

@@ -39,6 +39,8 @@ pub mod obs;
 pub mod recruit;
 pub mod rng;
 pub mod script;
+#[cfg(feature = "phase-timing")]
+pub mod timing;
 // Optional search over legal actions.
 pub mod search;
 pub mod state;

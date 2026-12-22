@@ -34,13 +34,18 @@ fn main() {
     drop(run_bot_game(100, rules.clone()));
     let mut rows = Vec::with_capacity(100);
     let start = Instant::now();
+    #[cfg(feature = "phase-timing")]
+    taverngym::timing::begin(start);
     for seed in 0..100 {
         let game = run_bot_game(seed, rules.clone());
         let status = check_game(&game);
         let ranks: Vec<_> = game.players.iter().map(|p| p.placement).collect();
         rows.push((seed, game.turn, ranks, status));
     }
-    let elapsed = start.elapsed();
+    let end = Instant::now();
+    let elapsed = end.duration_since(start);
+    #[cfg(feature = "phase-timing")]
+    eprintln!("{}", taverngym::timing::finish(end));
 
     let valid = rows.iter().filter(|row| row.3.is_ok()).count();
     println!("seed,turn,placements,status");

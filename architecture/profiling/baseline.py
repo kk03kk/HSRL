@@ -19,7 +19,7 @@ def output(*args):
     return subprocess.check_output(args, cwd=ROOT, text=True).strip()
 
 
-def measure(exe, folder, name, control=False):
+def measure(exe, folder, name, control=False, *, phases=None):
     cmd = [exe, "--cap-one"] if control else [exe]
     result = subprocess.run(cmd, cwd=ROOT, capture_output=True, check=False)
     (folder / f"{name}.csv").write_bytes(result.stdout)
@@ -30,7 +30,11 @@ def measure(exe, folder, name, control=False):
             or [int(r["seed"]) for r in rows] != list(range(100))
             or any(r["status"] != expected for r in rows)):
         raise RuntimeError(f"Invalid workload: see {folder / name}")
-    match = re.fullmatch(rb"valid=(\d+)/100 elapsed_ns=(\d+)", result.stderr.strip())
+    log = result.stderr.strip()
+    if phases is not None:
+        detail, log = log.split(b"\n", 1)
+        phases.update(json.loads(detail))
+    match = re.fullmatch(rb"valid=(\d+)/100 elapsed_ns=(\d+)", log)
     if not match or int(match[1]) != (0 if control else 100):
         raise RuntimeError(f"Unexpected benchmark summary: {result.stderr!r}")
     return int(match[2]), result.stdout

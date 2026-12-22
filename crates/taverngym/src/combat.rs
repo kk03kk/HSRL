@@ -94,6 +94,8 @@ impl Game {
         ghost: Option<(Vec<Minion>, u8)>,
         observed_first: Option<Side>,
     ) -> CombatOutcome {
+        #[cfg(feature = "phase-timing")]
+        let _scope = crate::timing::enter(crate::timing::Phase::Combat);
         let board_a = prepare(self.players[a].board.clone());
         let (board_b, ghost_tier) = match (b, ghost) {
             (Some(pb), _) => (prepare(self.players[pb].board.clone()), 0),

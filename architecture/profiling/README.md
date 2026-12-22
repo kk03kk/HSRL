@@ -27,3 +27,35 @@ python architecture/profiling/baseline.py
 Windows 11，Ryzen 9 8940HX，单线程，未绑定核心。种子 0 的正常局打了 19 回合，对照局只打了 1 回合，两局均给出八个名次。强制结算组 100 局全部拒绝。正常组五轮各通过 100 局，用时依次为 532.43、538.36、535.17、540.51、602.49 毫秒。按中位数折算约 185.75 局/秒。短测用于检查流程，不用于判定微小性能差异。
 
 原始数据位于本机 `runs/cpu/<UTC 时间>/`。先读 `summary.json`，再按种子对照 `control.csv` 与 `run-0.csv`。当前负载只运行默认规则和内置策略，尚未测量 PPO 训练路径。
+
+## 02 · 一局的时间花在哪里？
+
+从 [bot.rs 的 play_turn](../../crates/taverngym/src/bot.rs) 开始读。机器人选好动作后调用 `g.apply`。假设最后一位玩家结束回合，调用关系可能是这样。
+
+```text
+play_turn
+├─ choose_action                  选动作，包含合法动作检查
+└─ apply                          执行动作
+   └─ end_turn                    触发回合末效果
+      └─ combat_round_with_ghost  组织战斗、结算与淘汰
+         ├─ simulate_combat_mode  执行一场双方战斗，可能调用多次
+         └─ start_turn            准备下一轮，终局时跳过
+```
+
+**同一段时间只归给最内层已计时的函数。** 例如 apply 共用 8 毫秒，内部战斗占用 5 毫秒，其余都在处理动作，那么表中动作记 3 毫秒，战斗记 5 毫秒。两项相加仍为 8 毫秒。
+
+核心实现见 [timing.rs 的 switch](../../crates/taverngym/src/timing.rs)。进入一个阶段时先结算上一段，记录新阶段并保存原来的阶段。退出时 Rust 自动调用 Drop 恢复上一层。计时起止点与整局基准共用，预热数据在 begin 时清空。计时开关 `phase-timing` 默认关闭。
+
+| 记录名 | 独占计时范围 |
+| --- | --- |
+| Setup | Game::new 中建立初始状态的工作 |
+| Choose | choose_action 中检查合法性、评估和选择 |
+| Apply | apply 中处理动作、效果和状态变化的剩余时间 |
+| Round | 战斗轮中的调度、结算、淘汰等剩余工作 |
+| Combat | 双方棋盘复制、准备、战斗事件与战斗记录 |
+| StartTurn | start_turn 中的回合准备工作 |
+| Other | 外层驱动、未单列的辅助逻辑、核对结果、释放对象等 |
+
+在仓库根目录运行 `python architecture/profiling/phases.py`。需要 Python、Git 和 Rust，使用本机 CPU。脚本保存两个 Release 程序，交替采用先普通版后计时版、先计时版后普通版的顺序，共 10 对。各进程按第一课协议预热和执行，所有批次逐种子的回合数、八席名次和状态必须一致。每批七项时间之和必须等于计时版整批耗时。
+
+输出在 `runs/cpu/phases-<UTC 时间>/`。summary.json 的阶段占比用该阶段累计时间除以计时版累计时间，range_percent 为各批最小值和最大值。median_paired_change_pct 是每对耗时变化百分比的中位数，包含读钟、记账、编译布局和机器状态的影响。各阶段耗时是经过时间，不能直接解释为 CPU 周期或硬件等待原因。

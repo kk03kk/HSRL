@@ -144,6 +144,8 @@ impl Game {
 
     /// Apply an action for player `p`.
     pub fn apply(&mut self, p: PlayerId, a: Action) -> ActResult {
+        #[cfg(feature = "phase-timing")]
+        let _scope = crate::timing::enter(crate::timing::Phase::Apply);
         if self.phase == Phase::GameOver {
             return Err("game over");
         }

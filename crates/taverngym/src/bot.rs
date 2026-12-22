@@ -37,6 +37,8 @@ fn item_value(i: &Item) -> i32 {
 
 /// Choose one action for `p` (always legal when `game.needs_action(p)`).
 pub fn choose_action(g: &mut Game, p: PlayerId) -> Action {
+    #[cfg(feature = "phase-timing")]
+    let _scope = crate::timing::enter(crate::timing::Phase::Choose);
     if let Some(top) = g.players[p].pending.last().cloned() {
         let preferred = Action::Choose(pick_option(g, p, &top));
         let mask = g.legal_mask(p);

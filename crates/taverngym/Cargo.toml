@@ -10,6 +10,7 @@ repository.workspace = true
 [features]
 default = ["season15"]
 season15 = []
+phase-timing = []
 
 [dependencies]
 serde = { version = "1.0.229", features = ["derive", "rc"] }
