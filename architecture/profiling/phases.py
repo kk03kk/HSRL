@@ -47,6 +47,28 @@ def validate(detail, elapsed):
     if detail["Setup"]["calls"] != 100 or any(
             detail[k]["calls"] <= 0 for k in PHASES if k != "Other"):
         raise ValueError("Missing or unexpected phase counts")
+    apply = detail["Apply"]
+    for field in ("calls", "ns"):
+        if sum(row[field] for row in apply["actions"].values()) != apply[field]:
+            raise ValueError(f"Action {field} do not match Apply")
+
+
+def action_stats(pairs):
+    totals = {}
+    for pair in pairs:
+        for name, row in pair["phases"]["Apply"]["actions"].items():
+            acc = totals.setdefault(name, dict(ns=0, calls=0))
+            for field in acc:
+                acc[field] += row[field]
+    apply_ns = sum(p["phases"]["Apply"]["ns"] for p in pairs)
+    total_ns = sum(p["timed"] for p in pairs)
+    return {
+        name: dict(apply_pct=100 * row["ns"] / apply_ns,
+                   game_pct=100 * row["ns"] / total_ns,
+                   calls_per_game=row["calls"] / (len(pairs) * 100),
+                   us_per_call=row["ns"] / row["calls"] / 1000)
+        for name, row in sorted(totals.items(), key=lambda item: -item[1]["ns"])
+    }
 
 
 def main():
@@ -86,7 +108,7 @@ def main():
                                       for k in modes},
                   median_paired_change_pct=statistics.median(
                       100 * (p["timed"] / p["plain"] - 1) for p in pairs),
-                  breakdown=breakdown)
+                  breakdown=breakdown, actions=action_stats(pairs))
     (folder / "pairs.json").write_text(json.dumps(pairs, indent=2))
     (folder / "summary.json").write_text(json.dumps(report, indent=2))
     print(json.dumps(report, indent=2))

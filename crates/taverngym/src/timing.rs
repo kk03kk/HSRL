@@ -15,11 +15,58 @@ pub enum Phase {
 
 const N: usize = Phase::StartTurn as usize + 1;
 
+// Classify by variant, never by slot, target, or debug-formatted strings.
+#[derive(Clone, Copy, Debug)]
+enum Kind {
+    EndTurn,
+    Refresh,
+    Freeze,
+    Upgrade,
+    HeroPower,
+    DarkGift,
+    Cancel,
+    Buy,
+    Sell,
+    Activate,
+    Choose,
+    Play,
+    Magnetize,
+    Move,
+}
+
+impl From<crate::Action> for Kind {
+    fn from(action: crate::Action) -> Self {
+        use crate::Action::*;
+        match action {
+            EndTurn => Self::EndTurn,
+            Refresh => Self::Refresh,
+            Freeze => Self::Freeze,
+            Upgrade => Self::Upgrade,
+            HeroPower(_) => Self::HeroPower,
+            DarkGift => Self::DarkGift,
+            Cancel => Self::Cancel,
+            Buy(_) => Self::Buy,
+            Sell(_) => Self::Sell,
+            Activate(_) => Self::Activate,
+            Choose(_) => Self::Choose,
+            Play { .. } => Self::Play,
+            Magnetize { .. } => Self::Magnetize,
+            Move { .. } => Self::Move,
+        }
+    }
+}
+
+const K: usize = Kind::Move as usize + 1;
+
 struct Clock {
     active: Phase,
     last: Instant,
     times: [Duration; N],
     calls: [u64; N],
+    action: Option<Kind>,
+    actions: [Option<Kind>; K],
+    action_ns: [Duration; K],
+    attempts: [u64; K],
 }
 
 impl Clock {
@@ -29,13 +76,23 @@ impl Clock {
             last: now,
             times: [Duration::ZERO; N],
             calls: [0; N],
+            action: None,
+            actions: [None; K],
+            action_ns: [Duration::ZERO; K],
+            attempts: [0; K],
         }
     }
 
     fn switch(&mut self, next: Phase, now: Instant) -> Phase {
         // Only the innermost active function owns this interval.
         let previous = self.active;
-        self.times[previous as usize] += now.duration_since(self.last);
+        let elapsed = now.duration_since(self.last);
+        self.times[previous as usize] += elapsed;
+        if previous == Phase::Apply
+            && let Some(kind) = self.action
+        {
+            self.action_ns[kind as usize] += elapsed;
+        }
         self.last = now;
         self.active = next;
         previous
@@ -47,12 +104,23 @@ thread_local! {
 }
 
 #[must_use]
-pub(crate) struct Scope(Phase);
+pub(crate) struct Scope(Phase, Option<Kind>);
 
 pub(crate) fn enter(phase: Phase) -> Scope {
     CLOCK.with_borrow_mut(|clock| {
         clock.calls[phase as usize] += 1;
-        Scope(clock.switch(phase, Instant::now()))
+        Scope(clock.switch(phase, Instant::now()), clock.action)
+    })
+}
+
+pub(crate) fn enter_action(action: crate::Action) -> Scope {
+    let kind = Kind::from(action);
+    CLOCK.with_borrow_mut(|clock| {
+        let previous = clock.switch(Phase::Apply, Instant::now());
+        clock.calls[Phase::Apply as usize] += 1;
+        clock.actions[kind as usize] = Some(kind);
+        clock.attempts[kind as usize] += 1;
+        Scope(previous, clock.action.replace(kind))
     })
 }
 
@@ -60,6 +128,7 @@ impl Drop for Scope {
     fn drop(&mut self) {
         CLOCK.with_borrow_mut(|clock| {
             clock.switch(self.0, Instant::now());
+            clock.action = self.1;
         });
     }
 }
@@ -80,6 +149,12 @@ pub fn finish(end: Instant) -> serde_json::Value {
                 "ns": clock.times[i].as_nanos(), "calls": clock.calls[i]
             });
         }
+        for kind in clock.actions.iter().flatten() {
+            let i = *kind as usize;
+            report["Apply"]["actions"][format!("{kind:?}")] = serde_json::json!({
+                "ns": clock.action_ns[i].as_nanos(), "calls": clock.attempts[i]
+            });
+        }
         report
     })
 }
@@ -87,6 +162,29 @@ pub fn finish(end: Instant) -> serde_json::Value {
 #[cfg(test)]
 mod tests {
     use super::*;
+    #[test]
+    fn action_totals_exclude_combat_and_restore_parent() {
+        begin(Instant::now());
+        {
+            let _parent = enter_action(crate::Action::EndTurn);
+            {
+                let _child = enter(Phase::Combat);
+            }
+            {
+                let _nested = enter_action(crate::Action::Buy(3));
+            }
+            let _last = enter_action(crate::Action::Buy(0));
+        }
+        let report = finish(Instant::now());
+        let apply = &report["Apply"];
+        let kinds = &apply["actions"];
+        assert_eq!(kinds["Buy"]["calls"], 2);
+        assert_eq!(kinds["EndTurn"]["calls"], 1);
+        assert_eq!(
+            apply["ns"],
+            kinds["Buy"]["ns"].as_u64().unwrap() + kinds["EndTurn"]["ns"].as_u64().unwrap()
+        );
+    }
     #[test]
     fn child_time_is_excluded_from_parent() {
         let t = Instant::now();

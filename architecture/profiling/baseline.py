@@ -19,15 +19,20 @@ def output(*args):
     return subprocess.check_output(args, cwd=ROOT, text=True).strip()
 
 
-def measure(exe, folder, name, control=False, *, phases=None):
-    cmd = [exe, "--cap-one"] if control else [exe]
+def measure(exe, folder, name, control=False, *, phases=None, holdout=False):
+    if control and holdout:
+        raise ValueError("control and holdout cannot be combined")
+    first = 1000 if holdout else 0
+    cmd = [exe]
+    if control or holdout:
+        cmd.append("--cap-one" if control else "--holdout")
     result = subprocess.run(cmd, cwd=ROOT, capture_output=True, check=False)
     (folder / f"{name}.csv").write_bytes(result.stdout)
     (folder / f"{name}.log").write_bytes(result.stderr)
     rows = list(csv.DictReader(io.StringIO(result.stdout.decode())))
     expected = "turn_limit" if control else "ok"
     if (result.returncode != int(control)
-            or [int(r["seed"]) for r in rows] != list(range(100))
+            or [int(r["seed"]) for r in rows] != list(range(first, first + 100))
             or any(r["status"] != expected for r in rows)):
         raise RuntimeError(f"Invalid workload: see {folder / name}")
     log = result.stderr.strip()

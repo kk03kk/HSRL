@@ -24,11 +24,15 @@ fn check_game(game: &Game) -> Result<(), &'static str> {
 fn main() {
     let mut rules = RulesConfig::default();
     let args: Vec<_> = std::env::args().skip(1).collect();
-    match args.as_slice() {
-        [] => {}
-        [flag] if flag == "--cap-one" => rules.max_turns = 1,
-        _ => panic!("usage: full_games [--cap-one]"),
-    }
+    let first = match args.as_slice() {
+        [] => 0,
+        [flag] if flag == "--holdout" => 1000,
+        [flag] if flag == "--cap-one" => {
+            rules.max_turns = 1;
+            0
+        }
+        _ => panic!("usage: full_games [--cap-one | --holdout]"),
+    };
 
     // Warm up once. No file or terminal I/O inside the measured loop.
     drop(run_bot_game(100, rules.clone()));
@@ -36,7 +40,7 @@ fn main() {
     let start = Instant::now();
     #[cfg(feature = "phase-timing")]
     taverngym::timing::begin(start);
-    for seed in 0..100 {
+    for seed in first..first + 100 {
         let game = run_bot_game(seed, rules.clone());
         let status = check_game(&game);
         let ranks: Vec<_> = game.players.iter().map(|p| p.placement).collect();
