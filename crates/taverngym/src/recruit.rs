@@ -143,11 +143,15 @@ impl Ctx<'_> {
             }
         }
         let pick = pick?;
+        Some(self.take_tavern_minion(side, pick))
+    }
+
+    fn take_tavern_minion(&mut self, side: Side, pick: CardId) -> Minion {
         let pooled = self.g.pool.take(pick);
         let mut m = self.new_minion(side, pick);
         m.pool_copies = u8::from(pooled);
         self.apply_tavern_buffs(side, &mut m);
-        Some(m)
+        m
     }
 
     /// The Tavern's "this game" buffs `m` has while it is in `side`'s Tavern: the client's
@@ -205,6 +209,57 @@ impl Ctx<'_> {
         }
     }
 
+    /// Fill ordinary slots from one tier interval. During this loop, each draw
+    /// removes exactly one eligible copy. Bonuses cannot mutate the pool.
+    fn fill_minions(&mut self, side: Side, p: PlayerId, count: usize, min: u8, tier: u8) {
+        if count == 0 {
+            return;
+        }
+        let max = tier.max(min);
+        if max > 7 || !self.g.universe_index().ordered_unique {
+            // Old snapshots can be unsorted or repeat a card. Keep the general filter.
+            for _ in 0..count {
+                let Some(m) = self.draw_pool_minion(side, min, tier, Races::NONE) else {
+                    break;
+                };
+                self.offer_minion(p, m);
+            }
+            return;
+        }
+        let range = self.g.uidx.range(min, max);
+        let mut remaining: u64 = self.g.universe[range.clone()]
+            .iter()
+            .map(|&card| u64::from(self.g.pool.get(card)))
+            .sum();
+        for _ in 0..count {
+            if remaining == 0 {
+                break;
+            }
+            let mut ticket = self.g.rng.next_u64() % remaining;
+            let pick = self.g.universe[range.clone()]
+                .iter()
+                .copied()
+                .find(|&card| {
+                    let copies = u64::from(self.g.pool.get(card));
+                    if ticket < copies {
+                        return true;
+                    }
+                    ticket -= copies;
+                    false
+                })
+                .expect("eligible copies must cover the sampled ticket");
+            let m = self.take_tavern_minion(side, pick);
+            remaining -= 1;
+            self.offer_minion(p, m);
+        }
+    }
+
+    fn offer_minion(&mut self, p: PlayerId, m: Minion) {
+        let mut slot = ShopSlot::new(m.eid, Item::Minion(m));
+        slot.filled = true;
+        self.g.players[p].shop.push(slot);
+    }
+
     /// Fill empty minion/spell slots (used after a refresh or when unfreezing).
     pub fn fill_shop(&mut self, side: Side) {
         let Some(p) = self.owner[side] else { return };
@@ -231,14 +286,7 @@ impl Ctx<'_> {
         let add_min = want_min
             .saturating_sub(have_min)
             .min(cap.saturating_sub(have));
-        for _ in 0..add_min {
-            let Some(m) = self.draw_pool_minion(side, min_tier, tier, Races::NONE) else {
-                break;
-            };
-            let mut slot = ShopSlot::new(m.eid, Item::Minion(m));
-            slot.filled = true;
-            self.g.players[p].shop.push(slot);
-        }
+        self.fill_minions(side, p, add_min, min_tier, tier);
         let have_sp = self.g.players[p]
             .shop
             .iter()
@@ -3038,4 +3086,55 @@ fn permanent_tavern_aura(st: &crate::state::PlayerStats, m: &Minion) -> (i32, i3
         }
     }
     (a, h)
+}
+
+#[cfg(test)]
+mod shop_tests {
+    use super::*;
+    use crate::RulesConfig;
+
+    fn compare(mut game: Game, min: u8, tier: u8, count: usize) {
+        game.players[0].tier = tier;
+        let mut reference = game.clone();
+        reference.with_recruit(0, |ctx| {
+            for _ in 0..count {
+                let Some(m) = ctx.draw_pool_minion(0, min, tier, Races::NONE) else {
+                    break;
+                };
+                ctx.offer_minion(0, m);
+            }
+        });
+        game.with_recruit(0, |ctx| ctx.fill_minions(0, 0, count, min, tier));
+        assert_eq!(game.players[0].shop, reference.players[0].shop);
+        assert_eq!(game.pool, reference.pool);
+        assert_eq!(game.rng, reference.rng);
+    }
+
+    #[test]
+    fn batch_matches_individual_draws() {
+        for seed in 0..16 {
+            let game = Game::new(seed, RulesConfig::default());
+            for tier in 1..=7 {
+                compare(game.clone(), 1, tier, 6);
+                compare(game.clone(), 3, tier, 4);
+            }
+        }
+    }
+
+    #[test]
+    fn sparse_exhausted_and_legacy_pools() {
+        let mut game = Game::new(5, RulesConfig::default());
+        compare(game.clone(), 1, 4, 0);
+        game.pool.counts.fill(0);
+        compare(game.clone(), 1, 6, 6);
+        let card = game.universe[0];
+        game.pool.put(card, 2);
+        compare(game.clone(), 1, 6, 6);
+        game.universe.reverse();
+        game.uidx = Default::default();
+        compare(game.clone(), 1, 2, 6);
+        game.universe = vec![card, card];
+        game.uidx = Default::default();
+        compare(game, 1, 6, 6);
+    }
 }

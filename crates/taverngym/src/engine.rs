@@ -334,6 +334,8 @@ impl Game {
 /// slot of every Refresh and must not walk the full card definitions.
 #[derive(Clone, Debug, Default)]
 pub struct UniverseIndex {
+    /// Strict (tier, card) order guarantees a single entry per eligible card.
+    pub ordered_unique: bool,
     /// (tier, races) of each `universe` entry.
     pub meta: Vec<(u8, u16)>,
     /// `universe` index range `[start, end)` of tier `t` (index 1..=7) when the universe is
@@ -361,7 +363,16 @@ impl UniverseIndex {
                 *r = (start, end);
             }
         }
-        UniverseIndex { meta, tier_range }
+        let ordered_unique = sorted
+            && universe
+                .windows(2)
+                .zip(meta.windows(2))
+                .all(|(cards, tiers)| tiers[0].0 != tiers[1].0 || cards[0] < cards[1]);
+        UniverseIndex {
+            meta,
+            tier_range,
+            ordered_unique,
+        }
     }
 
     /// `universe` index range covering tiers `min..=max`.
