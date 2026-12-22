@@ -113,6 +113,27 @@ fn card_ok(c: &Ctx, side: Side, d: &CardDef) -> bool {
     }
 }
 
+// Keep database order: sampling ties and the RNG stream depend on it.
+// Only card metadata is global. Lobby membership and ownership vary by visit.
+struct Offer {
+    card: &'static CardDef,
+    power: Option<Option<CardId>>, // ordinary card / unresolved spell / resolved spell
+}
+
+fn offers() -> &'static [Offer] {
+    static OFFERS: std::sync::OnceLock<Vec<Offer>> = std::sync::OnceLock::new();
+    OFFERS.get_or_init(|| {
+        db().iter()
+            .filter(|d| (d.pools.timewarp || d.id == "BG34_Giant_207") && d.normal.is_none())
+            .map(|d| Offer {
+                card: d,
+                power: is_power(d)
+                    .then(|| hero_power_named(d.text.split('\'').nth(1).unwrap_or_default())),
+            })
+            .collect()
+    })
+}
+
 /// The cards a visit could offer this player, and the player's most common minion type
 /// (warband and hand; ties random; `Races::NONE` without typed minions).
 fn eligible(
@@ -168,32 +189,37 @@ fn eligible(
     let powers = c.g.players[p].powers.len();
     let owned: Vec<CardId> = c.g.players[p].power_cards().collect();
 
-    let cands: Vec<&CardDef> = db()
+    let mut lobby_powers = None;
+    let cands: Vec<&CardDef> = offers()
         .iter()
-        .filter(|d| {
-            (d.pools.timewarp || (revelation && d.id == "BG34_Giant_207"))
-                && d.normal.is_none()
-                && d.tier == tier
-        })
-        .filter(|d| {
-            all || script(d.cid).is_some()
-                || (crate::config::SEASON15 && d.is_minion() && crate::script::implemented(d.cid))
-        })
-        .filter(|d| {
-            // One and the same type must be in the lobby and one the player is in.
-            d.tw_types.is_none() || d.tw_types.intersects(Races(lobby.0 & in_types.0))
-        })
-        .filter(|d| warband >= d.tw_min_minions as usize)
-        .filter(|d| {
-            if !is_power(d) {
-                return true;
+        .filter_map(|offer| {
+            let d = offer.card;
+            if d.tier != tier || !(d.pools.timewarp || revelation) {
+                return None;
             }
-            // A second Hero Power: only while the player has one, and not their own.
-            let name = d.text.split('\'').nth(1).unwrap_or_default();
-            let in_lobby = hero_power_pool(c.g);
-            powers < 2
-                && hero_power_named(name)
-                    .is_some_and(|hp| !owned.contains(&hp) && in_lobby.contains(&hp))
+            if !(all
+                || script(d.cid).is_some()
+                || (crate::config::SEASON15 && d.is_minion() && crate::script::implemented(d.cid)))
+            {
+                return None;
+            }
+            if !(d.tw_types.is_none() || d.tw_types.intersects(Races(lobby.0 & in_types.0)))
+                || warband < d.tw_min_minions as usize
+            {
+                return None;
+            }
+            if let Some(power) = offer.power {
+                let hp = power?;
+                if powers >= 2
+                    || owned.contains(&hp)
+                    || !lobby_powers
+                        .get_or_insert_with(|| hero_power_pool(c.g))
+                        .contains(&hp)
+                {
+                    return None;
+                }
+            }
+            Some(d)
         })
         // Timewarped Investment saves a Chronum for the Major Timewarp: only with the global
         // system, in the Minor one.
