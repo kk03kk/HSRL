@@ -1,5 +1,7 @@
 # HSRL 文档索引
 
+**项目已暂停。** 请先读[暂停交接与资产索引](PAUSE.md)。早期报告中的启动命令和排期仅供复现。
+
 首次接手先看[当前状态](CURRENT.md)、[自主研发手册](AUTONOMY.md)和[候选登记](../deploy/37.2.2-direct-v1.json)。技术细节见 [HSRL 研发入口](HSRL.md)、[研究流程](WORKFLOW.md)和[项目目录](PROJECT_LAYOUT.md)。
 
 [当前模型与续训交接](CURRENT.md) · [全项目审计](reports/37.2-global-audit-20261207.md) · [真实棋力研究路线](REAL_PLAY_ROADMAP.md)

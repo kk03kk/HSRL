@@ -6,7 +6,14 @@
     335
   ],
   "rules": "37.2.2-hsrl",
-  "training_submitted": true,
+  "training_submitted": false,
+  "project_pause": {
+    "date": "2026-12-22",
+    "status": "paused_by_owner",
+    "handoff": "docs/PAUSE.md",
+    "latest_review": "growth_20261222",
+    "live_deployment_changed": false
+  },
   "active_cycle": "relay14",
   "direct_v2": {
     "monitor": true,
@@ -11214,7 +11221,12 @@
       "fit_job": 1390823,
       "fit_sha256": "c6e51226a46b7e9be598be70851c4da18163560a4a89a13a68e1ed6db137cd8a",
       "diagnostic_jobs": [1390831, 1390835, 1390836],
-      "status": "submitted_receipts_unverified"
+      "status": "completed_no_adoption",
+      "summary_sha256": "a7673f30a8463a18496daf66ed2b675ef0219b69ed1e34bb8155d1c56b563149",
+      "paired_games": 65536,
+      "changed_games": 136,
+      "wins": [2784, 2789],
+      "rank_gain": [0.0000457764, -0.0005731851, 0.0006647379]
     },
     "deferred_horizon_jobs_cancelled_before_start": [1389449, 1389450, 1389451]
   },
