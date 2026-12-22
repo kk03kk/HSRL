@@ -11169,7 +11169,9 @@
     }
   },
   "growth_20261222": {
-    "status": "queued_smoke_then_training",
+    "status": "paired_final_complete_behavior_gain_no_promotion",
+    "report": "docs/reports/37.2.2-growth22.md",
+    "tables": "docs/reports/37.2.2-growth22-tables.md",
     "parent": "s3main01.150",
     "run": "s4ymain01",
     "dry_run_job": 1389278,
@@ -11177,6 +11179,43 @@
     "joint_job": 1389460,
     "post_job": 1389461,
     "target_rounds": 50,
+    "extension_jobs": [1390224, 1390225],
+    "completed_rounds": 75,
+    "games": 307200,
+    "decisions": 76186699,
+    "dev_jobs": {
+      "25": [1389853, 1389854, 1389963],
+      "50": [1390101, 1390102, 1390103],
+      "75": [1390479, 1390480, 1390548, 1390549]
+    },
+    "locked": {
+      "directory": "s4ymain01/snap50",
+      "iteration": 53846,
+      "next_game_seed": "4142587467013810176",
+      "checkpoint_sha256": "3a053aac09c4181fe4ccb25ab7d719379e925be6c679cf4da7c44ed32c9aa35a",
+      "policy_sha256": "bd9c1d2d9f043c881728b6f48c8a05e07c0b704de13c76fa58f72bfcc232f9f4",
+      "lock": "s4lock01",
+      "deployed": false
+    },
+    "final": {
+      "historical": [1387826, 1387948, 1387949, 1387950],
+      "new": [1390551, 1390552, 1390553, 1390554],
+      "summary_job": 1390555,
+      "paired_std_hard": [6000, 5999],
+      "weights": [0.6, 0.4],
+      "rank_gain_vs_parent": [-0.013068, -0.049226, 0.023091],
+      "comparison_sha256": "3af470db5f830e66acd6a363eb3b22726244aecf2b6d94df5201541740d54e68",
+      "replay_jobs": [1390556, 1390557, 1390558, 1390586, 1390608, 1390609, 1390610, 1390611],
+      "proof_job": 1390612,
+      "play_sha256": "0c6a0b5396b99dbb6190f76f00767e04b559d3b57210e6e6f518305c8b354db4"
+    },
+    "fork_jobs": [1390622, 1390623, 1390751, 1390812],
+    "selector": {
+      "fit_job": 1390823,
+      "fit_sha256": "c6e51226a46b7e9be598be70851c4da18163560a4a89a13a68e1ed6db137cd8a",
+      "diagnostic_jobs": [1390831, 1390835, 1390836],
+      "status": "submitted_receipts_unverified"
+    },
     "deferred_horizon_jobs_cancelled_before_start": [1389449, 1389450, 1389451]
   },
   "investment_20261221": {
