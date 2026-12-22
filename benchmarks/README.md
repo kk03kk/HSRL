@@ -1,5 +1,9 @@
 # CPU 工作负载
 
+测量单线程整局性能请先看[阶段一 · 整局基线](../architecture/profiling/README.md)。新入口会拒绝提前终止的局，并核对重复运行的结果。
+
+## 整局与战斗快速试跑
+
 [基准程序](../crates/taverngym/examples/bench.rs)在一个进程中依次执行两项单线程测试。只需 Rust 工具链，参数为正整数。
 
 ```sh
@@ -14,9 +18,9 @@ cargo run --locked --release -p taverngym --example bench -- 100
 
 [内置策略](../crates/taverngym/src/bot.rs)与 [HSRL 训练配置](../crates/taverngym/src/config.rs)有不同的执行路径。当前基准不含 PyTorch 推理、GPU 更新或实机采集。
 
-## 下一轮实验
+## 进一步分析
 
-1. 固定源码版本、CPU、编译选项、线程亲和性、种子范围和重复次数。记录局数、未正常终止数及结果摘要。
+1. 在现有整局基线基础上控制线程亲和性，增加不同种子组。
 2. 将两个阶段独立计时和计数，预热后报告中位数和离散程度。对整个命令采样会混入启动和两个阶段的开销。
 3. 先测 cycles、instructions 和分支行为，再根据机器支持的事件分析缓存。把对局阶段和热点函数对应起来后，再决定是否建模预取或分支预测。
 

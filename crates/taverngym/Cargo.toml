@@ -18,3 +18,7 @@ serde_json = "1.0.151"
 [[example]]
 name = "season15_eval"
 required-features = ["season15"]
+
+[[example]]
+name = "full_games"
+path = "../../benchmarks/full_games.rs"
