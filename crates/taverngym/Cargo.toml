@@ -23,3 +23,7 @@ required-features = ["season15"]
 [[example]]
 name = "full_games"
 path = "../../benchmarks/full_games.rs"
+
+[[example]]
+name = "rollout"
+path = "../../benchmarks/rollout.rs"

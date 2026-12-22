@@ -223,10 +223,16 @@ pub fn observe(g: &Game, p: PlayerId) -> Observation {
 
 /// The observation with the opponents' warbands in a given view (`Game::board_shown`).
 pub fn observe_view(g: &Game, p: PlayerId, all: bool) -> Observation {
-    let pl = &g.players[p];
-    let mut f: Vec<f32> = Vec::with_capacity(OBS_FLOATS);
-    let mut c: Vec<i32> = Vec::with_capacity(OBS_CARDS);
+    let mut floats = Vec::with_capacity(OBS_FLOATS);
+    let mut cards = Vec::with_capacity(OBS_CARDS);
+    append_view(g, p, all, &mut floats, &mut cards);
+    Observation { floats, cards }
+}
 
+/// Append directly to a contiguous batch, avoiding per-seat allocation and copying.
+pub(crate) fn append_view(g: &Game, p: PlayerId, all: bool, f: &mut Vec<f32>, c: &mut Vec<i32>) {
+    let pl = &g.players[p];
+    let base = (f.len(), c.len());
     // ---- global
     let alive = g.alive_count();
     f.extend([
@@ -351,7 +357,7 @@ pub fn observe_view(g: &Game, p: PlayerId, all: bool) -> Observation {
     // ---- board
     for i in 0..N_BOARD {
         let m = pl.board.get(i);
-        push_minion(&mut f, m);
+        push_minion(f, m);
         c.push(m.map(|m| card_index(m.card)).unwrap_or(0));
     }
     // ---- hand
@@ -367,7 +373,7 @@ pub fn observe_view(g: &Game, p: PlayerId, all: bool) -> Observation {
         // Playing a hand card costs nothing, and the client reports 0 for a card in hand: the cost
         // float of a hand item is 0 (which the client never fed).
         push_item(
-            &mut f,
+            f,
             h.map(|h| &h.item),
             0,
             h,
@@ -394,7 +400,7 @@ pub fn observe_view(g: &Game, p: PlayerId, all: bool) -> Observation {
             ]
         });
         push_item(
-            &mut f,
+            f,
             s.map(|s| &s.item),
             price.map_or(0, |x| x.0),
             None,
@@ -477,14 +483,7 @@ pub fn observe_view(g: &Game, p: PlayerId, all: bool) -> Observation {
                     .and_then(|eid| pl.hand.iter().find(|h| h.hid == *eid)),
                 _ => None,
             };
-            push_item(
-                &mut f,
-                item,
-                o.map(|x| x.2).unwrap_or(0),
-                hand,
-                [false; 5],
-                None,
-            );
+            push_item(f, item, o.map(|x| x.2).unwrap_or(0), hand, [false; 5], None);
         }
         c.push(o.map(|x| x.1).unwrap_or(0));
     }
@@ -533,7 +532,7 @@ pub fn observe_view(g: &Game, p: PlayerId, all: bool) -> Observation {
                     1.,
                 ]);
                 c.push(g.players[other].hero.map(card_index).unwrap_or(0));
-                push_age(&mut f, other);
+                push_age(f, other);
             } else {
                 f.extend([0.; OPP_F]);
                 c.push(0);
@@ -571,7 +570,7 @@ pub fn observe_view(g: &Game, p: PlayerId, all: bool) -> Observation {
                     (pl.next_opponent == Some(o.id)) as u8 as f32,
                 ]);
                 c.push(o.hero.map(card_index).unwrap_or(0));
-                push_age(&mut f, o.id);
+                push_age(f, o.id);
             }
             None => {
                 f.extend(std::iter::repeat_n(0.0, OPP_F));
@@ -592,7 +591,7 @@ pub fn observe_view(g: &Game, p: PlayerId, all: bool) -> Observation {
         };
         for j in 0..N_BOARD {
             let m = board.and_then(|b| b.get(j));
-            push_minion(&mut f, m);
+            push_minion(f, m);
             c.push(m.map(|m| card_index(m.card)).unwrap_or(0));
         }
     }
@@ -625,10 +624,6 @@ pub fn observe_view(g: &Game, p: PlayerId, all: bool) -> Observation {
     } else {
         f.extend([pl.actions_this_turn as f32 / scale as f32, remaining]);
     }
-    debug_assert_eq!(f.len(), OBS_FLOATS);
-    debug_assert_eq!(c.len(), OBS_CARDS);
-    Observation {
-        floats: f,
-        cards: c,
-    }
+    debug_assert_eq!(f.len() - base.0, OBS_FLOATS);
+    debug_assert_eq!(c.len() - base.1, OBS_CARDS);
 }

@@ -4,6 +4,11 @@
 //! stack: inside the Python extension that is a bare SIGSEGV with an empty log. Only the
 //! pages a thread touches are committed, so the larger reserve costs no memory.
 
+thread_local! {static GAME_THREAD: std::cell::Cell<bool> = const {std::cell::Cell::new(false)};}
+pub(crate) fn is_game_thread() -> bool {
+    GAME_THREAD.get()
+}
+
 /// Stack of a game worker thread.
 pub const STACK: usize = 64 << 20;
 
@@ -16,6 +21,7 @@ pub fn spawn<'scope, 'env, T: Send + 'scope>(
         .stack_size(STACK)
         .spawn_scoped(s, move || {
             crate::guard::thread_started(STACK);
+            GAME_THREAD.set(true);
             f()
         })
         .expect("spawn a game worker thread")

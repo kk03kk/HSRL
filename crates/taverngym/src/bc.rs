@@ -825,6 +825,11 @@ impl Arena {
     }
 
     pub fn observe(&self) -> BatchObservation {
+        self.observe_batch(true)
+    }
+
+    /// Retain the allocating path as a reference for differential tests.
+    pub fn observe_batch(&self, packed: bool) -> BatchObservation {
         let n = self.active.len();
         let mut batch = BatchObservation {
             indices: Vec::with_capacity(n),
@@ -834,10 +839,20 @@ impl Arena {
         };
         for &i in &self.active {
             let e = &self.episodes[i];
-            let seen = obs::observe(&e.game, e.seat);
             batch.indices.push(i as u32);
-            batch.floats.extend(seen.floats);
-            batch.cards.extend(seen.cards);
+            if packed {
+                obs::append_view(
+                    &e.game,
+                    e.seat,
+                    e.game.players[e.seat].sees_all_boards,
+                    &mut batch.floats,
+                    &mut batch.cards,
+                );
+            } else {
+                let seen = obs::observe(&e.game, e.seat);
+                batch.floats.extend(seen.floats);
+                batch.cards.extend(seen.cards);
+            }
             batch
                 .legal
                 .extend(e.game.legal_mask(e.seat).into_iter().map(u8::from));
@@ -846,12 +861,32 @@ impl Arena {
     }
 
     pub fn step(&mut self, actions: &[usize]) -> Result<(), String> {
+        self.step_batch(actions, true)
+    }
+
+    /// Reuse a simulator worker only when it already owns a large, guarded stack.
+    /// Python and other external callers retain the original stack isolation.
+    pub fn step_batch(&mut self, actions: &[usize], reuse: bool) -> Result<(), String> {
         if actions.len() != self.active.len() {
             return Err(format!(
                 "expected {} actions, received {}",
                 self.active.len(),
                 actions.len()
             ));
+        }
+        fn advance(e: &mut Episode, action: usize) -> Result<(), String> {
+            let legal = e.game.legal_mask(e.seat);
+            if !legal.get(action).copied().unwrap_or(false) {
+                return Err(e.fail(format!("illegal action {action}")));
+            }
+            e.step(action, legal.iter().filter(|&&bit| bit).take(2).count() > 1)
+        }
+        if reuse && self.threads == 1 && workers::is_game_thread() {
+            for (&i, &action) in self.active.iter().zip(actions) {
+                advance(&mut self.episodes[i], action)?;
+            }
+            self.active.retain(|&i| !self.episodes[i].finished());
+            return Ok(());
         }
         let mut selected: Vec<_> = self
             .episodes
@@ -866,12 +901,7 @@ impl Arena {
                 .map(|pairs| {
                     workers::spawn(scope, || {
                         for (e, action) in pairs {
-                            let action = **action;
-                            let legal = e.game.legal_mask(e.seat);
-                            if !legal.get(action).copied().unwrap_or(false) {
-                                return Err(e.fail(format!("illegal action {action}")));
-                            }
-                            e.step(action, legal.iter().filter(|&&bit| bit).take(2).count() > 1)?;
+                            advance(e, **action)?;
                         }
                         Ok(())
                     })
