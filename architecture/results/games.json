@@ -1,0 +1,30 @@
+{
+  "binary_sha256": {
+    "before": "85b75aa47efebb5ba8779746489da0022d6e7863e4e4ee50d71932a206cd0e6d",
+    "after": "c71fce8f5a6b6793419cf0c785859231b4c073e8cfdb9a17fbfef65a6caeb08a"
+  },
+  "cpu": "AMD64 Family 25 Model 97 Stepping 2, AuthenticAMD",
+  "platform": "Windows-11-10.0.26300-SP0",
+  "logical_cpu": 4,
+  "instrumented": false,
+  "original": {
+    "outcomes": "fb779ec7a2f4d55b8a6c26cca74d88c72db694c942eea02851d558edc964a968",
+    "ms_per_game": {
+      "before": 5.391244,
+      "after": 4.1529425
+    },
+    "median_throughput_change_pct": 29.64767547011573,
+    "faster_pairs": 12,
+    "pairs": 12
+  },
+  "holdout": {
+    "outcomes": "35a6887eca9a6489782dded251aa3b6cb282dde3cdbcdb79b447168a5278fcab",
+    "ms_per_game": {
+      "before": 5.345875,
+      "after": 4.0678365
+    },
+    "median_throughput_change_pct": 31.685669362582036,
+    "faster_pairs": 12,
+    "pairs": 12
+  }
+}

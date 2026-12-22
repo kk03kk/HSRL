@@ -1,0 +1,57 @@
+{
+  "date": "2026-12-22",
+  "rust": "1.98.1",
+  "source": {
+    "C": "9c1a1a5",
+    "D": "577d3bc"
+  },
+  "files_sha256": {
+    "Cargo.lock": "3f7e71e68a13a26d0c9d9418a47c812b2047029da41a4ffa8d8fcce410bb954e",
+    "cards-37.2.json": "fc3f5bd5f6490d0ddeec35f4744e4d59b56ceabc973630b6b882047e2320ab9a",
+    "p1.jsonl": "241142c2cca0fd238a61b937321d0044485ace210122ff567e6ea77333187ca3",
+    "p2.jsonl": "2d1c25f3f04e084814a40d12e8d22291ac0a510d7474c01c5bd943345c337850",
+    "jumps.txt": "6c5cae3382048f4f1323d56d285bc500edb0be7bf6e77c78d5a76f5b9b4b7568",
+    "winp1.gz": "3070aa8563cb4e5317ae9c8adae059c65b13ba3d6d84f8dc2d66277d96cfb4bd",
+    "winp2.gz": "a143f97beece63a56b15629473cc558b9023c44f433e8dd366d8313caa9acf94"
+  },
+  "policy_sha256": "01dd86807d8cafc77e7eecfe590bb0c45ee307800e419e74a3de44376a91fbee",
+  "python_extensions": {
+    "1": "181de0d99d48ce8b",
+    "0": "affad8c633275bd9"
+  },
+  "verified_bridge_pairs": 24,
+  "rollout_sha256": {
+    "inventory_pair": [
+      "eed44036af533cef1dda634bef81a5289ecc749b50a804f5b47371c3fdbd167e",
+      "a4441255d2100e30570ca10b6b4ac394022ba6d32e6fb536748f46d918598305"
+    ],
+    "final_win": [
+      "a4441255d2100e30570ca10b6b4ac394022ba6d32e6fb536748f46d918598305",
+      "94a59c46b5cedf2ab7ebcf5936fbb7f5f84ff9d10ccb195816bb298215bd13d1"
+    ],
+    "contrast_win": [
+      "4b04f0b357b0035f715b27c207748741b90b5896459dd4626d5b9592dcaa28c9",
+      "94a59c46b5cedf2ab7ebcf5936fbb7f5f84ff9d10ccb195816bb298215bd13d1"
+    ],
+    "contrast": [
+      "cad64f1513c6e83c4b86b1358953c458dea65efa87b73611f3139dbe4fb82b86",
+      "086aba7f7ba63645bb817024ff8dded455571e81f298fce9e89c645d1c0c6c05"
+    ]
+  },
+  "panels": [
+    {
+      "field": "original",
+      "first": 142000000,
+      "games": 192,
+      "actions": 54802,
+      "choices": 54721
+    },
+    {
+      "field": "mixed",
+      "first": 143000000,
+      "games": 192,
+      "actions": 52612,
+      "choices": 52544
+    }
+  ]
+}

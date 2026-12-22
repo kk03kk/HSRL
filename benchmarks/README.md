@@ -18,10 +18,6 @@ cargo run --locked --release -p taverngym --example bench -- 100
 
 [内置策略](../crates/taverngym/src/bot.rs)与 [HSRL 训练配置](../crates/taverngym/src/config.rs)有不同的执行路径。当前基准不含 PyTorch 推理、GPU 更新或实机采集。
 
-## 进一步分析
+## 强化学习环境回放
 
-1. 在现有整局基线基础上控制线程亲和性，增加不同种子组。
-2. 将两个阶段独立计时和计数，预热后报告中位数和离散程度。对整个命令采样会混入启动和两个阶段的开销。
-3. 先测 cycles、instructions 和分支行为，再根据机器支持的事件分析缓存。把对局阶段和热点函数对应起来后，再决定是否建模预取或分支预测。
-
-原始测量写入本机 `runs/cpu/`。目前尚无可发布的 CPU 微架构改进结论。
+[回放入口](rollout.rs)按已记录的决策推进 Arena，分开统计观测编码和环境推进。[研究报告](../architecture/REPORT.md)给出真实策略、硬件计数器和模型结果。[公开示例](../architecture/README.md)使用脚本教师，无需模型权重。
