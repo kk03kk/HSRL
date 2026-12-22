@@ -1,19 +1,39 @@
 # HSRL
 
-**酒馆战棋模拟、强化学习与处理器性能研究** · [CPU research in English](architecture/README.md)
+**面向强化学习游戏模拟负载的 CPU 微架构性能分析与优化**
 
-在同一个对局状态上尝试不同决策，可以检验策略是否真的改善了终局名次。固定对局种子、模型参数和更新顺序，还可以检验一次系统优化究竟节省了多少计算时间。HSRL 用同一套八人对局模拟环境研究这两个问题。
+[中文研究报告](architecture/REPORT.md)　[English overview](architecture/README.md)　[复现实验](architecture/REPRODUCE.md)　[C++ 架构模型](architecture/model.cpp)　[训练实验](docs/experiments.md)
 
-[模拟器与接口](docs/architecture.md) · [训练与实验结果](docs/experiments.md) · [CPU 基准](benchmarks/README.md) · [构建与测试](docs/development.md)
+HSRL 用 Rust 模拟八人酒馆战棋对局，通过 Python 接口训练和评估策略。为了研究 CPU 执行一次策略决策需要多少工作，项目固定策略、对手和随机种子，回放 **384 局、107,265 次有效决策**，逐步核对观测、合法动作和终局结果。
 
-## 研究进展
+## 从程序热点到处理器行为
 
-| 方向 | 已有实现与结果 |
-| --- | --- |
-| 游戏模拟 | Rust 引擎执行回合和战斗，支持合法动作、状态快照、分叉与批量采样。 |
-| 策略学习 | 实体 Transformer 先从教师轨迹学习，再用 PPO 更新。用相同座位、种子和对手条件比较终局名次。 |
-| 训练加速 | 在 H100 NVL 上将完整微批次前向、损失和反向录入 CUDA Graph。一次同卡对照中，采样与更新合计吞吐从 4,708 提升到 5,314 决策/秒，约 **+12.9%**。 |
-| CPU 性能 | [冻结策略回放](architecture/REPORT.md)覆盖 384 局、107,265 次有效决策。Xeon 上两组 Python 环境调用吞吐提升 **13.8%～20.1%**，不含策略推理与训练更新。 |
+Linux perf 采样发现，时光酒馆在一次筛选中会针对多个候选技能重复枚举英雄、排序并去重。[优化后的筛选逻辑](crates/taverngym/src/content/timewarp.rs)按原始顺序索引静态卡牌，只在当前筛选中复用技能池。两组负载各比较 12 对批次，每批 16 局。
+
+| Xeon E5-2620 v3 单核对照 | 原始对手组 | 混合对手组 |
+| --- | ---: | ---: |
+| [Python 环境回放吞吐增益](architecture/results/bridge.csv) | **+20.13%** | **+13.83%** |
+| [每决策退休指令](architecture/results/counters.csv) | 227,302 → 187,824 | 387,356 → 346,201 |
+| [每决策 CPU 周期](architecture/results/counters.csv) | 158,748 → 128,839 | 249,216 → 219,124 |
+
+吞吐量只计环境观测和状态推进，不含策略推理与训练更新。硬件计数覆盖整个回放进程。下图上排为实机计时，下排为两个各 300 万条指令的轨迹窗口模拟。
+
+![CPU 回放吞吐、多核扩展、缓存容量与分支预测对照](architecture/results/overview.png)
+
+- **缓存与分支预测**　[C++17 模型](architecture/model.cpp)读取 Valgrind Lackey 轨迹，比较缓存容量、相联度、LRU 与 FIFO，以及双位计数器和 gshare 的预测效果。
+- **多核扩展**　固定 96 局离线回放，四进程各绑定一个物理核，相对单进程单线程达到 [3.29 倍和 3.33 倍加速](architecture/results/shards.csv)，计入启动和校验时间。
+- **强化学习**　[实体 Transformer](python/taverngym/entity_policy.py)先从教师轨迹学习，再用 [PPO](python/taverngym/ppo_train.py) 更新。在 H100 NVL 同卡短测中，将完整微批次的前向、损失计算和反向传播录入 CUDA Graph，采样与更新合计吞吐从 [4,708 提升至 5,314 决策/秒](docs/experiments.md)。
+
+## 快速验证
+
+安装 Rust 工具链后，在仓库根目录运行以下命令。内置教师策略可以替代私有轨迹，验证回放和差分测试流程，无需模型权重或 GPU。
+
+```sh
+cargo test --locked --release -p taverngym --test cpu_rollout
+cargo run --locked --release -p taverngym --example bench -- 100
+```
+
+[回放与 C++ 模型示例](architecture/README.md)　[基准测量方法](benchmarks/README.md)　[模拟器与接口](docs/architecture.md)　[构建与测试](docs/development.md)
 
 ## 从一局游戏开始
 
@@ -28,12 +48,6 @@ while not game.is_over():
         if game.needs_action(seat):
             game.step(seat, game.bot_action(seat))
 print(list(game.placements()))
-```
-
-只测 CPU 可以跳过 Python 安装，直接运行以下命令。
-
-```sh
-cargo run --locked --release -p taverngym --example bench -- 100
 ```
 
 ## 代码地图
